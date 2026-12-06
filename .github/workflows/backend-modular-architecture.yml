@@ -40,7 +40,7 @@ jobs:
           --health-retries 10
     steps:
       - name: Descargar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Configurar Python
