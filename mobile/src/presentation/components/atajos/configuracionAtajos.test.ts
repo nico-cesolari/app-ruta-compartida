@@ -1,0 +1,122 @@
+import {
+  ATAJOS_POR_MODO,
+  CATALOGO_ATAJOS,
+  CATALOGO_EXTRA_POR_MODO,
+  MAXIMO_ATAJOS,
+  migrarAtajosGuardados,
+  normalizarAtajos,
+} from './configuracionAtajos';
+
+describe('catálogo de atajos', () => {
+  it('muestra solo acciones propias del modo y no duplica pestañas principales', () => {
+    expect(ATAJOS_POR_MODO.pasajero).toEqual([
+      'alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial',
+    ]);
+    expect(ATAJOS_POR_MODO.conductor).toEqual([
+      'publicar-viaje', 'solicitudes', 'alertas-ruta', 'cobrar-qr', 'asientos',
+      'seguimiento', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+    ]);
+    expect(new Set(ATAJOS_POR_MODO.pasajero).size).toBe(ATAJOS_POR_MODO.pasajero.length);
+    expect(new Set(ATAJOS_POR_MODO.conductor).size).toBe(ATAJOS_POR_MODO.conductor.length);
+  });
+
+  it('permite consultar Alertas de ruta desde ambos roles', () => {
+    expect(CATALOGO_ATAJOS['alertas-ruta'].modosPermitidos).toEqual(['pasajero', 'conductor']);
+    expect(ATAJOS_POR_MODO.pasajero).toContain('alertas-ruta');
+    expect(ATAJOS_POR_MODO.conductor).toContain('alertas-ruta');
+  });
+
+  it('incorpora Alertas de ruta al migrar incluso preferencias antiguas completas', () => {
+    const migrados = migrarAtajosGuardados([
+      'publicar-viaje', 'solicitudes', 'cobrar-qr', 'asientos',
+      'seguimiento', 'mis-vehiculos', 'metodos-cobro', 'conductor',
+      'historial', 'mis-calificaciones',
+    ], 'conductor');
+
+    expect(migrados).toContain('alertas-ruta');
+    expect(migrados).toContain('historial');
+    expect(migrados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
+  });
+
+  it('separa métodos de pago por rol y muestra Mi actividad en ambos modos', () => {
+    expect(CATALOGO_ATAJOS['metodos-cobro'].modosPermitidos).toEqual(['conductor']);
+    expect(CATALOGO_ATAJOS['metodos-pago'].modosPermitidos).toEqual(['pasajero']);
+    expect(ATAJOS_POR_MODO.conductor).toContain('metodos-cobro');
+    expect(ATAJOS_POR_MODO.conductor).not.toContain('metodos-pago');
+    expect(ATAJOS_POR_MODO.pasajero).toContain('metodos-pago');
+    expect(ATAJOS_POR_MODO.pasajero).not.toContain('metodos-cobro');
+    expect(ATAJOS_POR_MODO.conductor).toContain('historial');
+    expect(ATAJOS_POR_MODO.pasajero).toContain('historial');
+    expect(CATALOGO_ATAJOS.historial.etiqueta).toBe('Mi actividad');
+  });
+
+  it('abre la habilitación de conductor en una pantalla independiente de Roles y permisos', () => {
+    expect(CATALOGO_ATAJOS['mis-vehiculos'].destino).toBe('vehiculos');
+    expect(CATALOGO_ATAJOS.conductor.destino).toBe('habilitacion-conductor');
+  });
+
+  it('conserva el orden elegido como una lista continua de accesos', () => {
+    const ordenConductor = [...ATAJOS_POR_MODO.conductor].reverse();
+    expect(normalizarAtajos(ordenConductor, 'conductor')).toEqual(ordenConductor);
+
+    const ordenPasajero = [...ATAJOS_POR_MODO.pasajero].reverse();
+    expect(normalizarAtajos(ordenPasajero, 'pasajero')).toEqual(ordenPasajero);
+  });
+
+  it('permite recuperar desde el editor solo atajos válidos del modo activo', () => {
+    for (const modo of ['pasajero', 'conductor'] as const) {
+      expect(CATALOGO_EXTRA_POR_MODO[modo]).toEqual(normalizarAtajos(ATAJOS_POR_MODO[modo], modo));
+      expect(CATALOGO_EXTRA_POR_MODO[modo]).not.toContain('mis-viajes');
+      expect(CATALOGO_EXTRA_POR_MODO[modo]).not.toContain('mensajes');
+    }
+  });
+
+  it('solo incluye atajos permitidos para el modo correspondiente', () => {
+    for (const modo of ['pasajero', 'conductor'] as const) {
+      for (const id of ATAJOS_POR_MODO[modo]) {
+        expect(CATALOGO_ATAJOS[id].modosPermitidos).toContain(modo);
+      }
+      for (const id of CATALOGO_EXTRA_POR_MODO[modo]) {
+        expect(CATALOGO_ATAJOS[id].modosPermitidos).toContain(modo);
+      }
+    }
+  });
+
+  it('elimina destinos que ya tienen pestaña o sección principal', () => {
+    expect(normalizarAtajos([
+      'buscar-viaje', 'buscar-viaje', 'seguimiento', 'no-existe',
+      'mis-reservas', 'mensajes', 'eventos', 'conductor', 'mis-paquetes',
+    ], 'pasajero')).toEqual(['conductor', 'mis-paquetes']);
+  });
+
+  it('no duplica las pestañas principales según el modo activo', () => {
+    expect(normalizarAtajos([
+      'mis-reservas', 'pagar-qr', 'mensajes', 'mis-viajes',
+      'solicitudes', 'asientos',
+    ], 'pasajero')).toEqual([]);
+
+    expect(normalizarAtajos([
+      'mis-viajes', 'mensajes', 'mis-reservas', 'pagar-qr',
+      'solicitudes', 'asientos',
+    ], 'conductor')).toEqual(['solicitudes', 'asientos']);
+  });
+
+  it('nunca devuelve más de diez elementos y conserva vehículos, métodos de cobro y actividad', () => {
+    const todos = Object.keys(CATALOGO_ATAJOS);
+    const normalizados = normalizarAtajos(
+      [...ATAJOS_POR_MODO.conductor, 'repetir-ultimo-viaje', 'viajes-recurrentes'],
+      'conductor',
+    );
+    expect(normalizados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
+    expect(normalizados).toContain('asientos');
+    expect(normalizados).not.toContain('mis-viajes');
+    expect(normalizados).toContain('mis-vehiculos');
+    expect(normalizados).toContain('metodos-cobro');
+    expect(normalizados).toContain('conductor');
+    expect(normalizados).toContain('historial');
+  });
+
+  it('no recomienda cerrar sesión como acceso rápido', () => {
+    expect(Object.keys(CATALOGO_ATAJOS)).not.toContain('cerrar-sesion');
+  });
+});

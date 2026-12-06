@@ -1,0 +1,256 @@
+# Ejecuta verificaciones de backend, configuración Expo, tipos, arquitectura y pruebas móviles.
+
+name: Validación móvil
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  comprobar-backend:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias del backend
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+      - name: Verificar sintaxis de todo el backend
+        run: python -m compileall -q backend
+      - name: Verificar sintaxis de scripts de desarrollo
+        run: bash -n preparar_entorno.sh iniciar_todo.sh dev.sh mobile/docker-entrypoint.sh backend/start_api.sh scripts/migrar_a_repo_nuevo.sh
+      - name: Validar configuración y servicios de Docker Compose
+        run: |
+          cp .env.docker.example .env
+          docker compose --profile mobile config --quiet
+      - name: Probar validación y compresión de adjuntos del chat
+        run: python backend/test_chat_media.py
+      - name: Probar reproducción HTTP de audios privados
+        working-directory: backend
+        run: python -m pytest test_rango_adjuntos_chat.py -q
+      - name: Probar contratos y seguridad de QR Mercado Pago
+        working-directory: backend
+        run: python -m pytest test_mercadopago_qr_dinamico.py test_mercadopago_qr_refresh_concurrencia.py -q
+      - name: Probar alertas por localidad y eventos
+        working-directory: backend
+        run: python -m pytest test_alertas_viaje_por_localidad.py -q
+      - name: Probar reglas de edad de pasajeros externos
+        working-directory: backend
+        run: pytest test_reglas_pasajero.py -q
+      - name: Probar límites de peso de paquetes
+        working-directory: backend
+        run: pytest test_reglas_paquetes.py -q
+      - name: Probar allowlist estricta de hosts de la API
+        working-directory: backend
+        run: python -m pytest test_hosts_seguridad.py -q
+      - name: Probar límites y lectura segura de cuerpos HTTP
+        working-directory: backend
+        run: pytest test_middleware_seguridad_p1.py -q
+      - name: Probar TLS PostgreSQL, pubsub y telemetría por lotes
+        working-directory: backend
+        run: python -m pytest test_db_postgres.py test_pubsub_dsn.py test_solicitudes_recientes_lotes.py test_pool_budget.py -q
+      - name: Probar agrupación, auditoría, bloqueos y correlación HMAC de alertas
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: test-client-id
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_alertas_accionables.py test_metricas_admin.py test_solicitudes_origen_hmac.py -q
+      - name: Probar composición de la API única
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: test-client-id
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+          DB_PATH: /tmp/ruta-compartida-api-modular-ci.db
+        run: python test_modular_app.py
+      - name: Probar seed de demostración en SQLite temporal
+        working-directory: backend
+        env:
+          DB_PATH: /tmp/ruta-compartida-seed-ci.db
+        run: python test_seed_demo.py
+      - name: Probar eliminación segura de cuenta y recuperación de asientos
+        working-directory: backend
+        run: python test_eliminar_cuenta.py
+      - name: Probar aislamiento del modo piloto
+        working-directory: backend
+        run: python -m pytest test_modo_piloto.py -q
+      - name: Probar creación, cancelación y liberación de asientos
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: test-client-id
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+          DB_PATH: /tmp/ruta-compartida-reservas-ci.db
+        run: python test_api.py
+      - name: Probar bandeja agregada de solicitudes recibidas
+        working-directory: backend
+        run: python -m pytest test_solicitudes_recibidas_lote.py -q
+      - name: Verificar arranque y registro de rutas
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: test-client-id
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+          DB_PATH: /tmp/ruta-compartida-api-start-ci.db
+        run: python -c "import app; assert '/mobile/auth/login' in app.app.openapi()['paths']; assert '/webhooks/mercadopago' in app.app.openapi()['paths']; print('API modular inicializada correctamente')"
+
+  comprobar-expo-dev-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Verificar sintaxis de la configuración Jest
+        working-directory: mobile
+        run: node --check jest.config.js
+      - name: Verificar manifiesto único y lockfile
+        working-directory: mobile
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          if (pkg.name !== 'ruta-compartida-mobile') {
+            throw new Error('El cliente debe tener un único nombre de paquete.');
+          }
+          if (lock.packages['']?.dependencies?.expo !== pkg.dependencies.expo) {
+            throw new Error('El lockfile no coincide con la versión de Expo declarada.');
+          }
+          console.log('Un único proyecto Expo y un único manifiesto de dependencias.');
+          NODE
+      - name: Verificar contrato nativo de Android
+        working-directory: mobile
+        run: npm run check:android-native
+      - name: Instalar dependencias declaradas
+        working-directory: mobile
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Verificar compatibilidad Expo
+        id: expo_doctor
+        continue-on-error: true
+        working-directory: mobile
+        run: npx expo-doctor
+      - name: Verificar configuración Expo
+        id: expo_config
+        continue-on-error: true
+        working-directory: mobile
+        run: npx expo config --type public --json > /tmp/expo-config.json
+      - name: Verificar tipos TypeScript
+        id: typescript
+        continue-on-error: true
+        working-directory: mobile
+        run: npx tsc --noEmit
+      - name: Verificar bundle Expo para iOS
+        id: bundle_ios
+        continue-on-error: true
+        working-directory: mobile
+        run: npx expo export --platform ios --output-dir /tmp/ruta-compartida-ios-bundle
+      - name: Verificar bundle Expo para Android
+        id: bundle_android
+        continue-on-error: true
+        working-directory: mobile
+        run: npx expo export --platform android --output-dir /tmp/ruta-compartida-android-bundle
+      - name: Verificar límites del monolito modular móvil
+        id: architecture
+        continue-on-error: true
+        working-directory: mobile
+        run: npm run architecture:check
+      - name: Ejecutar ESLint sobre el código móvil compartido
+        id: eslint
+        continue-on-error: true
+        working-directory: mobile
+        run: npm run lint
+      - name: Ejecutar pruebas móviles
+        id: jest
+        continue-on-error: true
+        working-directory: mobile
+        run: npm test
+      - name: Configurar Java 17 para Android
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ""
+      - name: Instalar SDK requerido por React Native 0.88
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+      - name: Compilar código Kotlin y proyecto Android
+        id: android_native
+        continue-on-error: true
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :app:compileDebugKotlin
+      - name: Resumir validaciones móviles sin ocultar fallos
+        if: ${{ always() }}
+        env:
+          EXPO_DOCTOR: ${{ steps.expo_doctor.outcome }}
+          EXPO_CONFIG: ${{ steps.expo_config.outcome }}
+          TYPESCRIPT: ${{ steps.typescript.outcome }}
+          BUNDLE_IOS: ${{ steps.bundle_ios.outcome }}
+          BUNDLE_ANDROID: ${{ steps.bundle_android.outcome }}
+          ARCHITECTURE: ${{ steps.architecture.outcome }}
+          ESLINT: ${{ steps.eslint.outcome }}
+          JEST: ${{ steps.jest.outcome }}
+          ANDROID_NATIVE: ${{ steps.android_native.outcome }}
+        run: |
+          failed=0
+          for check in \
+            "Expo Doctor=$EXPO_DOCTOR" \
+            "Configuración Expo=$EXPO_CONFIG" \
+            "TypeScript=$TYPESCRIPT" \
+            "Bundle iOS=$BUNDLE_IOS" \
+            "Bundle Android=$BUNDLE_ANDROID" \
+            "Arquitectura=$ARCHITECTURE" \
+            "ESLint=$ESLINT" \
+            "Jest=$JEST" \
+            "Android nativo=$ANDROID_NATIVE"; do
+            case "$check" in
+              *=success) echo "::notice::$check" ;;
+              *) echo "::error::$check"; failed=1 ;;
+            esac
+          done
+          exit "$failed"
+
+  comprobar-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar dependencias web
+        working-directory: web
+        run: npm install --include=dev --no-audit --no-fund
+      - name: Verificar tipos y compilar la web
+        working-directory: web
+        run: npm run build
+      - name: Compilar el dashboard como aplicación independiente
+        working-directory: web
+        run: npm run build:dashboard

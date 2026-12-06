@@ -1,0 +1,14 @@
+node_modules/
+dist/
+npm-debug.log*
+.DS_Store
+
+# Nunca copiar configuraciones locales ni secretos a la imagen web.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks

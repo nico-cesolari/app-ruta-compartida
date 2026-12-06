@@ -1,0 +1,90 @@
+/**
+ * Configuración dinámica de Expo por ambiente.
+ * Solo expone identificadores OAuth y el dominio público de enlaces asociados.
+ */
+module.exports = ({ config }) => {
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() ?? '';
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() ?? '';
+  const googleMapsAndroidApiKey = (process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? process.env.GOOGLE_MAPS_API_KEY ?? '').trim();
+  const googleMapsIosApiKey = (process.env.GOOGLE_MAPS_IOS_API_KEY ?? '').trim();
+  const dominioEntrada = (process.env.EXPO_PUBLIC_APP_LINK_DOMAIN ?? '').trim();
+  const dominioSinProtocolo = dominioEntrada.startsWith('https://')
+    ? dominioEntrada.slice(8)
+    : dominioEntrada.startsWith('http://')
+      ? dominioEntrada.slice(7)
+      : dominioEntrada;
+  const dominioEnlaces = dominioSinProtocolo.split('/')[0];
+  const dominioValido = /^[a-z0-9.-]+$/i.test(dominioEnlaces)
+    ? dominioEnlaces
+    : '';
+  const sufijoGoogle = '.apps.googleusercontent.com';
+  const iosUrlScheme = iosClientId
+    ? 'com.googleusercontent.apps.' + (
+        iosClientId.endsWith(sufijoGoogle)
+          ? iosClientId.slice(0, -sufijoGoogle.length)
+          : iosClientId
+      )
+    : '';
+
+  const pluginsBase = Array.isArray(config.plugins) ? config.plugins : [];
+  const plugins = [
+    ...pluginsBase,
+    'expo-dev-client',
+    ['react-native-nitro-google-auth', { iosUrlScheme }],
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    ['react-native-maps', {
+      iosGoogleMapsApiKey: googleMapsIosApiKey,
+      androidGoogleMapsApiKey: googleMapsAndroidApiKey,
+    }],
+  ];
+  const intentFilters = dominioValido
+    ? [
+        ...((config.android?.intentFilters ?? [])),
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: [{
+            scheme: 'https',
+            host: dominioValido,
+            pathPrefix: '/auth/reset-password/',
+          }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: [{
+            scheme: 'https',
+            host: dominioValido,
+            pathPrefix: '/viajes-compartidos',
+          }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ]
+    : (config.android?.intentFilters ?? []);
+
+  return {
+    ...config,
+    orientation: 'portrait',
+    plugins,
+    ios: {
+      ...config.ios,
+      associatedDomains: dominioValido
+        ? [...new Set([...(config.ios?.associatedDomains ?? []), `applinks:${dominioValido}`])]
+        : (config.ios?.associatedDomains ?? []),
+    },
+    android: {
+      ...config.android,
+      intentFilters,
+    },
+    extra: {
+      ...config.extra,
+      googleOAuth: { webClientId, iosClientId },
+      googleMaps: {
+        iosConfigurado: Boolean(googleMapsIosApiKey),
+        androidConfigurado: Boolean(googleMapsAndroidApiKey),
+      },
+      appLinks: { domain: dominioValido },
+    },
+  };
+};

@@ -1,0 +1,23 @@
+# Build context del cliente móvil unificado.
+node_modules
+.expo
+coverage
+dist
+ios/Pods
+ios/build
+ios/DerivedData
+android/.gradle
+android/build
+android/app/build
+.DS_Store
+*.log
+
+# Nunca copiar archivos de entorno ni credenciales locales al contexto.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks

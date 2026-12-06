@@ -1,0 +1,153 @@
+name: Backend modular architecture
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-modular-architecture.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-modular-architecture.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests-and-architecture:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ruta_compartida_test
+          POSTGRES_USER: ruta_test
+          POSTGRES_PASSWORD: ruta_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ruta_test -d ruta_compartida_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Instalar dependencias de desarrollo
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Verificar lint básico del código crítico
+        working-directory: backend
+        run: >-
+          ruff check --select E4,E7,E9,F63,F7,F82
+          compartido/esquema.py compartido/dinero.py compartido/fechas.py compartido/migraciones.py compartido/pools.py compartido/medios.py compartido/imagenes.py compartido/almacenamiento_supabase.py compartido/esquemas modulos/soporte/auditoria.py modulos/identidad/trabajador_licencias.py modulos/soporte/router_* modulos/soporte/servicio_* modulos/pagos/router_* modulos/pagos/servicio_* modulos/identidad/servicio_* modulos/identidad/persistencia
+          app.py main.py push.py lifespan.py worker.py migrar_media_identidad.py modulos/identidad/almacenamiento.py compartido/almacenamiento_privado.py modulos/observabilidad modulos/notificaciones/observadores.py modulos/notificaciones/repositorio_outbox.py modulos/notificaciones/trabajador_outbox.py modulos/identidad/limites.py modulos/identidad/servicios.py modulos/identidad/repositorio_sesiones.py modulos/identidad/router_autenticacion.py
+          modulos/viajes/asientos.py modulos/viajes/estado_asientos.py modulos/viajes/persistencia modulos/viajes/casos_uso modulos/viajes/rutas modulos/pagos/persistencia modulos/pagos/rutas modulos/pagos/casos_uso modulos/soporte/persistencia modulos/soporte/rutas modulos/soporte/casos_uso modulos/mensajeria/rutas modulos/mensajeria/casos_uso modulos/mensajeria/persistencia modulos/social/persistencia modulos/social/rutas modulos/social/casos_uso modulos/notificaciones/persistencia modulos/notificaciones/rutas modulos/notificaciones/casos_uso modulos/identidad/rutas modulos/identidad/casos_uso modulos/identidad/trabajador_storage.py modulos/identidad/persistencia/storage_eliminaciones.py modulos/mensajeria/limpieza_cuenta.py modulos/identidad/integraciones modulos/identidad/politicas modulos/historial/rutas modulos/historial/casos_uso
+          conftest.py test_auditoria_admin_lecturas.py test_fecha_verificacion_viajes.py test_fechas_solicitudes_viaje.py test_marcas_demo_produccion.py test_storage_eliminaciones.py test_paginacion_mensajes_keyset.py test_cifrado_correo_k1.py test_propiedades_asientos.py test_postgres_schema.py test_reservas_concurrencia_postgres.py test_repositorio_pagos_sena.py test_health_modular.py test_observabilidad_http.py test_notificaciones_outbox.py test_notificaciones_persistencia_compatibilidad.py test_push.py test_seguridad_soporte.py test_registro_privacidad.py test_regresiones_validacion.py test_eliminar_cuenta.py test_eliminacion_cuenta_modular.py test_eliminacion_cuenta_financiera.py test_licencias_lecturas_sin_escrituras.py test_seguimiento_websocket_auth.py test_websocket_chat_auth.py test_limites_autenticacion.py test_lifespan_proxy_seguro.py test_oauth_verificacion.py test_hash_password.py test_sesiones_revocables.py test_refresh_tokens.py test_refresh_routes.py test_recuperacion_enlace_seguro.py test_media_identidad.py test_identidad_rutas_compatibilidad.py test_identidad_capas_compatibilidad.py test_viajes_persistencia_compatibilidad.py test_pagos_persistencia_compatibilidad.py test_pagos_capas_compatibilidad.py test_historial_capas_compatibilidad.py test_soporte_persistencia_compatibilidad.py test_soporte_capas_compatibilidad.py test_mensajeria_persistencia_compatibilidad.py test_mensajeria_capas_compatibilidad.py test_social_persistencia_compatibilidad.py test_social_rutas_compatibilidad.py test_social_casos_uso_compatibilidad.py test_notificaciones_persistencia_compatibilidad.py test_notificaciones_capas_compatibilidad.py test_esquema.py test_apis_publicas_contratos.py test_viajes_casos_uso_compatibilidad.py test_viajes_rutas_compatibilidad.py test_viajes_dependencias_internas.py test_propiedad_esquemas_modulares.py test_contratos_escritura_modular.py
+      - name: Verificar sintaxis de todo el backend
+        run: python -m compileall -q backend
+      - name: Probar TLS PostgreSQL, pubsub y telemetría por lotes
+        working-directory: backend
+        run: python -m pytest test_db_postgres.py test_pubsub_dsn.py test_solicitudes_recientes_lotes.py test_pool_budget.py -q
+      - name: Verificar fachadas de compatibilidad sin dependencias rotas
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_fachadas_compatibilidad.py test_importacion_modulos_mensajeria.py -q
+      - name: Probar transiciones de estado de viajes
+        working-directory: backend
+        run: python -m pytest test_estados_viaje_transiciones.py -q
+
+      - name: Probar alertas de viaje por localidad y eventos
+        working-directory: backend
+        run: python -m pytest test_alertas_viaje_por_localidad.py -q
+      - name: Probar contratos y seguridad de QR Mercado Pago
+        working-directory: backend
+        run: python -m pytest test_mercadopago_qr_dinamico.py test_mercadopago_qr_refresh_concurrencia.py -q
+      - name: Verificar dependencias entre módulos
+        working-directory: backend
+        run: lint-imports
+      - name: Verificar propiedad de escrituras por módulo
+        working-directory: backend
+        run: python -m pytest test_contratos_escritura_modular.py -q
+      - name: Probar compensación durable de adjuntos huérfanos
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_adjuntos_compensacion.py -q
+      - name: Probar concurrencia en actualizaciones de vehículos
+        working-directory: backend
+        run: python -m pytest test_perfil_conductor_concurrencia.py -q
+      - name: Probar asociación, edición y ciclo de vida de la flota
+        working-directory: backend
+        run: python -m pytest test_vehiculos_conductor.py -q
+      - name: Ejecutar regresiones de modelos, panel y consultas por lote
+        working-directory: backend
+        run: python -m pytest test_modelos_modulares.py test_usuarios_soporte_modular.py test_marcas_demo_produccion.py test_origen_http_compartido.py test_almacenamiento_compartido.py -q
+      - name: Verificar privacidad de correos cifrados en paneles de Soporte
+        working-directory: backend
+        run: python -m pytest test_soporte_panel_emails_cifrados.py -q
+      - name: Verificar trazabilidad de reglas de negocio en el código
+        working-directory: backend
+        run: python -m pytest test_reglas_negocio_documentadas.py -q
+      - name: Verificar trazabilidad unívoca de casos de uso
+        working-directory: backend
+        run: python -m pytest test_casos_uso_documentados.py -q
+      - name: Ejecutar pruebas de propiedades geométricas y estado
+        working-directory: backend
+        run: python -m pytest test_propiedades_asientos.py -q
+      - name: Ejecutar pruebas de idempotencia, cancelación y conciliación de señas
+        working-directory: backend
+        run: python -m pytest test_repositorio_pagos_sena.py test_checkout_paquetes_modular.py -q
+      - name: Ejecutar pruebas de salud, observabilidad y outbox
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_health_modular.py test_observabilidad_http.py test_eventos_seguridad.py test_alertas_accionables.py test_metricas_admin.py test_solicitudes_origen_hmac.py test_conductores_seguridad_panel.py test_moderacion_soporte_modular.py test_notificaciones_outbox.py test_push.py test_seguridad_soporte.py -q
+      - name: Probar límites persistentes y proxies confiables de autenticación
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_limites_autenticacion.py -q
+      - name: Probar rotación y reutilización de refresh tokens
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_refresh_tokens.py test_refresh_routes.py test_sesiones_revocables.py -q
+      - name: Probar idempotencia de solicitudes de reserva
+        working-directory: backend
+        run: python -m pytest test_idempotencia_solicitudes.py -q
+      - name: Integrar contra PostgreSQL real
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql://ruta_test:ruta_test_password@localhost:5432/ruta_compartida_test?sslmode=disable
+        run: python -m pytest test_postgres_schema.py test_reservas_concurrencia_postgres.py test_outbox_concurrencia_postgres.py test_conftest_postgres.py test_viajes_limpieza_cuenta_multimotor.py test_busqueda_viajes_multimotor.py test_pasajeros_guardados_multimotor.py test_solicitudes_viaje_concurrencia_postgres.py test_eventos_moderacion_multimotor.py test_vehiculos_patentes_multimotor.py test_licencia_postgres_compatible.py test_soporte_panel_emails_cifrados.py test_pagos_ledger_multimotor.py -q
+      - name: Ejecutar pruebas API, contratos y políticas
+        working-directory: backend
+        env:
+          GOOGLE_CLIENT_ID: cliente-pruebas
+          JWT_SECRET: test-only-jwt-secret-not-for-production-0123456789-abcdef
+        run: python -m pytest test_apis_publicas_contratos.py test_viajes_casos_uso_compatibilidad.py test_viajes_rutas_compatibilidad.py test_viajes_dependencias_internas.py test_api.py test_modular_app.py test_analisis_licencia_modular.py test_db_postgres.py test_social_conversaciones_modular.py test_social_persistencia_compatibilidad.py test_social_rutas_compatibilidad.py test_social_casos_uso_compatibilidad.py test_identidad_casos_uso_modulares.py test_identidad_rutas_compatibilidad.py test_identidad_capas_compatibilidad.py test_calificaciones_soporte_modular.py test_notificaciones.py test_notificaciones_outbox.py test_notificaciones_persistencia_compatibilidad.py test_notificaciones_capas_compatibilidad.py test_push.py test_seguridad_soporte.py test_regresiones_validacion.py test_limites_autenticacion.py test_hash_password.py test_sesiones_revocables.py test_refresh_tokens.py test_refresh_routes.py test_recuperacion_enlace_seguro.py test_media_identidad.py test_soporte_modelos.py test_tickets_soporte_modular.py test_moderacion_soporte_modular.py test_actividad_soporte_modular.py test_resumen_soporte_modular.py test_usuarios_soporte_modular.py test_viajes_reservas_soporte_modular.py test_solicitudes_bloqueo_lotes.py test_solicitudes_indices.py test_catalogos_soporte_modular.py test_moderacion_eventos.py test_arquitectura_metodos.py test_viajes_estrategias.py test_politicas_identidad_reserva.py test_patrones_aplicados.py test_persistencia_adaptadores.py test_persistencia_bloquear_recurso.py test_persistencia_despues_commit.py test_eventos_modulares.py test_asientos_gestion_modular.py test_roles_modulares.py test_publicacion_modular.py test_busqueda_viajes_modular.py test_mensajeria_modular.py test_hub_chat.py test_websocket_chat_auth.py test_mensajeria_persistencia_compatibilidad.py test_esquema.py test_propiedad_esquemas_modulares.py test_contratos_escritura_modular.py test_pasajeros_guardados_modular.py test_perfiles_publicos_modular.py test_amistades_modulares.py test_eliminacion_cuenta_modular.py test_licencias_lecturas_sin_escrituras.py test_seguimiento_websocket_auth.py test_ubicaciones_chat_modular.py test_trabajador_ubicaciones.py test_estado_viaje_modular.py test_solicitudes_creacion_modular.py test_paradas_modular.py test_seguimiento_modular.py test_viajes_persistencia_compatibilidad.py test_cobros_viaje_modular.py test_identidad_repositorios_modulares.py test_servicio_licencias.py test_metodos_pago_modular.py test_paquetes_operaciones_modulares.py test_oauth_verificacion.py test_checkout_paquetes_modular.py test_pagos_persistencia_compatibilidad.py test_pagos_capas_compatibilidad.py test_soporte_persistencia_compatibilidad.py test_soporte_capas_compatibilidad.py test_limites_autenticacion.py test_registro_privacidad.py test_auditoria_admin_lecturas.py test_fecha_verificacion_viajes.py test_fechas_solicitudes_viaje.py test_storage_eliminaciones.py test_paginacion_mensajes_keyset.py test_cifrado_correo_k1.py test_dinero.py test_fechas_iso.py test_migraciones_versionadas.py test_referencia_metodos_pago.py

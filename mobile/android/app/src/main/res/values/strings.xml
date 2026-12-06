@@ -1,0 +1,11 @@
+<!--
+Archivo: mobile-android/android/app/src/main/res/values/strings.xml
+Responsabilidad: Configura recursos o integración nativa («strings»).
+Diseño de sistemas: Configuración declarativa de plataforma.
+Principio SOLID: SRP: configuración separada del comportamiento.
+@ruta-compartida-doc:v1:start
+@ruta-compartida-doc:v1:end
+-->
+<resources>
+    <string name="app_name">Ruta Compartida</string>
+</resources>

@@ -1,0 +1,36 @@
+# Archivo: mobile-ios/ios/.gitignore
+# Responsabilidad: Define configuración de herramientas («»).
+# Diseño de sistemas: Configuración declarativa versionada.
+# Principio SOLID: SRP: un propósito por archivo.
+# @ruta-compartida-doc:v1:start
+# @ruta-compartida-doc:v1:end
+# OSX
+#
+.DS_Store
+
+# Xcode
+#
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+project.xcworkspace
+.xcode.env.local
+
+# Bundle artifacts
+*.jsbundle
+
+# CocoaPods
+/Pods/

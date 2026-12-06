@@ -1,0 +1,385 @@
+# Archivo: docker-compose.yml
+# Responsabilidad: Describe el entorno reproducible («docker compose»).
+# @ruta-compartida-doc:v1:start
+# @ruta-compartida-doc:v1:end
+name: ruta-compartida
+
+services:
+  # Repara permisos del volumen existente sin borrar ni recrear la base SQLite.
+  # Se ejecuta como root una sola vez antes de iniciar procesos no privilegiados.
+  permisos-persistencia:
+    # M4/Apple Silicon usa ARM64 nativo. Para despliegues x86_64: DOCKER_PLATFORM=linux/amd64.
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    user: "0:0"
+    # No inicia /bin/sh: Python ajusta el volumen persistente directamente.
+    # No elimina ni recrea archivos; omite enlaces simbólicos para no seguir rutas externas.
+    command:
+      - python
+      - -c
+      - |
+        import os
+        import stat
+
+        raiz = "/data"
+        os.makedirs(raiz, exist_ok=True)
+
+        for actual, directorios, archivos in os.walk(raiz, topdown=True, followlinks=False):
+            elementos = [actual] + [
+                os.path.join(actual, nombre)
+                for nombre in directorios + archivos
+                if not os.path.islink(os.path.join(actual, nombre))
+            ]
+
+            for ruta in elementos:
+                informacion = os.stat(ruta, follow_symlinks=False)
+                if (informacion.st_uid, informacion.st_gid) != (10001, 10001):
+                    os.chown(ruta, 10001, 10001, follow_symlinks=False)
+
+                permisos = stat.S_IMODE(informacion.st_mode)
+                permisos_necesarios = 0o700 if stat.S_ISDIR(informacion.st_mode) else 0o600
+                permisos_nuevos = permisos | permisos_necesarios
+                if permisos_nuevos != permisos:
+                    os.chmod(ruta, permisos_nuevos, follow_symlinks=False)
+
+        print("Permisos de /data verificados para UID:GID 10001:10001.")
+    restart: "no"
+    volumes:
+      - datos-sqlite:/data
+
+  # Migraciones y cambios de esquema: un único proceso antes de los workers HTTP.
+  # Las credenciales y claves son las mismas que utilizará la API.
+  migraciones:
+    # M4/Apple Silicon usa ARM64 nativo. Para despliegues x86_64: DOCKER_PLATFORM=linux/amd64.
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    working_dir: /app
+    command: ["python", "migrate.py"]
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      JWT_SECRET: ${JWT_SECRET:?Ejecutá preparar_entorno.sh para generar JWT_SECRET}
+      ACCESS_TOKEN_SIGNING_KEY_K1: ${ACCESS_TOKEN_SIGNING_KEY_K1:-}
+      ALLOW_LEGACY_ACCESS_TOKENS: ${ALLOW_LEGACY_ACCESS_TOKENS:-false}
+      ADMIN_JWT_SIGNING_KEY_K1: ${ADMIN_JWT_SIGNING_KEY_K1:-}
+      EMAIL_ENCRYPTION_KEY_K1: ${EMAIL_ENCRYPTION_KEY_K1:-}
+      EMAIL_LOOKUP_KEY_K1: ${EMAIL_LOOKUP_KEY_K1:-}
+      EMAIL_VERIFICATION_KEY_K1: ${EMAIL_VERIFICATION_KEY_K1:-}
+      REFRESH_TOKEN_HASH_KEY_K1: ${REFRESH_TOKEN_HASH_KEY_K1:-}
+      AUTH_RATE_LIMIT_KEY_K1: ${AUTH_RATE_LIMIT_KEY_K1:-}
+      PRIVATE_MEDIA_SIGNING_KEY_K1: ${PRIVATE_MEDIA_SIGNING_KEY_K1:-}
+      SECURITY_EVENT_HASH_KEY_K1: ${SECURITY_EVENT_HASH_KEY_K1:-}
+      # Mantiene la misma configuración de proveedores OAuth que utiliza la API.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-TU_GOOGLE_CLIENT_ID_DE_DESARROLLO.apps.googleusercontent.com}
+      GOOGLE_CLIENT_ID_IOS: ${GOOGLE_CLIENT_ID_IOS:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-}
+      ALLOW_EXPO_GO_APPLE_AUTH: ${ALLOW_EXPO_GO_APPLE_AUTH:-false}
+      DATABASE_URL: ${DATABASE_URL:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      # El migrador valida las cuentas administrativas al crear el esquema.
+      SUPPORT_ADMIN_ACCOUNTS_JSON: ${SUPPORT_ADMIN_ACCOUNTS_JSON:-}
+      DB_PATH: /data/app.db
+    volumes:
+      - ./backend:/app
+      - datos-sqlite:/data
+    depends_on:
+      permisos-persistencia:
+        condition: service_completed_successfully
+
+  # Perfiles ficticios para el período piloto. Ejecutar una sola vez después
+  # de migraciones; no crea credenciales, recorridos, reservas ni actividad.
+  seed-piloto:
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    working_dir: /app
+    command: ["python", "seed_piloto.py"]
+    restart: "no"
+    profiles: ["piloto"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      RUTA_COMPARTIDA_MODO_PILOTO: ${RUTA_COMPARTIDA_MODO_PILOTO:-true}
+      PILOT_SEED_ENABLE: ${PILOT_SEED_ENABLE:-true}
+      PILOT_SEED_ALLOW_REMOTE: ${PILOT_SEED_ALLOW_REMOTE:-false}
+      EMAIL_ENCRYPTION_KEY_K1: ${EMAIL_ENCRYPTION_KEY_K1:-}
+      EMAIL_LOOKUP_KEY_K1: ${EMAIL_LOOKUP_KEY_K1:-}
+      DATABASE_URL: ${DATABASE_URL:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      DB_PATH: /data/app.db
+    volumes:
+      - ./backend:/app
+      - datos-sqlite:/data
+    depends_on:
+      migraciones:
+        condition: service_completed_successfully
+
+  # Monolito modular: una instancia, un puerto y una sola persistencia.
+  # Los módulos de dominio no se despliegan como servicios separados.
+  api:
+    # M4/Apple Silicon usa ARM64 nativo. Para despliegues x86_64: DOCKER_PLATFORM=linux/amd64.
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    # Gunicorn puede tardar hasta 30s en cerrar workers HTTP de forma ordenada.
+    stop_grace_period: 40s
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      permisos-persistencia:
+        condition: service_completed_successfully
+      migraciones:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      # Vacío conserva el valor por defecto según APP_ENV; false habilita operaciones reales.
+      RUTA_COMPARTIDA_MODO_PILOTO: ${RUTA_COMPARTIDA_MODO_PILOTO:-}
+      RUTA_COMPARTIDA_ADMIN_ALERTAS_ACCIONABLES: ${RUTA_COMPARTIDA_ADMIN_ALERTAS_ACCIONABLES:-true}
+      RUTA_COMPARTIDA_ADMIN_METRICAS_ENABLED: ${RUTA_COMPARTIDA_ADMIN_METRICAS_ENABLED:-true}
+      RUTA_COMPARTIDA_ADMIN_METRICAS_CAPTURA_ENABLED: ${RUTA_COMPARTIDA_ADMIN_METRICAS_CAPTURA_ENABLED:-true}
+      SENTRY_PROJECT_URL: ${SENTRY_PROJECT_URL:-}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+      # Límites del pool PostgreSQL para esta instancia API.
+      DATABASE_POOL_MIN_SIZE: ${DATABASE_POOL_MIN_SIZE:-1}
+      DATABASE_POOL_MAX_SIZE: ${DATABASE_POOL_MAX_SIZE:-10}
+      DATABASE_POOL_MAX_TOTAL: ${DATABASE_POOL_MAX_TOTAL:-30}
+      DATABASE_POOL_TIMEOUT: ${DATABASE_POOL_TIMEOUT:-10}
+      JWT_SECRET: ${JWT_SECRET:?Ejecutá preparar_entorno.sh para generar JWT_SECRET}
+      ACCESS_TOKEN_SIGNING_KEY_K1: ${ACCESS_TOKEN_SIGNING_KEY_K1:-}
+      ALLOW_LEGACY_ACCESS_TOKENS: ${ALLOW_LEGACY_ACCESS_TOKENS:-false}
+      ADMIN_JWT_SIGNING_KEY_K1: ${ADMIN_JWT_SIGNING_KEY_K1:-}
+      EMAIL_ENCRYPTION_KEY_K1: ${EMAIL_ENCRYPTION_KEY_K1:-}
+      EMAIL_LOOKUP_KEY_K1: ${EMAIL_LOOKUP_KEY_K1:-}
+      EMAIL_VERIFICATION_KEY_K1: ${EMAIL_VERIFICATION_KEY_K1:-}
+      REFRESH_TOKEN_HASH_KEY_K1: ${REFRESH_TOKEN_HASH_KEY_K1:-}
+      AUTH_RATE_LIMIT_KEY_K1: ${AUTH_RATE_LIMIT_KEY_K1:-}
+      PRIVATE_MEDIA_SIGNING_KEY_K1: ${PRIVATE_MEDIA_SIGNING_KEY_K1:-}
+      SECURITY_EVENT_HASH_KEY_K1: ${SECURITY_EVENT_HASH_KEY_K1:-}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      MAX_JSON_BODY_BYTES: ${MAX_JSON_BODY_BYTES:-5242880}
+      MAX_MULTIPART_BODY_BYTES: ${MAX_MULTIPART_BODY_BYTES:-16777216}
+      MAX_OTHER_BODY_BYTES: ${MAX_OTHER_BODY_BYTES:-1048576}
+      # Producción exige usuarios individuales, hash Argon2id y TOTP.
+      SUPPORT_ADMIN_ACCOUNTS_JSON: ${SUPPORT_ADMIN_ACCOUNTS_JSON:-}
+      # Compatibilidad de autenticación local; no se acepta en producción.
+      SUPPORT_ADMIN_TOKEN: ${SUPPORT_ADMIN_TOKEN:-}
+      DASHBOARD_ADMIN_USER: ${DASHBOARD_ADMIN_USER:-admin}
+      WEB_FRONTEND_URL: ${WEB_FRONTEND_URL:-http://localhost:5173}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-TU_GOOGLE_CLIENT_ID_DE_DESARROLLO.apps.googleusercontent.com}
+      GOOGLE_CLIENT_ID_IOS: ${GOOGLE_CLIENT_ID_IOS:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-}
+      # Solo se habilita explícitamente en entornos locales de desarrollo.
+      ALLOW_EXPO_GO_APPLE_AUTH: ${ALLOW_EXPO_GO_APPLE_AUTH:-false}
+      DB_PATH: /data/app.db
+      DATABASE_URL: ${DATABASE_URL:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      # Conexión directa o Session Pooler para LISTEN/NOTIFY entre instancias; no usar puerto 6543.
+      CHAT_PUBSUB_DATABASE_URL: ${CHAT_PUBSUB_DATABASE_URL:-}
+      CHAT_PUBSUB_POOL_MAX_SIZE: ${CHAT_PUBSUB_POOL_MAX_SIZE:-3}
+      CHAT_PUBSUB_POOL_MAX_TOTAL: ${CHAT_PUBSUB_POOL_MAX_TOTAL:-9}
+      # El seed remoto requiere consentimiento explícito en un proyecto demo/staging.
+      SEED_DEMO_ALLOW_REMOTE: ${SEED_DEMO_ALLOW_REMOTE:-false}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_CHAT_MEDIA_BUCKET: ${SUPABASE_CHAT_MEDIA_BUCKET:-chat-media}
+      SUPABASE_USER_MEDIA_BUCKET: ${SUPABASE_USER_MEDIA_BUCKET:-user-media}
+      SUPABASE_IDENTITY_DOCUMENTS_BUCKET: ${SUPABASE_IDENTITY_DOCUMENTS_BUCKET:-identity-documents}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_LICENSE_MODEL: ${OPENAI_LICENSE_MODEL:-gpt-4.1-mini}
+      GOOGLE_ROUTES_API_KEY: ${GOOGLE_ROUTES_API_KEY:-}
+      GOOGLE_DIRECTIONS_API_KEY: ${GOOGLE_DIRECTIONS_API_KEY:-}
+      SENA_PAQUETE_SEGURIDAD: ${SENA_PAQUETE_SEGURIDAD:-1000}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_CLIENT_ID: ${MERCADOPAGO_CLIENT_ID:-}
+      MERCADOPAGO_CLIENT_SECRET: ${MERCADOPAGO_CLIENT_SECRET:-}
+      MERCADOPAGO_OAUTH_REDIRECT_URI: ${MERCADOPAGO_OAUTH_REDIRECT_URI:-}
+      MERCADOPAGO_TOKEN_ENCRYPTION_KEY: ${MERCADOPAGO_TOKEN_ENCRYPTION_KEY:-}
+      MERCADOPAGO_WEBHOOK_URL: ${MERCADOPAGO_WEBHOOK_URL:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      MERCADOPAGO_SUCCESS_URL: ${MERCADOPAGO_SUCCESS_URL:-}
+      MERCADOPAGO_FAILURE_URL: ${MERCADOPAGO_FAILURE_URL:-}
+      MERCADOPAGO_PENDING_URL: ${MERCADOPAGO_PENDING_URL:-}
+      RUTA_COMPARTIDA_VERSION_ACTUAL: ${RUTA_COMPARTIDA_VERSION_ACTUAL:-1.0.0}
+      RUTA_COMPARTIDA_VERSION_MINIMA: ${RUTA_COMPARTIDA_VERSION_MINIMA:-1.0.0}
+      RUTA_COMPARTIDA_URL_ACTUALIZACION: ${RUTA_COMPARTIDA_URL_ACTUALIZACION:-}
+    volumes:
+      - ./backend:/app
+      - datos-sqlite:/data
+    ports:
+      - "${API_BIND_ADDRESS:-0.0.0.0}:8102:8102"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8102/mobile/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Los procesos de fondo se escalan y reinician sin duplicarse dentro de la API.
+  worker:
+    # M4/Apple Silicon usa ARM64 nativo. Para despliegues x86_64: DOCKER_PLATFORM=linux/amd64.
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    # Los consumidores liberan leases y conexiones antes de terminar (hasta ~75s).
+    stop_grace_period: 90s
+    working_dir: /app
+    command: ["python", "worker.py"]
+    restart: unless-stopped
+    # La imagen define un healthcheck HTTP para FastAPI; el worker no expone HTTP.
+    # Docker supervisa su proceso y reinicia el contenedor si termina.
+    healthcheck:
+      disable: true
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      # Mantiene el mismo estado piloto que la API durante la prueba y al salir a producción real.
+      RUTA_COMPARTIDA_MODO_PILOTO: ${RUTA_COMPARTIDA_MODO_PILOTO:-}
+      # El API y el worker son procesos separados: cada pool recibe su presupuesto explícito.
+      DATABASE_POOL_MIN_SIZE: ${DATABASE_POOL_MIN_SIZE:-1}
+      DATABASE_POOL_MAX_SIZE: ${DATABASE_POOL_MAX_SIZE:-10}
+      DATABASE_POOL_MAX_TOTAL: ${DATABASE_POOL_MAX_TOTAL:-30}
+      DATABASE_POOL_TIMEOUT: ${DATABASE_POOL_TIMEOUT:-10}
+      NOTIFICACIONES_OUTBOX_CONCURRENCIA: ${NOTIFICACIONES_OUTBOX_CONCURRENCIA:-2}
+      NOTIFICACIONES_OUTBOX_RETENCION_DIAS: ${NOTIFICACIONES_OUTBOX_RETENCION_DIAS:-30}
+      DB_PATH: /data/app.db
+      DATABASE_URL: ${DATABASE_URL:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_CHAT_MEDIA_BUCKET: ${SUPABASE_CHAT_MEDIA_BUCKET:-chat-media}
+      SUPABASE_USER_MEDIA_BUCKET: ${SUPABASE_USER_MEDIA_BUCKET:-user-media}
+      SUPABASE_IDENTITY_DOCUMENTS_BUCKET: ${SUPABASE_IDENTITY_DOCUMENTS_BUCKET:-identity-documents}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+    volumes:
+      - ./backend:/app
+      - datos-sqlite:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Portal de soporte React + Vite. La API se alcanza por el proxy /mobile.
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    working_dir: /app
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      VITE_LAUNCH_AT: ${VITE_LAUNCH_AT:-}
+      VITE_IOS_APP_URL: ${VITE_IOS_APP_URL:-}
+      VITE_ANDROID_APP_URL: ${VITE_ANDROID_APP_URL:-}
+      VITE_ADMIN_HOME_ENABLED: ${VITE_ADMIN_HOME_ENABLED:-true}
+      VITE_ADMIN_GLOBAL_SEARCH_ENABLED: ${VITE_ADMIN_GLOBAL_SEARCH_ENABLED:-true}
+      VITE_ADMIN_SECURITY_ACTIONS_ENABLED: ${VITE_ADMIN_SECURITY_ACTIONS_ENABLED:-true}
+      VITE_ADMIN_METRICS_ENABLED: ${VITE_ADMIN_METRICS_ENABLED:-true}
+      VITE_API_PROXY_TARGET: ${VITE_API_PROXY_TARGET:-http://api:8102}
+    volumes:
+      - ./web/index.html:/app/index.html
+      - ./web/styles.css:/app/styles.css
+      - ./web/src:/app/src
+      - ./web/vite.config.ts:/app/vite.config.ts
+    ports:
+      - "${WEB_BIND_ADDRESS:-0.0.0.0}:5173:5173"
+    # El proxy puede apuntar a la API local o a una API compartida remota.
+    # El script iniciar_todo.sh espera la API antes de validar la web.
+    # No se declara depends_on para permitir levantar solo la web contra staging.
+
+  # Dashboard administrativo como servicio independiente. Se inicia solo con su perfil.
+  # Por defecto queda ligado a loopback; para acceso remoto usar túnel SSH o proxy de identidad.
+  dashboard:
+    profiles: ["dashboard-interno"]
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    working_dir: /app
+    init: true
+    restart: unless-stopped
+    command: ["npm", "run", "dev:dashboard"]
+    environment:
+      NODE_ENV: development
+      VITE_DASHBOARD_ACCESS_PATH: ${VITE_DASHBOARD_ACCESS_PATH:-}
+      VITE_API_PROXY_TARGET: ${VITE_API_PROXY_TARGET:-http://api:8102}
+      VITE_ADMIN_HOME_ENABLED: ${VITE_ADMIN_HOME_ENABLED:-true}
+      VITE_ADMIN_GLOBAL_SEARCH_ENABLED: ${VITE_ADMIN_GLOBAL_SEARCH_ENABLED:-true}
+      VITE_ADMIN_SECURITY_ACTIONS_ENABLED: ${VITE_ADMIN_SECURITY_ACTIONS_ENABLED:-true}
+      VITE_ADMIN_METRICS_ENABLED: ${VITE_ADMIN_METRICS_ENABLED:-true}
+    volumes:
+      - ./web/dashboard:/app/dashboard:ro
+      - ./web/src:/app/src:ro
+      - ./web/styles.css:/app/styles.css:ro
+      - ./web/vite.dashboard.config.ts:/app/vite.dashboard.config.ts:ro
+    ports:
+      - "${DASHBOARD_BIND_ADDRESS:-127.0.0.1}:5174:5174"
+
+  # Metro en Docker para una instalación Expo Development Client ya compilada.
+  # No se montan credenciales de cuenta Expo: el servidor local no necesita login.
+  expo-dev-client:
+    profiles: ["mobile"]
+    # M4/Apple Silicon usa ARM64 nativo; se puede cambiar con DOCKER_PLATFORM.
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+    working_dir: /workspace/mobile
+    init: true
+    # Expo CLI muestra el QR y acepta atajos del teclado cuando el contenedor tiene TTY.
+    stdin_open: true
+    tty: true
+    command: ["npx", "expo", "start", "--dev-client", "--lan", "--port", "9000", "--clear"]
+    environment:
+      EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
+      EXPO_TOKEN: ${EXPO_TOKEN:-}
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${MOBILE_METRO_HOST:-localhost}
+      EXPO_PACKAGER_PROXY_URL: http://${MOBILE_METRO_HOST:-localhost}:9000
+      EXPO_PUBLIC_API_BASE_URL: ${EXPO_PUBLIC_API_BASE_URL:-http://localhost:8102/mobile}
+      # Permite mostrar los viajes ficticios únicamente cuando el arranque solicita --seed.
+      EXPO_PUBLIC_SEED_MODE: ${EXPO_PUBLIC_SEED_MODE:-0}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-}
+      EXPO_PUBLIC_APP_LINK_DOMAIN: ${EXPO_PUBLIC_APP_LINK_DOMAIN:-}
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      EXPO_PUBLIC_PRUEBA_TECLADO: ${EXPO_PUBLIC_PRUEBA_TECLADO:-0}
+      EXPO_PUBLIC_PRUEBA_ESCENA_MAPA_3D: ${EXPO_PUBLIC_PRUEBA_ESCENA_MAPA_3D:-0}
+      EXPO_PUBLIC_PRUEBA_VIAJE_ID: ${EXPO_PUBLIC_PRUEBA_VIAJE_ID:-}
+      EXPO_PUBLIC_PRUEBA_LATITUD: ${EXPO_PUBLIC_PRUEBA_LATITUD:-}
+      EXPO_PUBLIC_PRUEBA_LONGITUD: ${EXPO_PUBLIC_PRUEBA_LONGITUD:-}
+    volumes:
+      - ./mobile:/workspace/mobile
+      - dependencias-mobile:/workspace/mobile/node_modules
+    ports:
+      - "9000:9000"
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
+
+
+volumes:
+  datos-sqlite:
+    name: ruta-compartida-datos-sqlite
+  dependencias-mobile:
+    name: ruta-compartida-dependencias-mobile-v4

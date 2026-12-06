@@ -1,0 +1,20 @@
+# Contexto de build del backend (raíz del repositorio): incluir solo archivos necesarios.
+.git/
+.github/
+docs/
+scripts/
+mobile/
+web/
+**/node_modules/
+**/__pycache__/
+**/*.py[cod]
+**/*.db
+**/*.sqlite3
+**/.pytest_cache/
+**/.venv/
+**/venv/
+**/.env
+**/.env.*
+.env
+.env.*
+!.env.example

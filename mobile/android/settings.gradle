@@ -1,0 +1,14 @@
+/**
+ * Archivo: mobile-android/android/settings.gradle
+ * Responsabilidad: Define configuración de herramientas («settings»).
+ * Diseño de sistemas: Configuración declarativa versionada.
+ * Principio SOLID: SRP: un propósito de configuración por archivo.
+ * @ruta-compartida-doc:v1:start
+ * @ruta-compartida-doc:v1:end
+ */
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'com.miapp'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')

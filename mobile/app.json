@@ -1,0 +1,119 @@
+{
+  "expo": {
+    "name": "Ruta Compartida",
+    "slug": "ruta-compartida",
+    "version": "1.0.0",
+    "scheme": "rutacompartida",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "experiments": {
+      "typedRoutes": false
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nicocesolari.rutacompartida",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Usamos la cámara para escanear códigos QR y adjuntar fotos cuando lo elegís.",
+        "NSPhotoLibraryUsageDescription": "Elegí fotos para compartirlas por el chat.",
+        "NSPhotoLibraryAddUsageDescription": "Guardamos en Fotos las imágenes que elijas.",
+        "NSLocationWhenInUseUsageDescription": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.",
+        "UIBackgroundModes": [
+          "location"
+        ],
+        "NSFaceIDUsageDescription": "Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida."
+      }
+    },
+    "android": {
+      "package": "com.miapp",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Elegí fotos para compartirlas por el chat.",
+          "cameraPermission": "Usamos la cámara para adjuntar una foto al chat.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
+          "locationAlwaysAndWhenInUsePermission": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Accedé a tus fotos para compartirlas.",
+          "savePhotosPermission": "Guardá las imágenes recibidas del chat en Fotos.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ruta Compartida necesita acceso al micrófono para grabar mensajes de voz.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Usamos la cámara para escanear códigos QR y adjuntar fotos cuando lo elegís.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ]
+    ],
+    "extra": {
+      "googleOAuth": {
+        "webClientId": "",
+        "iosClientId": ""
+      },
+      "appLinks": {
+        "domain": ""
+      },
+      "eas": {
+        "projectId": "71439dc0-2846-4c03-81cc-d2aa001d0760"
+      }
+    },
+    "owner": "nicocesolari"
+  }
+}

@@ -1,0 +1,785 @@
+/** Coordina las vistas principales y las subpantallas autenticadas. */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, Keyboard, Linking, Platform, StyleSheet, View, type LayoutRectangle } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import { colors } from '../../core/theme/theme';
+import { iniciarIntervaloEnPrimerPlano } from '../../core/lifecycle/iniciarIntervaloEnPrimerPlano';
+import type { Ride } from '../../modules/viajes';
+import type { RolViajes } from '../../data/datasources/ViajesApi';
+import { container } from '../../di/container';
+import { SplashView } from '../components/VistaInicio';
+import { useAuth } from '../context/AuthContext';
+import { useConexion } from '../hooks/useConexion';
+import { useRoles } from '../hooks/useRoles';
+import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
+import { useNavegacionDesdeNotificacionesPush } from '../hooks/useNavegacionDesdeNotificacionesPush';
+import { useActualizacionAplicacion } from '../hooks/useActualizacionAplicacion';
+import { CorreoScreen } from '../screens/PantallaCorreo';
+import { CompletarNombreScreen } from '../screens/PantallaCompletarNombre';
+import { HomeScreen } from '../screens/PantallaInicio';
+import { IngresoEnCursoScreen, LoginScreen } from '../screens/PantallaInicioSesion';
+import { ProfileScreen } from '../screens/PantallaPerfil';
+import { ReservasScreen } from '../../modules/reservas';
+import { MensajesScreen } from '../screens/PantallaMensajes';
+import { MisViajesScreen } from '../screens/PantallaMisViajes';
+import { ViajesCompartidosScreen } from '../screens/PantallaViajesCompartidos';
+import { SinConexion } from '../screens/PantallaSinConexion';
+import { PantallaActualizacionDisponible } from '../screens/PantallaActualizacionDisponible';
+import { RecuperarContrasenaScreen } from '../screens/PantallaRecuperarContrasena';
+import { RestablecerContrasenaScreen } from '../screens/PantallaRestablecerContrasena';
+import { VerificarEdadScreen } from '../screens/PantallaVerificarEdad';
+import { TabBar, TabId } from './BarraPestanas';
+import { decodificarSegmentoDeepLink } from '../../core/utils/deepLinks';
+import { leerIdsDeepLinkViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
+import type { EntradaReserva, Subpantalla, VistaAuth } from './TiposNavegacion';
+import { SubpantallaActiva } from './SubpantallaActiva';
+import { TourInicialOverlay } from '../components/TourInicialOverlay';
+import { crearPasosTourInicial, CLAVE_TOUR_INICIAL_COMPLETADO } from '../utils/tourInicial';
+
+/** Tiempo mínimo que se ve el splash para que la animación se aprecie. */
+const SPLASH_MINIMO_MS = 700;
+
+/** Renderiza la pantalla correspondiente al estado actual. */
+export function AppNavigator() {
+  const {
+    usuario,
+    restaurando,
+    reintentarRestauracion,
+    registrar,
+    confirmarRegistro,
+    reenviarCodigoRegistro,
+    iniciarSesionConCorreo,
+    iniciarSesionConGoogle,
+    iniciarSesionConApple,
+    cancelarInicioSocialPendiente,
+    solicitarRecuperacionContrasena,
+    restablecerContrasena,
+    ingresando,
+  } = useAuth();
+  const { conectado, verificando, falloReintento, reintentar } = useConexion();
+  const reintentarSplash = useCallback(async () => {
+    await reintentar();
+    await reintentarRestauracion();
+  }, [reintentar, reintentarRestauracion]);
+  const { actualizacion } = useActualizacionAplicacion(conectado, restaurando);
+  const { alertar: mostrarAlerta, renderDialogo, renderToast } = useDialogosAplicacion();
+  const [pestana, setPestana] = useState<TabId>('home');
+  const [solicitudVolverArribaHome, setSolicitudVolverArribaHome] = useState(0);
+  const [solicitudVolverArribaReservas, setSolicitudVolverArribaReservas] = useState(0);
+  const [solicitudVolverArribaMensajes, setSolicitudVolverArribaMensajes] = useState(0);
+  const [solicitudVolverArribaPerfil, setSolicitudVolverArribaPerfil] = useState(0);
+  const [solicitudAbrirAsientosMisViajes, setSolicitudAbrirAsientosMisViajes] = useState(0);
+  // Las pestañas se montan al visitarlas y permanecen vivas al cambiar de sección.
+  const [pestanasMontadas, setPestanasMontadas] = useState<TabId[]>(['home']);
+  const [chatsNoLeidos, setChatsNoLeidos] = useState(0);
+  const [reservasPendientes, setReservasPendientes] = useState(0);
+  const [chatAbierto, setChatAbierto] = useState(false);
+  const [tecladoVisible, setTecladoVisible] = useState(false);
+  const aperturaChatViajeEnCursoRef = useRef(false);
+  const aperturaChatViajeVersionRef = useRef(0);
+  const {
+    roles: rolesActuales,
+    cargando: rolesCargando,
+    error: rolesError,
+    recargar: recargarRoles,
+    sincronizarRoles,
+  } = useRoles(
+    usuario?.googleId ?? null,
+    Boolean(usuario && conectado),
+  );
+  const [vista, setVista] = useState<VistaAuth>('login');
+  // La fecha se mantiene solo en memoria hasta completar la autenticación.
+  const [fechaNacimientoPreAuth, setFechaNacimientoPreAuth] = useState<string | null>(null);
+  const [accionEdadPendiente, setAccionEdadPendiente] = useState<'registro' | 'google' | 'apple' | null>(null);
+  const [tokenRecuperacion, setTokenRecuperacion] = useState<string | null>(null);
+  const [sub, setSub] = useState<Subpantalla | null>(null);
+  // El handler raíz queda debajo de los handlers internos para que modales y
+  // controles puedan consumir primero el gesto/botón Atrás de Android.
+  const subActualRef = useRef<Subpantalla | null>(sub);
+  subActualRef.current = sub;
+  useEffect(() => {
+    const suscripcion = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!subActualRef.current) return false;
+      // El editor de perfil confirma por su cuenta si hay cambios sin guardar.
+      if (subActualRef.current.tipo === 'editarPerfil') return false;
+      setSub(null);
+      return true;
+    });
+    return () => suscripcion.remove();
+  }, []);
+  const [entradaReserva, setEntradaReserva] = useState<EntradaReserva | null>(null);
+  const limpiarEntradaReserva = useCallback(() => setEntradaReserva(null), []);
+  const [codigoInvitacionPendiente, setCodigoInvitacionPendiente] = useState<string | null>(null);
+  const [viajesCompartidosPendientes, setViajesCompartidosPendientes] = useState<string[]>([]);
+  const [splashListo, setSplashListo] = useState(false);
+  const [cuentaCreadaVisible, setCuentaCreadaVisible] = useState(false);
+  const [modoActivo, setModoActivo] = useState<'pasajero' | 'conductor' | null>(null);
+  const [estadoTourInicial, setEstadoTourInicial] = useState<'cargando' | 'pendiente' | 'activo' | 'completado'>('cargando');
+  const [pasoTourInicial, setPasoTourInicial] = useState(0);
+  const [rectanguloTourInicial, setRectanguloTourInicial] = useState<LayoutRectangle | null>(null);
+  const finalizarCuentaCreada = useCallback(() => setCuentaCreadaVisible(false), []);
+
+  const continuarVerificacionEdad = useCallback((fechaNacimiento: string) => {
+    setFechaNacimientoPreAuth(fechaNacimiento);
+    const accion = accionEdadPendiente;
+    setAccionEdadPendiente(null);
+
+    if (accion === 'google') {
+      setVista('login');
+      void iniciarSesionConGoogle(fechaNacimiento).then(requiereEdad => {
+        if (requiereEdad) {
+          setAccionEdadPendiente('google');
+          setVista('edad');
+        }
+      });
+      return;
+    }
+    if (accion === 'apple') {
+      setVista('login');
+      void iniciarSesionConApple(fechaNacimiento).then(requiereEdad => {
+        if (requiereEdad) {
+          setAccionEdadPendiente('apple');
+          setVista('edad');
+        }
+      });
+      return;
+    }
+    setVista('registro');
+  }, [accionEdadPendiente, iniciarSesionConGoogle, iniciarSesionConApple]);
+
+  const cancelarVerificacionEdad = useCallback(() => {
+    cancelarInicioSocialPendiente();
+    setAccionEdadPendiente(null);
+    setFechaNacimientoPreAuth(null);
+    setVista('login');
+  }, [cancelarInicioSocialPendiente]);
+
+  const solicitarRegistro = useCallback(() => {
+    setAccionEdadPendiente('registro');
+    setVista('edad');
+  }, []);
+
+  const solicitarEdadProveedor = useCallback((proveedor: 'google' | 'apple') => {
+    setAccionEdadPendiente(proveedor);
+    setVista('edad');
+  }, []);
+
+  useEffect(() => {
+    let vigente = true;
+    void AsyncStorage.getItem(CLAVE_TOUR_INICIAL_COMPLETADO)
+      .then(valor => {
+        if (vigente) setEstadoTourInicial(valor === 'si' ? 'completado' : 'pendiente');
+      })
+      .catch(() => {
+        if (vigente) setEstadoTourInicial('pendiente');
+      });
+    return () => { vigente = false; };
+  }, []);
+
+  useEffect(() => {
+    const eventoMostrar = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const eventoOcultar = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const alMostrar = Keyboard.addListener(eventoMostrar, () => setTecladoVisible(true));
+    const alOcultar = Keyboard.addListener(eventoOcultar, () => setTecladoVisible(false));
+    return () => {
+      alMostrar.remove();
+      alOcultar.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSplashListo(true), SPLASH_MINIMO_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+
+  useEffect(() => {
+    const procesarUrl = (url: string | null | undefined) => {
+      if (!url) return;
+      const dominio = (
+        Constants.expoConfig?.extra?.appLinks as { domain?: string } | undefined
+      )?.domain?.trim();
+      const prefijoRecuperacion = dominio
+        ? `https://${dominio}/auth/reset-password/`
+        : '';
+      if (prefijoRecuperacion && url.startsWith(prefijoRecuperacion)) {
+        const tokenCodificado = url.slice(prefijoRecuperacion.length).split('/')[0].split('?')[0].split('#')[0];
+        const token = decodificarSegmentoDeepLink(tokenCodificado);
+        if (token) {
+          setTokenRecuperacion(token);
+          setVista('login');
+          setSub(null);
+        }
+        return;
+      }
+      const idsCompartidos = leerIdsDeepLinkViajesCompartidos(url, dominio);
+      if (idsCompartidos.length > 0) {
+        setViajesCompartidosPendientes(idsCompartidos);
+        return;
+      }
+      const prefijo = 'rutacompartida://amigos/invitacion/';
+      if (!url.startsWith(prefijo)) return;
+      const codigoCodificado = url.slice(prefijo.length).split('/')[0].split('?')[0].split('#')[0];
+      const codigo = decodificarSegmentoDeepLink(codigoCodificado);
+      if (codigo) setCodigoInvitacionPendiente(codigo);
+    };
+    Linking.getInitialURL().then(procesarUrl).catch(() => undefined);
+    const suscripcion = Linking.addEventListener('url', evento => procesarUrl(evento.url));
+    return () => suscripcion.remove();
+  }, []);
+
+  // Al cambiar de usuario (login o logout) volvemos a un estado limpio.
+  useEffect(() => {
+    // El cambio de usuario invalida la navegación y las respuestas asíncronas anteriores.
+    aperturaChatViajeVersionRef.current += 1;
+    aperturaChatViajeEnCursoRef.current = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVista('login');
+    setPestana('home');
+    setPestanasMontadas(['home']);
+    setSolicitudAbrirAsientosMisViajes(0);
+    setChatsNoLeidos(0);
+    setReservasPendientes(0);
+    setChatAbierto(false);
+    setSub(null);
+    setEntradaReserva(null);
+    setModoActivo(null);
+    setCuentaCreadaVisible(false);
+    setAccionEdadPendiente(null);
+    if (!usuario) {
+      setFechaNacimientoPreAuth(null);
+      cancelarInicioSocialPendiente();
+    }
+  }, [usuario?.googleId, cancelarInicioSocialPendiente]);
+
+  // El badge se consulta independientemente de que la sección Mensajes ya haya sido visitada.
+  useEffect(() => {
+    if (!usuario?.googleId || !conectado) return;
+    let vigente = true;
+    const actualizarContadorChats = async () => {
+      if (!vigente) return;
+      try {
+        const [viajes, amigos] = await Promise.all([
+          container.viajesApi.obtenerConversaciones(),
+          container.viajesApi.obtenerConversacionesAmigos(),
+        ]);
+        if (!vigente) return;
+        const chatsNuevos = viajes.filter(conversacion => conversacion.no_leidos > 0).length
+          + amigos.filter(conversacion => conversacion.no_leidos > 0).length;
+        setChatsNoLeidos(chatsNuevos);
+      } catch {
+        // Una caída temporal no cambia el último contador conocido.
+      }
+    };
+    const detener = iniciarIntervaloEnPrimerPlano(actualizarContadorChats, 30000);
+    return () => {
+      vigente = false;
+      detener();
+    };
+  }, [usuario?.googleId, conectado]);
+
+
+
+  const modoActual = modoActivo ?? (rolesActuales.includes('pasajero') ? 'pasajero' : 'conductor');
+  const esConductor = modoActual === 'conductor' && rolesActuales.includes('conductor');
+
+  // Sincroniza el badge de la pestaña contextual según el rol activo.
+  useEffect(() => {
+    if (!usuario?.googleId || !conectado) return;
+    let vigente = true;
+
+    const actualizarSolicitudesPendientes = async () => {
+      if (!vigente) return;
+      try {
+        const cantidad = esConductor
+          ? (await container.obtenerResumenConductor.ejecutar()).solicitudesPendientes
+          : (await container.reservas.obtenerMisSolicitudes())
+            .filter(solicitud => solicitud.estado === 'pendiente').length;
+        if (vigente) setReservasPendientes(cantidad);
+      } catch {
+        // Un fallo de red conserva el último contador confirmado.
+      }
+    };
+
+    const detener = iniciarIntervaloEnPrimerPlano(actualizarSolicitudesPendientes, 45000);
+    return () => {
+      vigente = false;
+      detener();
+    };
+  }, [usuario?.googleId, conectado, esConductor]);
+
+
+  const seleccionarPestana = useCallback((id: TabId) => {
+    setPestanasMontadas(actuales => actuales.includes(id) ? actuales : [...actuales, id]);
+    setPestana(id);
+  }, []);
+
+  const pasosTourInicial = useMemo(() => crearPasosTourInicial(esConductor), [esConductor]);
+  const completarTourInicial = useCallback(() => {
+    setEstadoTourInicial('completado');
+    setRectanguloTourInicial(null);
+    void AsyncStorage.setItem(CLAVE_TOUR_INICIAL_COMPLETADO, 'si').catch(error => {
+      if (__DEV__) console.warn('No se pudo guardar el final del recorrido inicial:', error);
+    });
+  }, []);
+  const avanzarTourInicial = useCallback(() => {
+    const siguiente = pasoTourInicial + 1;
+    if (siguiente >= pasosTourInicial.length) {
+      completarTourInicial();
+      return;
+    }
+    setRectanguloTourInicial(null);
+    setPasoTourInicial(siguiente);
+    seleccionarPestana(pasosTourInicial[siguiente].pestana);
+  }, [pasoTourInicial, pasosTourInicial, completarTourInicial, seleccionarPestana]);
+  const retrocederTourInicial = useCallback(() => {
+    if (pasoTourInicial <= 0) return;
+    const anterior = pasoTourInicial - 1;
+    setRectanguloTourInicial(null);
+    setPasoTourInicial(anterior);
+    seleccionarPestana(pasosTourInicial[anterior].pestana);
+  }, [pasoTourInicial, pasosTourInicial, seleccionarPestana]);
+  const medirPestanaTourInicial = useCallback((id: TabId, rectangulo: LayoutRectangle) => {
+    if (estadoTourInicial !== 'activo' || pasosTourInicial[pasoTourInicial]?.pestana !== id) return;
+    setRectanguloTourInicial(rectangulo);
+  }, [estadoTourInicial, pasosTourInicial, pasoTourInicial]);
+
+  useEffect(() => {
+    if (
+      estadoTourInicial !== 'pendiente'
+      || !usuario
+      || usuario.nombreConfirmado !== true
+      || !usuario.fechaNacimiento
+      || restaurando
+      || ingresando
+      || !splashListo
+      || !conectado
+      || rolesCargando
+      || sub !== null
+      || Boolean(tokenRecuperacion)
+      || cuentaCreadaVisible
+      || chatAbierto
+      || tecladoVisible
+    ) return;
+    // El recorrido comienza una sola vez por instalación, después de entrar a la app.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEstadoTourInicial('activo');
+    setPasoTourInicial(0);
+    setRectanguloTourInicial(null);
+    seleccionarPestana('home');
+  }, [
+    estadoTourInicial, usuario, restaurando, ingresando, splashListo, conectado,
+    rolesCargando, sub, tokenRecuperacion, cuentaCreadaVisible, chatAbierto,
+    tecladoVisible, seleccionarPestana,
+  ]);
+
+  // Handlers estables para que React.memo en TripCard no pierda su beneficio
+  // cada vez que el navegador vuelve a renderizar por cambios de navegación.
+  const solicitarPaqueteDesdeInicio = useCallback((viaje: Ride) => {
+    setSub({ tipo: 'paquete', viaje });
+  }, []);
+  const abrirPerfilPublicoDesdeInicio = useCallback((usuarioId: string) => {
+    setSub({ tipo: 'perfilPublico', usuarioId });
+  }, []);
+  const seguirViajeDesdeInicio = useCallback((viajeId: string) => {
+    setSub({ tipo: 'seguimiento', viajeId, modo: esConductor ? 'conductor' : 'pasajero' });
+  }, [esConductor]);
+
+  /** Aplica los roles confirmados y entra automáticamente al modo recién habilitado. */
+  const manejarRolesActualizados = useCallback((roles: RolViajes[]) => {
+    sincronizarRoles(roles);
+    if (roles.includes('conductor')) {
+      setModoActivo('conductor');
+      seleccionarPestana('home');
+      setSub(null);
+      return;
+    }
+    if (modoActivo === 'conductor') setModoActivo('pasajero');
+  }, [modoActivo, seleccionarPestana, sincronizarRoles]);
+  const irAReservasDesdeInicio = useCallback(() => {
+    seleccionarPestana('reservas');
+  }, [seleccionarPestana]);
+
+  const abrirChatDeViaje = async (viajeId: string, nombreContacto?: string) => {
+    // Evita dobles aperturas y descarta resultados de una sesión que ya cambió.
+    if (aperturaChatViajeEnCursoRef.current) return;
+    const versionSolicitud = aperturaChatViajeVersionRef.current;
+    aperturaChatViajeEnCursoRef.current = true;
+    try {
+      const conversaciones = await container.viajesApi.obtenerConversaciones();
+      if (versionSolicitud !== aperturaChatViajeVersionRef.current) return;
+
+      const viajeIdNormalizado = String(viajeId).trim();
+      const conversacion = conversaciones.find(item =>
+        String(item.viaje_id).trim() === viajeIdNormalizado && Boolean(item.id?.trim()),
+      );
+      if (!conversacion) {
+        mostrarAlerta('Chat no disponible', 'No encontramos la conversación de este viaje. Volvé a intentarlo desde tus reservas.');
+        return;
+      }
+      setSub({
+        tipo: 'mensajes',
+        conversacionId: conversacion.id,
+        nombreContactoInicial: nombreContacto?.trim() || conversacion.otro_nombre?.trim() || undefined,
+      });
+    } catch (e) {
+      if (versionSolicitud !== aperturaChatViajeVersionRef.current) return;
+      mostrarAlerta('No se pudo abrir el chat', e instanceof Error ? e.message : 'Revisá tu conexión e intentá nuevamente.');
+    } finally {
+      if (versionSolicitud === aperturaChatViajeVersionRef.current) {
+        aperturaChatViajeEnCursoRef.current = false;
+      }
+    }
+  };
+
+  const cambiarModo = (rol: 'pasajero' | 'conductor') => {
+    if (!rolesActuales.includes(rol)) {
+      setSub({ tipo: rol === 'conductor' ? 'habilitacionConductor' : 'roles' });
+      return;
+    }
+    setModoActivo(rol);
+    seleccionarPestana('home');
+    setSub(null);
+  };
+
+  const cambiarPestana = (id: TabId) => {
+    setEntradaReserva(null);
+    seleccionarPestana(id);
+  };
+
+  useEffect(() => {
+    if (!usuario || !codigoInvitacionPendiente) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Consume el deep link recibido para navegar una sola vez.
+    setSub({ tipo: 'amigos', codigoInicial: codigoInvitacionPendiente });
+    setCodigoInvitacionPendiente(null);
+  }, [usuario, codigoInvitacionPendiente]);
+
+  const sesionListaParaPush = Boolean(usuario && usuario.nombreConfirmado === true);
+  const usuarioIdPush = usuario?.googleId;
+  const serviciosDestinoPush = useMemo(() => ({
+    obtenerConversacionDeMensaje: (mensajeId: string) =>
+      container.viajesApi.obtenerConversacionDeMensaje(mensajeId),
+    obtenerConversacionDeMensajeAmigo: (mensajeId: string) =>
+      container.viajesApi.obtenerConversacionDeMensajeAmigo(mensajeId),
+    obtenerContextoSolicitud: (solicitudId: string) =>
+      container.reservas.obtenerContextoSolicitud(solicitudId),
+  }), []);
+
+  useNavegacionDesdeNotificacionesPush({
+    sesionLista: sesionListaParaPush,
+    usuarioId: usuarioIdPush,
+    servicios: serviciosDestinoPush,
+    abrirDestino: setSub,
+  });
+
+  // 1) Sin internet
+  if (!conectado) {
+    return (
+      <SinConexion
+        onReintentar={reintentar}
+        reintentando={verificando}
+        falloReintento={falloReintento}
+      />
+    );
+  }
+
+  if (restaurando || !splashListo) {
+    return <SplashView onReintentar={reintentarSplash} reintentando={restaurando || verificando} />;
+  }
+
+  if (actualizacion?.obligatoria) {
+    return (
+      <PantallaActualizacionDisponible
+        versionActual={actualizacion.versionActual}
+        versionDisponible={actualizacion.versionDisponible}
+        urlActualizacion={actualizacion.urlActualizacion}
+      />
+    );
+  }
+
+  // El enlace de recuperación se procesa antes de las vistas autenticadas para funcionar también con sesión abierta.
+  if (tokenRecuperacion) {
+    return (
+      <RestablecerContrasenaScreen
+        token={tokenRecuperacion}
+        onRestablecer={restablecerContrasena}
+        onVolverLogin={() => {
+          setTokenRecuperacion(null);
+          setVista('correo');
+        }}
+      />
+    );
+  }
+
+  if (cuentaCreadaVisible) {
+    return <IngresoEnCursoScreen cuentaCreada onFinalizada={finalizarCuentaCreada} />;
+  }
+
+  // En cuentas nuevas, mantenemos la transición antes de pedir los datos de perfil.
+  // En cuentas completas, la app se monta detrás de la transición para que los datos
+  // empiecen a cargarse mientras se muestra esta pantalla, evitando un inicio vacío.
+  if (usuario && ingresando && (usuario.nombreConfirmado !== true || !usuario.fechaNacimiento)) {
+    return <IngresoEnCursoScreen />;
+  }
+
+  // Los enlaces compartidos son públicos: permiten ver la ficha aun antes de iniciar sesión.
+  if (viajesCompartidosPendientes.length > 0) {
+    return (
+      <ViajesCompartidosScreen
+        ids={viajesCompartidosPendientes}
+        onCerrar={() => setViajesCompartidosPendientes([])}
+      />
+    );
+  }
+
+  // 2) Sin sesión: el acceso vuelve directamente al login. La edad se verifica
+  // únicamente al iniciar un registro o cuando OAuth identifica una cuenta nueva.
+  if (!usuario) {
+    const volver = () => setVista('login');
+
+    if (vista === 'edad') {
+      return (
+        <VerificarEdadScreen
+          onContinuar={continuarVerificacionEdad}
+          onVolver={cancelarVerificacionEdad}
+        />
+      );
+    }
+
+    if (vista === 'registro') {
+      if (!fechaNacimientoPreAuth) {
+        return (
+          <VerificarEdadScreen
+            onContinuar={continuarVerificacionEdad}
+            onVolver={cancelarVerificacionEdad}
+          />
+        );
+      }
+      const fechaRegistro = fechaNacimientoPreAuth;
+      return (
+        <CorreoScreen
+          modo="registro"
+          onEnviar={(correo, contrasena) => registrar(correo, contrasena, fechaRegistro)}
+          onConfirmar={confirmarRegistro}
+          onReenviar={reenviarCodigoRegistro}
+          onVolver={volver}
+        />
+      );
+    }
+    if (vista === 'correo') {
+      return (
+        <CorreoScreen
+          modo="login"
+          onEnviar={(correo, contrasena) => iniciarSesionConCorreo(correo, contrasena)}
+          onVolver={volver}
+          onRecuperarContrasena={() => setVista('recuperar')}
+          onRegistrarse={solicitarRegistro}
+        />
+      );
+    }
+    if (vista === 'recuperar') {
+      return (
+        <RecuperarContrasenaScreen
+          onEnviar={solicitarRecuperacionContrasena}
+          onVolver={() => setVista('correo')}
+        />
+      );
+    }
+    return (
+      <LoginScreen
+        onIngresarConCorreo={() => setVista('correo')}
+        onRegistrarse={solicitarRegistro}
+        onRequiereVerificarEdad={solicitarEdadProveedor}
+      />
+    );
+  }
+  // Toda cuenta debe confirmar un nombre antes de acceder al resto de la aplicación.
+  if (usuario.nombreConfirmado !== true || !usuario.fechaNacimiento) {
+    return (
+      <CompletarNombreScreen
+        fechaNacimientoInicial={fechaNacimientoPreAuth ?? undefined}
+        onCuentaCreada={() => setCuentaCreadaVisible(true)}
+      />
+    );
+  }
+  // Las subpantallas se dibujan por encima sin desmontar las pestañas cacheadas.
+  const pantallaSub = sub ? (
+    <SubpantallaActiva
+      sub={sub}
+      activa={pestana}
+      esConductor={esConductor}
+      onCerrar={() => setSub(null)}
+      onCambiarSub={setSub}
+      seleccionarPestana={seleccionarPestana}
+      cambiarPestana={cambiarPestana}
+      abrirChatDeViaje={abrirChatDeViaje}
+      setEntradaReserva={setEntradaReserva}
+      serviciosAmigos={container.amigos}
+      serviciosReservas={container.serviciosReservas}
+      onRolesActualizados={manejarRolesActualizados}
+      roles={rolesActuales}
+      rolesCargando={rolesCargando}
+       onEscanearQr={() => setSub({ tipo: 'escanearQr' })}
+    />
+  ) : null;
+  return (
+    <View style={styles.raiz}>
+      <View style={styles.contenido}>
+        {pestanasMontadas.includes('home') ? (
+          <View
+            pointerEvents={pestana === 'home' ? 'auto' : 'none'}
+            style={pestana === 'home' ? styles.pantallaTabVisible : styles.pantallaTabOculta}
+          >
+            <HomeScreen
+              onSolicitarPaquete={solicitarPaqueteDesdeInicio}
+              onAbrirNotificaciones={() => setSub({ tipo: 'notificaciones' })}
+              onVerTodosEventos={() => setSub({ tipo: 'eventos' })}
+              onAbrirPerfilPublico={abrirPerfilPublicoDesdeInicio}
+              onReservaConfirmada={(viaje, asientos, estadoSolicitud, solicitud) => setSub({ tipo: 'reservaConfirmada', viaje, asientos, estadoSolicitud, solicitud })}
+              onSeguirViaje={seguirViajeDesdeInicio}
+              onPublicarViaje={() => setSub(esConductor ? { tipo: 'publicar' } : { tipo: 'habilitacionConductor' })}
+              onVerMisReservas={() => esConductor ? setSub({ tipo: 'reservas', vistaInicial: 'recibidas' }) : irAReservasDesdeInicio()}
+              onAbrirSolicitudesViaje={() => setSub({ tipo: 'solicitudesViaje' })}
+              onVerMisViajes={() => seleccionarPestana('mis-viajes')}
+              onAdministrarAsientosProximoViaje={() => {
+                setSolicitudAbrirAsientosMisViajes(actual => actual + 1);
+                seleccionarPestana('mis-viajes');
+              }}
+              onCobrarQrViaje={viajeId => setSub({
+                tipo: 'seguimiento',
+                viajeId,
+                modo: 'conductor',
+                abrirCobroAlEntrar: true,
+              })}
+              onAbrirHabilitacionConductor={() => setSub({ tipo: 'habilitacionConductor' })}
+              onAbrirMisPaquetes={() => setSub({ tipo: 'misPaquetes' })}
+              onAbrirVehiculos={() => setSub({ tipo: 'vehiculos' })}
+              onAbrirMetodosCobro={() => setSub({ tipo: 'pagos', finalidad: 'cobro' })}
+              onAbrirMetodosPago={() => setSub({ tipo: 'pagos', finalidad: 'pago' })}
+              onAbrirActividades={() => setSub({ tipo: 'actividades' })}
+              roles={rolesActuales.filter(rol => rol === modoActual)}
+              rolesHabilitados={rolesActuales}
+              modoActivo={modoActual}
+              onCambiarModo={cambiarModo}
+              rolesError={rolesError}
+              onReintentarRoles={recargarRoles}
+              activaPantalla={pestana === 'home' && sub === null && !ingresando}
+              solicitudVolverArriba={solicitudVolverArribaHome}
+            />
+          </View>
+        ) : null}
+        {pestanasMontadas.includes('reservas') ? (
+          <View
+            pointerEvents={pestana === 'reservas' ? 'auto' : 'none'}
+            style={pestana === 'reservas' ? styles.pantallaTabVisible : styles.pantallaTabOculta}
+          >
+            <ReservasScreen
+              servicios={container.serviciosReservas}
+              dentroTab
+              vistaInicial={modoActual === 'conductor' ? 'recibidas' : 'mias'}
+              activaPantalla={pestana === 'reservas' && sub === null}
+              solicitudVolverArriba={solicitudVolverArribaReservas}
+              reservaEntradaId={entradaReserva?.id}
+              origenTransicionReserva={entradaReserva?.origen}
+              onEntradaReservaFinalizada={limpiarEntradaReserva}
+              onSeguirViaje={viajeId => setSub({ tipo: 'seguimiento', viajeId, modo: 'pasajero' })}
+              onAbrirChatDeViaje={abrirChatDeViaje}
+              modoActivo={modoActual}
+              onAbrirPerfilPublico={usuarioId => setSub({ tipo: 'perfilPublico', usuarioId })}
+            />
+          </View>
+        ) : null}
+        {pestanasMontadas.includes('mis-viajes') ? (
+          <View
+            pointerEvents={pestana === 'mis-viajes' ? 'auto' : 'none'}
+            style={pestana === 'mis-viajes' ? styles.pantallaTabVisible : styles.pantallaTabOculta}
+          >
+            <MisViajesScreen
+              activaPantalla={pestana === 'mis-viajes' && sub === null}
+              solicitudAbrirAsientos={solicitudAbrirAsientosMisViajes}
+              onAbrirSeguimiento={(viajeId, permitirFinalizarSinSeguimiento = false) => setSub({ tipo: 'seguimiento', viajeId, modo: 'conductor', permitirFinalizarSinSeguimiento })}
+              onPublicarViaje={() => setSub({ tipo: 'publicar' })}
+            />
+          </View>
+        ) : null}
+        {pestanasMontadas.includes('mensajes') ? (
+          <View
+            pointerEvents={pestana === 'mensajes' ? 'auto' : 'none'}
+            style={pestana === 'mensajes' ? styles.pantallaTabVisible : styles.pantallaTabOculta}
+          >
+            <MensajesScreen
+              onVolver={() => seleccionarPestana('home')}
+              dentroTab
+              activaPantalla={pestana === 'mensajes' && sub === null}
+              solicitudVolverArriba={solicitudVolverArribaMensajes}
+              onChatsNoLeidosCambiar={setChatsNoLeidos}
+              onEstadoChatCambiar={setChatAbierto}
+              onAbrirChatExterno={(id, tipo) => setSub({
+                tipo: 'mensajes',
+                conversacionId: tipo === 'viaje' ? id : undefined,
+                conversacionAmigoId: tipo === 'amigo' ? id : undefined,
+                desdeTab: true,
+              })}
+              onInvitarAmigos={() => setSub({ tipo: 'amigos' })}
+              onAbrirPerfilPublico={usuarioId => setSub({ tipo: 'perfilPublico', usuarioId })}
+              onAbrirDetalleViaje={viajeId => setSub({ tipo: 'seguimiento', viajeId, modo: modoActual })}
+            />
+          </View>
+        ) : null}
+        {pestanasMontadas.includes('perfil') ? (
+          <View
+            pointerEvents={pestana === 'perfil' ? 'auto' : 'none'}
+            style={pestana === 'perfil' ? styles.pantallaTabVisible : styles.pantallaTabOculta}
+          >
+            <ProfileScreen
+              solicitudVolverArriba={solicitudVolverArribaPerfil}
+              onNotificaciones={() => setSub({ tipo: 'preferenciasNotificaciones' })}
+              onEditar={() => setSub({ tipo: 'editarPerfil' })}
+              onConfiguracion={() => setSub({ tipo: 'configuracion' })}
+              onAyuda={() => setSub({ tipo: 'ayudaSoporte' })}
+            />
+          </View>
+        ) : null}
+      </View>
+      {!chatAbierto && !sub && !tecladoVisible ? <TabBar activa={pestana} esConductor={esConductor} onCambiar={cambiarPestana} onEscanearQr={() => setSub({ tipo: 'escanearQr' })} chatsNoLeidos={chatsNoLeidos} reservasPendientes={reservasPendientes} pestanaObjetivoTour={estadoTourInicial === 'activo' ? pasosTourInicial[pasoTourInicial]?.pestana ?? null : null} onMedirPestanaTour={medirPestanaTourInicial} onVolverArriba={id => {
+        if (id === 'home') setSolicitudVolverArribaHome(actual => actual + 1);
+        else if (id === 'reservas') setSolicitudVolverArribaReservas(actual => actual + 1);
+        else if (id === 'mensajes') setSolicitudVolverArribaMensajes(actual => actual + 1);
+        else if (id === 'perfil') setSolicitudVolverArribaPerfil(actual => actual + 1);
+      }} /> : null}
+      {pantallaSub ? (
+        <View style={styles.capaSubpantalla}>{pantallaSub}</View>
+      ) : null}
+      {usuario && ingresando ? (
+        <View style={styles.capaIngreso}>
+          <IngresoEnCursoScreen />
+        </View>
+      ) : null}
+      {estadoTourInicial === 'activo' && pasosTourInicial[pasoTourInicial] ? (
+        <TourInicialOverlay
+          paso={pasosTourInicial[pasoTourInicial]}
+          indice={pasoTourInicial}
+          total={pasosTourInicial.length}
+          rectangulo={rectanguloTourInicial}
+          onOmitir={completarTourInicial}
+          onVolver={retrocederTourInicial}
+          onSiguiente={avanzarTourInicial}
+        />
+      ) : null}
+      {renderDialogo}
+      {renderToast}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  raiz: { flex: 1, backgroundColor: colors.background },
+  contenido: { flex: 1 },
+  // Mantener las pestañas inactivas fuera del flujo visual, pero con layout medible.
+  // display:none puede dejar FlatList sin recalcular su viewport al primer montaje en iOS.
+  pantallaTabVisible: { flex: 1, zIndex: 1, opacity: 1 },
+  pantallaTabOculta: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, opacity: 0 },
+  capaSubpantalla: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: colors.background },
+  capaIngreso: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, elevation: 100, backgroundColor: colors.background },
+});

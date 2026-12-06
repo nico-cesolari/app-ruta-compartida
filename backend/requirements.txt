@@ -1,0 +1,24 @@
+# Archivo: backend/requirements.txt
+# Responsabilidad: Implementa responsabilidad backend «requirements».
+# Diseño de sistemas: Separación modular de FastAPI.
+# Principio SOLID: SRP: mantener separables rutas, reglas y persistencia.
+# @ruta-compartida-doc:v1:start
+# @ruta-compartida-doc:v1:end
+fastapi
+uvicorn[standard]
+google-auth
+requests
+PyJWT
+cryptography
+argon2-cffi==25.1.0
+python-dotenv
+tzdata>=2024.1,<2027
+pydantic
+qrcode>=8.2,<9.0
+psycopg[binary,pool]>=3.2,<4
+
+# Cargas multipart autenticadas de adjuntos del chat.
+python-multipart>=0.0.20,<1
+# Normalización EXIF, compresión JPEG y miniaturas seguras en backend.
+Pillow>=11,<13
+gunicorn==23.0.0

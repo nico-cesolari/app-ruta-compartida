@@ -1,0 +1,6 @@
+# Copiar/adaptar en el servidor como /etc/caddy/Caddyfile.
+# Reemplazar el dominio por el DNS real de la VM.
+api-dev.tudominio.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8102
+}

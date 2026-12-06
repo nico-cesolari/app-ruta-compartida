@@ -1,0 +1,43 @@
+# Dependencias y artefactos de Expo/Node.
+node_modules/
+.expo/
+dist/
+coverage/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+expo-env.d.ts
+
+# Xcode y CocoaPods.
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.xcuserstate
+*.jsbundle
+**/.xcode.env.local
+ios/Pods/
+vendor/bundle/
+
+# Android Studio y Gradle.
+.idea/
+.gradle/
+local.properties
+*.iml
+*.hprof
+.cxx/
+.kotlin/
+*.keystore
+!debug.keystore
+
+# Herramientas locales.
+.metro-health-check*

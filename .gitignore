@@ -1,0 +1,99 @@
+# Archivo: .gitignore
+# Responsabilidad: Define configuración o reglas de herramientas para «».
+# Diseño de sistemas: Configuración declarativa versionada, separada de la lógica ejecutable.
+# Principio SOLID: SRP: el archivo configura un entorno o herramienta específica.
+# @ruta-compartida-doc:v1:start
+# @ruta-compartida-doc:v1:end
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo y salidas independientes de Vite
+.expo/
+dist/
+/web/dist-dashboard/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# local env files
+.env*.local
+# typescript
+*.tsbuildinfo
+
+# Los proyectos nativos versionados viven en mobile/ios y mobile/android.
+# Cada proyecto ignora sus propias salidas build/, caches y dependencias locales.
+
+# macOS / editores
+.DS_Store
+.idea/
+.vscode/
+
+# Secretos (las plantillas .env.example SÍ se suben)
+.env
+.env.*
+!.env.example
+!.env.docker.example
+!.env.colaboracion.example
+!.env.dashboard.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.mobileprovision
+
+# Python (backend)
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Datos privados generados al probar adjuntos de chat (nunca versionar archivos de usuarios).
+backend/data/chat-media/
+
+# Base de datos local del backend
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.dump
+*.bak
+*.backup
+# Keystores locales de desarrollo: se regeneran por equipo y no se comparten.
+**/debug.keystore
+**/*.keystore
+
+# Logs and local patch artifacts
+.logs/
+.renombres-temporales/
+
+# Artefactos generados de compilaciones nativas y caches locales.
+# Cubre los proyectos nativos en mobile/ios y mobile/android.
+**/Pods/
+**/.gradle/
+**/DerivedData/
+**/vendor/bundle/
+**/xcuserdata/
+**/build/
+

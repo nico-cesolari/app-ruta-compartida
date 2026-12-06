@@ -1,0 +1,261 @@
+# Archivo: backend/semillas/escenarios.py
+"""Escenarios ampliados para recorrer estados y variantes de Ruta Compartida."""
+from __future__ import annotations
+
+import sqlite3
+from datetime import timedelta
+
+from .configuracion import AHORA
+from .datos import DatosDemo
+from .fechas import iso
+from .reservas import guardar_reserva_demo
+from .usuarios import guardar_conductor_demo, guardar_usuario_demo
+from .viajes import guardar_viaje_demo
+
+
+def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
+    """Agrega perfiles y casos funcionales sin tocar cuentas ajenas al seed."""
+    conductores = [
+        {
+            "id": "local-demo-conductor-mascotas",
+            "email": "mascotas@rutacompartida.demo",
+            "nombre": "Valentina Pereyra",
+            "foto": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=320&h=320&fit=crop&crop=faces",
+            "vehiculo": ("Chevrolet Onix", 2021, "AD789FG", "Azul"),
+        },
+        {
+            "id": "local-demo-conductor-familia",
+            "email": "familia@rutacompartida.demo",
+            "nombre": "Tomás Benítez",
+            "foto": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=320&h=320&fit=crop&crop=faces",
+            "vehiculo": ("Renault Sandero", 2020, "AE123GH", "Gris"),
+        },
+        {
+            "id": "local-demo-conductor-trafic",
+            "email": "trafic@rutacompartida.demo",
+            "nombre": "Camila Torres",
+            "foto": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=320&h=320&fit=crop&crop=faces",
+            "vehiculo": ("Mercedes-Benz Sprinter", 2022, "AF456JK", "Blanco"),
+        },
+    ]
+    pasajeros = [
+        ("local-demo-pasajero-tres", "pasajero3@rutacompartida.demo", "Agustina López",
+         "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=320&h=320&fit=crop&crop=faces"),
+        ("local-demo-pasajero-cuatro", "pasajero4@rutacompartida.demo", "Franco Molina",
+         "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=320&h=320&fit=crop&crop=faces"),
+        ("local-demo-pasajero-cinco", "pasajero5@rutacompartida.demo", "Julieta Acosta",
+         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=320&h=320&fit=crop&crop=faces"),
+        ("local-demo-pasajero-seis", "pasajero6@rutacompartida.demo", "Bruno Herrera",
+         "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=320&h=320&fit=crop&crop=faces"),
+    ]
+
+    for conductor in conductores:
+        usuario = {
+            "google_id": conductor["id"],
+            "email": conductor["email"],
+            "nombre": conductor["nombre"],
+            "foto": conductor["foto"],
+        }
+        guardar_usuario_demo(con, usuario, ["conductor"])
+        guardar_conductor_demo(con, conductor["id"], *conductor["vehiculo"])
+
+    for usuario_id, email, nombre, foto in pasajeros:
+        guardar_usuario_demo(con, {
+            "google_id": usuario_id,
+            "email": email,
+            "nombre": nombre,
+            "foto": foto,
+        }, ["pasajero"])
+
+    coords = datos.coords
+    rutas = [
+        # Publicado con mascota permitida y parada intermedia.
+        ("demo-viaje-mascotas", conductores[0]["id"], "Villa María", "Bell Ville",
+         "villa_maria", "bell_ville", 2600, 4, 4, 1, 0, "auto",
+         AHORA + timedelta(hours=7), "Acepto mascotas pequeñas con transportadora."),
+        # Viaje familiar: bebés permitidos y condiciones explícitas.
+        ("demo-viaje-familia", conductores[1]["id"], "Villa María", "Córdoba",
+         "villa_maria", "cordoba", 4200, 4, 4, 0, 1, "auto",
+         AHORA + timedelta(days=1, hours=3), "Hay espacio para silla infantil; coordinar antes."),
+        # Vehículo tipo trafic y varios asientos.
+        ("demo-viaje-trafic", conductores[2]["id"], "Villa María", "Rosario",
+         "villa_maria", "rosario", 12500, 4, 4, 1, 1, "trafic",
+         AHORA + timedelta(days=2), "Viaje compartido en trafic. Consultar equipaje."),
+        # Publicación de precio cero: caso límite para validar presentación y filtros.
+        ("demo-viaje-gratuito", datos.conductor["google_id"], "Villa María", "Leones",
+         "villa_maria", "leones", 0, 4, 2, 0, 0, "auto",
+         AHORA + timedelta(days=3), "Viaje de prueba sin costo."),
+        # Sin coordenadas: debe seguir apareciendo en lista aunque no tenga pin de mapa.
+        ("demo-viaje-sin-coordenadas", conductores[1]["id"], "Villa María", "Leones",
+         "villa_maria", "leones", 3200, 4, 2, 0, 0, "auto",
+         AHORA + timedelta(days=3, hours=4), "Caso de prueba sin ubicación GPS publicada."),
+        # Publicado con disponibilidad baja.
+        ("demo-viaje-ultimo-asiento", datos.conductora["google_id"], "Bell Ville", "Córdoba",
+         "bell_ville", "cordoba", 5800, 4, 1, 0, 0, "auto",
+         AHORA + timedelta(hours=12), "Queda un solo asiento disponible."),
+        # Estado completo y sin disponibilidad.
+        ("demo-viaje-completo", conductores[0]["id"], "Villa María", "Córdoba",
+         "villa_maria", "cordoba", 4500, 4, 0, 0, 0, "auto",
+         AHORA + timedelta(days=1, hours=8), "Caso de prueba: viaje completo."),
+        # Cancelado, pero conservado para historial.
+        ("demo-viaje-cancelado", conductores[1]["id"], "Villa María", "Rosario",
+         "villa_maria", "rosario", 9000, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=5), "Caso de prueba: viaje cancelado."),
+        # Finalizado en el pasado para historial y calificaciones.
+        ("demo-viaje-finalizado", conductores[2]["id"], "Córdoba", "Villa María",
+         "cordoba", "villa_maria", 4100, 4, 1, 0, 0, "auto",
+         AHORA - timedelta(days=2), "Caso de prueba: viaje finalizado."),
+        # Ruta explícita desde Leones para validar la búsqueda del corredor local.
+        ("demo-viaje-leones-cordoba", datos.conductor["google_id"], "Leones", "Córdoba",
+         "leones", "cordoba", 7800, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=1, hours=9), "Viaje de demostración Leones → Córdoba. Consultar por mensaje."),
+        # Regreso con disponibilidad parcial para probar el stepper de pasajeros.
+        ("demo-viaje-cordoba-leones", datos.conductora["google_id"], "Córdoba", "Leones",
+         "cordoba", "leones", 7300, 4, 3, 0, 0, "auto",
+         AHORA + timedelta(days=2, hours=14), "Viaje de demostración Córdoba → Leones. Quedan tres plazas."),
+        # Segundo destino frecuente desde Leones con mascota permitida.
+        ("demo-viaje-leones-villa-maria", conductores[0]["id"], "Leones", "Villa María",
+         "leones", "villa_maria", 4100, 4, 2, 1, 0, "auto",
+         AHORA + timedelta(days=1, hours=4), "Viaje de demostración Leones → Villa María. Acepta mascota pequeña."),
+        # Corredor local Leones → Bell Ville para búsquedas desde el sudeste cordobés.
+        ("demo-viaje-leones-bell-ville", conductores[1]["id"], "Leones", "Bell Ville",
+         "leones", "bell_ville", 3300, 4, 3, 0, 0, "auto",
+         AHORA + timedelta(hours=8), "Viaje de demostración Leones → Bell Ville. Quedan tres plazas."),
+        # Regreso Bell Ville → Leones en otra franja horaria.
+        ("demo-viaje-bell-ville-leones", datos.conductora["google_id"], "Bell Ville", "Leones",
+         "bell_ville", "leones", 2700, 4, 2, 0, 0, "auto",
+         AHORA + timedelta(days=1, hours=7), "Viaje de demostración Bell Ville → Leones. Quedan dos plazas."),
+        # Ruta larga Leones → Rosario para probar distancias y precios variados.
+        ("demo-viaje-leones-rosario", conductores[2]["id"], "Leones", "Rosario",
+         "leones", "rosario", 10800, 4, 4, 0, 0, "trafic",
+         AHORA + timedelta(days=2, hours=2), "Viaje de demostración Leones → Rosario en trafic."),
+        # Regreso regional Villa María → Leones.
+        ("demo-viaje-villa-maria-leones", datos.conductor["google_id"], "Villa María", "Leones",
+         "villa_maria", "leones", 4400, 4, 3, 0, 0, "auto",
+         AHORA + timedelta(days=3, hours=5), "Viaje de demostración Villa María → Leones. Quedan tres plazas."),
+    ]
+
+    for (viaje_id, conductor_id, origen, destino, origen_coord, destino_coord,
+         precio, asientos, disponibles, mascotas, bebes, vehiculo, salida, descripcion) in rutas:
+        guardar_viaje_demo(
+            con,
+            viaje_id=viaje_id,
+            conductor_id=conductor_id,
+            salida=salida,
+            origen=f"{origen}, Córdoba, Argentina" if origen != "Rosario" else "Rosario, Santa Fe, Argentina",
+            origen_evento_id=None,
+            destino=f"{destino}, Córdoba, Argentina" if destino != "Rosario" else "Rosario, Santa Fe, Argentina",
+            destino_evento_id=None,
+            origen_coords=coords[origen_coord],
+            destino_coords=coords[destino_coord],
+            asientos=asientos,
+            disponibles=disponibles,
+            precio=precio,
+            descripcion=descripcion,
+        )
+        con.execute(
+            """UPDATE viajes SET acepta_mascotas = ?, condiciones_mascotas = ?,
+               acepta_bebes = ?, condiciones_bebes = ?, tipo_vehiculo = ?,
+               estado = ?, metodos_pago = ?
+               WHERE id = ?""",
+            (
+                mascotas, "Mascotas pequeñas con transportadora." if mascotas else "",
+                bebes, "Silla infantil obligatoria; coordinar con el conductor." if bebes else "",
+                vehiculo,
+                "completo" if viaje_id == "demo-viaje-completo" else
+                "cancelado" if viaje_id == "demo-viaje-cancelado" else
+                "finalizado" if viaje_id == "demo-viaje-finalizado" else "publicado",
+                '["efectivo","transferencia","mercadopago"]' if viaje_id in {
+                    "demo-viaje-mascotas", "demo-viaje-trafic"
+                } else '["efectivo","transferencia"]',
+                viaje_id,
+            ),
+        )
+
+    # Conserva el viaje sin coordenadas para comprobar el fallback de lista.
+    con.execute(
+        """UPDATE viajes SET origen_latitud = NULL, origen_longitud = NULL,
+           destino_latitud = NULL, destino_longitud = NULL
+           WHERE id = 'demo-viaje-sin-coordenadas'"""
+    )
+
+    # Solicitudes en todos los estados, vinculadas a viajes distintos para
+    # respetar el índice único de una solicitud activa por pasajero y viaje.
+    solicitudes = [
+        ("demo-reserva-mascota", "demo-viaje-mascotas", pasajeros[0][0], conductores[0]["id"], 1, "aceptada"),
+        ("demo-reserva-bebe", "demo-viaje-familia", pasajeros[1][0], conductores[1]["id"], 2, "pendiente"),
+        ("demo-reserva-rechazada", "demo-viaje-trafic", pasajeros[2][0], conductores[2]["id"], 1, "rechazada"),
+        ("demo-reserva-cancelada", "demo-viaje-gratuito", pasajeros[3][0], datos.conductor["google_id"], 1, "cancelada"),
+        ("demo-reserva-completa", "demo-viaje-completo", datos.pasajero["google_id"], conductores[0]["id"], 4, "aceptada"),
+        ("demo-reserva-finalizada", "demo-viaje-finalizado", datos.pasajero_dos["google_id"], conductores[2]["id"], 1, "aceptada"),
+    ]
+    for solicitud_id, viaje_id, pasajero_id, conductor_id, cantidad, estado in solicitudes:
+        guardar_reserva_demo(con, solicitud_id, viaje_id, pasajero_id, conductor_id, cantidad, estado)
+
+    # Datos específicos de accesibilidad familiar y preferencias de mascotas.
+    con.execute(
+        """UPDATE solicitudes_reserva SET viaja_con_mascota = 1,
+           cantidad_mascotas = 1, detalle_mascotas = 'Perro pequeño en transportadora'
+           WHERE id = 'demo-reserva-mascota'"""
+    )
+    con.execute(
+        """UPDATE solicitudes_reserva SET viaja_con_bebe = 1,
+           cantidad_bebes = 1, detalle_bebes = 'Bebé de 10 meses',
+           confirmo_condiciones_bebe = 1
+           WHERE id = 'demo-reserva-bebe'"""
+    )
+
+    # Parada intermedia para probar itinerarios con más de un tramo.
+    con.execute(
+        """INSERT INTO paradas_viaje
+           (id, viaje_id, conductor_id, orden, nombre, latitud, longitud, estado, creado, actualizado)
+           VALUES (?, ?, ?, 1, ?, ?, ?, 'pendiente', ?, ?)
+           ON CONFLICT(id) DO UPDATE SET nombre = excluded.nombre,
+             latitud = excluded.latitud, longitud = excluded.longitud,
+             estado = 'pendiente', actualizado = excluded.actualizado""",
+        (
+            "demo-parada-mascotas", "demo-viaje-mascotas", conductores[0]["id"],
+            "Bell Ville, Córdoba", coords["bell_ville"][0], coords["bell_ville"][1],
+            iso(AHORA), iso(AHORA),
+        ),
+    )
+
+    # Calificación histórica: únicamente sobre un viaje finalizado.
+    con.execute(
+        """INSERT INTO calificaciones
+           (id, viaje_id, autor_id, destinatario_id, rol_destinatario, puntaje, comentario, creado)
+           VALUES (?, ?, ?, ?, 'conductor', 5, ?, ?)
+           ON CONFLICT(viaje_id, autor_id, destinatario_id) DO UPDATE SET
+             puntaje = 5, comentario = excluded.comentario""",
+        (
+            "demo-calificacion-finalizada", "demo-viaje-finalizado",
+            datos.pasajero_dos["google_id"], conductores[2]["id"],
+            "Puntual y muy buena comunicación. ¡Volvería a viajar!",
+            iso(AHORA - timedelta(days=1)),
+        ),
+    )
+
+    # La misma bandeja permite ver pendientes, leídas y avisos históricos.
+    avisos = [
+        ("demo-aviso-viaje-completo", datos.conductor["google_id"], "informacion",
+         "Viaje completo", "Tu viaje de demostración ya no tiene asientos disponibles.",
+         "viaje", "demo-viaje-completo", 0),
+        ("demo-aviso-reserva-rechazada", pasajeros[2][0], "reserva_rechazada",
+         "Solicitud no aceptada", "La solicitud de demostración fue rechazada.",
+         "solicitud", "demo-reserva-rechazada", 1),
+        ("demo-aviso-reserva-cancelada", pasajeros[3][0], "informacion",
+         "Reserva cancelada", "Este registro sirve para probar el historial de reservas.",
+         "solicitud", "demo-reserva-cancelada", 1),
+    ]
+    for aviso_id, usuario_id, tipo, titulo, cuerpo, referencia_tipo, referencia_id, leida in avisos:
+        con.execute(
+            """INSERT INTO notificaciones
+               (id, usuario_id, tipo, titulo, cuerpo, referencia_tipo, referencia_id, creado, leida)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET titulo = excluded.titulo,
+                 cuerpo = excluded.cuerpo, leida = excluded.leida""",
+            (
+                aviso_id, usuario_id, tipo, titulo, cuerpo, referencia_tipo,
+                referencia_id, iso(AHORA - timedelta(minutes=30)), leida,
+            ),
+        )
