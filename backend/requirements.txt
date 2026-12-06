@@ -18,7 +18,7 @@ qrcode>=8.2,<9.0
 psycopg[binary,pool]>=3.2,<4
 
 # Cargas multipart autenticadas de adjuntos del chat.
-python-multipart>=0.0.20,<1
+python-multipart>=0.0.34,<1
 # Normalización EXIF, compresión JPEG y miniaturas seguras en backend.
 Pillow>=11,<13
 gunicorn==23.0.0
