@@ -15,7 +15,7 @@ python-dotenv
 tzdata>=2024.1,<2027
 pydantic
 qrcode>=8.2,<9.0
-psycopg[binary,pool]>=3.2,<4
+psycopg[binary,pool]>=3.3.9,<4
 
 # Cargas multipart autenticadas de adjuntos del chat.
 python-multipart>=0.0.20,<1
