@@ -350,7 +350,7 @@ services:
     # Expo CLI muestra el QR y acepta atajos del teclado cuando el contenedor tiene TTY.
     stdin_open: true
     tty: true
-    command: ["npx", "expo", "start", "--dev-client", "--lan", "--port", "9000", "--clear"]
+    command: ["npx", "expo", "start", "--go", "--lan", "--port", "9000", "--clear"]
     environment:
       EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
       EXPO_TOKEN: ${EXPO_TOKEN:-}

@@ -199,73 +199,130 @@ El entorno común de QA y la guía de acceso seguro están documentados en:
 - [Seguridad para colaboradores](docs/SEGURIDAD-COLABORADORES.md)
 
 Los colaboradores trabajan desde sus equipos y consumen una única API central por HTTPS. No necesitan ni reciben credenciales PostgreSQL ni acceso al Docker Engine del servidor.
-
 ## Cómo ejecutar el proyecto
 
 ### Requisitos
 
 - Git.
 - Docker Desktop instalado y en ejecución.
-- Un teléfono o emulador con Ruta Compartida Development Client instalado para probar la aplicación móvil.
-- Para probar en un teléfono físico, la computadora y el teléfono deben estar en la misma red Wi-Fi.
+- Expo Go instalado en el teléfono para probar la aplicación móvil.
+- Para probar en un teléfono físico, la computadora y el teléfono deben estar conectados a la misma red Wi-Fi.
 
 El flujo Docker no necesita instalar Node.js ni Python en la computadora anfitriona. Node.js 22 se utiliza para trabajar o compilar el frontend fuera de Docker.
 
 ### 1. Obtener el repositorio
 
-~~~bash
-git clone https://github.com/nico-cesolari/ruta-compartida.git
-cd ruta-compartida
-~~~
+```bash
+git clone https://github.com/nico-cesolari/ruta-compartida-para-migrar.git
+cd ruta-compartida-para-migrar
+```
 
 ### 2. Preparar el entorno
 
-~~~bash
+```bash
 ./preparar_entorno.sh
-~~~
+```
 
-El script crea el archivo local .env a partir de .env.docker.example cuando hace falta, genera el secreto local de desarrollo y valida/construye los servicios.
+El script crea el archivo local `.env` a partir de `.env.docker.example` cuando todavía no existe, genera el secreto local de desarrollo y valida/prepara los servicios.
 
-### 3. Iniciar con datos de demostración
+### 3. Configurar las variables de entorno
 
-~~~bash
+Antes de iniciar el proyecto, cada desarrollador debe configurar su propio archivo `.env`, ya que algunos valores dependen de la computadora y de la red local desde donde se ejecuta la aplicación.
+
+Abrí el archivo `.env`:
+
+```bash
+nano .env
+```
+
+Configurá, como mínimo, las siguientes variables:
+
+```env
+# IP local de la computadora en la red Wi-Fi
+MOBILE_METRO_HOST=192.168.x.x 
+
+# Dirección de la API accesible desde el teléfono
+EXPO_PUBLIC_API_BASE_URL=http://192.168.x.x:8102/mobile
+```
+
+Reemplazá `192.168.x.x` por la dirección IP local de tu computadora.
+
+Para consultar la IP en macOS:
+
+```bash
+ipconfig getifaddr en0
+```
+
+Para consultar la IP en Windows:
+
+```bash
+ipconfig
+```
+
+En otros sistemas operativos, consultá la dirección IPv4 de la interfaz de red Wi-Fi.
+
+**Importante:**
+
+- No utilices `localhost` ni `127.0.0.1` en `EXPO_PUBLIC_API_BASE_URL`, porque desde el teléfono esas direcciones apuntan al propio dispositivo y no a la computadora.
+- `MOBILE_METRO_HOST` y la dirección de la API deben utilizar la IP local correcta de la computadora.
+- Cada integrante debe configurar estos valores según su propia red.
+- El archivo `.env` contiene configuración local y posibles secretos. No debe subirse al repositorio ni compartirse públicamente.
+- No reemplaces el `.env` de otro integrante por el tuyo: cada entorno debe tener su propia configuración.
+
+Guardá los cambios antes de continuar.
+
+### 4. Iniciar con datos de demostración
+
+```bash
 ./iniciar_todo.sh --seed
-~~~
+```
 
-Este comando prepara la base, aplica las migraciones, carga los datos ficticios, inicia la API, el worker y la web, y levanta Metro para Expo Development Client.
+Este comando prepara la base de datos, aplica las migraciones, carga los datos ficticios, inicia la API, el worker y la web, y levanta Metro para ejecutar la aplicación móvil con Expo Go.
 
 Para iniciar sin datos ficticios:
 
-~~~bash
+```bash
 ./iniciar_todo.sh
-~~~
+```
 
 Para cargar únicamente los datos demo sin iniciar Metro:
 
-~~~bash
+```bash
 ./iniciar_todo.sh --seed-only
-~~~
+```
 
-### 4. Conectar la aplicación móvil
+### 5. Conectar la aplicación móvil
 
-Al iniciar, el entorno muestra el QR de Metro. Escanealo desde Ruta Compartida Development Client, que debe estar instalado previamente en el teléfono.
+Al iniciar, el entorno muestra el QR de Metro.
 
-El teléfono debe conectarse a la IP local de la computadora, no a localhost. Si hay varias interfaces de red, podés indicar la IP Wi-Fi:
+Escanealo desde la aplicación **Expo Go** instalada en el teléfono.
 
-~~~bash
+El teléfono debe poder conectarse a la IP local de la computadora. Por eso, ambos dispositivos deben estar en la misma red Wi-Fi y las variables del `.env` deben estar correctamente configuradas.
+
+Si hay varias interfaces de red o el script detecta una IP incorrecta, podés indicar manualmente la IP Wi-Fi:
+
+```bash
 MOBILE_METRO_HOST=192.168.x.x ./iniciar_todo.sh --seed
-~~~
+```
 
-### Direcciones locales
+Reemplazá la dirección por la IP real de tu computadora.
+
+### 6. Direcciones de acceso a los servicios
+
+Una vez iniciado el entorno, los servicios quedan disponibles desde la computadora en las siguientes direcciones:
 
 | Servicio | Dirección |
 |---|---|
-| Web | http://localhost:5173 |
+| Aplicación web | http://localhost:5173 |
 | Portal de usuarios | http://localhost:5173/portal |
 | API — salud general | http://localhost:8102/health |
 | API móvil — salud | http://localhost:8102/mobile/health |
 | Documentación OpenAPI (desarrollo/test) | http://localhost:8102/docs |
-| Metro / Development Client | puerto 9000 |
+| Metro / Expo | http://localhost:9000 |
+
+**Acceso desde el teléfono:** para que la aplicación móvil pueda comunicarse con la API, debe utilizarse la IP local de la computadora en lugar de `localhost`.
+
+Esta dirección se configura en `.env` mediante `EXPO_PUBLIC_API_BASE_URL`, utilizando el puerto `8102` y la ruta `/mobile`.
 
 ## Cuentas para la demostración
 
