@@ -15,6 +15,7 @@
     "check:android-native": "node scripts/check-android-native.cjs"
   },
   "dependencies": {
+    "@expo-google-fonts/montserrat": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "12.0.1",
@@ -35,7 +36,7 @@
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.4",
     "expo-file-system": "~58.0.13",
-    "expo-font": "~58.0.11",
+    "expo-font": "~58.0.12",
     "expo-gl": "~58.0.4",
     "expo-haptics": "~58.0.7",
     "expo-image": "~58.0.18",

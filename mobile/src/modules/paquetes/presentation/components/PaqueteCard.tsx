@@ -78,7 +78,7 @@ export function PaqueteCard({
       <View style={styles.bloqueDatos}>
         <View style={styles.fila}>
           <View style={styles.filaIcono}>
-            <Icono nombre="map-pin" tamano={15} color={colors.primaryDark} />
+            <Icono nombre="map-pin" tamano={7} color={colors.primaryDark} />
           </View>
           <View style={styles.filaDatos}>
             <Text style={styles.filaEtiqueta}>VIAJE</Text>

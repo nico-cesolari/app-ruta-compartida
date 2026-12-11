@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime, timedelta
-
+from compartido.dinero import a_centavos
+from compartido.moneda import obtener_adaptador
 from .configuracion import AHORA
 from .fechas import fecha_local, iso
 from .datos import DatosDemo
@@ -55,36 +56,76 @@ def guardar_viaje_demo(
     precio: int,
     descripcion: str,
 ) -> None:
+    """Guarda o actualiza un viaje demo con su importe monetario canónico."""
     origen_tipo = "evento" if origen_evento_id else "lugar"
     destino_tipo = "evento" if destino_evento_id else "lugar"
+
+    moneda_codigo = obtener_adaptador().codigo
+    precio_centavos = a_centavos(precio, codigo=moneda_codigo)
+
     con.execute(
         """INSERT INTO viajes (
              id, conductor_id, fecha_salida, fecha_salida_local,
-             origen_tipo, origen, origen_evento_id, destino_tipo, destino, destino_evento_id,
-             asientos_totales, asientos_disponibles, precio_por_asiento, descripcion,
+             origen_tipo, origen, origen_evento_id,
+             destino_tipo, destino, destino_evento_id,
+             asientos_totales, asientos_disponibles,
+             precio_por_asiento, precio_por_asiento_centavos,
+             moneda_precio_codigo, descripcion,
              acepta_paquetes, estado, creado,
-             origen_latitud, origen_longitud, destino_latitud, destino_longitud, es_demo
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'publicado', ?, ?, ?, ?, ?, 1)
+             origen_latitud, origen_longitud,
+             destino_latitud, destino_longitud, es_demo
+           )
+           VALUES (
+             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+             ?, ?, ?, ?, ?, ?, 1, 'publicado', ?,
+             ?, ?, ?, ?, 1
+           )
            ON CONFLICT(id) DO UPDATE SET
              conductor_id = excluded.conductor_id,
              fecha_salida = excluded.fecha_salida,
              fecha_salida_local = excluded.fecha_salida_local,
-             origen_tipo = excluded.origen_tipo, origen = excluded.origen,
+             origen_tipo = excluded.origen_tipo,
+             origen = excluded.origen,
              origen_evento_id = excluded.origen_evento_id,
-             destino_tipo = excluded.destino_tipo, destino = excluded.destino,
+             destino_tipo = excluded.destino_tipo,
+             destino = excluded.destino,
              destino_evento_id = excluded.destino_evento_id,
              asientos_totales = excluded.asientos_totales,
              asientos_disponibles = excluded.asientos_disponibles,
              precio_por_asiento = excluded.precio_por_asiento,
-             descripcion = excluded.descripcion, acepta_paquetes = 1,
-             estado = 'publicado', es_demo = 1,
-             origen_latitud = excluded.origen_latitud, origen_longitud = excluded.origen_longitud,
-             destino_latitud = excluded.destino_latitud, destino_longitud = excluded.destino_longitud""",
+             precio_por_asiento_centavos = excluded.precio_por_asiento_centavos,
+             moneda_precio_codigo = excluded.moneda_precio_codigo,
+             descripcion = excluded.descripcion,
+             acepta_paquetes = 1,
+             estado = 'publicado',
+             es_demo = 1,
+             origen_latitud = excluded.origen_latitud,
+             origen_longitud = excluded.origen_longitud,
+             destino_latitud = excluded.destino_latitud,
+             destino_longitud = excluded.destino_longitud
+        """,
         (
-            viaje_id, conductor_id, iso(salida), fecha_local(salida),
-            origen_tipo, origen, origen_evento_id, destino_tipo, destino, destino_evento_id,
-            asientos, disponibles, precio, descripcion, iso(AHORA),
-            origen_coords[0], origen_coords[1], destino_coords[0], destino_coords[1],
+            viaje_id,
+            conductor_id,
+            iso(salida),
+            fecha_local(salida),
+            origen_tipo,
+            origen,
+            origen_evento_id,
+            destino_tipo,
+            destino,
+            destino_evento_id,
+            asientos,
+            disponibles,
+            precio,
+            precio_centavos,
+            moneda_codigo,
+            descripcion,
+            iso(AHORA),
+            origen_coords[0],
+            origen_coords[1],
+            destino_coords[0],
+            destino_coords[1],
         ),
     )
  

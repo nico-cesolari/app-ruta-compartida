@@ -3,7 +3,7 @@ import { Asset } from 'expo-asset';
 import { SvgCssUri } from 'react-native-svg/css';
 
 // Metro entrega un ID numérico para los assets. Expo Asset lo resuelve a una URI local.
-const moduloSvg = require('../../assets/auto-sedan-cenital.svg');
+const moduloSvg = require('../../assets/auto-mapa.svg');
 const assetSvg = typeof moduloSvg === 'number' ? Asset.fromModule(moduloSvg) : null;
 
 interface Props {

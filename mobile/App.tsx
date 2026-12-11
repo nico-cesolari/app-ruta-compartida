@@ -19,10 +19,14 @@ import { TemaProvider, useTema } from './src/presentation/context/TemaContext';
 import { IdiomaProvider } from './src/presentation/context/IdiomaContext';
 import { AppNavigator } from './src/presentation/navigation/NavegadorAplicacion';
 import { ErrorBoundaryAplicacion } from './src/presentation/components/errors/ErrorBoundaryAplicacion';
+import { useFonts } from '@expo-google-fonts/montserrat/useFonts';
+import { Montserrat_800ExtraBold } from '@expo-google-fonts/montserrat/800ExtraBold';
 
 function ContenidoApp() {
   const { oscuro } = useTema();
-
+  useFonts({
+    Montserrat_800ExtraBold,
+  });
   return (
     <>
       <StatusBar barStyle={oscuro ? 'light-content' : 'dark-content'} />

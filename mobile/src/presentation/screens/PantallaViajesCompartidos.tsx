@@ -174,7 +174,7 @@ export function ViajesCompartidosScreen({ ids, onCerrar }: Props) {
 
         {!cargando && !error && viajes.length === 0 ? (
           <View style={styles.vacio}>
-            <Icono nombre="map-pin" tamano={27} color={colors.primaryDark} />
+            <Icono nombre="map-pin" tamano={19} color={colors.primaryDark} />
             <Text style={styles.vacioTitulo}>{idsNormalizados.length === 0 ? 'No hay viajes para mostrar' : 'Estos viajes ya no están disponibles'}</Text>
             <Text style={styles.estadoTextoSecundario}>
               {idsNormalizados.length === 0
