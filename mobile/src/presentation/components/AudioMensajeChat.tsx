@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AudioMensajeChat.tsx
 /** Reproduce notas de voz dentro de una conversación. */
 // Admite URL firmadas o URI locales y utiliza el reproductor administrado por Expo Audio.
 import React, { useEffect } from 'react';

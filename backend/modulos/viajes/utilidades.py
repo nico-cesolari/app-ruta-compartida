@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/utilidades.py
 """Funciones puras y convenciones compartidas del dominio de viajes."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/asientos.py
 """Consultas SQL del agregado de disponibilidad de asientos."""
 from __future__ import annotations
 

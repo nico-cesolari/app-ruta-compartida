@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useUbicacionAdjuntosChat.ts
 import { useCallback, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import * as Location from 'expo-location';

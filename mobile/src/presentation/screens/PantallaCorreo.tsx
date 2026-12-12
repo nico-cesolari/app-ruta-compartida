@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaCorreo.tsx
 /** Gestiona el ingreso, registro y confirmación por correo electrónico. */
 import React, { useRef, useState } from 'react';
 import {

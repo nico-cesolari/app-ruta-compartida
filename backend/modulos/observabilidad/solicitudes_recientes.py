@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/solicitudes_recientes.py
 """Registro persistente y acotado de solicitudes HTTP para diagnóstico."""
 from __future__ import annotations
 

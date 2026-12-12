@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/GeometriaPlanoVehiculo.ts
 /**
  * Responsabilidad: calcula una geometría única y proporcional para cualquier vehículo.
  */

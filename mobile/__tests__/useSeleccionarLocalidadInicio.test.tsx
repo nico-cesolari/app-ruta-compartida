@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useSeleccionarLocalidadInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useRef, useState } from 'react';
 import { Animated } from 'react-native';

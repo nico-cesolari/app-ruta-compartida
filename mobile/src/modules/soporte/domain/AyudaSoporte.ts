@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/domain/AyudaSoporte.ts
 /** Contratos y tipos propios del centro de ayuda. */
 export type MotivoSoporte =
   | 'Problema con un viaje'

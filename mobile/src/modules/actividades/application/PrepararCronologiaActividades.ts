@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/PrepararCronologiaActividades.ts
 import type { ActividadCronologica, PaqueteActividad, SolicitudActividad } from './TiposActividad';
 
 /** Valida el mínimo de una solicitud antes de incluirla en la cronología. */

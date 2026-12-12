@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/auditoria.py
 """Middleware de auditoría de mutaciones de la aplicación móvil."""
 from __future__ import annotations
 

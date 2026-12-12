@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/detalle.py
 """Endpoint de detalle de un viaje compartido."""
 from __future__ import annotations
 

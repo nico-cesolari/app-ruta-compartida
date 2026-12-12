@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PaymentUseCases.test.ts
 import type { PaymentRepository, NuevoMetodoPago } from '../src/modules/pagos';
 import {
   AddPaymentMethodUseCase,

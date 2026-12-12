@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/solicitudes.py
 """Casos de uso para solicitudes y reservas de viajes.
 
 Coordina reglas, transacciones y notificaciones. El SQL vive en repositorio_solicitudes.

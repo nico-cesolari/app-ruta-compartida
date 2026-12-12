@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/middleware_seguridad_p1.py
 """CORS, límites de cuerpo y rate limiting transversal para la API."""
 
 from __future__ import annotations

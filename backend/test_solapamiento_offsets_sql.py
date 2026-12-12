@@ -1,3 +1,4 @@
+# Archivo: backend/test_solapamiento_offsets_sql.py
 """Regresiones: la consulta de candidatos no debe ordenar ISO por texto."""
 
 import sqlite3

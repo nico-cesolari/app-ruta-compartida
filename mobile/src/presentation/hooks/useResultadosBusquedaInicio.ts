@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useResultadosBusquedaInicio.ts
 import { useCallback, useMemo, useState } from 'react';
 import {
   FiltroAsientosDisponibles,

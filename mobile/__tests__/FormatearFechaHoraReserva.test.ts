@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FormatearFechaHoraReserva.test.ts
 import { formatearFechaHoraReserva } from '../src/modules/reservas';
 
 describe('formatearFechaHoraReserva', () => {

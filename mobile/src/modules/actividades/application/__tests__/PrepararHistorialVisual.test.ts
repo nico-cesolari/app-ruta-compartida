@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/__tests__/PrepararHistorialVisual.test.ts
 import {
   agruparHistorialActividad,
   categorizarActividad,

@@ -1,3 +1,4 @@
+<!-- Archivo: .github/pull_request_template.md -->
 ## Resumen
 <!-- Qué problema resuelve este cambio y por qué. -->
 

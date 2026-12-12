@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/roles.py
 """Endpoints HTTP para habilitar y consultar roles de cuenta."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEnvioAdjuntosChat.ts
 import { useCallback, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { ArchivoAdjuntoLocal } from '../../data/datasources/ViajesApi';
 import type { TipoConversacionChat } from '../../modules/mensajeria';

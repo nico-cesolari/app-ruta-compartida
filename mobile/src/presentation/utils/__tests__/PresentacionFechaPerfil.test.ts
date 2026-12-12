@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/PresentacionFechaPerfil.test.ts
 import { presentarMesAnioPerfil } from '../PresentacionFechaPerfil';
 
 describe('presentarMesAnioPerfil', () => {

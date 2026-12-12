@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/texto.ts
 /** Normaliza texto libre para búsquedas tolerantes a acentos y diferencias de mayúsculas. */
 export function normalizarTextoBusqueda(valor: string): string {
   return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR').trim();

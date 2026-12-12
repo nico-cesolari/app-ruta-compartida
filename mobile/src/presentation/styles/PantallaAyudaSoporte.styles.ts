@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/PantallaAyudaSoporte.styles.ts
 import { StyleSheet } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../core/theme/theme';
 

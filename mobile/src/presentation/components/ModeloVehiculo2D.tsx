@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ModeloVehiculo2D.tsx
 /**
  * Selector visual compacto del tipo de vehículo para un viaje publicado.
  * Reutiliza exactamente la silueta que se muestra en el mapa de seguimiento.

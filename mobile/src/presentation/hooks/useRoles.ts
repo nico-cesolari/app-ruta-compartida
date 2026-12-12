@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRoles.ts
 /**
  * Carga los roles de la sesión una sola vez por identidad y permite reintentar
  * al volver al inicio. Un fallo de red no se interpreta como "sin roles".

@@ -1,3 +1,4 @@
+# Archivo: backend/test_busqueda_global_soporte.py
 """Pruebas de búsqueda global del panel administrativo."""
 from __future__ import annotations
 

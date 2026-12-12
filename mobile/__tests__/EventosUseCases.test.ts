@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/EventosUseCases.test.ts
 import { CrearEventoUseCase } from '../src/modules/eventos/application/CrearEvento';
 import { ListarEventosUseCase } from '../src/modules/eventos/application/ListarEventos';
 import { ObtenerDetalleEventoUseCase } from '../src/modules/eventos/application/ObtenerDetalleEvento';

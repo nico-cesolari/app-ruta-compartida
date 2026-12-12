@@ -1,3 +1,4 @@
+// Archivo: mobile/ios/RutaCompartida/AppDelegate.swift
 /**
  * Archivo: mobile-ios/ios/RutaCompartida/AppDelegate.swift
  * Responsabilidad: Integra capacidad nativa iOS («app delegate»).

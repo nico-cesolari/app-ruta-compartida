@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SelectorAsientosPublicacion.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SelectorAsientosPublicacion } from '../src/presentation/components/publicacion/SelectorAsientosPublicacion';

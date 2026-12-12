@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/api.py
 """Contrato público de identidad para los demás módulos."""
 from fastapi import Request
 

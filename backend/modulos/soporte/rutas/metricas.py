@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/metricas.py
 """Adaptador privado para métricas históricas de operación y negocio."""
 from __future__ import annotations
 

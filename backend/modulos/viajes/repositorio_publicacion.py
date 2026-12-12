@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_publicacion.py
 """Fachada temporal de compatibilidad para la persistencia de publicación."""
 
 from modulos.viajes.persistencia.publicacion import (

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRepetirBusquedaRecienteInicio.ts
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { BusquedaReciente } from '../../modules/viajes';
 import {

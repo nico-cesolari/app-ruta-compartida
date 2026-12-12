@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/FilaAccionAyuda.tsx
 /**
  * Fila accesible de navegación dentro del centro de ayuda.
  */

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/repositorio_moderacion.py
 """Fachada de compatibilidad para moderación de Soporte."""
 
 from modulos.soporte.persistencia.moderacion import (

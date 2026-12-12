@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/services/PrepararDocumentosAdjuntosChat.ts
 import * as DocumentPicker from 'expo-document-picker';
 import type { ArchivoAdjuntoLocal } from '../../data/datasources/ViajesApi';
 import {

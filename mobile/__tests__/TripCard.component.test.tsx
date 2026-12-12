@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/TripCard.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TripCard, type Ride } from '../src/modules/viajes';

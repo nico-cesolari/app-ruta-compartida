@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/paradas.py
 """Consultas y escrituras de paradas de viaje."""
 from __future__ import annotations
 

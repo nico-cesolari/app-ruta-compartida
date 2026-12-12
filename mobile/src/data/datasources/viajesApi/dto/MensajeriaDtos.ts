@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/dto/MensajeriaDtos.ts
 export interface ConversacionDto {
   id: string;
   viaje_id: string;

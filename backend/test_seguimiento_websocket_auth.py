@@ -1,3 +1,4 @@
+# Archivo: backend/test_seguimiento_websocket_auth.py
 """Pruebas de autenticación revocable en el WebSocket de seguimiento."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CamaraAdjuntoChat.component.test.tsx
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { CamaraAdjuntoChat } from '../src/presentation/components/adjuntos/CamaraAdjuntoChat';

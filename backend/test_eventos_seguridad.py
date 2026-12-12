@@ -1,3 +1,4 @@
+# Archivo: backend/test_eventos_seguridad.py
 """Pruebas unitarias de clasificación de señales de seguridad."""
 import os
 

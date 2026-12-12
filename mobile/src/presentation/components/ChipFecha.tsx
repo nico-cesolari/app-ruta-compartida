@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ChipFecha.tsx
 /** Presenta una fecha seleccionable en formato compacto. */
 import React from 'react';
 import * as Haptics from 'expo-haptics';

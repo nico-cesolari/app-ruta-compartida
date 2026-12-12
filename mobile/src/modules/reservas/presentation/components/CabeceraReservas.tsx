@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/CabeceraReservas.tsx
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { VistaReservas } from '../hooks/useEstadoBandejaReservas';

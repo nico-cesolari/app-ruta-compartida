@@ -1,3 +1,4 @@
+<!-- Archivo: docs/design-system.md -->
 # Design System — Ruta Compartida
 
 **Estado:** fundamentos visuales integrados en web y móvil. Las pantallas existentes se migran progresivamente; no se considera terminada la unificación hasta eliminar los estilos duplicados de cada pantalla.

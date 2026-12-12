@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararSugerenciasLocalidadInicio.test.ts
 import type { Ride } from '../src/modules/viajes';
 import { CIUDADES_FRECUENTES, localidadDesdeEtiqueta, prepararSugerenciasLocalidadInicio } from '../src/modules/viajes';
 

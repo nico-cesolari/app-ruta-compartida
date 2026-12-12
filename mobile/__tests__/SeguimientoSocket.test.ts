@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SeguimientoSocket.test.ts
 import {
   construirUrlSeguimientoWebSocket,
   ESPERA_MAXIMA_RECONEXION_MS,

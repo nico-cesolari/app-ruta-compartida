@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/TiposActividad.ts
 /** Define los datos mínimos para construir una cronología de actividades de distintos módulos. */
 export interface SolicitudActividad {
   id: string;

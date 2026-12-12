@@ -1,3 +1,4 @@
+# Archivo: backend/chat_ubicaciones.py
 """Fachada de compatibilidad para la ubicación compartida en chats."""
 from modulos.mensajeria.ubicaciones import (
     MARCADOR_UBICACION,

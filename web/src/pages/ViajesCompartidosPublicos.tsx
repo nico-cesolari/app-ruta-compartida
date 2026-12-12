@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/ViajesCompartidosPublicos.tsx
 import { useEffect, useMemo, useState } from "react";
 import LogoRutaCompartida from "../components/LogoRutaCompartida";
 import "./ViajesCompartidosPublicos.css";

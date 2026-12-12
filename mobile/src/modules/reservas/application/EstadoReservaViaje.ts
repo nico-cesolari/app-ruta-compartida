@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/EstadoReservaViaje.ts
 /** Define los estados posibles y las transiciones del formulario de solicitud de reserva. */
 import type { Ride } from '../../viajes';
 

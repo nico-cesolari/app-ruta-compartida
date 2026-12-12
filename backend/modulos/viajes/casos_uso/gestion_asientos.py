@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/gestion_asientos.py
 """Caso de uso para bloquear y ocupar plazas de un viaje."""
 from __future__ import annotations
 

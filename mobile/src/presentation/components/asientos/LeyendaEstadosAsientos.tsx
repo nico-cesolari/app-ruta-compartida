@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/LeyendaEstadosAsientos.tsx
 /**
  * Leyenda compacta y reutilizable de los estados del plano de asientos.
  */

@@ -1,3 +1,4 @@
+# Archivo: backend/test_trabajador_ubicaciones.py
 """Pruebas del ciclo de vida del trabajador de ubicaciones."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/postgresql-supabase.md -->
 # Supabase PostgreSQL
 
 Ruta Compartida mantiene FastAPI como API privada y usa PostgreSQL administrado por Supabase como persistencia. La aplicación móvil no debe conectarse directamente a PostgreSQL ni incluir credenciales de base.

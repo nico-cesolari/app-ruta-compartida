@@ -1,3 +1,4 @@
+# Archivo: backend/.importlinter
 [importlinter]
 root_packages =
     modulos

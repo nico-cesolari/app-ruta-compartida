@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AutoMarcadorMapa.test.ts
 import {
   crearAutoMarcadorMapaSvg,
   resolverColorAuto,

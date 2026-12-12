@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useResumenConductorInicio.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ResumenConductor } from '../src/modules/viajes';
 import { useResumenConductorInicio } from '../src/presentation/hooks/useResumenConductorInicio';

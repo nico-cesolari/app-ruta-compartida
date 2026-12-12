@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/router.py
 """Fachada de composición compatible para las rutas REST de Mensajería."""
 from __future__ import annotations
 

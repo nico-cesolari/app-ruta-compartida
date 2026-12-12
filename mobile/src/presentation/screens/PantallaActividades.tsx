@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaActividades.tsx
 /** Historial personal de acciones realizadas en Ruta Compartida. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';

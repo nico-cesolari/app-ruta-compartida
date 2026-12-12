@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_adaptadores.py
 """Pruebas del patrón Adapter para SQLite y PostgreSQL."""
 from __future__ import annotations
 import sqlite3

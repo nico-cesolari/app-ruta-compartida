@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/localidades/application/RegistrarLocalidadReciente.ts
 import type { LocalidadArgentina } from '../domain/LocalidadArgentina';
 import type { LocalidadRecienteRepository } from '../domain/LocalidadRecienteRepository';
 

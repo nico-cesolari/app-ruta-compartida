@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useControlConsultaAsync.test.ts
 import { renderHook } from '@testing-library/react-native';
 import { useControlConsultaAsync } from '../useControlConsultaAsync';
 

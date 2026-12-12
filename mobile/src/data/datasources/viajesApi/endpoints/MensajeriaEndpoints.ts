@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/endpoints/MensajeriaEndpoints.ts
 import type { AuthorizedApi } from '../../AuthorizedApi';
 import type { HttpRequestOptions } from '../../../../core/http/HttpClient';
 import type * as DTO from '../dto';

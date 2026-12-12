@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ChipFecha.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';

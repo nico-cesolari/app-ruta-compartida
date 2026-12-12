@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_viajes.py
 """Fachada compatible de rutas de viajes de Soporte."""
 
 from importlib import import_module

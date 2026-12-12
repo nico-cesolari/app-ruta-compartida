@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/EncabezadoListaReservas.tsx
 import React from 'react';
 import { EstadoVacio } from '../../../../presentation/components/EstadoVacio';
 import { BusquedaReservas } from './BusquedaReservas';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/seguimiento.py
 """Casos de uso de autorización, inicio y lectura/escritura del seguimiento."""
 from __future__ import annotations
 

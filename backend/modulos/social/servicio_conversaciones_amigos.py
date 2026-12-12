@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/servicio_conversaciones_amigos.py
 """Fachada de compatibilidad para conversaciones directas de amistades."""
 
 from modulos.social.casos_uso.conversaciones_amigos import (

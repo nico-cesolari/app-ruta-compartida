@@ -1,3 +1,4 @@
+# Archivo: backend/test_notificaciones.py
 """Pruebas del contrato del módulo de notificaciones."""
 from __future__ import annotations
 

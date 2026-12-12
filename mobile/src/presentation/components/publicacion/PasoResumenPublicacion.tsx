@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/PasoResumenPublicacion.tsx
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Evento } from '../../../modules/eventos';

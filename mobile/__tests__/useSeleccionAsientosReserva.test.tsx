@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useSeleccionAsientosReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useState } from 'react';
 import { useSeleccionAsientosReserva } from '../src/presentation/hooks/useSeleccionAsientosReserva';

@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/migrar-a-repositorio-nuevo.md -->
 # Migración a un repositorio GitHub nuevo
 
 ## Estrategia recomendada

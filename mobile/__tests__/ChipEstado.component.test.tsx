@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ChipEstado.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { ChipEstado } from '../src/presentation/components/ChipEstado';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/composicion.py
 """Composition root de las capacidades HTTP de Social."""
 from __future__ import annotations
 

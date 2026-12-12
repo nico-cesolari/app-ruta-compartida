@@ -1,3 +1,4 @@
+# Archivo: backend/test_oauth_verificacion.py
 """Pruebas de verificación del correo reclamado por Google OAuth."""
 from __future__ import annotations
 

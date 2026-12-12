@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/servicio_analisis_licencia.py
 """Fachada compatible de la integración de análisis de licencias."""
 
 from importlib import import_module

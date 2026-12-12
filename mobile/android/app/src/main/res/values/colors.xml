@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/android/app/src/main/res/values/colors.xml -->
 <!-- Tokens sincronizados con mobile/src/core/theme/paletas.ts. -->
 <resources>
     <color name="ruta_primary">#C0520A</color>

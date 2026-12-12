@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/android/app/src/main/AndroidManifest.xml -->
 <!--
 Archivo: mobile-android/android/app/src/main/AndroidManifest.xml
 Responsabilidad: Configura recursos o integración nativa («android manifest»).
@@ -13,10 +14,6 @@ Principio SOLID: SRP: configuración separada del comportamiento.
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />

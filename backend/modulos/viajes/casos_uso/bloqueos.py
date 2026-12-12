@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/bloqueos.py
 """Reglas de integración entre Viajes y los bloqueos de Social."""
 from __future__ import annotations
 

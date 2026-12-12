@@ -1,3 +1,4 @@
+# Archivo: backend/test_arquitectura_metodos.py
 """Guardas automáticas de tamaño y separación entre capas del backend."""
 from __future__ import annotations
 

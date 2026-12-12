@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/estados_viaje.py
 """Patrón State para las transiciones permitidas del ciclo de vida de un viaje."""
 from __future__ import annotations
 from fastapi import HTTPException

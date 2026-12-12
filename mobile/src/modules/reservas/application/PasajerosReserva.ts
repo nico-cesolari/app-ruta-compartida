@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/PasajerosReserva.ts
 import { calcularEdadDesdeISO, fechaNacimientoVisibleAISO } from '../../../core/utils/fechaNacimiento';
 
 export interface PasajeroReservaBorrador {

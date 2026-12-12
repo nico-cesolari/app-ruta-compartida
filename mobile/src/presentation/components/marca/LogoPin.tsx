@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/marca/LogoPin.tsx
 /**
  * Símbolo original de Ruta Compartida: pin naranja con dos puntos conectados.
  * Se conserva su silueta y proporción para reconocer la marca en cualquier tamaño.

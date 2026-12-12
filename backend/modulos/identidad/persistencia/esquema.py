@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Identidad."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_outbox_concurrencia_postgres.py
 """Prueba de concurrencia real de los reclamos de notificaciones outbox."""
 
 from __future__ import annotations

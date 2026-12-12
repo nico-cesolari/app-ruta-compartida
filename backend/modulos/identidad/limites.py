@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/limites.py
 """Límites persistentes y distribuidos para operaciones sensibles de identidad."""
 from __future__ import annotations
 

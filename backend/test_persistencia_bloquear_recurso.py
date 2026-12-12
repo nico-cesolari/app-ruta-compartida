@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_bloquear_recurso.py
 """Pruebas de locks por recurso en los adaptadores de persistencia."""
 from __future__ import annotations
 

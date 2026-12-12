@@ -1,3 +1,4 @@
+# Archivo: backend/test_apis_publicas_contratos.py
 """Verifica que las APIs de dominio publiquen todos sus símbolos declarados."""
 
 from __future__ import annotations

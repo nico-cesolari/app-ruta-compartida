@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/almacenamiento_local.py
 """Fachada de compatibilidad al adaptador local compartido de Storage."""
 
 from importlib import import_module as _import_module

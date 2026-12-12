@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/medios.py
 """Servicios compartidos para imágenes de perfiles, vehículos y documentos.
 
 Los dominios conservan la propiedad de sus permisos y referencias; este módulo

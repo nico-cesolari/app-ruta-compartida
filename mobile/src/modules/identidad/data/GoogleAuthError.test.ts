@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/GoogleAuthError.test.ts
 import { AppError } from '../../../core/errors/AppError';
 import { convertirErrorGoogle } from './GoogleAuthError';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useAnimacionesRutaInicio.ts
 /**
  * Responsabilidad: controla las animaciones visuales de la ruta y sus dos extremos.
  * No consulta ubicaciones ni modifica el formulario de búsqueda.

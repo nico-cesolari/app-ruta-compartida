@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/errors/ErrorBoundaryNotificaciones.tsx
 /**
  * Aísla fallos de renderizado de la bandeja para que no desmonten la aplicación completa.
  */

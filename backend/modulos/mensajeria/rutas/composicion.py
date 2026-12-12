@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/composicion.py
 """Composition root de los canales REST y tiempo real de Mensajería."""
 from __future__ import annotations
 

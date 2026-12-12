@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/publicacion.py
 """Caso de uso para publicar un viaje y preparar sus recursos iniciales."""
 from __future__ import annotations
 

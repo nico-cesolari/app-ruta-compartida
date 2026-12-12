@@ -1,3 +1,4 @@
+# Archivo: backend/test_fachadas_compatibilidad.py
 """Pruebas de importación de las fachadas de compatibilidad del backend."""
 from __future__ import annotations
 

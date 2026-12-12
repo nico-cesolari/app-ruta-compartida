@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/postgres.py
 """Utilidades compartidas para conexiones PostgreSQL seguras."""
 
 from __future__ import annotations

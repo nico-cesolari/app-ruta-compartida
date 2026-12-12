@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/politicas_solapamiento.py
 """Políticas puras para detectar identidades y horarios superpuestos entre reservas."""
 from __future__ import annotations
 

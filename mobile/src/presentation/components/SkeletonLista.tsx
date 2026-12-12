@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/SkeletonLista.tsx
 /**
  * Placeholder visual compartido para cargas iniciales de listas.
  * La estructura evita saltos de layout mientras llega el contenido real.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/repetirBusquedaRecienteInicio.ts
 /**
  * Responsabilidad: restaura y ejecuta una búsqueda reciente con su transición visual.
  * Mantiene sincronizados formulario, consulta, referencias y desplazamiento.

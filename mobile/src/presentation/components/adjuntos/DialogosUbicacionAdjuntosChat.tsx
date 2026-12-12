@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/DialogosUbicacionAdjuntosChat.tsx
 
 import type { DuracionUbicacionChat } from '../../hooks/useUbicacionAdjuntosChat';
 import { DialogoUbicacionFijaChat } from './DialogoUbicacionFijaChat';

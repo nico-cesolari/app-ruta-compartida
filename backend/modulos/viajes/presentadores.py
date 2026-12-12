@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/presentadores.py
 """Transformaciones de filas SQL a contratos públicos de Viajes."""
 from __future__ import annotations
 import json

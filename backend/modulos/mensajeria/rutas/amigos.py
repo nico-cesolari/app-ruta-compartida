@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/amigos.py
 """Adaptadores HTTP para conversaciones directas entre amistades."""
 from __future__ import annotations
 

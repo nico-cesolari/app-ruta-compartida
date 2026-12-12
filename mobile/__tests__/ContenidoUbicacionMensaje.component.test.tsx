@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ContenidoUbicacionMensaje.component.test.tsx
 import React from 'react';
 import { Linking, Share } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/RegistrarTicketSoporte.test.ts
 import { RegistrarTicketSoporteUseCase } from './RegistrarTicketSoporte';
 import type { NuevoTicketSoporte, TicketSoporteRepository } from '../domain/TicketSoporte';
 

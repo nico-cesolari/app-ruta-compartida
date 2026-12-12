@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/ModalesPublicacion.tsx
 import React from 'react';
 import { DialogoAplicacion } from '../DialogoAplicacion';
 import { SelectorEventoPublicacion } from './SelectorEventoPublicacion';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_regresiones_validacion.py
 """Pruebas de regresión para validación de adjuntos y consultas de soporte."""
 from __future__ import annotations
 

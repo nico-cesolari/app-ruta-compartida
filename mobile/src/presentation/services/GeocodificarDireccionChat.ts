@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/services/GeocodificarDireccionChat.ts
 interface RespuestaGeocodificacion {
   display_name?: string;
   address?: Record<string, string>;

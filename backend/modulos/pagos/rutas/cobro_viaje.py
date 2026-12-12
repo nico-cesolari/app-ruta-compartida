@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/cobro_viaje.py
 """Adaptador HTTP de QR y confirmaciones de cobro de viajes."""
 from __future__ import annotations
 

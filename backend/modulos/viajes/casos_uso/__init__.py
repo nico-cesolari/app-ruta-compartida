@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/__init__.py
 """Casos de uso del dominio Viajes."""
 
 __all__ = [

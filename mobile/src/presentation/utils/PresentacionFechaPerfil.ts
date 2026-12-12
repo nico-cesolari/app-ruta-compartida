@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/PresentacionFechaPerfil.ts
 /**
  * Convierte fechas ISO del perfil a una etiqueta mensual legible sin desplazamientos de zona horaria.
  * Se limita al formato emitido por la API para evitar mostrar fechas ambiguas.

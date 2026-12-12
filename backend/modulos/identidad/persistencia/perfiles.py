@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/perfiles.py
 """Persistencia de cuentas y perfiles públicos de Identidad."""
 from __future__ import annotations
 

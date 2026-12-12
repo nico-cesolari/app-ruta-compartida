@@ -1,3 +1,4 @@
+# Archivo: backend/test_almacenamiento_compartido.py
 """Contratos de compatibilidad para adaptadores privados de almacenamiento."""
 
 from __future__ import annotations

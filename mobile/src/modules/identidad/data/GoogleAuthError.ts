@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/GoogleAuthError.ts
 /**
  * Diagnósticos y mensajes de error del proveedor nativo de Google.
  */

@@ -1,3 +1,4 @@
+# Archivo: backend/test_hub_chat.py
 """Regresiones del hub WebSocket de chat en memoria."""
 from __future__ import annotations
 

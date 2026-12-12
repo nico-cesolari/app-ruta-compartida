@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/configuracion.py
 """Configuración de identidad y secretos versionados por propósito."""
 from __future__ import annotations
 

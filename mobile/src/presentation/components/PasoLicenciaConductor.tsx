@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PasoLicenciaConductor.tsx
 /** Presenta el estado de licencia y los controles del primer paso. */
 import React from 'react';
 import { Switch, Text, View } from 'react-native';

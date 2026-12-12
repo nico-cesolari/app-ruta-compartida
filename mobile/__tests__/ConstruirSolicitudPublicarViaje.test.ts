@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ConstruirSolicitudPublicarViaje.test.ts
 import {
   construirSolicitudPublicarViaje,
   type DatosPublicacionViaje,

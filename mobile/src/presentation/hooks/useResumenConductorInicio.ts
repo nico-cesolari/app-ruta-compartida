@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useResumenConductorInicio.ts
 import { useCallback, useEffect, useState } from 'react';
 import type { ResumenConductor } from '../../modules/viajes';
 

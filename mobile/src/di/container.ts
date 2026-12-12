@@ -1,3 +1,4 @@
+// Archivo: mobile/src/di/container.ts
 /** Construye y comparte las dependencias de la aplicación. */
 import { AppConfig } from '../core/config/AppConfig';
 import { RnBiometricService } from '../core/biometrics/RnBiometricService';

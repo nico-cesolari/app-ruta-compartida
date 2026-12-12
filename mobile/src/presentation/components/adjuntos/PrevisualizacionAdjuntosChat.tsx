@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/PrevisualizacionAdjuntosChat.tsx
 import {
   Modal,
   Pressable,

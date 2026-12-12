@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_calificaciones_panel.py
 """Fachada compatible del caso de uso de calificaciones de Soporte."""
 
 from importlib import import_module

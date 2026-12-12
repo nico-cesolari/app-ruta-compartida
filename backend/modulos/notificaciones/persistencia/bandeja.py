@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/persistencia/bandeja.py
 """Persistencia de notificaciones; el llamador es dueño de la transacción."""
 from __future__ import annotations
 

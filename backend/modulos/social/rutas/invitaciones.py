@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/invitaciones.py
 """Endpoints REST para crear, consultar y responder invitaciones."""
 from __future__ import annotations
 

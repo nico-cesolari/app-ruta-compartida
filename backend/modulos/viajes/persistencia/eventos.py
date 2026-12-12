@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/eventos.py
 """Persistencia del catálogo de eventos y sus viajes relacionados."""
 from __future__ import annotations
 

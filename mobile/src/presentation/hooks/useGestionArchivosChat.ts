@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useGestionArchivosChat.ts
 import { useCallback, useState } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';

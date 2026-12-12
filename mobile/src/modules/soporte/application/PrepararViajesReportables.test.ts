@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/PrepararViajesReportables.test.ts
 import { prepararViajesReportables } from './PrepararViajesReportables';
 
 describe('prepararViajesReportables', () => {

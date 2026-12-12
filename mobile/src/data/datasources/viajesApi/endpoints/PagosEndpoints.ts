@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/endpoints/PagosEndpoints.ts
 import type { AuthorizedApi } from '../../AuthorizedApi';
 import type * as DTO from '../dto';
 

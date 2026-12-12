@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/usuarios_panel.py
 """Consultas administrativas de cuentas y usuarios."""
 from __future__ import annotations
 

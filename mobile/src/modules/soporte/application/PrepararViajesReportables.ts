@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/PrepararViajesReportables.ts
 import type { ViajeReportable } from '../domain/AyudaSoporte';
 
 /** Elimina duplicados y prioriza los recorridos más recientes para reportar. */

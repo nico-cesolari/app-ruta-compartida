@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/PieMensajeChat.tsx
 import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/pasajeros_guardados.py
 """Casos de uso de la libreta de pasajeros guardados."""
 from __future__ import annotations
 

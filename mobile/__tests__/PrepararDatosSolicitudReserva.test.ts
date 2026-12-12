@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararDatosSolicitudReserva.test.ts
 import { prepararDatosSolicitudReserva } from '../src/modules/reservas/application/PrepararDatosSolicitudReserva';
 import type { PasajeroReservaBorrador } from '../src/modules/reservas/application/PasajerosReserva';
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/router_gestion_asientos.py
 """Fachada de compatibilidad para la ruta canónica de Viajes."""
 
 import sys as _sys

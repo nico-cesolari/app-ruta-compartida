@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/pasajeros.py
 """Consultas de identidad y relación usadas al agregar pasajeros."""
 from __future__ import annotations
 import sqlite3

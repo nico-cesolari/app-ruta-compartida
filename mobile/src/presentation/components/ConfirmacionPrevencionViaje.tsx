@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ConfirmacionPrevencionViaje.tsx
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { colors } from '../../core/theme/theme';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/ubicaciones.py
 """Persistencia de sesiones, puntos y mensajes de ubicación."""
 from __future__ import annotations
 

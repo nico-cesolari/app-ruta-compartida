@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/moderacion.py
 """Adaptadores HTTP de lectura y revisión administrativa de reportes."""
 from __future__ import annotations
 

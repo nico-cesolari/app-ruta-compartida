@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCompartirUbicacionChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { useCompartirUbicacionChat } from '../src/presentation/hooks/useCompartirUbicacionChat';

@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/perfil/README.md -->
 # Módulo Perfil
 
 Perfil es dueño de la edición y persistencia de los datos públicos de la persona.

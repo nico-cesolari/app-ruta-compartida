@@ -1,3 +1,4 @@
+# Archivo: backend/conftest.py
 """Fixtures compartidos del backend basados en el esquema de producción."""
 from __future__ import annotations
 

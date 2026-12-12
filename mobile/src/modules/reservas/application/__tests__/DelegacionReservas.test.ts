@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/__tests__/DelegacionReservas.test.ts
 import { SolicitarReservaUseCase } from '../SolicitarReserva';
 import { DecidirSolicitudesReservaUseCase } from '../DecidirSolicitudesReserva';
 import { GuardarPasajeroReservaUseCase } from '../GuardarPasajeroReserva';

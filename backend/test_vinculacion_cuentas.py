@@ -1,3 +1,4 @@
+# Archivo: backend/test_vinculacion_cuentas.py
 """Política explícita: no fusionar identidades de proveedores automáticamente."""
 
 import pytest

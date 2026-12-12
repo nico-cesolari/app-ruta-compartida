@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararCronologiaActividades.test.ts
 import { prepararCronologiaActividades } from '../src/modules/actividades';
 
 describe('prepararCronologiaActividades', () => {

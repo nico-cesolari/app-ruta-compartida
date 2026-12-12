@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/EditorPuntoEncuentroSolicitud.component.test.tsx
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { EditorPuntoEncuentroSolicitud } from '../src/modules/reservas/presentation/components/EditorPuntoEncuentroSolicitud';

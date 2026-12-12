@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaAyudaSoporte.tsx
 /** Presenta el centro de ayuda y permite enviar consultas al equipo de soporte. */
 import React, { useState } from 'react';
 import {

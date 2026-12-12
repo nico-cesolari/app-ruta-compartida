@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_cobros.py
 """Fachada de compatibilidad para consultas de cobros sobre Viajes."""
 
 from modulos.viajes.persistencia.cobros import (

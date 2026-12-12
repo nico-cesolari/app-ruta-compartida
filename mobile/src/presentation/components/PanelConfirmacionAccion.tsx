@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PanelConfirmacionAccion.tsx
 /**
  * Panel inferior de confirmación para acciones sensibles.
  * Reutilizable para cancelaciones, eliminación y otras operaciones destructivas.

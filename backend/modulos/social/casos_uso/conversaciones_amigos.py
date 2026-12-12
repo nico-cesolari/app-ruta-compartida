@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/casos_uso/conversaciones_amigos.py
 """Casos de uso para conversaciones directas entre amistades."""
 from __future__ import annotations
 

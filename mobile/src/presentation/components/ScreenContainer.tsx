@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ScreenContainer.tsx
 /** Proporciona el contenedor base y las áreas seguras de una pantalla. */
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';

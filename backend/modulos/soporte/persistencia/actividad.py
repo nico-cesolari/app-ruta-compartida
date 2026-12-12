@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/actividad.py
 """Persistencia de la auditoría operativa del módulo Soporte."""
 from __future__ import annotations
 

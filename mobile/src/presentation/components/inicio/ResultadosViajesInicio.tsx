@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ResultadosViajesInicio.tsx
 import React from 'react';
 import ReanimatedAnimated, { FadeInUp } from 'react-native-reanimated';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';

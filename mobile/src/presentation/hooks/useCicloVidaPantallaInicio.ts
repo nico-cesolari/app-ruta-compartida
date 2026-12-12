@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCicloVidaPantallaInicio.ts
 import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { Keyboard, type FlatList } from 'react-native';
 import type { Ride } from '../../modules/viajes';

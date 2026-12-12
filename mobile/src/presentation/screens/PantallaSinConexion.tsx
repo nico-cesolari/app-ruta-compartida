@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaSinConexion.tsx
 /** Informa la falta de conectividad y permite reintentar la conexión. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

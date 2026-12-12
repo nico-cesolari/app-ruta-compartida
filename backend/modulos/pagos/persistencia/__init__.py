@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/__init__.py
 """Persistencia propia del dominio Pagos.
 
 Las operaciones de este paquete trabajan con las conexiones administradas por

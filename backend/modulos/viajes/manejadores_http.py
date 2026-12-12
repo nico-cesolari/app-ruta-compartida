@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/manejadores_http.py
 """Adaptadores HTTP para traducir errores de dominio en respuestas FastAPI."""
 from __future__ import annotations
 

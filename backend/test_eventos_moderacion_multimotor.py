@@ -1,3 +1,4 @@
+# Archivo: backend/test_eventos_moderacion_multimotor.py
 """Contrato multimotor de persistencia para moderación de eventos."""
 from __future__ import annotations
 

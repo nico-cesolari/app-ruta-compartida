@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/presentation/AmigosScreen.tsx
 /** Gestiona la lista de amistades, invitaciones y solicitudes recibidas. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';

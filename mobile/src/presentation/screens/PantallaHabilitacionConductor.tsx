@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaHabilitacionConductor.tsx
 /** Gestiona la licencia y la habilitación del rol Conductor en una pantalla independiente. */
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, View } from 'react-native';

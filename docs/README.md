@@ -1,3 +1,4 @@
+<!-- Archivo: docs/README.md -->
 # Documentación de Ruta Compartida
 
 Índice de la documentación funcional, técnica y operativa del repositorio. Los documentos se mantienen junto al código y describen el comportamiento que puede verificarse en la implementación.

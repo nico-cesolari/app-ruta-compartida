@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/errors/ErrorBoundaryAplicacion.tsx
 /**
  * Aísla errores de renderizado para que una pantalla dañada no cierre la aplicación.
  * No registra mensajes, props ni datos del usuario.

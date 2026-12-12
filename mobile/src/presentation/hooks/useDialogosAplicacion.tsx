@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useDialogosAplicacion.tsx
 /**
  * Adaptador de avisos nativos a los diálogos visuales de Ruta Compartida.
  * Conserva el flujo de callbacks de Alert.alert para facilitar migraciones por pantalla.

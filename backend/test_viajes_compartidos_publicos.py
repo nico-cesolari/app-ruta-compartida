@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_compartidos_publicos.py
 """Pruebas de la ficha pública utilizada por los enlaces de viajes compartidos."""
 
 from modulos.viajes.rutas.detalle import presentar_viaje_compartido

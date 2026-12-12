@@ -1,3 +1,4 @@
+# Archivo: backend/test_actividad_soporte_modular.py
 """Pruebas de las consultas de actividad y notificaciones administrativas."""
 from __future__ import annotations
 

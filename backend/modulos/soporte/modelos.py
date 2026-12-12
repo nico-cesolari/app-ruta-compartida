@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/modelos.py
 """Esquemas de entrada y vocabulario del módulo de soporte.
 
 Este archivo contiene únicamente validación y normalización de datos HTTP.

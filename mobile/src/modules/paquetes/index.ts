@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/paquetes/index.ts
 /** API pública del módulo Paquetes: contratos, operaciones y hook de presentación. */
 export type {
   PackageRequest,

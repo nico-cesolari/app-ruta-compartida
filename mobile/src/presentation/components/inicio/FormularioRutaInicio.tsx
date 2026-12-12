@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/FormularioRutaInicio.tsx
 /**
  * Responsabilidad: presenta el formulario de ruta y criterios de búsqueda.
  * Las acciones y animaciones se inyectan desde la pantalla coordinadora.

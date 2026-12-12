@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useBorradorPerfilEdicion.ts
 /** Persiste el borrador textual del perfil para continuar después de cerrar la app. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { container } from '../../di/container';

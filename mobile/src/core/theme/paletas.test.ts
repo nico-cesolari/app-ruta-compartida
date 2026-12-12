@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/theme/paletas.test.ts
 import { PALETA_CLARA, PALETA_OSCURO } from './paletas';
 
 describe('paletas de Ruta Compartida', () => {

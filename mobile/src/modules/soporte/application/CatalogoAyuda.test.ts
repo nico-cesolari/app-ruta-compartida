@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/CatalogoAyuda.test.ts
 import { fechaLegible, tipoTicketDesdeMotivo } from './CatalogoAyuda';
 
 describe('Catálogo de ayuda', () => {

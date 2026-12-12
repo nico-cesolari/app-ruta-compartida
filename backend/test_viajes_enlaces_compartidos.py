@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_enlaces_compartidos.py
 """Pruebas de unicidad e idempotencia para enlaces cortos de viajes."""
 import sqlite3
 

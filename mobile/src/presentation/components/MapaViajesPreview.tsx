@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/MapaViajesPreview.tsx
 /** Muestra viajes con coordenadas válidas y permite abrir su detalle desde el mapa. */
 // Los viajes sin coordenadas permanecen disponibles en el listado, sin marcadores inventados.
 // Al tocar un marcador se abre el detalle; las acciones completas siguen en la lista.

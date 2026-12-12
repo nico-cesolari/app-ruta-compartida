@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/tiempo_real.py
 """Hub local de sockets con publicación opcional entre procesos."""
 from __future__ import annotations
 

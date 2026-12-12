@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/origen_http.py
 """Resolución del origen HTTP respetando proxies explícitamente confiables."""
 from __future__ import annotations
 

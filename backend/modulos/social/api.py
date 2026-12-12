@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/api.py
 """Contrato público de integración del módulo Social."""
 from .casos_uso.bloqueos import bloqueo_activo
 from .casos_uso.conversaciones_amigos import (

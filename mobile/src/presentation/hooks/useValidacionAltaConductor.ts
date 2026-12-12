@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useValidacionAltaConductor.ts
 /**
  * Gestiona la selección y validación de la licencia y la confirmación del rol.
  * La habilitación no consulta, crea ni modifica vehículos.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/config/ResolverUrlBase.ts
 /**
  * Valida la URL única del backend para evitar mandar credenciales a un origen inseguro.
  * HTTP solo está permitido en desarrollo y para loopback/redes privadas.

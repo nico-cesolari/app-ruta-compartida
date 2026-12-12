@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/router_paquetes.py
 """Fachada compatible de rutas de paquetes."""
 
 from importlib import import_module

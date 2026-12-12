@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useAccionesAltaConductor.ts
 /**
  * Fachada de acciones: activa roles y coordina validación/confirmación del alta.
  */

@@ -1,3 +1,4 @@
+# Archivo: backend/test_licencias_lecturas_sin_escrituras.py
 """Consultas de roles sin escrituras y expiración ejecutada por el worker."""
 from __future__ import annotations
 

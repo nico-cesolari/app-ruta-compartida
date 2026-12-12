@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FiltrarActividades.test.ts
 import {
   actividadEstaCancelada, coincideBusquedaActividad, filtrarActividades, normalizarTextoActividad,
   type ActividadCronologica,

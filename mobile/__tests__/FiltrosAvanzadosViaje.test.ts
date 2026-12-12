@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FiltrosAvanzadosViaje.test.ts
 import type { Ride } from '../src/modules/viajes';
 import {
   FiltroAceptaMascotas,

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_pasajeros_guardados.py
 """Fachada de compatibilidad para la persistencia de pasajeros guardados."""
 
 from modulos.viajes.persistencia.pasajeros_guardados import (

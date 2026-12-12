@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/pasajeros_guardados.py
 """Endpoints de la libreta de pasajeros guardados para reservas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/BotonAccion.component.test.tsx
 import React from 'react';
 import { ActivityIndicator } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';

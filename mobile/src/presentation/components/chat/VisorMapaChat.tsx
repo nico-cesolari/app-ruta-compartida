@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/VisorMapaChat.tsx
 import React from 'react';
 import {
   Linking,

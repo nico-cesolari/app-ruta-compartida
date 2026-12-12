@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/CancelarSolicitudReserva.ts
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type { ResultadoCancelacionReserva } from '../domain/SolicitudReserva';
 

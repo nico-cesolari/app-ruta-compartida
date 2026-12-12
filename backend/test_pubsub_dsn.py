@@ -1,3 +1,4 @@
+# Archivo: backend/test_pubsub_dsn.py
 """Pruebas de seguridad del DSN PostgreSQL del bus de chat."""
 
 from modulos.mensajeria import pubsub

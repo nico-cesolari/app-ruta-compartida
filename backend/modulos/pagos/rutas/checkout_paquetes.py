@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/checkout_paquetes.py
 """Adaptadores HTTP de checkout, webhook y consulta de señas de paquetes."""
 from __future__ import annotations
 

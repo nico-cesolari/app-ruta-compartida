@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SkeletonTarjetaReserva.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SkeletonListaReservas } from '../src/modules/reservas/presentation/components/SkeletonTarjetaReserva';

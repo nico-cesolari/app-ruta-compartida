@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/adjuntos.py
 """Endpoint privado para servir adjuntos locales, con soporte de streaming por rangos."""
 from __future__ import annotations
 

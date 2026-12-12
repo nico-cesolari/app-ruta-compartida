@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/politicas_tickets.py
 """Políticas puras para el ciclo de vida de tickets de soporte."""
 
 ESTADOS_RECLAMO = frozenset({

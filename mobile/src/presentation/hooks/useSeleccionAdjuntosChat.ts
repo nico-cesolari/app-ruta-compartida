@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSeleccionAdjuntosChat.ts
 import { useCallback, useRef, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';

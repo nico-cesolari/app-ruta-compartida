@@ -1,3 +1,4 @@
+<!-- Archivo: docs/arquitectura/separacion-frontend-backend.md -->
 # Separación de responsabilidades entre frontend y backend
 
 ## Regla de propiedad

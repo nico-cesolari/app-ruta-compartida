@@ -1,3 +1,4 @@
+# Archivo: backend/test_alertas_accionables.py
 """Pruebas de agrupación y operaciones administrativas de alertas."""
 from __future__ import annotations
 

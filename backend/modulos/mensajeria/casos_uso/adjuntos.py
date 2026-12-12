@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/casos_uso/adjuntos.py
 """Reglas para validar, guardar y reportar adjuntos de conversaciones."""
 from __future__ import annotations
 

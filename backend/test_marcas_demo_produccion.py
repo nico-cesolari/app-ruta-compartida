@@ -1,3 +1,4 @@
+# Archivo: backend/test_marcas_demo_produccion.py
 """Las marcas internas de datos demo solo se publican en desarrollo y tests."""
 
 from __future__ import annotations

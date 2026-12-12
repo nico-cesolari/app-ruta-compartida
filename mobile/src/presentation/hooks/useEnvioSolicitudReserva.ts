@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEnvioSolicitudReserva.ts
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject } from 'react';
 import * as Crypto from 'expo-crypto';
 import type { Ride, LayoutAsiento } from '../../modules/viajes';

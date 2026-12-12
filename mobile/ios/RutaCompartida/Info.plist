@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Archivo: mobile/ios/RutaCompartida/Info.plist -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
 Archivo: mobile-ios/ios/RutaCompartida/Info.plist
@@ -59,10 +61,6 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 	<string>Usamos la cámara para adjuntar una foto al chat.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Durante un viaje activo, compartimos tu ubicación con los pasajeros que tengan reserva aceptada. Podés detener el seguimiento al finalizar el viaje.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Usamos tu ubicación para compartirla con la persona con la que viajás.</string>
 	<key>NSMotionUsageDescription</key>
@@ -94,7 +92,6 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>location</string>
 		<string>fetch</string>
 	</array>
 	<key>UILaunchStoryboardName</key>

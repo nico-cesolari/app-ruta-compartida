@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/tickets.py
 """Casos de uso de creación y gestión administrativa de tickets."""
 from __future__ import annotations
 

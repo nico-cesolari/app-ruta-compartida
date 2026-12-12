@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Encabezado.tsx
 /** Presenta el título de una sección y sus acciones de navegación. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

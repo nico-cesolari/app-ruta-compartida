@@ -1,3 +1,4 @@
+# Archivo: backend/test_paginacion_mensajes_keyset.py
 """Pruebas de paginación keyset del historial de mensajes."""
 
 from modulos.mensajeria.persistencia import conversaciones as repositorio

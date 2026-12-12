@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useReferenciaPrecioPublicacion.ts
 import { useEffect, useState } from 'react';
 import { calcularReferenciaPrecio } from '../utils/ValidarPublicacionViaje';
 

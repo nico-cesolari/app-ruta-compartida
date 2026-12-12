@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/mercadopago_qr.py
 """Persistencia de OAuth y órdenes QR por asiento."""
 from __future__ import annotations
 

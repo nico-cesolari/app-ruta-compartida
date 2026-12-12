@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/domain/BusquedaReciente.ts
 import type { Evento } from '../../eventos';
 import type { LocalidadArgentina } from '../../localidades';
 

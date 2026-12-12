@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaViajesCompartidos.tsx
 /** Presenta en la app los viajes que llegaron mediante un enlace compartido. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

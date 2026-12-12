@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/persistencia/__init__.py
 """Persistencia del dominio Notificaciones.
 
 La bandeja y la outbox durable comparten transacciones de negocio, pero

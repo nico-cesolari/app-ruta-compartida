@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_bloqueos.py
 """Pruebas de bloqueo transaccional de recursos."""
 
 from __future__ import annotations

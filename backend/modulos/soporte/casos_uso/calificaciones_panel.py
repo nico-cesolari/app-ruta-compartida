@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/calificaciones_panel.py
 """Caso de uso de consulta administrativa de calificaciones."""
 from __future__ import annotations
 

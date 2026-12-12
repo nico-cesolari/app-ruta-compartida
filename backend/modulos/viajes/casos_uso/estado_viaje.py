@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/estado_viaje.py
 """Casos de uso para finalizar o cancelar viajes."""
 from __future__ import annotations
 

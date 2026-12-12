@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCicloSolicitudReserva.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useCicloSolicitudReserva } from '../src/presentation/hooks/useCicloSolicitudReserva';
 import type { Ride } from '../src/modules/viajes';

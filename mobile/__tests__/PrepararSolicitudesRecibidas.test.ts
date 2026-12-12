@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararSolicitudesRecibidas.test.ts
 import { prepararSolicitudesRecibidas } from '../src/modules/reservas';
 
 type Solicitud = {

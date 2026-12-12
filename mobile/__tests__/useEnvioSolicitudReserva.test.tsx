@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEnvioSolicitudReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useEnvioSolicitudReserva } from '../src/presentation/hooks/useEnvioSolicitudReserva';
 import type { Ride } from '../src/modules/viajes';

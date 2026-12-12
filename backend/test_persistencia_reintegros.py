@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_reintegros.py
 """Pruebas de persistencia, leases e historial de reintegros."""
 from __future__ import annotations
 

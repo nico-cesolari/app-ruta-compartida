@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/PaginaDescubierta.tsx
 // Página pública que se habilita al resolver el acertijo de la portada.
 import { useEffect, useState, type FormEvent } from "react";
 import LogoRutaCompartida from "../components/LogoRutaCompartida";

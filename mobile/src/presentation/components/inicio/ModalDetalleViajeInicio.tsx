@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ModalDetalleViajeInicio.tsx
 import type { Ride } from '../../../modules/viajes';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { colors, spacing } from '../../../core/theme/theme';

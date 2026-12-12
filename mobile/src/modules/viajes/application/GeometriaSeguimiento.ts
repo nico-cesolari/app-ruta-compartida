@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/GeometriaSeguimiento.ts
 /**
  * Geometría pura utilizada por el seguimiento del viaje.
  * No depende de React Native ni de la implementación del mapa.

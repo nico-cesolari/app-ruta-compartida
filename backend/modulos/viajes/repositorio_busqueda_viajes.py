@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_busqueda_viajes.py
 """Fachada temporal para las consultas de búsqueda de Viajes."""
 
 from modulos.viajes.persistencia.busqueda_viajes import (

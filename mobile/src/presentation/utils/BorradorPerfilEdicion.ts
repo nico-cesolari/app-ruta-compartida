@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/BorradorPerfilEdicion.ts
 /** Validación y serialización segura de borradores locales del perfil. */
 
 export interface CamposPerfilBorrador {

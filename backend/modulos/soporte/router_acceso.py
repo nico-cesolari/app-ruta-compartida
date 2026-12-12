@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_acceso.py
 """Fachada compatible de rutas de acceso de Soporte."""
 
 from importlib import import_module

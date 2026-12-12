@@ -1,4 +1,5 @@
 #!/bin/sh
+# Archivo: backend/start_api.sh
 # Inicia el servidor con hot reload local o workers Gunicorn en despliegue.
 set -eu
 

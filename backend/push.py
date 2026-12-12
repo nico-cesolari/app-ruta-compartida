@@ -91,8 +91,19 @@ def obtener_tokens_usuario(usuario_id: str) -> list[str]:
     return _obtener_tokens(usuario_id)
 
 
+def push_remoto_habilitado() -> bool:
+    """Indica si el entorno permite despachar notificaciones remotas por Expo."""
+    configuracion = os.getenv("RUTA_COMPARTIDA_PUSH_HABILITADO")
+    if configuracion is not None:
+        return configuracion.strip().lower() in {"1", "true", "yes", "si", "sí", "on"}
+    entorno = os.getenv("APP_ENV", "development").strip().lower()
+    return entorno in {"development", "dev", "test", "testing", "local"}
+
+
 def _obtener_tokens(usuario_id: str) -> list[str]:
     """Obtiene los dispositivos activos sin mantener abierta la conexión al enviar."""
+    if not push_remoto_habilitado():
+        return []
     with conexion() as con:
         filas = con.execute(
             "SELECT token FROM tokens_push WHERE usuario_id = ?",

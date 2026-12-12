@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/data/RideMapper.test.ts
 import type { ViajeDto } from './dto/ViajesDtos';
 import { mapearViaje } from './RideMapper';
 

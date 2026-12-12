@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/SolicitudReservaModalInicio.tsx
 /**
  * Responsabilidad: renderiza el flujo modal de solicitud de reserva en cuatro pasos.
  * Recibe estado y acciones; las reglas y transiciones permanecen en los casos de uso.

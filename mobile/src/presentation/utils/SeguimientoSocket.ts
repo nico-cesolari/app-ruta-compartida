@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/SeguimientoSocket.ts
 /**
  * Funciones puras para construir el canal de seguimiento en tiempo real.
  * Mantenerlas fuera de la pantalla permite probar la URL y la política de reintentos.

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/mercadopago_qr.py
 """Endpoints OAuth, QR individual y conciliación de órdenes Mercado Pago."""
 from __future__ import annotations
 

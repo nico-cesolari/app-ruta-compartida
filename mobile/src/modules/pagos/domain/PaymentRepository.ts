@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/pagos/domain/PaymentRepository.ts
 import type { NuevoMetodoPago, PaymentMethod } from './PaymentMethod';
 
 export interface PaymentRepository {

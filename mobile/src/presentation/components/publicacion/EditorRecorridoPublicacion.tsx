@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/EditorRecorridoPublicacion.tsx
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';

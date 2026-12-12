@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useFormularioAltaConductor.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useFormularioAltaConductor } from '../src/presentation/hooks/useFormularioAltaConductor';
 

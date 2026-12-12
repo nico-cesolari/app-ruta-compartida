@@ -1,3 +1,4 @@
+// Archivo: web/src/components/LocalidadAutocomplete.tsx
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 interface ResultadoGeoRef {

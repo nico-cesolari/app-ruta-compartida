@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/proveedor_rutas.py
 """Adaptador de Google Routes API y ETA para el seguimiento GPS."""
 from __future__ import annotations
 

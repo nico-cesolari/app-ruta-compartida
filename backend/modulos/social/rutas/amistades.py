@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/amistades.py
 """Endpoints REST de amistades y solicitudes recibidas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/state/EstadoCargaViajes.ts
 export {
   ESTADO_CARGA_VIAJES_INICIAL,
   reducirEstadoCargaViajes,

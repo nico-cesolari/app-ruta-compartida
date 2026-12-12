@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/diagnostico.py
 """Endpoints privados de diagnóstico técnico del backend."""
 from __future__ import annotations
 

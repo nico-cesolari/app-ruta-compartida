@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/viajes_panel.py
 """Caso de uso de consulta administrativa de viajes."""
 from __future__ import annotations
 

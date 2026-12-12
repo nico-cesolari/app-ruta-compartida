@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/casos_uso/conversaciones.py
 """Casos de uso de bandejas y lectura paginada de conversaciones."""
 from __future__ import annotations
 

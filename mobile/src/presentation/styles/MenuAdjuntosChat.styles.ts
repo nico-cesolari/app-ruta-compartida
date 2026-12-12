@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/MenuAdjuntosChat.styles.ts
 import { StyleSheet } from 'react-native';
 import {
   colors,

@@ -1,3 +1,4 @@
+# Archivo: backend/test_disponibilidad_asientos_unificada.py
 """Regresiones del ciclo de disponibilidad de plazas de un viaje."""
 from __future__ import annotations
 

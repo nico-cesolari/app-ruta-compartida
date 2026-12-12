@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/GeometriaSeguimiento.test.ts
 import {
   calcularRumbo,
   calcularRumboRuta,

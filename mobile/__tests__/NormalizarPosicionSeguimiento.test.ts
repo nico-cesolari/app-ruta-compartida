@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/NormalizarPosicionSeguimiento.test.ts
 import { normalizarPosicionSeguimiento } from '../src/presentation/utils/NormalizarPosicionSeguimiento';
 
 describe('normalizarPosicionSeguimiento', () => {

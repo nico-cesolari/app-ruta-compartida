@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/modo_piloto.py
 """Configuración central del modo piloto y su política de persistencia."""
 from __future__ import annotations
 

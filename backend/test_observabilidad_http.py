@@ -1,3 +1,4 @@
+# Archivo: backend/test_observabilidad_http.py
 """Pruebas del middleware de correlación y logging HTTP."""
 from __future__ import annotations
 

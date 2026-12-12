@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEstadoSolicitudesViajes.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useEstadoSolicitudesViajes } from '../src/presentation/hooks/useEstadoSolicitudesViajes';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/GestionSolicitudesReservaUseCase.test.ts
 import type { ReservaRepository } from '../src/modules/reservas';
 import {
   CancelarSolicitudReservaUseCase,

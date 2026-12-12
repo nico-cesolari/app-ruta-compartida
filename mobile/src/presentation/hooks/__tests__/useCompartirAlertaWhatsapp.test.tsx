@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useCompartirAlertaWhatsapp.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { Linking, Share } from 'react-native';
 import { useCompartirAlertaWhatsapp } from '../useCompartirAlertaWhatsapp';

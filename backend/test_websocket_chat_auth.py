@@ -1,3 +1,4 @@
+# Archivo: backend/test_websocket_chat_auth.py
 """Regresiones del rechazo seguro de autenticación en WebSocket de chat."""
 from __future__ import annotations
 

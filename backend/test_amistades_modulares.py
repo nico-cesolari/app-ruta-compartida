@@ -1,3 +1,4 @@
+# Archivo: backend/test_amistades_modulares.py
 """Pruebas del repositorio modular de amistades e invitaciones."""
 from __future__ import annotations
 

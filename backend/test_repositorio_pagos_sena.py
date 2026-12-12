@@ -1,3 +1,4 @@
+# Archivo: backend/test_repositorio_pagos_sena.py
 """Pruebas de idempotencia y auditoría de pagos de señas."""
 from __future__ import annotations
 

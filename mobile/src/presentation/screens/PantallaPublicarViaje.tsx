@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaPublicarViaje.tsx
 /** Coordina el formulario y los pasos para publicar un viaje. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {

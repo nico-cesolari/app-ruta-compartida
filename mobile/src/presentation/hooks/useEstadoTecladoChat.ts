@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEstadoTecladoChat.ts
 import { useEffect, useState, type MutableRefObject } from 'react';
 import { Dimensions, Keyboard, Platform, type FlatList } from 'react-native';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/Credenciales.test.ts
 import {
   errorContrasena,
   esContrasenaValida,

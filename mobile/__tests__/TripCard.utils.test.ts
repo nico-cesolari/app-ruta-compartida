@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/TripCard.utils.test.ts
 import type { Ride } from '../src/modules/viajes';
 import { formatearDuracion } from '../src/core/utils/formato';
 import {

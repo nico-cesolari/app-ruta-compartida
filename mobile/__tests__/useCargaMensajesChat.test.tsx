@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCargaMensajesChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { useCargaMensajesChat } from '../src/presentation/hooks/useCargaMensajesChat';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSeleccionAsientosReserva.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { User } from '../../modules/identidad';
 import type { PasajeroReservaBorrador } from '../../modules/reservas';

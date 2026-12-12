@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/cuentas.py
 """Persistencia de la cuenta principal y datos personales de Identidad."""
 from __future__ import annotations
 

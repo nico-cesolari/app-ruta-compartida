@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/index.ts
 export type { TipoConversacionChat } from './domain/TipoConversacion';
 export { interpretarEventoChatSocket } from './application/InterpretarEventoChatSocket';
 export type { EventoChatSocket } from './application/InterpretarEventoChatSocket';

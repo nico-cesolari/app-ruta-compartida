@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/ContenidoSolicitudesRecibidas.tsx
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';

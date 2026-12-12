@@ -1,3 +1,4 @@
+# Archivo: backend/test_recuperacion_enlace_seguro.py
 """Pruebas de recuperación con enlaces HTTPS y consumo transaccional."""
 from __future__ import annotations
 

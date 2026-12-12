@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/GoogleIdentityProvider.ts
 /**
  * Adaptador nativo de Google Identity con Credential Manager en Android.
  * Requiere Expo Development Build y las credenciales del mismo proyecto Google.

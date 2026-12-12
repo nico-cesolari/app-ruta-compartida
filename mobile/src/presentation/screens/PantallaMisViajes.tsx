@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaMisViajes.tsx
 /** Presenta los viajes publicados por el conductor y sus acciones disponibles. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

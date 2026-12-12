@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/errors/mensajeDeError.ts
 import { AppError } from './AppError';
 
 /** Devuelve el mensaje de un error de dominio o un texto seguro de respaldo. */

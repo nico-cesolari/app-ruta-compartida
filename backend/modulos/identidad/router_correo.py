@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/router_correo.py
 """Fachada temporal de compatibilidad: fachada de compatibilidad para autenticación por correo."""
 
 import sys

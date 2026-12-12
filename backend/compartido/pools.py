@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/pools.py
 """Políticas compartidas para limitar pools por proceso y por instancia."""
 
 from __future__ import annotations

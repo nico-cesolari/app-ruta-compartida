@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/paginacion.py
 """Cursor opaco y validación de paginación para la bandeja de notificaciones."""
 from __future__ import annotations
 

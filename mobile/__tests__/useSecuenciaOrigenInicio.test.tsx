@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useSecuenciaOrigenInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { Animated } from 'react-native';
 import { useSecuenciaOrigenInicio } from '../src/presentation/hooks/useSecuenciaOrigenInicio';

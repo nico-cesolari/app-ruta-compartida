@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaPerfilPublico.tsx
 /**
  * Perfil público seguro de una persona de Ruta Compartida.
  * Solo presenta campos devueltos por el endpoint público; nunca consume /me.

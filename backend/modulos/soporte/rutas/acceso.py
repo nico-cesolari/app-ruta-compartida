@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/acceso.py
 """Autenticación administrativa y redirección del panel."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/pagos/data/PaymentRepositoryImpl.ts
 import type { NuevoMetodoPago, PaymentMethod, TipoPago } from '../domain/PaymentMethod';
 import type { PaymentRepository } from '../domain/PaymentRepository';
 import type { AuthorizedApi } from '../../../data/datasources/AuthorizedApi';

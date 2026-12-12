@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/FormatearChat.ts
 /** Formateadores de presentación del chat, usando el calendario de Córdoba. */
 import { formatearFechaHoraRuta } from '../../core/utils/formato';
 

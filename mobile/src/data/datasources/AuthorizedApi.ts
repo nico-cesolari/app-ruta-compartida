@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/AuthorizedApi.ts
 /** Cliente HTTP autenticado con renovación concurrente de credenciales. */
 import { AppError } from '../../core/errors/AppError';
 import { HttpClient, HttpRequestOptions } from '../../core/http/HttpClient';

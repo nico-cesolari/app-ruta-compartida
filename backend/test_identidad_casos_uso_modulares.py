@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_casos_uso_modulares.py
 """Contratos de los casos de uso extraídos del transporte HTTP de Identidad."""
 from __future__ import annotations
 

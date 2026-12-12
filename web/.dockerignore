@@ -1,3 +1,4 @@
+# Archivo: web/.dockerignore
 node_modules/
 dist/
 npm-debug.log*

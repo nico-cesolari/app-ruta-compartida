@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEditorSolicitudReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SolicitudDto } from '../src/modules/reservas/data/dto/ReservasDtos';

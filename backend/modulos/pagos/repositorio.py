@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/repositorio.py
 """Fachada histórica de compatibilidad para las operaciones de Pagos."""
 
 from compartido.persistencia import IntegrityError, conexion

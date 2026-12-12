@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEnvioAdjuntosChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { useEnvioAdjuntosChat } from '../src/presentation/hooks/useEnvioAdjuntosChat';

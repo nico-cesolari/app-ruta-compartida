@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_dependencias.py
 """Pruebas de inyección explícita en el flujo de decisiones de reservas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_vehiculos_patentes_multimotor.py
 """El registro de patentes en revisión funciona igual en SQLite y PostgreSQL."""
 from __future__ import annotations
 

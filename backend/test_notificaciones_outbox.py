@@ -1,3 +1,4 @@
+# Archivo: backend/test_notificaciones_outbox.py
 """Pruebas unitarias del ciclo de vida de la cola transaccional."""
 from __future__ import annotations
 

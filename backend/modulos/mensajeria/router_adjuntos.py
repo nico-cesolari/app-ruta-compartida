@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/router_adjuntos.py
 """Facade compatible para servir adjuntos privados firmados."""
 from fastapi import APIRouter
 

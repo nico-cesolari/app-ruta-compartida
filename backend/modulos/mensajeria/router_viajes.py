@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/router_viajes.py
 """Facade compatible de las rutas de conversaciones asociadas a viajes."""
 from fastapi import APIRouter
 

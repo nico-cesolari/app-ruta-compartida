@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/presentation/AccionBusquedaViajes.tsx
 /**
  * Acción primaria persistente del flujo de búsqueda de viajes.
  * Conserva un único botón fijo y libera espacio visual para resultados y eventos.

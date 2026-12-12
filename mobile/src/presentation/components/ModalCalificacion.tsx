@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ModalCalificacion.tsx
 /** Presenta el formulario modal para calificar una experiencia de viaje. */
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/CamaraAdjuntoChat.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,

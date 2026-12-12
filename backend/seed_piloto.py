@@ -1,3 +1,4 @@
+# Archivo: backend/seed_piloto.py
 """Carga perfiles de conductores, vehículos y licencias ficticias para el piloto.
 
 No crea credenciales, pasajeros de muestra, recorridos, viajes, eventos,

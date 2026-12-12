@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/conductores_seguridad.py
 """Consulta administrativa de señales de seguridad de conductores."""
 from __future__ import annotations
 

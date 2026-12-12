@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CalendarPicker.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CalendarPicker, type SeleccionFechas } from '../src/presentation/components/CalendarPicker';

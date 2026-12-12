@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/errores.py
 """Errores de aplicación compartidos por los casos de uso de Mensajería."""
 
 

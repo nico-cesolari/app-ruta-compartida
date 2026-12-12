@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/paquetes/README.md -->
 # Módulo Paquetes
 
 Administra solicitudes de envío asociadas a viajes, su seña de seguridad, la consulta de paquetes propios y recibidos, y las transiciones del conductor.

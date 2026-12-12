@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/roles.py
 """Casos de uso de roles: Identidad valida requisitos y Viajes protege dependencias activas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_bloqueo_baja_cuenta.py
 """Regresiones para impedir escrituras de Identidad tras anonimizar una cuenta."""
 
 from __future__ import annotations

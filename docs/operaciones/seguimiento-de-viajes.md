@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/seguimiento-de-viajes.md -->
 # Seguimiento de viajes en Expo Go
 
 ## Componentes

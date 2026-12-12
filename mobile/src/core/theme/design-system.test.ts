@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/theme/design-system.test.ts
 import { tokensSistema } from './design-system';
 
 describe('contrato del Design System móvil', () => {

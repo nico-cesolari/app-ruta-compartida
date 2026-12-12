@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/busqueda_viajes.py
 """Rutas HTTP de búsqueda de viajes y viajes del conductor."""
 from __future__ import annotations
 

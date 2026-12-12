@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/servicio_paquetes.py
 """Fachada compatible del caso de uso de paquetes."""
 
 from importlib import import_module

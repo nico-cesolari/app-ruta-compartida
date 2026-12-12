@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useContextoViajeChat.ts
 import { useEffect, useState } from 'react';
 import type { PuntoEncuentroChat } from './TiposUbicacionesVivasChat';
 import type { ServiciosChat } from './useServiciosChat';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_eventos_modulares.py
 """Pruebas del repositorio del catálogo de Eventos."""
 from __future__ import annotations
 

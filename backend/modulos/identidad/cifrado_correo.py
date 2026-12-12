@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/cifrado_correo.py
 """Alias histórico del cifrado privado común de correos.
 
 El algoritmo se comparte entre Identidad y Notificaciones para evitar una

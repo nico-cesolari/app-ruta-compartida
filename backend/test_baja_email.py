@@ -1,3 +1,4 @@
+# Archivo: backend/test_baja_email.py
 from contextlib import contextmanager
 import sqlite3
 

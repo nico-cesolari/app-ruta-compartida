@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/busqueda_viajes.py
 """Consultas SQL para búsqueda de viajes y viajes del conductor."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/index.ts
 export type {
   Amigo,
   InvitacionAmistad,

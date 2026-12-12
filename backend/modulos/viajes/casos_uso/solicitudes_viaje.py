@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/solicitudes_viaje.py
 """Casos de uso para solicitudes de viaje publicadas por pasajeros."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_iteradores.py
 """Regresiones del iterador paginado compartido."""
 from __future__ import annotations
 

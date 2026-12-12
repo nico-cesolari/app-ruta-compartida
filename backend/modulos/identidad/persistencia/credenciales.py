@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/credenciales.py
 """Persistencia de credenciales y tokens de recuperación."""
 from __future__ import annotations
 

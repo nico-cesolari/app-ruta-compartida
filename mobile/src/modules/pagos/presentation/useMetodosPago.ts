@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/pagos/presentation/useMetodosPago.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NuevoMetodoPago, PaymentMethod } from '../domain/PaymentMethod';
 import { mensajeDeError } from '../../../core/errors/mensajeDeError';

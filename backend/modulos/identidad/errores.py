@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/errores.py
 """Errores propios del dominio Identidad."""
 
 

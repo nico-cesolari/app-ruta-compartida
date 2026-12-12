@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/CamposOrigenDestinoInicio.tsx
 /**
  * Responsabilidad: presenta origen, destino, intercambio y conectores animados.
  * Las transiciones y acciones pertenecen a la pantalla coordinadora.

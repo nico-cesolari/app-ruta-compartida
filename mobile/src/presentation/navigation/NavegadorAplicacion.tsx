@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/navigation/NavegadorAplicacion.tsx
 /** Coordina las vistas principales y las subpantallas autenticadas. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking, Platform, StyleSheet, View, type LayoutRectangle } from 'react-native';

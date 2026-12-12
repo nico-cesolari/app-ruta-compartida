@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ResolverFechaSalidaAlerta.test.ts
 import { resolverFechaSalidaAlerta } from '../src/modules/viajes/application/ResolverFechaSalidaAlerta';
 
 describe('resolverFechaSalidaAlerta', () => {

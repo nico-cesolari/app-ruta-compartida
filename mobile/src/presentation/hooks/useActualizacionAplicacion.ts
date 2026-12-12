@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useActualizacionAplicacion.ts
 import { useEffect, useState } from 'react';
 import Constants from 'expo-constants';
 import { AppConfig } from '../../core/config/AppConfig';

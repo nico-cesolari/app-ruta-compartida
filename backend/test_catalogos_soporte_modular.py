@@ -1,3 +1,4 @@
+# Archivo: backend/test_catalogos_soporte_modular.py
 """Pruebas de catálogos administrativos de eventos, pagos, paquetes y licencias."""
 from __future__ import annotations
 

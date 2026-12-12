@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FormatearChat.test.ts
 import {
   etiquetaDiaChat,
   fechaHoraCorta,

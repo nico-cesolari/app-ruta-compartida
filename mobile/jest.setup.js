@@ -1,3 +1,4 @@
+// Archivo: mobile/jest.setup.js
 /**
  * Archivo: mobile-ios/jest.setup.js
  * Responsabilidad: Define configuración de herramientas («jest.setup»).

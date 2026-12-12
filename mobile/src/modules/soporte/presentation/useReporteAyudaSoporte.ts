@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/presentation/useReporteAyudaSoporte.ts
 /**
  * Orquesta selección del viaje, contexto y envío de tickets de soporte.
  * La pantalla solo presenta estados y recoge las acciones de la persona.

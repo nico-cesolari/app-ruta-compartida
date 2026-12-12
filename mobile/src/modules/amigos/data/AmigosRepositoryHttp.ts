@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/data/AmigosRepositoryHttp.ts
 import type { AuthorizedApi } from '../../../data/datasources/AuthorizedApi';
 import type { AmigosRepository } from '../domain/AmigosRepository';
 import type {

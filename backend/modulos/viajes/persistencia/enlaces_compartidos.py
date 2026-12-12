@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/enlaces_compartidos.py
 """Persistencia de códigos cortos para compartir viajes sin exponer IDs internos."""
 from __future__ import annotations
 

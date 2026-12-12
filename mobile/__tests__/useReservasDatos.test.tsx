@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useReservasDatos.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useReservasDatos } from '../src/modules/reservas';
 import type { ServiciosCargaReservas } from '../src/modules/reservas';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_hosts_seguridad.py
 """Configuración segura de hosts HTTP permitidos."""
 from __future__ import annotations
 

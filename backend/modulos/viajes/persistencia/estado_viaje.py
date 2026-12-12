@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/estado_viaje.py
 """Persistencia del cierre, cancelación y recursos asociados de un viaje."""
 from __future__ import annotations
 

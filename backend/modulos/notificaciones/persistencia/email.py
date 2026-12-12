@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/persistencia/email.py
 """Tokens y preferencias de baja para correos opcionales."""
 from __future__ import annotations
 

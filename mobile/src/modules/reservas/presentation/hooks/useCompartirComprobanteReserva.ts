@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useCompartirComprobanteReserva.ts
 import { useCallback, useEffect, useRef } from 'react';
 import type { SolicitudDto } from '../../data/dto/ReservasDtos';
 import type { ViajeDto } from '../../../viajes';

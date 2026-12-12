@@ -1,3 +1,4 @@
+<!-- Archivo: docs/arquitectura/arquitectura-movil.md -->
 # Arquitectura de Ruta Compartida
 
 Ruta Compartida es una aplicación móvil con un backend desplegado como **monolito modular**. La interfaz, navegación, dominio y datos móviles se comparten entre iOS y Android; el backend corre como una única aplicación FastAPI, dentro de un único servicio Docker.

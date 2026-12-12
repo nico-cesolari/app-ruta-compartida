@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/AccionesSolicitudReservaInicio.tsx
 /**
  * Responsabilidad: presenta errores y acciones de navegación/envío del wizard.
  */

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRelojUbicacionesVivasChat.ts
 import { useEffect, useState } from 'react';
 
 interface Props {

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/atajos/AtajosSection.tsx
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';

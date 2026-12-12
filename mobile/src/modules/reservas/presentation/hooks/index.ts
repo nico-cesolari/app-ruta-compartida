@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/index.ts
 export { useDecisionSolicitudesRecibidas } from './useDecisionSolicitudesRecibidas';
 export { useEditorSolicitudReserva } from './useEditorSolicitudReserva';
 export { useCancelacionSolicitudReserva } from './useCancelacionSolicitudReserva';

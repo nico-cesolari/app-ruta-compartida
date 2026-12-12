@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/index.ts
 /**
  * API pública del módulo Reservas.
  * Expone el modelo de estados del flujo; el transporte se inyecta desde la raíz de composición.

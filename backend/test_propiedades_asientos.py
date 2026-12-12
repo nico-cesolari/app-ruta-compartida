@@ -1,3 +1,4 @@
+# Archivo: backend/test_propiedades_asientos.py
 """Propiedades geométricas y de disponibilidad de los asientos."""
 from __future__ import annotations
 

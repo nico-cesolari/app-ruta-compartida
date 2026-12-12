@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/consultas.py
 """Búsqueda transversal y fachada de compatibilidad del panel."""
 from __future__ import annotations
 

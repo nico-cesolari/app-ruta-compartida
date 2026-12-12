@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useTransicionEntradaReserva.ts
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import {
   Animated, Easing, FlatList, useAnimatedValue, type ViewInstance,

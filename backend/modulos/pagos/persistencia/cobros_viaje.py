@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/cobros_viaje.py
 """Persistencia de confirmaciones manuales de cobro por asiento."""
 from __future__ import annotations
 

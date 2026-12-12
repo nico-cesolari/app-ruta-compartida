@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/perfil/data/__tests__/ProfileRepositoryImpl.test.ts
 import type { AuthorizedApi } from '../../../../data/datasources/AuthorizedApi';
 import { ProfileRepositoryImpl } from '../ProfileRepositoryImpl';
 

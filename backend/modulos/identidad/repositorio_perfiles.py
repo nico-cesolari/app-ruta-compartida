@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio_perfiles.py
 """Fachada temporal de compatibilidad para la persistencia de perfiles."""
 from modulos.identidad.persistencia.perfiles import (
     CAMPOS_PERFIL,

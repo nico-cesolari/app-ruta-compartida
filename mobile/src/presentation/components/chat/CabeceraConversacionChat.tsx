@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/CabeceraConversacionChat.tsx
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ConversacionViaje, TipoConversacionChat } from '../../../modules/mensajeria';

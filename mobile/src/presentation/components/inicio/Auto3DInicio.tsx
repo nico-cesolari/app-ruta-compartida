@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/Auto3DInicio.tsx
 import React, { Suspense, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Asset } from 'expo-asset';

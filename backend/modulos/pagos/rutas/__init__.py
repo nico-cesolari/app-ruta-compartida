@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/__init__.py
 """Adaptadores HTTP del dominio Pagos."""
 
 __all__ = [

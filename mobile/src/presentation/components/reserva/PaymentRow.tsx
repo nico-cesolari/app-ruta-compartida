@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/PaymentRow.tsx
 /**
  * Responsabilidad: resume medio e importe de pago de una reserva.
  */

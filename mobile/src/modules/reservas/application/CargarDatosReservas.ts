@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/CargarDatosReservas.ts
 /**
  * Carga los datos propios de la bandeja de reservas según los roles habilitados.
  * Los envíos y paquetes se consultan desde su módulo propietario.

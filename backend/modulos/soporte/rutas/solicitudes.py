@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/solicitudes.py
 """Endpoint privado para consultar solicitudes HTTP recientes."""
 from __future__ import annotations
 

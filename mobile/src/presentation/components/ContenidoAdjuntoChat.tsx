@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ContenidoAdjuntoChat.tsx
 /** Renderiza el contenido de un adjunto recibido en el chat. */
 // Burbujas multimedia del chat. Las dimensiones guardadas evitan saltos al cargar imágenes.
 import React from 'react';

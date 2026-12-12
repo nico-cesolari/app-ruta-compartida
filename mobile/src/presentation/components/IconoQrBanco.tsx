@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/IconoQrBanco.tsx
 /**
  * Icono QR 1341632 de Magnific (Flaticon), con patrón central amplio y un margen visible respecto de las cuatro esquinas.
  * https://www.flaticon.es/icono-gratis/codigo-qr_1341632

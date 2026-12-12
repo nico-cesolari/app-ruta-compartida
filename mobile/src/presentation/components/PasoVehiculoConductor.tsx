@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PasoVehiculoConductor.tsx
 /** Formulario del primer paso del alta de conductor. */
 import React from 'react';
 import { Text, TextInput, View } from 'react-native';

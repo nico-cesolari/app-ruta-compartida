@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/Paginacion.ts
 /** Utilidades comunes para dividir resultados en páginas visibles. */
 export function obtenerElementosDePagina<T>(
   elementos: T[],

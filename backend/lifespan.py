@@ -1,3 +1,4 @@
+# Archivo: backend/lifespan.py
 """Ciclo de vida HTTP y recursos compartidos por instancia API."""
 from __future__ import annotations
 

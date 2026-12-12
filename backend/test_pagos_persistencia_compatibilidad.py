@@ -1,3 +1,4 @@
+# Archivo: backend/test_pagos_persistencia_compatibilidad.py
 """Verifica que las fachadas históricas de Pagos mantengan compatibilidad."""
 
 from compartido.persistencia import IntegrityError, conexion

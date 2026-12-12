@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AficheViajesCompartidos.tsx
 /** Flyer vertical individual para compartir un viaje en historias y estados. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

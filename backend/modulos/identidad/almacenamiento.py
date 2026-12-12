@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/almacenamiento.py
 """Adaptador del dominio Identidad sobre los servicios comunes de medios privados."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_mensajeria_modular.py
 """Pruebas de contratos y persistencia de Mensajería modular."""
 from __future__ import annotations
 

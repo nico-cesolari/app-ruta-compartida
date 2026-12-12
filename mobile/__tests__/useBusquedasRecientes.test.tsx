@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useBusquedasRecientes.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { container } from '../src/di/container';
 import type { BusquedaReciente } from '../src/modules/viajes';

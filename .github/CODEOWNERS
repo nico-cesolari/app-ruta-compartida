@@ -1,3 +1,4 @@
+# Archivo: .github/CODEOWNERS
 # El propietario revisa los cambios en todos los archivos.
 # Esta asignación no sustituye una regla de protección de main.
 * @nico-cesolari

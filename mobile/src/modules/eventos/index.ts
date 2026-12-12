@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/index.ts
 /** API pública del módulo Eventos: entidades, casos de uso y pantalla. */
 export type { Evento, DetalleEvento, ViajeDeEvento, NuevoEvento } from './domain/Evento';
 export type { EventoRepository } from './domain/EventoRepository';

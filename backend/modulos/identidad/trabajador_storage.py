@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/trabajador_storage.py
 """Worker durable para borrar objetos privados después de eliminar sus referencias."""
 
 from __future__ import annotations

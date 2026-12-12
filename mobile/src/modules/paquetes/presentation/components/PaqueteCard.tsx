@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/paquetes/presentation/components/PaqueteCard.tsx
 /** Resume una solicitud de paquete y su estado dentro de una tarjeta. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

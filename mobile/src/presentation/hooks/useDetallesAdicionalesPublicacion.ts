@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useDetallesAdicionalesPublicacion.ts
 import { useState } from 'react';
 
 type MostrarAviso = (titulo: string, mensaje: string, tipo?: 'advertencia' | 'error') => void;

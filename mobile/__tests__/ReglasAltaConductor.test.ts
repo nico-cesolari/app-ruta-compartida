@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ReglasAltaConductor.test.ts
 import { crearRolesConductor, licenciaVigente } from '../src/presentation/utils/ReglasAltaConductor';
 import type { EstadoLicenciaDto } from '../src/data/datasources/ViajesApi';
 

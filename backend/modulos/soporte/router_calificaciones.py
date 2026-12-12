@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_calificaciones.py
 """Fachada compatible de rutas de calificaciones de Soporte."""
 
 from importlib import import_module

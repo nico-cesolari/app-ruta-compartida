@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/SplashAnimado.tsx
 /** Presenta la animación inicial mientras se prepara la aplicación. */
 // Archivo SplashAnimado.tsx
 import React, { useEffect, useState } from 'react';

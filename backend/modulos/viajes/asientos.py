@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/asientos.py
 """Diseño y normalización del plano de asientos del vehículo."""
 from __future__ import annotations
 

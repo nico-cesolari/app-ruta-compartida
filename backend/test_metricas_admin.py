@@ -1,3 +1,4 @@
+# Archivo: backend/test_metricas_admin.py
 """Pruebas de agregados HTTP, métricas históricas y cobertura de datos."""
 from __future__ import annotations
 

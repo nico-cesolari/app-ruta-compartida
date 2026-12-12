@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/proveedores/mercadopago_qr.py
 """Adaptador Mercado Pago Orders API para QR dinámico por operación.
 
 El proveedor recibe un token OAuth del vendedor. Las notificaciones solo

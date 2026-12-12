@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/PasoVehiculoPrecioPublicacion.tsx
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';

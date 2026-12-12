@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/RutaCarretera.tsx
 /** Dibuja la ruta de carretera utilizada en las transiciones visuales. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';

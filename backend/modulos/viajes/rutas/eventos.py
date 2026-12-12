@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/eventos.py
 """Endpoints HTTP del catálogo de eventos."""
 from __future__ import annotations
 

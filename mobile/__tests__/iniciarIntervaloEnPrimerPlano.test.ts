@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/iniciarIntervaloEnPrimerPlano.test.ts
 import { AppStateStatus } from 'react-native';
 import { iniciarIntervaloEnPrimerPlano } from '../src/core/lifecycle/iniciarIntervaloEnPrimerPlano';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useControlConsultaAsync.ts
 import { useCallback, useEffect, useRef } from 'react';
 
 /**

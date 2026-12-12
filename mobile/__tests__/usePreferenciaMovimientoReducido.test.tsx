@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePreferenciaMovimientoReducido.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { usePreferenciaMovimientoReducido } from '../src/presentation/hooks/usePreferenciaMovimientoReducido';

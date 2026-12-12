@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/CatalogoAyuda.ts
 import type { MotivoSoporte, PreguntaFrecuente } from '../domain/AyudaSoporte';
 import type { TipoTicketSoporte } from '../domain/TicketSoporte';
 

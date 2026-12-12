@@ -1,3 +1,4 @@
+<!-- Archivo: README.md -->
 # Ruta Compartida
 
 **Una plataforma de viajes compartidos para conectar personas que van hacia el mismo destino.**

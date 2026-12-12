@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/adjuntos.py
 """Consultas SQL para adjuntos y reportes de conversaciones."""
 from __future__ import annotations
 

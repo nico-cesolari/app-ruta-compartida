@@ -1,3 +1,4 @@
+# Archivo: web/Dockerfile
 FROM node:22-alpine
 
 ENV npm_config_audit=false \

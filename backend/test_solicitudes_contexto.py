@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_contexto.py
 """Pruebas del acceso mínimo y privado al contexto de una reserva."""
 
 import sqlite3

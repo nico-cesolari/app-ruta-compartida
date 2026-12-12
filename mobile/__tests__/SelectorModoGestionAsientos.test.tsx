@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SelectorModoGestionAsientos.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SelectorModoGestionAsientos } from '../src/presentation/components/asientos/SelectorModoGestionAsientos';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/reintegros.py
 """Solicitud y conciliación de reintegros de señas con Mercado Pago."""
 from __future__ import annotations
 

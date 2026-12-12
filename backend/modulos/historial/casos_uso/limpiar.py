@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/historial/casos_uso/limpiar.py
 """Caso de uso transversal para limpiar el historial de una cuenta."""
 from __future__ import annotations
 

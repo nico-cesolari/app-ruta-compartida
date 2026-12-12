@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/dto/PerfilesDtos.ts
 export interface VehiculoConductorDto {
   id: string;
   marca_modelo: string;

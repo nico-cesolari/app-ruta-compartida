@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/metricas_admin.py
 """Métricas administrativas durables y agregadas, sin datos personales."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_mercadopago_qr_dinamico.py
 """Contratos de seguridad para las órdenes QR dinámicas de Mercado Pago."""
 from __future__ import annotations
 

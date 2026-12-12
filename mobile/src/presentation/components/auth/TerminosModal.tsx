@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/auth/TerminosModal.tsx
 /** Muestra los términos y condiciones antes de completar el registro. */
 import React from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';

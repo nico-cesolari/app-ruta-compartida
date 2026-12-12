@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TripCard.tsx
 export {
   TripCard,
   TripCardSkeleton,

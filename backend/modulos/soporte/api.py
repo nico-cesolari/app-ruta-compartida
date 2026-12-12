@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/api.py
 """API pública y composición del módulo de soporte."""
 from modulos.soporte.rutas import (
     acceso as router_acceso,

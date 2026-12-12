@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useUbicacionesVivasChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import type { ViajeDto, SesionUbicacionChatDto } from '../src/data/datasources/ViajesApi';

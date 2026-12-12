@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useDatosSeguimientoViaje.test.ts
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ParadaViajeDto } from '../../../data/datasources/ViajesApi';
 import { useDatosSeguimientoViaje } from '../useDatosSeguimientoViaje';

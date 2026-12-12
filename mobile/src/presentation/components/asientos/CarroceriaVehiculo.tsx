@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/CarroceriaVehiculo.tsx
 /**
  * Responsabilidad: dibuja una carrocería común y sus detalles interiores.
  * La distribución de butacas llega resuelta desde LayoutAsientos y no altera esta silueta.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/index.ts
 /** API pública del módulo Soporte. */
 export type {
   MotivoSoporte,

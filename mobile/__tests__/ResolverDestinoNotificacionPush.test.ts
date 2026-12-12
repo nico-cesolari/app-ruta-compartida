@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ResolverDestinoNotificacionPush.test.ts
 import { resolverDestinoNotificacionPush } from '../src/presentation/services/ResolverDestinoNotificacionPush';
 
 describe('resolverDestinoNotificacionPush', () => {

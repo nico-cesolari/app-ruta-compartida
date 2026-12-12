@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/persistencia/perfiles_publicos.py
 """Consultas de lectura para la vista pública de perfiles."""
 from __future__ import annotations
 

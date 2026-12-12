@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/resumen.py
 """Caso de uso de resumen de métricas administrativas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_resumen.py
 """Fachada compatible del caso de uso de resumen de Soporte."""
 
 from importlib import import_module

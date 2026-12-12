@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ResumenAltaConductor.tsx
 /** Resumen de requisitos personales para habilitar el rol conductor. */
 import React from 'react';
 import { Text, View } from 'react-native';

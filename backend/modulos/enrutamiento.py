@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/enrutamiento.py
 """Composición de módulos de dominio en routers FastAPI.
 
 Este módulo clona la superficie HTTP/WebSocket ya registrada en los módulos de

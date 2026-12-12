@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararDetalleSolicitudRecibida.test.ts
 import { prepararDetalleSolicitudRecibida } from '../src/modules/reservas/presentation/utils/PrepararDetalleSolicitudRecibida';
 
 const layout = [

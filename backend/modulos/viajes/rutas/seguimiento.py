@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/seguimiento.py
 """Composition root de los transportes REST y WebSocket del seguimiento."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/enlacesViajesCompartidos.test.ts
 import {
   crearDeepLinkViajesCompartidos,
   crearEnlaceCompartirViajes,

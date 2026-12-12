@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AudioMensajeChat.component.test.tsx
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as ExpoAudio from 'expo-audio';

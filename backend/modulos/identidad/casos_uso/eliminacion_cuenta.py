@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/eliminacion_cuenta.py
 """Coordinación transaccional del borrado de cuenta."""
 from __future__ import annotations
 

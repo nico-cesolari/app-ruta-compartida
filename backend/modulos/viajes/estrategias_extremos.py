@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/estrategias_extremos.py
 """Estrategias para validar extremos de viaje de tipo evento o localidad."""
 from __future__ import annotations
 import sqlite3

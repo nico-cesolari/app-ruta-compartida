@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePasajerosReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { usePasajerosReserva } from '../src/presentation/hooks/usePasajerosReserva';
 

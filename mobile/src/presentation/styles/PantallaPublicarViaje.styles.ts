@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/PantallaPublicarViaje.styles.ts
 import { StyleSheet } from 'react-native';
 import { colors, radius, spacing } from '../../core/theme/design-system';
 

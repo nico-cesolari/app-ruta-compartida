@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_tickets.py
 """Fachada compatible del caso de uso de tickets de Soporte."""
 
 from importlib import import_module

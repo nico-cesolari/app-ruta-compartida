@@ -1,3 +1,4 @@
+// Archivo: web/src/components/ErrorBoundary.tsx
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface Props {

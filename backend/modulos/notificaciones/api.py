@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/api.py
 """API pública del dominio Notificaciones para otros dominios."""
 
 from compartido.modo_piloto import modo_piloto_activo

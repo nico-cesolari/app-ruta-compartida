@@ -1,3 +1,4 @@
+# Archivo: backend/test_cobros_viaje_modular.py
 """Pruebas de QR, idempotencia y conciliación de cobros por asiento."""
 from __future__ import annotations
 

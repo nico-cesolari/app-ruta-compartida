@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Notificaciones."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio_registros.py
 """Fachada temporal de compatibilidad para la persistencia de registros."""
 from modulos.identidad.persistencia.registros import (
     actualizar_codigo_registro,

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/PasoAcompanantesReserva.tsx
 import type { Dispatch, SetStateAction } from 'react';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/theme';

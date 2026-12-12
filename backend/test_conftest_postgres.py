@@ -1,3 +1,4 @@
+# Archivo: backend/test_conftest_postgres.py
 """Contratos del fixture de integración PostgreSQL."""
 from __future__ import annotations
 

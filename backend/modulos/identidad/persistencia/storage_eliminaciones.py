@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/storage_eliminaciones.py
 """Persistencia de la cola de eliminación de objetos privados."""
 
 from __future__ import annotations

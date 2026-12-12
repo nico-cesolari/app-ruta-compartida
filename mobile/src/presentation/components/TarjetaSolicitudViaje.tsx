@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TarjetaSolicitudViaje.tsx
 /** Presenta los datos esenciales de un pedido sin acoplarlos a la carga de la pantalla. */
 import React from 'react';
 import { Text, View } from 'react-native';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/config/ResolverUrlBase.test.ts
 import { resolverUrlBase } from './ResolverUrlBase';
 
 describe('resolver de URL base del backend', () => {

@@ -1,3 +1,4 @@
+# Archivo: backend/test_metodos_pago_modular.py
 """Pruebas del repositorio modular de métodos de pago."""
 from __future__ import annotations
 

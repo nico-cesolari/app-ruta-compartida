@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TarjetaNotificacion.tsx
 /** Resume una notificación y sus acciones disponibles. */
 // Tarjeta con estados leído/no leído, gesto horizontal y acceso alternativo para eliminar.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

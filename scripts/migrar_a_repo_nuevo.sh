@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Archivo: scripts/migrar_a_repo_nuevo.sh
 # Exporta únicamente el snapshot limpio de main a un repositorio GitHub nuevo y vacío.
 # No transfiere historial, ramas, tags, releases, issues, PRs, secretos ni colaboradores.
 set -Eeuo pipefail

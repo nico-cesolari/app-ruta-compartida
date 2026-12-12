@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/cobros.py
 """Consultas mínimas de Viajes expuestas a la conciliación de cobros."""
 from __future__ import annotations
 

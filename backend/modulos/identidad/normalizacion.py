@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/normalizacion.py
 """Normalización de datos personales compartida por los casos de uso de Identidad."""
 from __future__ import annotations
 

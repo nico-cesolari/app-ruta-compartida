@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/participantes.py
 """Reglas puras para extraer participantes de chats."""
 
 from __future__ import annotations

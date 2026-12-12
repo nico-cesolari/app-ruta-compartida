@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/SolicitudesViaje.utils.ts
 /**
  * Funciones puras para presentar y filtrar los pedidos de viaje.
  * No dependen de React, la API ni el estado de navegación.

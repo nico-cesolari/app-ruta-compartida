@@ -1,3 +1,4 @@
+# Archivo: backend/test_reservas_concurrencia_postgres.py
 """Prueba de concurrencia real para el último asiento de un viaje."""
 from __future__ import annotations
 

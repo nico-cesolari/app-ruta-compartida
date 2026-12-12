@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useEstadoActividadReservas.ts
 import { useCallback, useEffect, useState } from 'react';
 
 export type FiltroActividadReservas = 'proximas' | 'pasadas' | 'canceladas';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio_licencias.py
 """Fachada temporal de compatibilidad para la persistencia de licencias."""
 from modulos.identidad.persistencia.licencias import (
     conductor_habilitado,

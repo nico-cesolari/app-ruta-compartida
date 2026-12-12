@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/domain/ConversacionesChat.ts
 /** Modelos propios para el índice de conversaciones del módulo Mensajería. */
 export interface ConversacionViaje {
   id: string;

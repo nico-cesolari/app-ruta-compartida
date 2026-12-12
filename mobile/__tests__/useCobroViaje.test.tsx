@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCobroViaje.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { Share } from 'react-native';
 import type { ResultadoConfirmacionCobro, ResultadoQrCobro } from '../src/modules/viajes';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/localidades/data/CiudadesFrecuentes.ts
 import type { LocalidadArgentina } from '../domain/LocalidadArgentina';
 
 /**

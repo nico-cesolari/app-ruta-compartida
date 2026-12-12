@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaInicioSesion.tsx
 /** Presenta las opciones de acceso y registro de Ruta Compartida. */
 import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

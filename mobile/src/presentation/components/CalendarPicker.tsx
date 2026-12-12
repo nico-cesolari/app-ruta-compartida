@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/CalendarPicker.tsx
 /** Permite elegir una fecha mediante un calendario modal. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';

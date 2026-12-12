@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/IndicadorPasosPublicacion.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { IndicadorPasosPublicacion } from '../src/presentation/components/publicacion/IndicadorPasosPublicacion';

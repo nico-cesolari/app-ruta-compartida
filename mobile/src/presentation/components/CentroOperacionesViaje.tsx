@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/CentroOperacionesViaje.tsx
 /**
  * Centro operativo contextual de cada publicación del conductor.
  * Reutiliza los contratos y operaciones existentes de viajes, reservas y paquetes.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/domain/Amistad.ts
 /** Forma compacta de un amigo usada por el formulario de pasajeros de una reserva. */
 export interface AmigoReservaDto {
   google_id: string;

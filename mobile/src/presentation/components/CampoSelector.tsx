@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/CampoSelector.tsx
 /** Presenta un campo que abre una opción de selección. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

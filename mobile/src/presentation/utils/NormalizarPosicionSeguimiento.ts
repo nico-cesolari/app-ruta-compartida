@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/NormalizarPosicionSeguimiento.ts
 /**
  * Normaliza una lectura GPS antes de incorporarla al estado o transmitirla.
  * Es una función pura para mantener la validación independiente de Expo Location.

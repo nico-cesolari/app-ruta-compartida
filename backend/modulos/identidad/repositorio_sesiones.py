@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio_sesiones.py
 """Fachada temporal de compatibilidad para la persistencia de sesiones."""
 from modulos.identidad.persistencia.sesiones import (
     DURACION_REFRESH_SEGUNDOS,

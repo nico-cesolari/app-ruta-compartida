@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosMetodosPago.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import type { NuevoMetodoPago } from '../../modules/pagos';

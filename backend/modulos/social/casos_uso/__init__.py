@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/casos_uso/__init__.py
 """Casos de uso del dominio Social.
 
 Coordina persistencia, políticas y notificaciones para amistades, bloqueos,

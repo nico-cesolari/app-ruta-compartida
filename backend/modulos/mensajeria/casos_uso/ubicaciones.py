@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/casos_uso/ubicaciones.py
 """Casos de uso y ciclo de vida de la ubicación compartida."""
 from __future__ import annotations
 

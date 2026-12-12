@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/TiposLocalidadInicio.ts
 import type { MutableRefObject } from 'react';
 import type { Animated } from 'react-native';
 import type { LocalidadArgentina } from '../../modules/localidades';

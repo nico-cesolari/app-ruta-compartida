@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/ConfiguracionMonedaApi.ts
 import type { HttpClient } from '../../core/http/HttpClient';
 
 /** Metadatos públicos de la moneda habilitada para nuevas operaciones. */

@@ -1,3 +1,4 @@
+/* Archivo: web/src/design-system.css */
 /* Ruta Compartida — Design System
  * Importar después de los estilos heredados para unificar sus aliases.
  * Los componentes nuevos deben usar clases rc-* y tokens --rc-*.

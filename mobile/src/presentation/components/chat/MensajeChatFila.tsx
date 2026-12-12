@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/MensajeChatFila.tsx
 import React from 'react';
 import { Text, View } from 'react-native';
 import type { MensajeChatDto } from '../../hooks/useColaMensajesOffline';

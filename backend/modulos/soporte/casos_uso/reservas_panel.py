@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/reservas_panel.py
 """Caso de uso de consulta administrativa de reservas."""
 from __future__ import annotations
 

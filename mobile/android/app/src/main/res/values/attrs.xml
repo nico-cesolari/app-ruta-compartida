@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/android/app/src/main/res/values/attrs.xml -->
 <!-- Atributos semánticos que permiten resolver cada token según DayNight. -->
 <resources>
     <attr name="rutaPrimary" format="color" />

@@ -1,3 +1,4 @@
+# Archivo: backend/test_licencia_postgres_compatible.py
 """Compatibilidad PostgreSQL de la revisión manual de licencias."""
 from __future__ import annotations
 

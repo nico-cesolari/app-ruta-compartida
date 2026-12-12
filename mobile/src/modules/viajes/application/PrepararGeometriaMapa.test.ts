@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/PrepararGeometriaMapa.test.ts
 import { calcularRegionMapa, prepararPuntosRuta } from './PrepararGeometriaMapa';
 
 describe('geometría visible del mapa de seguimiento', () => {

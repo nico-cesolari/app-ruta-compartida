@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/auth/GoogleLogo.tsx
 /** Renderiza el logotipo de Google para el acceso. */
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';

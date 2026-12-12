@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/pubsub.py
 """Transporte PostgreSQL LISTEN/NOTIFY para eventos de chat entre instancias."""
 from __future__ import annotations
 

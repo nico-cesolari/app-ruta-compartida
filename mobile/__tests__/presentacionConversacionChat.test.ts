@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/presentacionConversacionChat.test.ts
 import {
   etiquetaMensajesNoLeidos,
   normalizarCantidadNoLeidos,

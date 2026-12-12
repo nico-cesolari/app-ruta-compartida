@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TarjetaRuta.tsx
 /** Presenta el origen, destino y datos principales de un recorrido. */
 import React, { type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';

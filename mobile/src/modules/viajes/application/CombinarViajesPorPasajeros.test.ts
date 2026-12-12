@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/CombinarViajesPorPasajeros.test.ts
 import type { Ride } from '../domain/Ride';
 import { buscarCombinacionViajesPasajeros } from './CombinarViajesPorPasajeros';
 

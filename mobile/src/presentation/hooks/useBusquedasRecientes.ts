@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useBusquedasRecientes.ts
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BusquedaReciente } from '../../modules/viajes';
 import { sameRoute } from '../../core/utils/localidad';

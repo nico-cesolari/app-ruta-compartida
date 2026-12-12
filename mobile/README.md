@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/README.md -->
 # Cliente móvil de Ruta Compartida
 
 `mobile/` es la raíz única de la aplicación Expo/React Native. iOS y Android comparten el mismo código JavaScript/TypeScript, `package.json`, `package-lock.json`, Babel, Metro, Jest, TypeScript y ESLint.

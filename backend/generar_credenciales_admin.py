@@ -1,3 +1,4 @@
+# Archivo: backend/generar_credenciales_admin.py
 """Genera credenciales Argon2id y TOTP para una cuenta del panel administrativo.
 
 Uso:

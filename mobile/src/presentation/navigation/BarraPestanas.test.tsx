@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/navigation/BarraPestanas.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PixelRatio, StyleSheet } from 'react-native';

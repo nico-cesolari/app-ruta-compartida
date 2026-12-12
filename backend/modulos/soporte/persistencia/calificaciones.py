@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/calificaciones.py
 """Consultas de persistencia para las calificaciones del panel."""
 from __future__ import annotations
 

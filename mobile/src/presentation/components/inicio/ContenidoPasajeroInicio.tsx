@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ContenidoPasajeroInicio.tsx
 import React, { type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import ReanimatedAnimated, { FadeIn } from 'react-native-reanimated';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_usuarios_panel.py
 """Fachada compatible del caso de uso de usuarios de Soporte."""
 
 from importlib import import_module

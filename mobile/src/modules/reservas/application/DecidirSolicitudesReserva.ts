@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/DecidirSolicitudesReserva.ts
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type { ResultadoDecisionReserva } from '../domain/SolicitudReserva';
 

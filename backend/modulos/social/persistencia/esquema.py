@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Social."""
 from __future__ import annotations
 

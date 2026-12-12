@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/tickets.py
 """Adaptadores HTTP de creación y gestión de solicitudes de soporte."""
 from __future__ import annotations
 

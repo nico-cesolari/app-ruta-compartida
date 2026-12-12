@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/TextoUnicode.ts
 /**
  * Operaciones de texto basadas en puntos de código Unicode.
  * Evitan contar un emoji sencillo como dos caracteres UTF-16

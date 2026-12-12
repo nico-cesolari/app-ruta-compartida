@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ListaParadas.tsx
 /**
  * Lista visual e interactiva de paradas dentro del seguimiento del viaje.
  * Mantiene separadas la presentación de la lista y la orquestación de API.

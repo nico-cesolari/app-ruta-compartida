@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosPaquetes.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import type { ServiciosPaquetes } from '../../modules/paquetes';

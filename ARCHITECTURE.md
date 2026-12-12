@@ -1,3 +1,4 @@
+<!-- Archivo: ARCHITECTURE.md -->
 # Arquitectura de Ruta Compartida
 
 Este documento describe la arquitectura que está implementada en el repositorio. Es la referencia de límites entre módulos y procesos; las decisiones detalladas de cada área se mantienen en la documentación del módulo correspondiente.

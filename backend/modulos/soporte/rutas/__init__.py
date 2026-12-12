@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/__init__.py
 """Adaptadores HTTP del panel y de los tickets de Soporte."""
 
 __all__ = [

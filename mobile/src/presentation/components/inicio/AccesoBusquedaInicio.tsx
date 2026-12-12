@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/AccesoBusquedaInicio.tsx
 import React from 'react';
 import {
   Pressable,

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AuthorizedApi.test.ts
 import { AuthorizedApi } from '../src/data/datasources/AuthorizedApi';
 import type { HttpClient } from '../src/core/http/HttpClient';
 import type { KeyValueStorage } from '../src/core/storage/KeyValueStorage';

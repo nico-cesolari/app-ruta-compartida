@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/usePreferenciaMovimientoReducido.ts
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 

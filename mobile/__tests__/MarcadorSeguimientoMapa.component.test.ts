@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/MarcadorSeguimientoMapa.component.test.ts
 import { StyleSheet } from 'react-native';
 import { styles } from '../src/presentation/styles/PantallaSeguimientoViaje.styles';
 

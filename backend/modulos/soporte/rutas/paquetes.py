@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/paquetes.py
 """Adaptador HTTP de paquetes, reservas y pagos de señas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/fechas.py
 """Conversión y migración de timestamps a ISO-8601 UTC."""
 
 from __future__ import annotations

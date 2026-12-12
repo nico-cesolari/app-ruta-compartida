@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_calificaciones.py
 """Fachada de compatibilidad para la persistencia de calificaciones."""
 
 from modulos.viajes.persistencia.calificaciones import (

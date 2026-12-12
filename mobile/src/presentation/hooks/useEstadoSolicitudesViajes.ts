@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEstadoSolicitudesViajes.ts
 import { useEffect, useRef, useState } from 'react';
 
 interface SolicitudViaje {

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TarjetaViajeConductor.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ViajeDto } from '../../data/datasources/ViajesApi';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/navigation/SubpantallaActiva.tsx
 /** Renderiza la subpantalla activa y coordina su cierre y navegación. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';

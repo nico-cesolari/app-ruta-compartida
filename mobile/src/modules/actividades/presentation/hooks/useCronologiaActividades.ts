@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/presentation/hooks/useCronologiaActividades.ts
 import { useCallback, useMemo } from 'react';
 import {
   actividadEstaCancelada,

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useLocalidadesRecientes.ts
 import { useLocalidadesRecientes as useLocalidadesRecientesModulo } from '../../modules/localidades';
 import { useServiciosLocalidadesRecientes } from './useServiciosLocalidadesRecientes';
 

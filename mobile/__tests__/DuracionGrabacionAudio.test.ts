@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/DuracionGrabacionAudio.test.ts
 import {
   DURACION_MINIMA_GRABACION_MS,
   obtenerDuracionRealGrabacion,

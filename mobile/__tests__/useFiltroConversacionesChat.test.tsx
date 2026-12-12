@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useFiltroConversacionesChat.test.tsx
 import { renderHook } from '@testing-library/react-native';
 import type {
   ConversacionAmigo,

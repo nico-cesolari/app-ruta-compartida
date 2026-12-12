@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/dto/NotificacionesDtos.ts
 export interface NotificacionDto {
   id: string;
   tipo: string;

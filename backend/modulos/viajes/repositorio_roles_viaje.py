@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_roles_viaje.py
 """Fachada de compatibilidad para las dependencias de roles en Viajes."""
 
 from modulos.viajes.persistencia.roles_viaje import (

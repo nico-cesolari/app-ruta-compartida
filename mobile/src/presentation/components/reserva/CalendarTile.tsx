@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/CalendarTile.tsx
 /**
  * Responsabilidad: muestra la fecha de salida en un calendario compacto y accesible.
  * La animación respeta la preferencia de movimiento reducido.

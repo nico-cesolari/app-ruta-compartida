@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEstadoBloqueoConversacionChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { EstadoBloqueoChat } from '../src/presentation/hooks/useGestionBloqueoChat';
 import { useEstadoBloqueoConversacionChat } from '../src/presentation/hooks/useEstadoBloqueoConversacionChat';

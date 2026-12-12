@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/MapaSeguimientoViaje.tsx
 import React, { type ComponentType, type ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';

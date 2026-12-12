@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/EstadoLicenciaConductor.tsx
 /** Resume el estado real de la documentación del conductor y permite reemplazarla. */
 import React from 'react';
 import { Text, View } from 'react-native';

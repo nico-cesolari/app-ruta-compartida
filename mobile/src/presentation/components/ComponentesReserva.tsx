@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ComponentesReserva.tsx
 /**
  * Punto de entrada compatible para los componentes públicos de reserva.
  * La implementación vive en módulos pequeños dentro de ./reserva.

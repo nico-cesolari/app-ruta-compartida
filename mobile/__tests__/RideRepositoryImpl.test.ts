@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/RideRepositoryImpl.test.ts
 /**
  * Verifica que el repositorio convierta viajes sin realizar consultas secundarias.
  */

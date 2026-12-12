@@ -1,3 +1,4 @@
+# Archivo: mobile/ios/Podfile.lock
 PODS:
   - EXApplication (57.0.3):
     - ExpoModulesCore

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/politicas/oauth.py
 """Políticas puras para sincronizar perfiles de proveedores OAuth."""
 from __future__ import annotations
 

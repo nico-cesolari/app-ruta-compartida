@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/SkeletonContenido.tsx
 /**
  * Estados de carga de presentación alineados con la estructura real de cada sección.
  * No muestran avatares, acciones ni tarjetas genéricas cuando el contenido es otro.

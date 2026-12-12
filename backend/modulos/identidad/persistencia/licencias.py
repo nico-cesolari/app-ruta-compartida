@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/licencias.py
 """Persistencia y vigencia de licencias de conducir."""
 from __future__ import annotations
 

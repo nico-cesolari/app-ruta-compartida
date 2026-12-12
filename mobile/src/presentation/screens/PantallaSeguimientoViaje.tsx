@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaSeguimientoViaje.tsx
 /** Presenta el seguimiento del viaje, su recorrido y el estado del cobro. */
 import { useEffect, useRef, useState } from 'react';
 import ReanimatedAnimated from 'react-native-reanimated';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_registro_privacidad.py
 """Pruebas de privacidad del registro de cuentas por correo."""
 from __future__ import annotations
 

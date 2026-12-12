@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TarjetaViajeConductor.tsx
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ViajeDto } from '../../data/datasources/ViajesApi';

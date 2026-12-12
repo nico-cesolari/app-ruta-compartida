@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/pagos/index.ts
 export type { PaymentMethod, NuevoMetodoPago, TipoPago } from './domain/PaymentMethod';
 export type { PaymentRepository } from './domain/PaymentRepository';
 export {

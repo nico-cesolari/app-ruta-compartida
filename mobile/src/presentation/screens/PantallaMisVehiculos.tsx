@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaMisVehiculos.tsx
 /** Pantalla independiente para registrar y administrar la flota del conductor. */
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';

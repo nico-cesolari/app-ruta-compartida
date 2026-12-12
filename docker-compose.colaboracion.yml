@@ -1,3 +1,4 @@
+# Archivo: docker-compose.colaboracion.yml
 # Overlay para un único entorno central de desarrollo/QA.
 # La base PostgreSQL debe ser externa, aislada y exigir TLS.
 # Los colaboradores consumen la API por HTTPS y no reciben credenciales de DB.

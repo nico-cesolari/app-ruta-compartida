@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/domain/User.ts
 /**
  * Perfil público y atributos estables de la identidad autenticada.
  */

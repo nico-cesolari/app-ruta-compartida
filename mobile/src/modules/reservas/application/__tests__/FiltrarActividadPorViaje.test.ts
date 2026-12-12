@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/__tests__/FiltrarActividadPorViaje.test.ts
 import { filtrarActividadesPorViaje } from '../FiltrarActividadPorViaje';
 
 describe('filtrarActividadesPorViaje', () => {

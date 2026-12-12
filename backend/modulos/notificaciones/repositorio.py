@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/repositorio.py
 """Fachada de compatibilidad para la persistencia de la bandeja."""
 
 from modulos.notificaciones.persistencia.bandeja import (

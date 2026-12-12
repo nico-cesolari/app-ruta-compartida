@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/domain/FiltrosViaje.test.ts
 import type { Ride } from './Ride';
 import { FiltroFranjaHorario } from './FiltrosViaje';
 

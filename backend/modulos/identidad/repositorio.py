@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio.py
 """Fachada de compatibilidad para los repositorios de Identidad."""
 from compartido.persistencia import IntegrityError, conexion
 from modulos.identidad.repositorio_licencias import (

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/PerfilEdicion.test.ts
 import { tieneCambiosPerfilSinGuardar, normalizarNombrePersona, type DatosPerfilEdicion } from '../PerfilEdicion';
 
 const perfilBase: DatosPerfilEdicion = {

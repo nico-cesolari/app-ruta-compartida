@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/metodos.py
 """Adaptador HTTP de la configuración de métodos de pago y cobro."""
 from __future__ import annotations
 

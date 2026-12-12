@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/moneda.ts
 /**
  * Registro de adaptadores de presentación monetaria de Ruta Compartida.
  *

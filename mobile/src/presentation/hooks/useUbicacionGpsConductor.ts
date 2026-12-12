@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useUbicacionGpsConductor.ts
 /**
  * Gestiona el permiso foreground y el envío de posiciones GPS del conductor.
  * Usa WebSocket como canal principal y HTTP como respaldo.

@@ -1,3 +1,4 @@
+# Archivo: backend/test_storage_eliminaciones.py
 """Pruebas de seguridad y reintentos para la cola de objetos privados."""
 
 import sqlite3

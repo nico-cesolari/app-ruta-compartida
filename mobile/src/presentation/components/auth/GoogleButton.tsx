@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/auth/GoogleButton.tsx
 /** Presenta el botón de acceso mediante Google. */
 import React from 'react';
 import {

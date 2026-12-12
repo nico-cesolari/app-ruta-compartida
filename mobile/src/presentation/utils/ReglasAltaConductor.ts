@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/ReglasAltaConductor.ts
 /**
  * Reglas puras para habilitar el rol de conductor.
  * La habilitación depende de la licencia; los vehículos se gestionan aparte.

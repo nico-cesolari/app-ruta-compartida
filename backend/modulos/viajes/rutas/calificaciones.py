@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/calificaciones.py
 """Adaptadores HTTP para consultas y registro de calificaciones de viajes."""
 from __future__ import annotations
 

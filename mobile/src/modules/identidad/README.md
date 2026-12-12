@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/identidad/README.md -->
 # Módulo Identidad
 
 Identidad concentra el ciclo de vida de acceso a la cuenta: registro y confirmación

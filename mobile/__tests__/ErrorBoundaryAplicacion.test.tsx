@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ErrorBoundaryAplicacion.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { Text } from 'react-native';

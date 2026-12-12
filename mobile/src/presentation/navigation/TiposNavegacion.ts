@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/navigation/TiposNavegacion.ts
 /** Define los destinos de navegación y los datos requeridos por cada uno. */
 import type { Ride } from '../../modules/viajes';
 import type { Evento } from '../../modules/eventos';

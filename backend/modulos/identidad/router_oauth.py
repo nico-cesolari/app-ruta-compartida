@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/router_oauth.py
 """Fachada temporal de compatibilidad: fachada de compatibilidad para OAuth."""
 
 import sys

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCancelacionSolicitudReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { MutableRefObject } from 'react';
 import type { SolicitudDto } from '../src/data/datasources/ViajesApi';

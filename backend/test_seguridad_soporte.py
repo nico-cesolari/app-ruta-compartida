@@ -1,3 +1,4 @@
+# Archivo: backend/test_seguridad_soporte.py
 """Pruebas de rate limiting administrativo compartido entre instancias."""
 from __future__ import annotations
 

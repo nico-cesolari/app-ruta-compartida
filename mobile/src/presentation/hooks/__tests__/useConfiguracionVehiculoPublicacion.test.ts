@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useConfiguracionVehiculoPublicacion.test.ts
 import { act, renderHook } from '@testing-library/react-native';
 import { useConfiguracionVehiculoPublicacion } from '../useConfiguracionVehiculoPublicacion';
 

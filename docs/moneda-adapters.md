@@ -1,3 +1,4 @@
+<!-- Archivo: docs/moneda-adapters.md -->
 # Moneda y adaptación de importes
 
 Ruta Compartida usa **ARS por defecto**. El adapter operativo se puede seleccionar mediante `MONEDA_CODIGO_ACTIVA`, siempre que esa moneda esté registrada en el backend.

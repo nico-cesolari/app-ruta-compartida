@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_viajes_panel.py
 """Fachada compatible del caso de uso de viajes de Soporte."""
 
 from importlib import import_module

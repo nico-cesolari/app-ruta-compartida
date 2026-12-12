@@ -1,3 +1,4 @@
+// Archivo: web/src/dashboard-main.tsx
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import ErrorBoundary from "./components/ErrorBoundary";

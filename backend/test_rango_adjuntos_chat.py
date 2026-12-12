@@ -1,3 +1,4 @@
+# Archivo: backend/test_rango_adjuntos_chat.py
 """Regresiones HTTP de descarga progresiva para adjuntos de audio privados."""
 from fastapi import FastAPI
 from fastapi.testclient import TestClient

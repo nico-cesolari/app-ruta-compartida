@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/presentacionRespuestaChat.test.ts
 import {
   interpretarRespuestaChat,
   resumirMensajeParaRespuestaChat,

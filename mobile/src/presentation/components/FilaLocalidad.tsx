@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/FilaLocalidad.tsx
 /** Presenta una localidad como opción dentro de una lista de selección. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

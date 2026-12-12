@@ -1,3 +1,4 @@
+// Archivo: web/src/components/LogoRutaCompartida.tsx
 // Componente compartido para todas las superficies web de Ruta Compartida.
 interface LogoRutaCompartidaProps {
   className?: string;

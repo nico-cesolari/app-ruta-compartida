@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/services/ResolverDestinoNotificacionPush.ts
 import type { Subpantalla } from '../navigation/TiposNavegacion';
 
 export interface ServiciosDestinoNotificacionPush {

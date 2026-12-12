@@ -1,3 +1,4 @@
+# Archivo: backend/app.py
 """Punto de entrada del monolito modular de Ruta Compartida.
 
 Se despliega como un único servicio FastAPI dentro de un contenedor. Gunicorn

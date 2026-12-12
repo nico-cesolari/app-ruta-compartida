@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/PantallaInicio.styles.ts
 import { StyleSheet } from 'react-native';
 import { colors, dimensions, fontSize, radius, spacing } from '../../core/theme/theme';
 

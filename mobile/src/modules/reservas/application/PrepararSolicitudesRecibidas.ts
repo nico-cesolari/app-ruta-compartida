@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/PrepararSolicitudesRecibidas.ts
 import { normalizarTextoBusqueda } from '../../../core/utils/texto';
 
 /**

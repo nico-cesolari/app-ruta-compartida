@@ -1,3 +1,4 @@
+# Archivo: backend/test_moderacion_soporte_modular.py
 """Pruebas del servicio, repositorio y contrato HTTP de moderación."""
 from __future__ import annotations
 

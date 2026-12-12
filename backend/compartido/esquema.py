@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/esquema.py
 """Orquestación del esquema: aplica migraciones de todos los módulos en orden estable."""
 from __future__ import annotations
 

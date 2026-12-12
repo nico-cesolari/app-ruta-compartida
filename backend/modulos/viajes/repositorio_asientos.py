@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_asientos.py
 """Fachada temporal para consultas y escrituras de asientos."""
 
 from modulos.viajes.persistencia.asientos import (

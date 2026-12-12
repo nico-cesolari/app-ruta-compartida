@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/DialogoAplicacion.tsx
 /** Muestra confirmaciones y mensajes con el estilo común de la aplicación. */
 // Diálogo de la aplicación: confirmaciones y mensajes coherentes en iOS y Android.
 import React from 'react';

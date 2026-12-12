@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosActividades.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 

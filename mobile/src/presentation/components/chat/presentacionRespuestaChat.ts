@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/presentacionRespuestaChat.ts
 import type { MensajeChatDto } from '../../hooks/useColaMensajesOffline';
 
 export interface RespuestaActivaChat {

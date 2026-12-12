@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/FechaYPasajerosInicio.tsx
 /**
  * Responsabilidad: configura la fecha de salida y la cantidad mínima de pasajeros.
  * No conoce la navegación ni la consulta de viajes.

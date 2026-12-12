@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/CentroOperacionesViaje.utils.ts
 /** Reglas puras para resumir y clasificar la operación de un viaje del conductor. */
 
 export type EtapaOperativaViaje =

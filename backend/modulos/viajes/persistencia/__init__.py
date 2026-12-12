@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/__init__.py
 """Acceso a datos propio del dominio Viajes.
 
 Cada módulo concentra consultas y escrituras de un agregado o flujo de datos.

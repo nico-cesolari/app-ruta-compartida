@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/trabajador_licencias.py
 """Expiración periódica de licencias sin escrituras en consultas HTTP."""
 from __future__ import annotations
 

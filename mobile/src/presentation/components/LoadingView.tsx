@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/LoadingView.tsx
 /** Presenta el estado de carga de una sección o pantalla. */
 // Estado de carga compartido: visual claro, sin contornos y con contexto para la persona.
 import React from 'react';

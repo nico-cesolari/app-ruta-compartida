@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/PrepararHistorialVisual.ts
 /** Prepara el historial visual sin mutar ni modificar los registros recibidos. */
 export type FiltroHistorialActividad = 'todas' | 'reservas' | 'viajes' | 'cancelaciones';
 export type CategoriaHistorialActividad = 'reserva' | 'viaje' | 'cancelacion' | 'otra';

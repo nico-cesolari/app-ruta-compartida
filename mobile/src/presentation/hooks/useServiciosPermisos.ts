@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosPermisos.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import { useServiciosAlmacenamiento } from './useServiciosAlmacenamiento';

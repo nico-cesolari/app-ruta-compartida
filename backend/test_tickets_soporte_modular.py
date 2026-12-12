@@ -1,3 +1,4 @@
+# Archivo: backend/test_tickets_soporte_modular.py
 """Pruebas de los casos de uso y contratos de tickets de soporte."""
 from __future__ import annotations
 

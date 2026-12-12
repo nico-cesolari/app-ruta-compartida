@@ -1,3 +1,4 @@
+# Archivo: backend/test_origen_http_compartido.py
 """Pruebas de la resolución compartida de IP detrás de proxies confiables."""
 
 from __future__ import annotations

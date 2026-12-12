@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/OrdenamientoResultadosInicio.tsx
 /**
  * Responsabilidad: permite ordenar la lista de viajes por salida, precio o valoración.
  * Mantiene la indicación accesible del sentido aplicado.

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/rutas/dependencias.py
 """Dependencias HTTP de autenticación; no forman parte de los casos de uso."""
 from __future__ import annotations
 

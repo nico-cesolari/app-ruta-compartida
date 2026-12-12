@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useNavegacionSolicitudReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useState } from 'react';
 import { useNavegacionSolicitudReserva } from '../src/presentation/hooks/useNavegacionSolicitudReserva';

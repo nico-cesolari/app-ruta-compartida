@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ResolverActualizacionAplicacion.test.ts
 import { resolverActualizacionAplicacion } from '../src/presentation/services/ResolverActualizacionAplicacion';
 
 describe('resolverActualizacionAplicacion', () => {

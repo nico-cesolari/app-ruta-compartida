@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/actividades.py
 """Caso de uso para registrar actividad de un usuario."""
 from __future__ import annotations
 

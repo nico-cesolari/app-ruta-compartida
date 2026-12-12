@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/persistencia.py
 """Fachada estable que selecciona un adaptador SQLite o PostgreSQL."""
 from __future__ import annotations
 

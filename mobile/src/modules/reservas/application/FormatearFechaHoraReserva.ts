@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/FormatearFechaHoraReserva.ts
 import { formatearFechaHoraRuta } from '../../../core/utils/formato';
 
 /** Formato único de fecha y hora para las pantallas de reservas. */

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SolicitudRecibidaCard.component.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { SolicitudRecibidaCard } from '../src/modules/reservas/presentation/components/SolicitudRecibidaCard';

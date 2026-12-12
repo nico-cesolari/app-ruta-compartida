@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/AbrirCompositorWhatsapp.ts
 import { Linking, Share } from 'react-native';
 import { crearUrlWhatsappViaje } from '../../core/utils/MensajeCompartirViajeWhatsapp';
 

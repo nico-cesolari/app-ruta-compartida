@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/viajes.py
 """Consultas de lectura del agregado Viaje."""
 from __future__ import annotations
 import sqlite3

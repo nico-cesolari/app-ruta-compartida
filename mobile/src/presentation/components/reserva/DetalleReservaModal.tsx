@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/DetalleReservaModal.tsx
 /**
  * Responsabilidad: muestra los datos completos de una reserva en una hoja modal.
  * Centraliza formato de ubicaciones, asientos, conductor, vehículo y pago.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaAtajos.tsx
 /** Reúne los accesos frecuentes en grupos claros y fáciles de encontrar. */
 import React, { useMemo, useState } from 'react';
 import {

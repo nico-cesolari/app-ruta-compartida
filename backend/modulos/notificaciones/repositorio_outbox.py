@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/repositorio_outbox.py
 """Fachada de compatibilidad para la persistencia de la outbox."""
 
 from modulos.notificaciones.persistencia.outbox import (

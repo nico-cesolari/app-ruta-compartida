@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/normalizacion_pasajeros.py
 """Estrategias polimórficas de normalización de pasajeros con y sin cuenta."""
 from __future__ import annotations
 import sqlite3

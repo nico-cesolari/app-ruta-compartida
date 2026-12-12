@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/GuardarPasajeroReserva.ts
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type { PasajeroGuardadoReserva, PasajeroReserva } from '../domain/SolicitudReserva';
 

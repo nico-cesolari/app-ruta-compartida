@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useReservasDatos.ts
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { cargarDatosReservas, type ServiciosCargaReservas } from '../../application/CargarDatosReservas';
 import { useControlConsultaAsync } from '../../../../presentation/hooks/useControlConsultaAsync';

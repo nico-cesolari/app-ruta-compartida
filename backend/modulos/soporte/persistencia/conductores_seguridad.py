@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/conductores_seguridad.py
 """Consultas agregadas para priorizar revisiones de seguridad de conductores.
 
 Los reportes y bloqueos son señales aportadas por la comunidad, no hechos

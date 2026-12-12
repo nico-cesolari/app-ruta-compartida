@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/seguridad_tokens.py
 """Cifrado autenticado de credenciales externas de pagos."""
 from __future__ import annotations
 

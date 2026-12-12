@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/router.py
 """Facade compatible del router REST del dominio Mensajería."""
 from fastapi import APIRouter
 

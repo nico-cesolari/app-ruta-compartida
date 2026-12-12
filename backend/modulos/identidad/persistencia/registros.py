@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/registros.py
 """Persistencia de altas locales y verificaciones pendientes por correo."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/modelos_ubicaciones.py
 """Esquemas de entrada para la ubicación compartida."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useDatosSeguimientoViaje.ts
 /**
  * Carga el viaje, la última ubicación y sus paradas como una unidad de lectura.
  * Las respuestas antiguas se descartan y cada estado queda asociado a su viaje.

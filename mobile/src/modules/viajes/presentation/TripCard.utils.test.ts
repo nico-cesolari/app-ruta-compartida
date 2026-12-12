@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/presentation/TripCard.utils.test.ts
 import type { Ride } from '../domain/Ride';
 import { debeMostrarProvinciaEnRuta, fechaMetadata, horaLlegadaEstimada, minutosParaSalida, normalizarAsientosDisponibles, quitarDatosDePrueba, resumenAsientos, separarLugar } from './TripCard.utils';
 

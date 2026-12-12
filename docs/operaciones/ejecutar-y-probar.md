@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/ejecutar-y-probar.md -->
 # Ejecutar y probar Ruta Compartida
 
 La aplicación utiliza Expo Development Client y una única API FastAPI organizada como monolito modular. Docker Compose inicia primero las migraciones, luego la API, el worker, la web React y, cuando se solicita, Metro.

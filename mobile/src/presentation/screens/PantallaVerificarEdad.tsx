@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaVerificarEdad.tsx
 /** Verifica la edad mínima antes de enviar datos a cualquier proveedor de autenticación. */
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

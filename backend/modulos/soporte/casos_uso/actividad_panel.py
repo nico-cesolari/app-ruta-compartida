@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/actividad_panel.py
 """Casos de uso de lectura administrativa de actividad y notificaciones."""
 from __future__ import annotations
 

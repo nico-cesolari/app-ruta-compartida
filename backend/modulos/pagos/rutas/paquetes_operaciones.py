@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/paquetes_operaciones.py
 # Archivo: backend/modulos/pagos/router_paquetes_operaciones.py
 # Responsabilidad: endpoints HTTP para el ciclo operativo de paquetes.
 """Adaptadores HTTP de solicitud, listado, transición y cancelación de paquetes."""

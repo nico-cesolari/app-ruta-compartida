@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/usePaginacionMensajesChat.ts
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { agregarPaginaAnteriorMensajesChat, type TipoConversacionChat } from '../../modules/mensajeria';
 import type { ServiciosChat } from './useServiciosChat';

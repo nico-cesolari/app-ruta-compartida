@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ChipEstado.tsx
 /** Chip semántico compartido para estados visibles de viajes, reservas y perfiles. */
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';

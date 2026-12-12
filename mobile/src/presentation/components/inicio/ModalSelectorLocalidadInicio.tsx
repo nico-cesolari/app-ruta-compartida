@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ModalSelectorLocalidadInicio.tsx
 import type { Dispatch, SetStateAction } from 'react';
 import {
   ActivityIndicator, Animated, Dimensions, Keyboard, Modal, Pressable, ScrollView,

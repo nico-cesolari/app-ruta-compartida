@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/MisViajes.utils.test.ts
 import { calcularDisponibilidadAsientos, calcularResumenCapacidadAsientos, coincideBusquedaRuta, estadoTexto, etiquetaGrupoFechaViaje, fechaViajeLegible } from '../src/presentation/utils/MisViajes.utils';
 
 describe('utilidades de Mis Viajes', () => {

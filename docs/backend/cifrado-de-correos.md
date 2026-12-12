@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/cifrado-de-correos.md -->
 # Protección de correos en la base de datos
 
 El módulo de Identidad cifra los correos antes de guardarlos en las tablas

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePublicarViaje.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { usePublicarViaje } from '../src/presentation/hooks/usePublicarViaje';
 import type { DatosPublicacionViaje } from '../src/presentation/utils/ConstruirSolicitudPublicarViaje';

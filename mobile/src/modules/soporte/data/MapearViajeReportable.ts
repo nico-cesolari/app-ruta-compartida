@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/data/MapearViajeReportable.ts
 import type {
   SolicitudSoporteFuente,
   ViajeReportable,

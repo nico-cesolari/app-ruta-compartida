@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaEscanearQr.tsx
 /** Lector QR para resolver enlaces y datos compartidos desde un viaje. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {

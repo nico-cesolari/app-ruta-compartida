@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/ConstruirHtmlComprobanteReserva.test.ts
 import { construirHtmlComprobanteReserva } from './ConstruirHtmlComprobanteReserva';
 import type { DatosComprobanteReserva } from './ConstruirHtmlComprobanteReserva';
 

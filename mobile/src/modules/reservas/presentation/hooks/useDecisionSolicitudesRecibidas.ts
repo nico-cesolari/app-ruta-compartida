@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useDecisionSolicitudesRecibidas.ts
 import { useCallback, useRef, useState } from 'react';
 
 export interface SolicitudParaDecision {

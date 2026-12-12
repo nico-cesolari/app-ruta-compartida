@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/seguridad-de-autenticacion.md -->
 # Seguridad de autenticación
 
 ## Límites de solicitudes

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/BarraAccionesSolicitudesRecibidas.component.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { BarraAccionesSolicitudesRecibidas } from '../src/modules/reservas/presentation/components/BarraAccionesSolicitudesRecibidas';

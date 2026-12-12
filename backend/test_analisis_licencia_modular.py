@@ -1,3 +1,4 @@
+# Archivo: backend/test_analisis_licencia_modular.py
 """Pruebas del adaptador de análisis asistido de licencias."""
 from __future__ import annotations
 

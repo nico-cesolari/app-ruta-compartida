@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/dto/index.ts
 export * from './ViajesDtos';
 export * from './ReservasDtos';
 export * from './CalificacionesDtos';

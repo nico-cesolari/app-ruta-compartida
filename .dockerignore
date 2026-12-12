@@ -1,3 +1,4 @@
+# Archivo: .dockerignore
 # Contexto de build del backend (raíz del repositorio): incluir solo archivos necesarios.
 .git/
 .github/

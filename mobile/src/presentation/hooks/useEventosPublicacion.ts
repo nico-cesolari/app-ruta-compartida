@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEventosPublicacion.ts
 import { useCallback, useEffect, useState } from 'react';
 import type { Evento, NuevoEvento } from '../../modules/eventos';
 import { useCrearEventoPublicacion } from './useCrearEventoPublicacion';

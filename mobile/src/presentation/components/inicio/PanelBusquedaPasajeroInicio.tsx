@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/PanelBusquedaPasajeroInicio.tsx
 /**
  * Responsabilidad: compone el panel de búsqueda para pasajeros.
  * No consulta datos ni conserva estado; recibe modelo y acciones desde Inicio.

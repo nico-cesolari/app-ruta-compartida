@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/seguimiento.py
 """Persistencia del seguimiento GPS de viajes."""
 from __future__ import annotations
 

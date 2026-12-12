@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/PlanoVehiculoAsientos.tsx
 /**
  * Responsabilidad: compone la carrocería y las plazas dentro del plano del vehículo.
  * Los estados de cada plaza se delegan a AsientoVisual.

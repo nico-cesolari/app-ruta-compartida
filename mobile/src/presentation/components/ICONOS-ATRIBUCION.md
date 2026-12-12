@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/presentation/components/ICONOS-ATRIBUCION.md -->
 # Atribución de iconos Flaticon
 
 El icono QR se muestra a partir del PNG original de Flaticon. El patrón central se mantiene y el marco de escaneo se separa mediante un recorte de presentación para crear más espacio visual.

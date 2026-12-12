@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/middleware_request_id.py
 """Contexto de correlación y registro estructurado de solicitudes HTTP."""
 from __future__ import annotations
 

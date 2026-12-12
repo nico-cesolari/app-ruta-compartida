@@ -1,3 +1,4 @@
+<!-- Archivo: docs/producto/especificacion-funcional-y-tecnica.md -->
 # Especificación funcional y técnica — Ruta Compartida
 
 > **Estado:** documento vivo — versión inicial  

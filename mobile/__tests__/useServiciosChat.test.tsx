@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useServiciosChat.test.tsx
 import { renderHook } from '@testing-library/react-native';
 import { container } from '../src/di/container';
 import { useServiciosChat } from '../src/presentation/hooks/useServiciosChat';

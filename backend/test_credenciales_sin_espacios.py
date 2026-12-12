@@ -1,3 +1,4 @@
+# Archivo: backend/test_credenciales_sin_espacios.py
 import pytest
 from pydantic import ValidationError
 

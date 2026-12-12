@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/CampoNumeroPublicacion.tsx
 import React from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';

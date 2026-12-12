@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CabeceraReservas.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CabeceraReservas } from '../src/modules/reservas/presentation/components/CabeceraReservas';

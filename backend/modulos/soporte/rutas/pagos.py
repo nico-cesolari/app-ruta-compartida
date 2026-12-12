@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/pagos.py
 """Adaptador HTTP de medios de pago guardados por los usuarios."""
 from __future__ import annotations
 

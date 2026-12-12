@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_origen_hmac.py
 """Pruebas de correlación HTTP por huella HMAC, sin persistir IP en claro."""
 from __future__ import annotations
 

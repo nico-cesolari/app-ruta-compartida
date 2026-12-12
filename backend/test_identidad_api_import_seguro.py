@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_api_import_seguro.py
 """La API pública de Identidad debe poder importarse sin cargar secretos de sesión."""
 
 from __future__ import annotations

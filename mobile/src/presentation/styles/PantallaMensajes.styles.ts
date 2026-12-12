@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/PantallaMensajes.styles.ts
 import { Platform, StyleSheet } from 'react-native';
 import { colors, dimensions, fontSize, radius, spacing } from '../../core/theme/theme';
 

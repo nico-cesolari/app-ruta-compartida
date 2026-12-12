@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/__init__.py
 """Casos de uso del dominio Soporte."""
 
 __all__ = [

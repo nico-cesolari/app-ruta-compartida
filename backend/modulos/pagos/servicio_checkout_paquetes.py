@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/servicio_checkout_paquetes.py
 """Fachada compatible del caso de uso de checkout de paquetes."""
 
 from importlib import import_module

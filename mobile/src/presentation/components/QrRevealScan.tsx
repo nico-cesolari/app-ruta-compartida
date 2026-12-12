@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/QrRevealScan.tsx
 /** Anima la aparición del código QR mediante un barrido visual. */
 // Archivo: src/presentation/components/QrRevealScan.tsx
 import React, { useEffect } from 'react';

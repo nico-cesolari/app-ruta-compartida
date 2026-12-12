@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/eventos_seguridad.py
 """Detección acotada de señales de abuso y alertas persistentes.
 
 Solo conserva metadatos técnicos y una huella HMAC del origen. Nunca registra

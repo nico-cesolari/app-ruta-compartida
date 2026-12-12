@@ -1,3 +1,4 @@
+# Archivo: backend/test_indice_asientos_reconciliacion.py
 """Regresiones del índice único de plazas durante reparaciones de reservas."""
 from __future__ import annotations
 

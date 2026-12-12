@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/notificacionesPush.test.ts
 import { waitFor } from '@testing-library/react-native';
 
 jest.mock('expo-device', () => ({ __esModule: true, isDevice: true }));

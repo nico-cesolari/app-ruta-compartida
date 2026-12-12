@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/PasoCondicionesViajePublicacion.tsx
 import React from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';

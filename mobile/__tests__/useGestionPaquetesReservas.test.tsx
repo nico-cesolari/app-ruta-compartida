@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useGestionPaquetesReservas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { PackageRequest } from '../src/domain/entities/PackageRequest';
 import { useGestionPaquetesReservas } from '../src/modules/paquetes';

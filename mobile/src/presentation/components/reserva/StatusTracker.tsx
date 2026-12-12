@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/StatusTracker.tsx
 /**
  * Responsabilidad: representa visualmente el progreso de una solicitud de reserva.
  * La animación respeta la preferencia de movimiento reducido.

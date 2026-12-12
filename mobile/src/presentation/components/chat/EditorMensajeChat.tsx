@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/EditorMensajeChat.tsx
 import React from 'react';
 import {
   KeyboardAvoidingView,

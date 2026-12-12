@@ -1,3 +1,4 @@
+<!-- Archivo: docs/arquitectura/arquitectura-y-patrones.md -->
 # Arquitectura y patrones de diseño — Ruta Compartida
 
 Esta guía explica **qué responsabilidad tiene cada capa, qué patrón se usa, qué problema resuelve y qué deuda queda pendiente**. Los patrones no se agregan por moda: cada uno debe reducir acoplamiento, clarificar una transición o hacer que una regla sea comprobable.

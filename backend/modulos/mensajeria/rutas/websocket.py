@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/websocket.py
 """Router del canal WebSocket de conversaciones."""
 from __future__ import annotations
 

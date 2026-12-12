@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/rutas/perfil.py
 """Endpoints de perfil, licencia de conducir y perfil del conductor."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PermisoPanel.tsx
 /** Explica un permiso del dispositivo y permite solicitarlo o abrir ajustes. */
 // Panel a pantalla completa para pedir un permiso (icono, texto y 2 botones).
 import React from 'react';

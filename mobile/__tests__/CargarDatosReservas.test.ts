@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CargarDatosReservas.test.ts
 import { cargarDatosReservas } from '../src/modules/reservas';
 import type { ServiciosCargaReservas } from '../src/modules/reservas';
 

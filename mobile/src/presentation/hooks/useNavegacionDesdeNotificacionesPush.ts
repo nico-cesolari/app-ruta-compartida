@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useNavegacionDesdeNotificacionesPush.ts
 import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import type { Subpantalla } from '../navigation/TiposNavegacion';

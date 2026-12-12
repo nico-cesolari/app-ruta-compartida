@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/application/ObtenerConversacionesChat.ts
 import type {
   ConversacionAmigo,
   ConversacionViaje,

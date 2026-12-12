@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/__tests__/AuthRepositoryImpl.test.ts
 import { AppError } from '../../../../core/errors/AppError';
 import { AuthRepositoryImpl } from '../AuthRepositoryImpl';
 import type { AuthRemoteDataSource } from '../AuthRemoteDataSource';

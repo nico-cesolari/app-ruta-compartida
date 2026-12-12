@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/servicio_health.py
 """Comprobaciones de disponibilidad de dependencias críticas."""
 from __future__ import annotations
 

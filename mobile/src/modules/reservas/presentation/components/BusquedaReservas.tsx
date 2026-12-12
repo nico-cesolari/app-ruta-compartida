@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/BusquedaReservas.tsx
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';

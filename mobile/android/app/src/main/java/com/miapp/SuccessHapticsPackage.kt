@@ -1,3 +1,4 @@
+// Archivo: mobile/android/app/src/main/java/com/miapp/SuccessHapticsPackage.kt
 /**
  * Archivo: mobile-android/android/app/src/main/java/com/miapp/SuccessHapticsPackage.kt
  * Responsabilidad: Integra capacidad nativa Android («success haptics package»).

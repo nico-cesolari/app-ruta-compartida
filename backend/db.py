@@ -1,3 +1,4 @@
+# Archivo: backend/db.py
 """Fachada de compatibilidad para la persistencia del backend.
 
 Los SQL se organizan en repositorios de dominio; este archivo conserva la API

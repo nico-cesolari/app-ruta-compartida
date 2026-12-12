@@ -1,3 +1,4 @@
+# Archivo: backend/test_soporte_panel_emails_cifrados.py
 """Regresiones de privacidad para emails cifrados en los paneles de Soporte."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/solicitudes.py
 """Adaptadores HTTP de solicitudes y reservas.
 Las rutas traducen errores y delegan cada operación en su gestor.
 """

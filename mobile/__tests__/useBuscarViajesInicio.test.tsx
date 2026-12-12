@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useBuscarViajesInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useBuscarViajesInicio } from '../src/presentation/hooks/useBuscarViajesInicio';
 

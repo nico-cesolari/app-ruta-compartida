@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_dependencias_internas.py
 """Guardas de dependencias internas del dominio Viajes."""
 
 from __future__ import annotations

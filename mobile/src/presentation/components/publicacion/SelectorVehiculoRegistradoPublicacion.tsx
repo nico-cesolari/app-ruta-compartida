@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/SelectorVehiculoRegistradoPublicacion.tsx
 /** Selecciona cuál de los vehículos propios se utilizará en el viaje. */
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

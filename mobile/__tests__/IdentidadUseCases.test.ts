@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/IdentidadUseCases.test.ts
 import {
   esCorreoValido,
   esContrasenaValida,

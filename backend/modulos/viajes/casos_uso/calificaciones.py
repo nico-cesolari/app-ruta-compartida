@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/calificaciones.py
 """Casos de uso para consultar y registrar calificaciones de viajes."""
 from __future__ import annotations
 

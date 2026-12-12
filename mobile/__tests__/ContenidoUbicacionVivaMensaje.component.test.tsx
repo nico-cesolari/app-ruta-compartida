@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ContenidoUbicacionVivaMensaje.component.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import type { SesionUbicacionChatDto } from '../src/data/datasources/ViajesApi';

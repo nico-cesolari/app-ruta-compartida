@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/politicas/sesiones.py
 """Reglas puras para validar y presentar datos de sesión."""
 from __future__ import annotations
 

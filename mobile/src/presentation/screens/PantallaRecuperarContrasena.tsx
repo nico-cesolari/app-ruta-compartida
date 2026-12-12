@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaRecuperarContrasena.tsx
 /** Permite solicitar la recuperación de una contraseña por correo. */
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

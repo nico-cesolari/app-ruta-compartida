@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/catalogos_panel.py
 """Consultas de lectura para los catálogos administrativos de Soporte."""
 from __future__ import annotations
 

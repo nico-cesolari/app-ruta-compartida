@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/servicio_oauth.py
 """Fachada compatible del caso de uso OAuth."""
 
 from importlib import import_module

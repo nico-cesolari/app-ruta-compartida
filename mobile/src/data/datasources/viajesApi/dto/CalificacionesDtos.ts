@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/dto/CalificacionesDtos.ts
 /** Contratos HTTP de las calificaciones pendientes. */
 export interface CalificacionPendienteDto {
   viaje_id: string;

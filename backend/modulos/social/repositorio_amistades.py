@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/repositorio_amistades.py
 """Fachada de compatibilidad para amistades, invitaciones y chats."""
 
 from modulos.social.persistencia.amistades import (

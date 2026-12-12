@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/deepLinks.test.ts
 import { decodificarSegmentoDeepLink } from '../src/core/utils/deepLinks';
 import { leerIdsDeepLinkViajesCompartidos } from '../src/core/utils/enlacesViajesCompartidos';
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_estrategias.py
 """Pruebas unitarias de las políticas polimórficas de Viajes."""
 from __future__ import annotations
 import sqlite3

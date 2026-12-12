@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/metodos_pago.py
 """Persistencia de los métodos de pago y cobro de cada cuenta."""
 from __future__ import annotations
 

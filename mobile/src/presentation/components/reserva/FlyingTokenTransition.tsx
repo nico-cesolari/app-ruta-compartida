@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/FlyingTokenTransition.tsx
 /**
  * Responsabilidad: anima el comprobante desde el origen hasta la tarjeta de reserva.
  * Encapsula geometría, trayectoria y destellos sin acoplarlos a una pantalla.

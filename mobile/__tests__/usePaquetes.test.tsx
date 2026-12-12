@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePaquetes.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { usePaquetes } from '../src/modules/paquetes/presentation/usePaquetes';
 import type { PackageRequest } from '../src/modules/paquetes/domain/PackageRequest';

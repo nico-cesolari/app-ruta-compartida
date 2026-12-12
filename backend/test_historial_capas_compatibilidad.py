@@ -1,3 +1,4 @@
+# Archivo: backend/test_historial_capas_compatibilidad.py
 """Verifica el contrato público y las fachadas históricas de Historial."""
 
 from modulos.historial import api

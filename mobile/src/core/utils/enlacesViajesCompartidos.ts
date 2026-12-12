@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/enlacesViajesCompartidos.ts
 const MAXIMO_VIAJES_COMPARTIDOS = 8;
 
 /** Valida, deduplica y limita IDs antes de construir un enlace o consultar la ficha pública. */

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PackageRepositoryHttp.test.ts
 import type { AuthorizedApi } from '../src/data/datasources/AuthorizedApi';
 import { PackageRepositoryHttp } from '../src/modules/paquetes';
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_solicitudes_creacion.py
 """Fachada temporal para conservar los imports históricos de Viajes."""
 
 from modulos.viajes.persistencia.solicitudes_creacion import (

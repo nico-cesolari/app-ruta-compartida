@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/casos_uso/websocket.py
 """Caso de uso del ciclo de vida de conexiones WebSocket de chat."""
 from __future__ import annotations
 

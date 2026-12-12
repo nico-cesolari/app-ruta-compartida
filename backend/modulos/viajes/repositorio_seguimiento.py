@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_seguimiento.py
 """Fachada de compatibilidad para la persistencia del seguimiento GPS."""
 
 from modulos.viajes.persistencia.seguimiento import (

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useScrollMensajesChat.ts
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import {
   FlatList,

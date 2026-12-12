@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/presentacionConversacionChat.ts
 export function vistaPreviaConversacion(
   contenido?: string | null,
   autorId?: string | null,

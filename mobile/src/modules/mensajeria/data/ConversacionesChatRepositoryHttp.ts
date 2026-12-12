@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/data/ConversacionesChatRepositoryHttp.ts
 import type { ViajesApi } from '../../../data/datasources/ViajesApi';
 import type { ConversacionesChatRepository, ConversacionAmigo, ConversacionViaje } from '../domain/ConversacionesChat';
 

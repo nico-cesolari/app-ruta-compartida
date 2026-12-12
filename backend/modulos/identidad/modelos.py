@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/modelos.py
 """Modelos de entrada de autenticación, perfil y datos del conductor."""
 from __future__ import annotations
 

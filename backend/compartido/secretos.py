@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/secretos.py
 """Acceso centralizado a secretos compartidos entre módulos.
 
 Los módulos consumidores no necesitan importar la configuración privada de

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useParadasSeguimientoViaje.ts
 import {
   useCallback,
   useLayoutEffect,

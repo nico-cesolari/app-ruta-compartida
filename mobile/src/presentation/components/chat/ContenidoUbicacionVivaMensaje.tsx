@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/ContenidoUbicacionVivaMensaje.tsx
 import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';

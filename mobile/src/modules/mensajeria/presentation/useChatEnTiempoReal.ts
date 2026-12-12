@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/presentation/useChatEnTiempoReal.ts
 /**
  * Archivo: mobile/src/presentation/hooks/useChatEnTiempoReal.ts
  * Responsabilidad: Coordina WebSocket, reconexión, conectividad y sondeo de respaldo del chat.

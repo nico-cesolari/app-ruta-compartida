@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useServiciosInicio.test.ts
 import { renderHook } from '@testing-library/react-native';
 import { container } from '../src/di/container';
 import { useServiciosInicio } from '../src/presentation/hooks/useServiciosInicio';

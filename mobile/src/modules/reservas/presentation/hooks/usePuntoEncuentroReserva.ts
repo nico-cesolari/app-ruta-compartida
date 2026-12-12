@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/usePuntoEncuentroReserva.ts
 import { useCallback, useState, type MutableRefObject } from 'react';
 import * as Location from 'expo-location';
 import type { SolicitudDto } from '../../data/dto/ReservasDtos';

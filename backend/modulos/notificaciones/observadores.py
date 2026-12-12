@@ -1,5 +1,8 @@
+# Archivo: backend/modulos/notificaciones/observadores.py
 """Observadores de notificaciones: bandeja y outbox transaccional."""
 from __future__ import annotations
+
+import push
 
 from compartido.eventos import EventoDominio, bus_eventos
 from .persistencia import bandeja as repositorio
@@ -19,7 +22,12 @@ def guardar_en_bandeja(con, evento: EventoDominio) -> None:
 def guardar_en_outbox(con, evento: EventoDominio) -> None:
     """Encola el push en la misma transacción que la notificación visible."""
     datos = evento.datos
-    if not datos["enviar_push"] or not datos["titulo"] or not datos["cuerpo"]:
+    if (
+        not datos["enviar_push"]
+        or not push.push_remoto_habilitado()
+        or not datos["titulo"]
+        or not datos["cuerpo"]
+    ):
         return
     if datos["referencia_tipo"] in {"mensaje", "amigo_mensaje"}:
         duplicada = con.execute(

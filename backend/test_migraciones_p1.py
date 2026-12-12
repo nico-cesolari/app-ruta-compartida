@@ -1,3 +1,4 @@
+# Archivo: backend/test_migraciones_p1.py
 """Migraciones de identidad compatibles y conflictos de correo aislados."""
 
 import sqlite3

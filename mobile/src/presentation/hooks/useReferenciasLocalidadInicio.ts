@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useReferenciasLocalidadInicio.ts
 import { useLayoutEffect, useRef } from 'react';
 import type { LocalidadArgentina } from '../../modules/localidades';
 import type { ReferenciasLocalidadInicio } from './TiposLocalidadInicio';

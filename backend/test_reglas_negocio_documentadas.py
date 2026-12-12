@@ -1,3 +1,4 @@
+# Archivo: backend/test_reglas_negocio_documentadas.py
 """Verifica que las reglas de negocio críticas estén identificadas junto a su condición."""
 from __future__ import annotations
 

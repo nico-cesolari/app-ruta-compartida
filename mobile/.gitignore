@@ -1,3 +1,4 @@
+# Archivo: mobile/.gitignore
 # Dependencias y artefactos de Expo/Node.
 node_modules/
 .expo/

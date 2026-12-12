@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/gestion_asientos.py
 """Persistencia de la administración de asientos del conductor."""
 from __future__ import annotations
 

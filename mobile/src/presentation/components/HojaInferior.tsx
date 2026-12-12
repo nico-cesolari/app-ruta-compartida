@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/HojaInferior.tsx
 /**
  * Hoja inferior compartida: handle, safe area y gesto de cierre unificados.
  * Se monta dentro de un Modal transparente con animationType="none".

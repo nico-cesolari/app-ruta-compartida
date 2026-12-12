@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCambioRolConductor.ts
 /**
  * Activa o desactiva el rol conductor según la licencia vigente.
  * La asociación de vehículos se gestiona en un módulo independiente.

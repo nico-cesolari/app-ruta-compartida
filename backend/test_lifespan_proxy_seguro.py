@@ -1,3 +1,4 @@
+# Archivo: backend/test_lifespan_proxy_seguro.py
 """La API valida proxies confiables antes de iniciar recursos."""
 from __future__ import annotations
 

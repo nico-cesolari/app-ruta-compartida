@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/application/__tests__/InicioSocial.test.ts
 import { AppError } from '../../../../core/errors/AppError';
 import { SignInWithAppleUseCase } from '../IniciarSesionConApple';
 import { SignInWithGoogleUseCase } from '../IniciarSesionConGoogle';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/MensajeCompartirViajeWhatsapp.ts
 import { formatearPrecio } from './formato';
 
 export type RolCompartidorWhatsapp = 'pasajero' | 'conductor';

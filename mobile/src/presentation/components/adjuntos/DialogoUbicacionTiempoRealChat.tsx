@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/DialogoUbicacionTiempoRealChat.tsx
 
 import { Modal, Pressable, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_checkout_paquetes_modular.py
 """Pruebas de checkout, webhook y conciliación de señas de paquetes."""
 from __future__ import annotations
 

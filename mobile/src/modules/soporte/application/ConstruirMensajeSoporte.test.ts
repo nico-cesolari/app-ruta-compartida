@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/ConstruirMensajeSoporte.test.ts
 import { construirMensajeSoporte } from './ConstruirMensajeSoporte';
 import { fechaLegible } from './CatalogoAyuda';
 

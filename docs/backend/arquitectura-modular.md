@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/arquitectura-modular.md -->
 # Arquitectura del backend
 
 Ruta Compartida se mantiene como **monolito modular**: una aplicación FastAPI, un proceso y una persistencia compartida. Los módulos son límites de código, no microservicios.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/BurbujaAnimada.tsx
 import React, { useEffect, useState } from 'react';
 import { Animated, type StyleProp, type ViewStyle } from 'react-native';
 

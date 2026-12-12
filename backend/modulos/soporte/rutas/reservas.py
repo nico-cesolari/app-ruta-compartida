@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/reservas.py
 """Adaptador HTTP de consulta administrativa de solicitudes y reservas."""
 from __future__ import annotations
 

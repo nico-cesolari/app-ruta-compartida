@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/FormatearDatosSeguimiento.ts
 import type { ViajeDto } from '../../data/datasources/ViajesApi';
 
 export function horaSalida(viaje: Pick<ViajeDto, 'fecha_salida' | 'fecha_salida_local'>): string {

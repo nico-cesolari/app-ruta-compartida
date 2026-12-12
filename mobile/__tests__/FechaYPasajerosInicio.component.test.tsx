@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FechaYPasajerosInicio.component.test.tsx
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';

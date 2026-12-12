@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/usePanelDeslizableSeguimiento.ts
 /**
  * Controla la expansión, el gesto vertical y la animación de la hoja inferior.
  * No conoce el contenido del panel ni las reglas del viaje.

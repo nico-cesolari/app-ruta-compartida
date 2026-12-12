@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useDetallesAdicionalesPublicacion.test.ts
 import { act, renderHook } from '@testing-library/react-native';
 import { useDetallesAdicionalesPublicacion } from '../useDetallesAdicionalesPublicacion';
 

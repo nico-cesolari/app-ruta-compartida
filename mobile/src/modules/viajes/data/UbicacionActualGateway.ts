@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/data/UbicacionActualGateway.ts
 import * as Location from 'expo-location';
 import type { LocalidadArgentina } from '../../localidades';
 import { normalizarLocalidad } from '../../../core/utils/localidad';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/ConstruirSolicitudPublicarViaje.ts
 import type { Evento } from '../../modules/eventos';
 import type { LocalidadArgentina } from '../../modules/localidades';
 import type { CrearViaje, TipoVehiculo } from '../../modules/viajes';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCargaMensajesChat.ts
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { combinarMensajesChat } from '../../modules/mensajeria';
 import type { TipoConversacionChat } from '../../modules/mensajeria';

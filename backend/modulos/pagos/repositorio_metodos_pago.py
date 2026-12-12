@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/repositorio_metodos_pago.py
 """Fachada de compatibilidad para métodos de pago."""
 
 from compartido.persistencia import conexion

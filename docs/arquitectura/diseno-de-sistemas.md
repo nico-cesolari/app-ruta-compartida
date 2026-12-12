@@ -1,3 +1,4 @@
+<!-- Archivo: docs/arquitectura/diseno-de-sistemas.md -->
 
 # Diseño de Sistemas de Información — Ruta Compartida
 

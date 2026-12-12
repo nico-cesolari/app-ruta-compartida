@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/periodo-piloto.md -->
 # Período piloto de Ruta Compartida
 
 ## Comportamiento

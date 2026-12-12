@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/sesiones.py
 """Persistencia de sesiones refresh con rotación y detección de reutilización."""
 from __future__ import annotations
 

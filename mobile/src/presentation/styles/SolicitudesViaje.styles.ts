@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/styles/SolicitudesViaje.styles.ts
 import { StyleSheet } from 'react-native';
 import { colors, radius, spacing } from '../../core/theme/theme';
 

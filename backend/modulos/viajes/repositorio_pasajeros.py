@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_pasajeros.py
 """Fachada de compatibilidad para las consultas de identidad de pasajeros."""
 
 from modulos.viajes.persistencia.pasajeros import (

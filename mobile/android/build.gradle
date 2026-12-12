@@ -1,3 +1,4 @@
+// Archivo: mobile/android/build.gradle
 /**
  * Archivo: mobile-android/android/build.gradle
  * Responsabilidad: Define configuración de herramientas («build»).

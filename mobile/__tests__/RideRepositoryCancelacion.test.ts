@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/RideRepositoryCancelacion.test.ts
 import { AppError } from '../src/core/errors/AppError';
 import type { ViajeDto } from '../src/modules/viajes';
 import {

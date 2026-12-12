@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/router_cobro_viaje.py
 """Fachada compatible de rutas de cobro de viajes."""
 
 from importlib import import_module

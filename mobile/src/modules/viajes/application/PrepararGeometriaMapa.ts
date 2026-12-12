@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/PrepararGeometriaMapa.ts
 import { decodificarPolyline, type CoordenadaMapa } from './GeometriaSeguimiento';
 
 export interface RegionMapaSeguimiento {

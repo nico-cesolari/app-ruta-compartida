@@ -1,3 +1,4 @@
+# Archivo: backend/test_resumen_notificaciones.py
 """Pruebas del endpoint liviano de resumen de notificaciones."""
 from __future__ import annotations
 

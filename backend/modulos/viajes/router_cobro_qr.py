@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/router_cobro_qr.py
 """Fachada de compatibilidad para la ruta canónica de Viajes."""
 
 import sys as _sys

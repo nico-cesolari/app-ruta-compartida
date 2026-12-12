@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PoliticaAdjuntosChat.test.ts
 import type * as ImagePicker from 'expo-image-picker';
 import {
   extensionArchivoChat,

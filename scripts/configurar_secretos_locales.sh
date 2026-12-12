@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Archivo: scripts/configurar_secretos_locales.sh
 # Responsabilidad: asegurar un secreto JWT propio por entorno local.
 # Se comparte entre preparar_entorno.sh e iniciar_todo.sh para no duplicar reglas.
 

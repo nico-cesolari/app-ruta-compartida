@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSincronizarMapaUbicacionVivaChat.ts
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import type { MensajeChatDto } from './useColaMensajesOffline';
 import type { VisorMapaChat } from './TiposUbicacionesVivasChat';

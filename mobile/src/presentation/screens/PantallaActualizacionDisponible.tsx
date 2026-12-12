@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaActualizacionDisponible.tsx
 /** Informa sobre una versión nueva y guía la actualización de la aplicación. */
 // Pantalla de actualización obligatoria: hoja inferior sobre Inicio.
 import React from 'react';

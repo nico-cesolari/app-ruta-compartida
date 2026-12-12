@@ -1,3 +1,4 @@
+# Archivo: backend/test_perfiles_publicos_modular.py
 """Pruebas de privacidad y relaciones del repositorio de perfiles públicos."""
 from __future__ import annotations
 

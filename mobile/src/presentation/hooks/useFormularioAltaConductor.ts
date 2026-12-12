@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useFormularioAltaConductor.ts
 /**
  * Mantiene el estado y la navegación local del trámite de habilitación.
  * No contiene datos del vehículo: la flota tiene su propio módulo.

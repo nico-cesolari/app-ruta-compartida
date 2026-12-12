@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/ubicaciones.py
 """Endpoints HTTP para compartir ubicación en chats."""
 from __future__ import annotations
 

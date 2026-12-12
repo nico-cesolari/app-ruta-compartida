@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/servicio_solicitudes_creacion.py
 """Fachada de compatibilidad para el caso de uso canónico de Viajes."""
 
 import sys as _sys

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/bloqueos.py
 """Endpoints HTTP para consultar y administrar bloqueos de usuarios."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/PagosPendientesLocal.ts
 /** Lista local de envíos cuyo pago necesita conciliación con el servidor. */
 
 const MAX_PAGOS_PENDIENTES = 20;

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaInicio.tsx
 /** Coordina la búsqueda de viajes, resultados y accesos principales del pasajero. */
 // El conteo se anuncia solo para los parámetros de la última búsqueda completada.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

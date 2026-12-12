@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/vehiculos.py
 """Casos de uso para asociar y administrar varios vehículos por conductor."""
 from __future__ import annotations
 

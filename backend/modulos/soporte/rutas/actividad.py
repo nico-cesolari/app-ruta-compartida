@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/actividad.py
 """Adaptadores HTTP de actividad y notificaciones administrativas."""
 from __future__ import annotations
 

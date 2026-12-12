@@ -1,3 +1,4 @@
+# Archivo: backend/test_resumen_soporte_modular.py
 """Pruebas de los conteos del resumen administrativo de Soporte."""
 from __future__ import annotations
 

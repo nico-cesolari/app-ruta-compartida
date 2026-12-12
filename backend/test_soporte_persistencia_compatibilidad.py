@@ -1,3 +1,4 @@
+# Archivo: backend/test_soporte_persistencia_compatibilidad.py
 """Verifica las fachadas históricas de persistencia de Soporte."""
 
 from modulos.soporte import (

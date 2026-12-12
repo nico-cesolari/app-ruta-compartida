@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_asientos_lotes.py
 """Regresiones del uso de escrituras por lote en reservas y asientos."""
 
 from __future__ import annotations

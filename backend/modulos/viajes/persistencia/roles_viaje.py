@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/roles_viaje.py
 """Consultas de Viajes que condicionan la modificación de roles."""
 from __future__ import annotations
 

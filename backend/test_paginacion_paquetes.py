@@ -1,3 +1,4 @@
+# Archivo: backend/test_paginacion_paquetes.py
 """Pruebas de paginación keyset de paquetes propios y recibidos."""
 
 from __future__ import annotations

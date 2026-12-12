@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/repositorio_mensajes.py
 """Fachada de compatibilidad para la persistencia de mensajes."""
 
 from modulos.mensajeria.persistencia.mensajes import (

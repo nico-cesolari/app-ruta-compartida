@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/RnBiometricService.test.ts
 /**
  * Verifica que el acceso biométrico no permita reemplazar Face ID por el código del dispositivo.
  */

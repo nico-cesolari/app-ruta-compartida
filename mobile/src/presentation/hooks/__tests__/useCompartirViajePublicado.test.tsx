@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useCompartirViajePublicado.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { Share } from 'react-native';
 import { useCompartirViajePublicado } from '../useCompartirViajePublicado';

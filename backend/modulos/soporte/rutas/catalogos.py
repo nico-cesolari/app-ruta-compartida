@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/catalogos.py
 """Fachada de compatibilidad para las consultas operativas del panel."""
 from modulos.soporte.base import router
 from modulos.soporte.rutas import paquetes as router_paquetes, eventos as router_eventos, licencias as router_licencias, pagos as router_pagos, calificaciones as router_calificaciones

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useNavegacionDesdeNotificacionesPush.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import { useNavegacionDesdeNotificacionesPush } from '../src/presentation/hooks/useNavegacionDesdeNotificacionesPush';

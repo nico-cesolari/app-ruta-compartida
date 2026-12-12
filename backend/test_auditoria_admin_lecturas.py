@@ -1,3 +1,4 @@
+# Archivo: backend/test_auditoria_admin_lecturas.py
 """Auditoría de lecturas administrativas y diferenciación de actores."""
 
 import sqlite3

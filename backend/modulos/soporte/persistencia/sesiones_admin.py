@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/sesiones_admin.py
 """Persistencia de sesiones administrativas revocables."""
 
 from __future__ import annotations

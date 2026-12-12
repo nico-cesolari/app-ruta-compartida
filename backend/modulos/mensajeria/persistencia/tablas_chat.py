@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/tablas_chat.py
 """Definición única de tablas para chats de viaje y amistad."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../../core/theme/theme';

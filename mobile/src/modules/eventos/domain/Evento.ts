@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/domain/Evento.ts
 /** Entidades y contratos propios del módulo Eventos. No representan DTO HTTP. */
 export interface Evento {
   id: string;

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/checkout_paquetes.py
 """Casos de uso de checkout, confirmación y consulta de señas de paquetes."""
 from __future__ import annotations
 

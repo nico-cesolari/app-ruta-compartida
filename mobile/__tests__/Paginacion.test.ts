@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/Paginacion.test.ts
 import { obtenerElementosDePagina } from '../src/presentation/utils/Paginacion';
 
 describe('paginación de resultados', () => {

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FilaLocalidad.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { FilaLocalidad } from '../src/presentation/components/FilaLocalidad';

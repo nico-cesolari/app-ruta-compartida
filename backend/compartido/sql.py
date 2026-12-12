@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/sql.py
 """Utilidades SQL compartidas para consultas LIKE seguras."""
 
 from __future__ import annotations

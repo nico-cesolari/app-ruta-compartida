@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/origen_http.py
 """Resolución común de IP de origen detrás de proxies explícitamente confiables."""
 
 from __future__ import annotations

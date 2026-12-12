@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useModeloMapaSeguimiento.ts
 /**
  * Calcula el modelo visual del mapa y coordina la cámara y el marcador animado.
  * No conoce permisos, transporte ni acciones del viaje.

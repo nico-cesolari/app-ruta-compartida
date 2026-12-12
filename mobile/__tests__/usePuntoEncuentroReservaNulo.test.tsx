@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePuntoEncuentroReservaNulo.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { usePuntoEncuentroReserva } from '../src/modules/reservas/presentation/hooks/usePuntoEncuentroReserva';
 import type { SolicitudDto } from '../src/modules/reservas';

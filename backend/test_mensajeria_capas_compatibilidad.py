@@ -1,3 +1,4 @@
+# Archivo: backend/test_mensajeria_capas_compatibilidad.py
 """Verifica las fachadas históricas de rutas y casos de uso de Mensajería."""
 
 from importlib import import_module

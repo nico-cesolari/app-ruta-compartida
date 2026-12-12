@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/presentation/useRides.ts
 /**
  * Coordina las consultas del catálogo, cancela trabajo obsoleto y conserva resultados útiles.
  */

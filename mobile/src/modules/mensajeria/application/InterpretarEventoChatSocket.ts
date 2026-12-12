@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/application/InterpretarEventoChatSocket.ts
 /**
  * Interpreta eventos recibidos por el canal WebSocket sin filtrar datos no tipados
  * hacia el resto del módulo.

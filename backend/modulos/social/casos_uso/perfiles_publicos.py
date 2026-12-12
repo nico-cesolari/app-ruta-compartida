@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/casos_uso/perfiles_publicos.py
 """Caso de uso que compone la vista pública y sus políticas de acceso."""
 from __future__ import annotations
 

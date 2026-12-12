@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useDatosPerfilPublico.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { PerfilPublicoDto } from '../src/data/datasources/ViajesApi';
 import { useDatosPerfilPublico } from '../src/presentation/hooks/useDatosPerfilPublico';

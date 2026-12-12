@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useNavegacionConversacionesChat.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useNavegacionConversacionesChat } from '../src/presentation/hooks/useNavegacionConversacionesChat';
 import type { MensajeChatDto } from '../src/presentation/hooks/useColaMensajesOffline';

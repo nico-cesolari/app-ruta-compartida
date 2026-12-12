@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCicloSolicitudReserva.ts
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { Animated, Dimensions, Easing } from 'react-native';
 import type { Ride } from '../../modules/viajes';

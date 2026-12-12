@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ResultadosViajesInicio.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ResultadosViajesInicio } from '../src/presentation/components/inicio/ResultadosViajesInicio';

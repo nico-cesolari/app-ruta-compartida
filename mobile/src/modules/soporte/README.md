@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/soporte/README.md -->
 # Módulo Soporte móvil
 
 El módulo es dueño del catálogo de ayuda, la preparación de datos reportables y el

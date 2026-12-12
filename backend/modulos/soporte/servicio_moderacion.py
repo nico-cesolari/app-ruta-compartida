@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_moderacion.py
 """Fachada compatible del caso de uso de moderación de Soporte."""
 
 from importlib import import_module

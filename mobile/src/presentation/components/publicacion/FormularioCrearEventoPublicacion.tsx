@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/FormularioCrearEventoPublicacion.tsx
 import React from 'react';
 import {
   KeyboardAvoidingView,

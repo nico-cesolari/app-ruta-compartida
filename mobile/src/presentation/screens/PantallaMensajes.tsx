@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaMensajes.tsx
 /** Presenta las conversaciones y coordina la experiencia de mensajería. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {

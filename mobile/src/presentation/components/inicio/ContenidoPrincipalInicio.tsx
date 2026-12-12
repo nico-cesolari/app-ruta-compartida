@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ContenidoPrincipalInicio.tsx
 import React, { type ComponentProps } from 'react';
 import { CabeceraInicio } from './CabeceraInicio';
 import { ContenidoPasajeroInicio } from './ContenidoPasajeroInicio';

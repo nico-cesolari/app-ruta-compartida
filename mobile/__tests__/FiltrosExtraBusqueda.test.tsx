@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FiltrosExtraBusqueda.test.tsx
 import React, { useState } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { FiltrosExtraBusqueda } from '../src/presentation/components/inicio/FiltrosExtraBusqueda';

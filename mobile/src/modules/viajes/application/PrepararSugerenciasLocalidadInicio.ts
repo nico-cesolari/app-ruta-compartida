@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/PrepararSugerenciasLocalidadInicio.ts
 import type { LocalidadArgentina } from '../../localidades';
 import { normalizarLocalidad, sameRoute } from '../../../core/utils/localidad';
 import { CIUDADES_FRECUENTES } from '../../localidades';

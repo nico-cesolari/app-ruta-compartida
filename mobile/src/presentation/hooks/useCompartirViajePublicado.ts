@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCompartirViajePublicado.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share } from 'react-native';
 import type { ViewShotRef } from 'react-native-view-shot';

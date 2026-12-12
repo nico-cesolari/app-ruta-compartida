@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/viajes_panel.py
 """Consultas administrativas de viajes y reservas agregadas por viaje."""
 from __future__ import annotations
 

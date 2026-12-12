@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/CatalogoVehiculos.ts
 /**
  * Sugerencias de marcas y modelos para facilitar la carga de la flota.
  * No es un catálogo cerrado: el conductor siempre puede escribir otra opción.

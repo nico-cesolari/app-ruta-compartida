@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/presentation/SelectorModoViaje.tsx
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/theme';

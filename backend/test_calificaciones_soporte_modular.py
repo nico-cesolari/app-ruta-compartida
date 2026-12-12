@@ -1,3 +1,4 @@
+# Archivo: backend/test_calificaciones_soporte_modular.py
 """Pruebas de consulta, filtrado y paginación de calificaciones."""
 from __future__ import annotations
 

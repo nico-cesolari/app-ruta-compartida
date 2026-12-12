@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/theme/paletas.ts
 /** Tokens semánticos únicos para la UI React Native y los recursos nativos DayNight. */
 export const PALETA_CLARA = {
   "primary": "#C0520A",

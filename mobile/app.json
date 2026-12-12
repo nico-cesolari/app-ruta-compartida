@@ -17,10 +17,6 @@
         "NSPhotoLibraryUsageDescription": "Elegí fotos para compartirlas por el chat.",
         "NSPhotoLibraryAddUsageDescription": "Guardamos en Fotos las imágenes que elijas.",
         "NSLocationWhenInUseUsageDescription": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.",
-        "UIBackgroundModes": [
-          "location"
-        ],
         "NSFaceIDUsageDescription": "Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida."
       }
     },
@@ -30,11 +26,7 @@
         "CAMERA",
         "READ_MEDIA_IMAGES",
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_BACKGROUND_LOCATION",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
@@ -56,10 +48,7 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
-          "locationAlwaysAndWhenInUsePermission": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.",
-          "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
+          "locationAlwaysAndWhenInUsePermission": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso."
         }
       ],
       [
@@ -112,7 +101,8 @@
       },
       "eas": {
         "projectId": "71439dc0-2846-4c03-81cc-d2aa001d0760"
-      }
+      },
+      "_comment": "Archivo: mobile/app.json"
     },
     "owner": "nicocesolari"
   }

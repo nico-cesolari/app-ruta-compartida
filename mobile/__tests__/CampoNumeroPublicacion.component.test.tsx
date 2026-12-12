@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CampoNumeroPublicacion.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CampoNumeroPublicacion } from '../src/presentation/components/publicacion/CampoNumeroPublicacion';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/BotonPrincipal.tsx
 /** Presenta el botón principal con estados de carga y deshabilitado. */
 import React from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';

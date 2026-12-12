@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_actividad_panel.py
 """Fachada compatible del caso de uso de actividad de Soporte."""
 
 from importlib import import_module

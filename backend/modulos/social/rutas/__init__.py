@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/__init__.py
 """Adaptadores HTTP del dominio Social.
 
 Estos routers traducen solicitudes HTTP a casos de uso; no contienen consultas

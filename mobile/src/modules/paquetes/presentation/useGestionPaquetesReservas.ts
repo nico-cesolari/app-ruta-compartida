@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/paquetes/presentation/useGestionPaquetesReservas.ts
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { PackageRequest } from '../domain/PackageRequest';
 

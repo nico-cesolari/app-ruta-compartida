@@ -1,3 +1,4 @@
+# Archivo: backend/test_notificaciones_capas_compatibilidad.py
 """Verifica las fachadas históricas de rutas y casos de uso de Notificaciones."""
 
 from modulos.notificaciones import (

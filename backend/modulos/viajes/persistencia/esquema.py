@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Viajes."""
 from __future__ import annotations
 

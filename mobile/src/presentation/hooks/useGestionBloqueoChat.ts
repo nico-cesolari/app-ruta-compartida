@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useGestionBloqueoChat.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 
 export interface EstadoBloqueoChat {

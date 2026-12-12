@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaActivarUbicacion.tsx
 /** Explica y solicita el permiso de ubicación del dispositivo. */
 import React from 'react';
 import { PermisoPanel } from '../components/PermisoPanel';

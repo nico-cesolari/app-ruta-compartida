@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/EncabezadoSelectorAsientos.tsx
 /**
  * Responsabilidad: muestra el título, las instrucciones y las plazas editables o disponibles.
  */

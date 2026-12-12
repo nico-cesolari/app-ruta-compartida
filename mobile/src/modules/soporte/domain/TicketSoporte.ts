@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/domain/TicketSoporte.ts
 /** Datos de negocio necesarios para registrar una solicitud de soporte. */
 export type TipoTicketSoporte =
   | 'mejora'

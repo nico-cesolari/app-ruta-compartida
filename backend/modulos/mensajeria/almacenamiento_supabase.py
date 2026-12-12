@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/almacenamiento_supabase.py
 """Fachada de compatibilidad al adaptador Supabase compartido."""
 
 from importlib import import_module as _import_module

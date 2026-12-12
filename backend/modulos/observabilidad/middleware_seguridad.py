@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/middleware_seguridad.py
 """Cabeceras defensivas para las respuestas HTTP de Ruta Compartida."""
 from __future__ import annotations
 

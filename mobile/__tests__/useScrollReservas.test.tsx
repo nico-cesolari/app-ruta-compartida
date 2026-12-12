@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useScrollReservas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { FlatList } from 'react-native';
 import { useScrollReservas } from '../src/modules/reservas';

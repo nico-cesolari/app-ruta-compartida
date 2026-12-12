@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/GestionVehiculosConductor.tsx
 /** Gestiona la flota del conductor: alta, edición, principal y baja lógica. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {

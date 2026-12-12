@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/ResolverVehiculoSeleccionado.ts
 import type { VehiculoConductorDto } from '../../data/datasources/ViajesApi';
 
 /** Solo una unidad activa y con patente verificada puede asociarse a una publicación. */

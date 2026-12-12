@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/repositorio_catalogos_panel.py
 """Fachada de compatibilidad para catálogos del panel administrativo."""
 
 from modulos.soporte.persistencia.catalogos_panel import (

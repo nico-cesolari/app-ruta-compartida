@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/composicion.py
 """Facade compatible del composition root de Mensajería."""
 from fastapi import APIRouter
 

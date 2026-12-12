@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/router_websocket.py
 """Facade compatible del router WebSocket del dominio Mensajería."""
 from fastapi import APIRouter
 

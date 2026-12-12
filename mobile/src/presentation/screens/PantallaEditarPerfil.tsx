@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaEditarPerfil.tsx
 /** Permite editar la información personal del perfil. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {

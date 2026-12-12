@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/reservas/README.md -->
 # Módulo Reservas
 
 El módulo es dueño del ciclo de vida de las solicitudes de reserva: selección y validación de pasajeros, creación, modificación, cancelación, decisiones del conductor, puntos de encuentro y pasajeros guardados.

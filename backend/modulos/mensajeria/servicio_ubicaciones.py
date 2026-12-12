@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/servicio_ubicaciones.py
 """Fachada temporal de compatibilidad para el caso de uso ubicaciones."""
 
 import sys

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/eventos.py
 """Casos de uso del catálogo de eventos."""
 from __future__ import annotations
 

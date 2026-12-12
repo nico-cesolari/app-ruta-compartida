@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/almacenamiento_supabase.py
 """Adaptador compartido HTTP de Supabase Storage privado."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/limpieza_cuenta.py
 """Limpieza de tokens y notificaciones vinculados a una cuenta."""
 from __future__ import annotations
 

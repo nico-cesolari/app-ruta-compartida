@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PrimaryButton.tsx
 /**
  * Adaptador de compatibilidad: conserva la API histórica de PrimaryButton
  * pero delega toda la presentación e interacción en BotonAccion.

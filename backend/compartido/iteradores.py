@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/iteradores.py
 """Iteradores para recorrer consultas SQL en páginas estables."""
 from __future__ import annotations
 

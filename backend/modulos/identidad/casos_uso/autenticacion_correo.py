@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/autenticacion_correo.py
 """Casos de uso de registro, acceso y recuperación por correo."""
 from __future__ import annotations
 

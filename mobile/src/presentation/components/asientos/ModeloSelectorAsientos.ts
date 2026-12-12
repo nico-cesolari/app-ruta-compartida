@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/ModeloSelectorAsientos.ts
 /**
  * API pública compatible para el modelo de asientos.
  * Cada regla vive en su archivo de dominio específico.

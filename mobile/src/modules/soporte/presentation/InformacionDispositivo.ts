@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/presentation/InformacionDispositivo.ts
 /** Datos del dispositivo que acompañan a un reporte de soporte. */
 import { Platform } from 'react-native';
 

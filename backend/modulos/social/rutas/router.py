@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/router.py
 """Fachada de composición compatible para amistades e invitaciones."""
 from __future__ import annotations
 

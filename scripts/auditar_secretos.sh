@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Archivo: scripts/auditar_secretos.sh
 # Auditoría local de secretos: historial Git + archivos actuales (incluido .env).
 # Ejecutar desde cualquier directorio con: bash scripts/auditar_secretos.sh
 set -Eeuo pipefail

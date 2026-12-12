@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaRoles.tsx
 /** Permite administrar el acceso de pasajero; la habilitación del conductor tiene pantalla propia. */
 import React, { useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';

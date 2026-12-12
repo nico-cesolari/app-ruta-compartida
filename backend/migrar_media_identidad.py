@@ -1,3 +1,4 @@
+# Archivo: backend/migrar_media_identidad.py
 """Migra imágenes Base64 antiguas de Identidad a Storage privado.
 
 Ejecutar con un backup reciente y Supabase Storage ya configurado:

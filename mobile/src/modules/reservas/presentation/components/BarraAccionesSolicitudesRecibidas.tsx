@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/BarraAccionesSolicitudesRecibidas.tsx
 import React from 'react';
 import { Text, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';

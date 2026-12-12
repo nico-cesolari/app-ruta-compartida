@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AppConfig.test.js
 const configurarExpo = require('../app.config');
 
 describe('configuración Expo por ambiente', () => {

@@ -1,3 +1,4 @@
+<!-- Archivo: docs/SEGURIDAD-COLABORADORES.md -->
 # Seguridad y colaboración
 
 ## Acceso al repositorio GitHub

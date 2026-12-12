@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ReservaConfirmada.utils.test.ts
 import type { Ride } from '../src/domain/entities/Ride';
 import type { SolicitudCreada } from '../src/modules/reservas';
 import { prepararDatosResumenReservaConfirmada, revisarRuta } from '../src/presentation/utils/ReservaConfirmada.utils';

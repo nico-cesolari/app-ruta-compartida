@@ -1,3 +1,4 @@
+# Archivo: backend/test_paquetes_operaciones_modulares.py
 """Pruebas del servicio modular y los contratos operativos de paquetes."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/vehiculos.py
 """Persistencia de la flota de vehículos asociada a cada conductor."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/esquema.py
 """Esquema y migraciones de las tablas administrativas de Soporte."""
 from __future__ import annotations
 

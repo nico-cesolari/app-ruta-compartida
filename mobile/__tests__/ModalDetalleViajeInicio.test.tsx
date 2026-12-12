@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ModalDetalleViajeInicio.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { Ride } from '../src/modules/viajes';

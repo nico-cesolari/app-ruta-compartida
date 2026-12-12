@@ -1,3 +1,4 @@
+# Archivo: backend/test_modelos_modulares.py
 """Contratos de propiedad de modelos HTTP entre módulos de dominio."""
 
 from __future__ import annotations

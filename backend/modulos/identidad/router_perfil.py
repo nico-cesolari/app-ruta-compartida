@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/router_perfil.py
 """Fachada temporal de compatibilidad: fachada de compatibilidad para perfil."""
 
 import sys

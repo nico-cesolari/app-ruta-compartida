@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/TiposAdjuntosChat.ts
 import type { ComponentProps } from 'react';
 import type { Icono } from '../Icono';
 

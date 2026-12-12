@@ -1,3 +1,4 @@
+// Archivo: web/src/components/SaludMetricasPanel.tsx
 import { useEffect, useState } from "react";
 import { solicitarApi } from "../api/administracion";
 import { AdminMetricCard } from "./admin/AdminPrimitives";

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/AccionesPasoPublicacion.tsx
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, spacing } from '../../../core/theme/design-system';

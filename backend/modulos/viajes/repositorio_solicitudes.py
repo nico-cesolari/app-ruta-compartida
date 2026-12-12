@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_solicitudes.py
 """Fachada temporal de compatibilidad para la persistencia de solicitudes."""
 
 from modulos.viajes.persistencia.solicitudes import (

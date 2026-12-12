@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/rutas/oauth.py
 """Endpoints de inicio de sesión mediante Google y Apple."""
 from __future__ import annotations
 

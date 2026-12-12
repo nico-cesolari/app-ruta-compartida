@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaEventos.tsx
 /** Presenta el catálogo de eventos y sus detalles. */
 import React from 'react';
 import { EventosScreen as PantallaEventosModulo } from '../../modules/eventos';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/limpieza_cuenta.py
 """Limpieza de conversaciones, mensajes, reportes y ubicación compartida."""
 from __future__ import annotations
 

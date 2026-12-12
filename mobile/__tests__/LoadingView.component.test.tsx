@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/LoadingView.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { LoadingView } from '../src/presentation/components/LoadingView';

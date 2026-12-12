@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AutoMarcadorMapa.tsx
 /** Dibuja el marcador cenital del vehículo en el mapa de seguimiento. */
 
 import type { TipoVehiculo } from '../../data/datasources/ViajesApi';

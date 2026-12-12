@@ -1,3 +1,4 @@
+# Archivo: backend/test_cifrado_correo_k1.py
 """Pruebas de cifrado K1 y migración compatible de correos."""
 
 import sqlite3

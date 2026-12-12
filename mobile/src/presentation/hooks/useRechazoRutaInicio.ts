@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRechazoRutaInicio.ts
 /**
  * Gestiona el estado visual y la animación al rechazar una ruta duplicada.
  * Encapsula vibración, temporizador y limpieza de la animación.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useGestionBandejaReservas.ts
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { SolicitudDto } from '../../data/dto/ReservasDtos';
 import type { ViajeDto } from '../../../viajes';

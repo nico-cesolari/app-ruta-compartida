@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SelectorVehiculoRegistradoPublicacion.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SelectorVehiculoRegistradoPublicacion } from '../src/presentation/components/publicacion/SelectorVehiculoRegistradoPublicacion';

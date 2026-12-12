@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/limpieza_cuenta.py
 """Limpieza de datos personales de soporte y delegación de reportes de chat."""
 from __future__ import annotations
 

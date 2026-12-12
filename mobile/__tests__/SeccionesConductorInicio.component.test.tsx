@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SeccionesConductorInicio.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SeccionesConductorInicio } from '../src/presentation/components/inicio/SeccionesConductorInicio';

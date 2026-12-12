@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/tourInicial.ts
 /** Define el recorrido inicial según el área principal disponible para la cuenta. */
 import type { TabId } from '../navigation/BarraPestanas';
 

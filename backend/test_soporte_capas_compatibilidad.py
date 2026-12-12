@@ -1,3 +1,4 @@
+# Archivo: backend/test_soporte_capas_compatibilidad.py
 """Verifica que servicios y routers históricos de Soporte deleguen en capas."""
 
 from importlib import import_module

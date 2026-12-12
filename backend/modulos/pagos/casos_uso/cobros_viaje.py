@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/cobros_viaje.py
 """Casos de uso de QR y confirmación manual de cobros por asiento."""
 from __future__ import annotations
 

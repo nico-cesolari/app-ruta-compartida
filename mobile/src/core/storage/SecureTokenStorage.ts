@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/storage/SecureTokenStorage.ts
 /**
  * Almacenamiento seguro de credenciales de sesión.
  *

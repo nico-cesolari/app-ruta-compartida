@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/application/ListarEventos.ts
 import type { EventoRepository } from '../domain/EventoRepository';
 
 /** Caso de uso de búsqueda y listado de eventos. */

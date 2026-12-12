@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/amigos/README.md -->
 # Módulo Amistades
 
 Gestiona el vínculo entre personas: lista de amigos, solicitudes e invitaciones.

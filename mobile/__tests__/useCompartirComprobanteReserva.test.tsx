@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCompartirComprobanteReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { SolicitudDto } from '../src/data/datasources/ViajesApi';
 import { useCompartirComprobanteReserva } from '../src/modules/reservas';

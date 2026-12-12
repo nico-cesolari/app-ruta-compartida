@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/domain/credenciales.ts
 export const LARGO_MINIMO_CONTRASENA = 15;
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

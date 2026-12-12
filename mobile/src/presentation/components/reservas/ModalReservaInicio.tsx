@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/ModalReservaInicio.tsx
 /**
  * Adapta el estado y las acciones de reserva al contrato visual del modal.
  * Mantiene la pantalla de Inicio fuera de los detalles de composición de sus pasos.

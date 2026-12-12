@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/seguridad.py
 """Autenticación administrativa con cuentas individuales, MFA y sesiones revocables."""
 
 from __future__ import annotations

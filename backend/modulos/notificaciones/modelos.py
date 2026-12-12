@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/modelos.py
 """Modelos de solicitud para tokens push."""
 from typing import Literal
 

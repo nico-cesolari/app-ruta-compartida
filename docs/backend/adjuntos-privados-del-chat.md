@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/adjuntos-privados-del-chat.md -->
 # Adjuntos privados del chat (Fase 1)
 
 La app móvil no recibe la service-role key y nunca guarda enlaces permanentes a archivos. FastAPI valida los adjuntos, normaliza imágenes y guarda únicamente las claves privadas de objeto dentro del mensaje. Cada consulta a la conversación genera URLs firmadas de una hora para el participante autenticado.

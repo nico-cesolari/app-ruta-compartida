@@ -1,3 +1,4 @@
+# Archivo: backend/test_busqueda_viajes_modular.py
 """Pruebas de filtros SQL para búsqueda de viajes."""
 from __future__ import annotations
 

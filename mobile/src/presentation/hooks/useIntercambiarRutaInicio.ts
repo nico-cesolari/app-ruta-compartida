@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useIntercambiarRutaInicio.ts
 import { useCallback, type MutableRefObject } from 'react';
 import { Animated } from 'react-native';
 import * as Haptics from 'expo-haptics';

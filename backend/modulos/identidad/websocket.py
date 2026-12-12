@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/websocket.py
 """Autenticación común para canales WebSocket de Identidad."""
 from __future__ import annotations
 

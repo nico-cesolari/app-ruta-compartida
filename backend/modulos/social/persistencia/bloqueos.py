@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/persistencia/bloqueos.py
 """Consultas y escrituras del agregado de bloqueos entre usuarios."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ViajesApi.test.ts
 import { ViajesApi } from '../src/data/datasources/ViajesApi';
 import type { AuthorizedApi } from '../src/data/datasources/AuthorizedApi';
 

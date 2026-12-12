@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ProfileUseCase.test.ts
 import type { ProfileRepository } from '../src/modules/perfil';
 import type { CambiosPerfil, User } from '../src/modules/identidad';
 import { UpdateProfileUseCase } from '../src/modules/perfil';

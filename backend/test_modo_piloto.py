@@ -1,3 +1,4 @@
+# Archivo: backend/test_modo_piloto.py
 """Protecciones de persistencia durante el período piloto."""
 
 from fastapi import FastAPI

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/historial/rutas/router.py
 """Adaptador HTTP para la limpieza agregada del historial personal."""
 from __future__ import annotations
 

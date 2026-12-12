@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/ResolverVehiculoSeleccionado.test.ts
 import type { VehiculoConductorDto } from '../../../data/datasources/ViajesApi';
 import { resolverVehiculoSeleccionado } from '../ResolverVehiculoSeleccionado';
 

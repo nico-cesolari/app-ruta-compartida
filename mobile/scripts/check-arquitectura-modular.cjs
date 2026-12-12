@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Archivo: mobile/scripts/check-arquitectura-modular.cjs
 'use strict';
 
 const fs = require('node:fs');

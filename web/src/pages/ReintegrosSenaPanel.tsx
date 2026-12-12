@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/ReintegrosSenaPanel.tsx
 import { useEffect, useMemo, useRef, useState } from "react";
 import { solicitarApi } from "../api/administracion";
 import "./ReintegrosSenaPanel.css";

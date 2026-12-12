@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/estado_viaje.py
 # Archivo: backend/modulos/viajes/router_estado_viaje.py
 """Adaptador HTTP de finalización y cancelación de viajes."""
 from __future__ import annotations

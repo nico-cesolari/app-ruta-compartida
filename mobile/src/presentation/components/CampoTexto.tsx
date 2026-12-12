@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/CampoTexto.tsx
 /** Proporciona un campo de texto reutilizable para formularios. */
 import React, { forwardRef, useState } from 'react';
 import {

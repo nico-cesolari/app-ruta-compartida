@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/paradas.py
 """Adaptador HTTP para administrar las paradas de un viaje."""
 from __future__ import annotations
 

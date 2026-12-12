@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/DuracionGrabacionAudio.ts
 /** Umbral para descartar únicamente grabaciones prácticamente vacías. */
 export const DURACION_MINIMA_GRABACION_MS = 150;
 

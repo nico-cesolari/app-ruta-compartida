@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEnvioTextoChat.ts
 import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { TipoConversacionChat } from '../../modules/mensajeria';
 import type { MensajeChatDto, MensajeTextoPendiente } from './useColaMensajesOffline';

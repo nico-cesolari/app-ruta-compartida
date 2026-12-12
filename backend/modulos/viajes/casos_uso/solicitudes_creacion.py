@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/solicitudes_creacion.py
 """Caso de uso para crear solicitudes de reserva."""
 from __future__ import annotations
 

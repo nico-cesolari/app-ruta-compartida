@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/pasajeros_guardados.py
 """Persistencia de pasajeros guardados del propietario."""
 from __future__ import annotations
 

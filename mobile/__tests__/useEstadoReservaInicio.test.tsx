@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEstadoReservaInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { Ride } from '../src/modules/viajes';
 import { useEstadoReservaInicio } from '../src/presentation/hooks/useEstadoReservaInicio';

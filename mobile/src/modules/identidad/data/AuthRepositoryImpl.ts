@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/AuthRepositoryImpl.ts
 /** Implementa la persistencia local y la renovación de sesiones remotas. */
 import { AppError } from '../../../core/errors/AppError';
 import { KeyValueStorage } from '../../../core/storage/KeyValueStorage';

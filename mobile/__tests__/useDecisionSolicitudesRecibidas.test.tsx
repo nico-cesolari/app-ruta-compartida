@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useDecisionSolicitudesRecibidas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useDecisionSolicitudesRecibidas } from '../src/modules/reservas';
 

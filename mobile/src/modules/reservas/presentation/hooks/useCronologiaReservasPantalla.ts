@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useCronologiaReservasPantalla.ts
 import { useCallback, useEffect, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { LayoutAnimation } from 'react-native';
 import {

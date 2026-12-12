@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/repositorio_cuenta.py
 """Fachada de compatibilidad para la persistencia de cuentas."""
 from modulos.identidad.persistencia.cuentas import (
     eliminar_datos_identidad,

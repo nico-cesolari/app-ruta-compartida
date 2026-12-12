@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/LayoutAsientos.test.ts
 import { crearLayoutAsientosPorVehiculo, detectarTipoVehiculo, esLayoutAsientosValido, normalizarLayoutVisualVehiculo, numerarAsientos } from './LayoutAsientos';
 import {
   ANCHO_BARRA_DIVISORIA,

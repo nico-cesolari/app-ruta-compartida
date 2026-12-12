@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/data/dto/PagosDtos.ts
 // Contratos de pagos asociados a viajes y órdenes QR individuales.
 export type EstadoOperacionQr =
   | 'creando'

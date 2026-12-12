@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/paquetes.py
 """Casos de uso del ciclo operativo de paquetes y envíos."""
 from __future__ import annotations
 

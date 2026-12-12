@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/seguridad-operativa.md -->
 # Seguridad operativa de Ruta Compartida
 
 Este documento describe los controles añadidos al backend y los límites reales del monitoreo. Las alertas son señales para investigar; por sí solas no demuestran que una cuenta o un servidor hayan sido comprometidos.

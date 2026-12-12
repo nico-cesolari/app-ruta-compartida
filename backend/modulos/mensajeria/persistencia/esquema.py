@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Mensajería."""
 from __future__ import annotations
 

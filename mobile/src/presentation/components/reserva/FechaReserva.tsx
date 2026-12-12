@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/FechaReserva.tsx
 /**
  * Responsabilidad: centraliza formato de fechas y cuenta regresiva de reservas.
  * No conoce pantallas ni datos de transporte.

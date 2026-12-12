@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/viajes/README.md -->
 # Módulo Viajes
 
 Este módulo es el primer corte vertical del monolito móvil. Es dueño del modelo de viaje,

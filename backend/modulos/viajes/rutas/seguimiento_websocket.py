@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/seguimiento_websocket.py
 """Transporte WebSocket del seguimiento de ubicación de viajes."""
 from __future__ import annotations
 

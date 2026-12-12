@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/licencias.py
 """Adaptador HTTP de documentación y verificación de conductores."""
 from __future__ import annotations
 

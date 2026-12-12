@@ -1,3 +1,4 @@
+# Archivo: backend/test_social_conversaciones_modular.py
 """Pruebas del agregado de conversaciones directas de Social."""
 from __future__ import annotations
 

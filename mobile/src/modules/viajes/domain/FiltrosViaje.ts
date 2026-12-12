@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/domain/FiltrosViaje.ts
 /**
  * Criterios de búsqueda de viajes y filtros polimórficos del dominio.
  *

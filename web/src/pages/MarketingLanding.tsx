@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/MarketingLanding.tsx
 // Portada pública de Ruta Compartida: presenta la experiencia y habilita el acceso anticipado.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import LogoRutaCompartida from "../components/LogoRutaCompartida";

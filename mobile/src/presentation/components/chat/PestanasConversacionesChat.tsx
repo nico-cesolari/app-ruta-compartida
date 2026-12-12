@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/PestanasConversacionesChat.tsx
 import React, { type Ref } from 'react';
 import { Animated, FlatList, Pressable, Text, View } from 'react-native';
 import type {

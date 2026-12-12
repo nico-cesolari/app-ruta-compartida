@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Etiqueta.tsx
 /** Muestra una etiqueta breve para identificar un estado o categoría. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

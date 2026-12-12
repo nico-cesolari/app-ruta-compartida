@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/derivarEstadoUbicacionesVivasChat.ts
 import type { ViajeDto } from '../../data/datasources/ViajesApi';
 import type { MensajeChatDto } from './useColaMensajesOffline';
 import type { PuntoEncuentroChat, VisorMapaChat } from './TiposUbicacionesVivasChat';

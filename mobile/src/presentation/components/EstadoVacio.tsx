@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/EstadoVacio.tsx
 /** Presenta un estado vacío con icono, título y descripción. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';

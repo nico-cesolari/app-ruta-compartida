@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/ConstruirHtmlComprobanteReserva.ts
 /**
  * Construye el HTML de un comprobante de reserva sin depender de React Native,
  * del transporte HTTP ni de los servicios de impresión/compartición.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/ServiciosReservasPantalla.ts
 import type { RolViajes, ViajeDto } from '../../viajes';
 import type { SolicitudDto } from '../data/dto/ReservasDtos';
 import type { PackageRequest, PaginaPaquetes } from '../../paquetes';

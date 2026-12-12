@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/middleware_modo_piloto.py
 """Bloqueo transversal de operaciones reales durante el piloto."""
 from __future__ import annotations
 

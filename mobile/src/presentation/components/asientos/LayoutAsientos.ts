@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/LayoutAsientos.ts
 /**
  * Responsabilidad: genera distribuciones uniformes de plazas según la capacidad.
  * El camión contempla una cabina de hasta tres asientos delanteros contando al conductor.

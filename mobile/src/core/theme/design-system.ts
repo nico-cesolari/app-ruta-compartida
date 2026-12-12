@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/theme/design-system.ts
 /**
  * Entrada pública del Design System móvil.
  *

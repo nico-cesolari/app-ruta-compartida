@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/persistencia/amistades.py
 """Persistencia de amistades, solicitudes e invitaciones."""
 from __future__ import annotations
 

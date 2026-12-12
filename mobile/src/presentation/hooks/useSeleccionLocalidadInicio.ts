@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSeleccionLocalidadInicio.ts
 /**
  * Compone los casos de uso de localidad que necesita Inicio.
  * Cada hook interno tiene una responsabilidad: referencias, selección o GPS.

@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/moneda.py
 """Adaptadores de moneda para importes de negocio.
 
 ARS está registrado como adapter predeterminado. Se pueden registrar adapters

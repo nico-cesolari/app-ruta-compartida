@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararDocumentosAdjuntosChat.test.ts
 import type * as DocumentPicker from 'expo-document-picker';
 import { prepararDocumentosAdjuntosChat } from '../src/presentation/services/PrepararDocumentosAdjuntosChat';
 

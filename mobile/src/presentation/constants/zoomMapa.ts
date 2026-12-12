@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/constants/zoomMapa.ts
 /**
  * Límites nativos de zoom compartidos por los mapas de resultados y seguimiento.
  * Android usa el nivel máximo de Google Maps; iOS usa la distancia mínima de MapKit.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/ListaMensajesChat.tsx
 import React, { type Ref } from 'react';
 import {
   ActivityIndicator,

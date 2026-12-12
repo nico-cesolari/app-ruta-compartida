@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useIndicadoresInicio.ts
 import { useEffect, useState } from 'react';
 import type { Evento } from '../../modules/eventos';
 import { eventoVigenteEnFechaLocal } from '../../core/utils/formato';

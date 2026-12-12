@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_capas_compatibilidad.py
 """Verifica que las fachadas históricas de Identidad deleguen en sus capas."""
 
 from importlib import import_module

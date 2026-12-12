@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/composicion.py
 """Composition root de los routers de dominio de viajes compartidos."""
 from __future__ import annotations
 

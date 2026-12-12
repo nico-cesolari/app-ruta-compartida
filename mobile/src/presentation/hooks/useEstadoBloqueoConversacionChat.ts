@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEstadoBloqueoConversacionChat.ts
 import { useCallback, useEffect, useState } from 'react';
 import type { EstadoBloqueoChat, EstadoBloqueoGuardadoChat } from './useGestionBloqueoChat';
 

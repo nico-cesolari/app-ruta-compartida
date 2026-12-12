@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/ReservaSolicitadaCard.tsx
 /**
  * Responsabilidad: presenta el resumen y las acciones de una solicitud de reserva.
  * El detalle completo vive en DetalleReservaModal.

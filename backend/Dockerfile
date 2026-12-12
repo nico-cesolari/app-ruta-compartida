@@ -1,3 +1,4 @@
+# Archivo: backend/Dockerfile
 # Debian Trixie fue validado en Apple Silicon: Python ARM64 ejecuta correctamente.
 # Ambas etapas usan la misma base para mantener ABI y bibliotecas del sistema compatibles.
 # En despliegues se puede fijar una variante explícita con --build-arg PYTHON_IMAGE=...

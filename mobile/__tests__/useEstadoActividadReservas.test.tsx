@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEstadoActividadReservas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useEstadoActividadReservas } from '../src/modules/reservas';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useConexionSeguimientoViaje.ts
 /**
  * Responsabilidad: mantiene el canal WebSocket y el polling de respaldo del seguimiento.
  * No solicita permisos GPS ni presenta interfaz.

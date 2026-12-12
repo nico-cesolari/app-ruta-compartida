@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AccionesSolicitudReservaInicio.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccionesSolicitudReservaInicio } from '../src/presentation/components/reservas/AccionesSolicitudReservaInicio';

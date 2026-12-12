@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/servicios.py
 """Reglas de métodos de pago y acceso al proveedor Mercado Pago."""
 from __future__ import annotations
 

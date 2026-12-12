@@ -1,3 +1,4 @@
+# Archivo: backend/test_migraciones_versionadas.py
 """Pruebas de backfills monetarios y temporales versionados."""
 
 import sqlite3

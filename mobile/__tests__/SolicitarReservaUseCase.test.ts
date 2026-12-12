@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SolicitarReservaUseCase.test.ts
 import type { ReservaRepository, SolicitudReservaDatos } from '../src/modules/reservas';
 import { SolicitarReservaUseCase } from '../src/modules/reservas';
 

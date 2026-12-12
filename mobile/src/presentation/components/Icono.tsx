@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Icono.tsx
 /** Centraliza los iconos utilizados por los componentes de la aplicación. */
 import React from 'react';
 import Feather from '@expo/vector-icons/Feather';

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/mensajeDeError.test.ts
 import { AppError } from '../src/core/errors/AppError';
 import { mensajeDeError } from '../src/core/errors/mensajeDeError';
 

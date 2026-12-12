@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/mensajeria/README.md -->
 # Módulo Mensajería
 
 Mensajería concentra el transporte en tiempo real y el contrato de eventos de chat.

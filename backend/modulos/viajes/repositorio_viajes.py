@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_viajes.py
 """Fachada temporal para consultas del agregado Viaje."""
 
 from modulos.viajes.persistencia.viajes import (

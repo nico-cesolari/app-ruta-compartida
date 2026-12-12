@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/ViajesApi.ts
 /**
  * Fachada de compatibilidad para los gateways HTTP de la aplicación.
  * Cada grupo de endpoints vive en un módulo con una única responsabilidad.

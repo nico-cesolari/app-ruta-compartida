@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCambioRolConductor.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { EstadoLicenciaDto, RolViajes } from '../src/data/datasources/ViajesApi';
 import { useCambioRolConductor } from '../src/presentation/hooks/useCambioRolConductor';

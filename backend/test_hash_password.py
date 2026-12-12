@@ -1,3 +1,4 @@
+# Archivo: backend/test_hash_password.py
 """Pruebas para hashing Argon2id y migración gradual de credenciales."""
 from __future__ import annotations
 

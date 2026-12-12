@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PantallaAtajos.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AtajosScreen } from '../src/presentation/screens/PantallaAtajos';

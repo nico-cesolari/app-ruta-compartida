@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/CentroOperacionesViaje.test.tsx
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ViajeDto } from '../../data/datasources/ViajesApi';

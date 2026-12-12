@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useRoles.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useRoles } from '../src/presentation/hooks/useRoles';
 

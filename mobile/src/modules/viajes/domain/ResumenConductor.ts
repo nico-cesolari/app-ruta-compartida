@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/domain/ResumenConductor.ts
 /** Modelo de lectura del resumen operativo del conductor. */
 export interface ViajeProximoConductor {
   id?: string;

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/domain/ReservaRepository.ts
 import type {
   DatosModificarSolicitudReserva,
   ResultadoCancelacionReserva,

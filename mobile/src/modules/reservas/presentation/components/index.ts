@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/index.ts
 export { EditorPuntoEncuentroSolicitud } from './EditorPuntoEncuentroSolicitud';
 export { BarraAccionesSolicitudesRecibidas } from './BarraAccionesSolicitudesRecibidas';
 export { ContenidoSolicitudesRecibidas } from './ContenidoSolicitudesRecibidas';

@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/localidades/README.md -->
 # Módulo Localidades
 
 Conserva las últimas localidades elegidas para que la búsqueda pueda retomarse sin

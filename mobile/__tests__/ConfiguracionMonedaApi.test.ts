@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ConfiguracionMonedaApi.test.ts
 import type { HttpClient } from '../src/core/http/HttpClient';
 import { ConfiguracionMonedaApi } from '../src/data/datasources/ConfiguracionMonedaApi';
 

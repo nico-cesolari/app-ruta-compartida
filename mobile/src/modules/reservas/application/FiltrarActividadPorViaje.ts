@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/FiltrarActividadPorViaje.ts
 /** Filtra la cronología del pasajero al abrir una notificación de reserva. */
 
 export function filtrarActividadesPorViaje<T extends { tipo: string }>(

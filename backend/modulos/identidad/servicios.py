@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/servicios.py
 """Fachada temporal de compatibilidad para casos de uso de sesiones y credenciales."""
 
 import sys

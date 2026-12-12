@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/data/TicketSoporteRepositoryHttp.ts
 import type { AuthorizedApi } from '../../../data/datasources/AuthorizedApi';
 import type {
   NuevoTicketSoporte,

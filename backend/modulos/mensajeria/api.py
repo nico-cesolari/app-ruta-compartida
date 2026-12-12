@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/api.py
 """Contrato público de los servicios de mensajería y adjuntos."""
 from modulos.mensajeria.casos_uso.adjuntos import (
     guardar_adjuntos_chat,

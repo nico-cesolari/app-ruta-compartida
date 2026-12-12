@@ -1,3 +1,4 @@
+# Archivo: backend/test_casos_uso_documentados.py
 """Verifica la trazabilidad unívoca entre casos de uso y métodos de aplicación."""
 from __future__ import annotations
 

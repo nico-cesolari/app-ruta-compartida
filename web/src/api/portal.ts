@@ -1,3 +1,4 @@
+// Archivo: web/src/api/portal.ts
 /**
  * Cliente HTTP del portal web.
  * El portal consume los mismos contratos de la API modular que la app móvil;

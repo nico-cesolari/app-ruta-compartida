@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/VistaInicio.tsx
 /** Presenta la transición visual inicial mientras se restaura la sesión. */
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';

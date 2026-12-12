@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/solicitudes_creacion.py
 """Adaptador HTTP para crear solicitudes de reserva."""
 from __future__ import annotations
 

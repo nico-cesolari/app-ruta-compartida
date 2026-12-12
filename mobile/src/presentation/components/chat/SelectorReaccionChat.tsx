@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/SelectorReaccionChat.tsx
 import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import type { ReaccionMensajeDto } from '../../../data/datasources/ViajesApi';

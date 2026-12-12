@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCompartirUbicacionChat.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { SesionUbicacionChatDto } from '../../data/datasources/ViajesApi';
 import type { ResultadoSeguimientoFondo } from '../../core/location/ChatLocationTask';

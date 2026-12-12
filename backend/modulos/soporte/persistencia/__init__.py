@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/__init__.py
 """Capa de persistencia del dominio Soporte.
 
 Las consultas y escrituras se organizan por capacidad. Los casos de uso

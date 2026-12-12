@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/PoliticaAdjuntosChat.ts
 import type * as ImagePicker from 'expo-image-picker';
 import type { ArchivoAdjuntoLocal } from '../../data/datasources/ViajesApi';
 

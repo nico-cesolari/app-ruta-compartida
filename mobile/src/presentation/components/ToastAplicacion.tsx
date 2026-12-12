@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ToastAplicacion.tsx
 /**
  * Mensaje breve de éxito, no bloqueante y accesible.
  */

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useAnimacionPestanasChat.ts
 import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 import { Animated, Easing } from 'react-native';
 import { spacing } from '../../core/theme/theme';

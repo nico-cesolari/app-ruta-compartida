@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_paradas.py
 """Fachada temporal de compatibilidad para la persistencia de paradas."""
 
 from modulos.viajes.persistencia.paradas import (

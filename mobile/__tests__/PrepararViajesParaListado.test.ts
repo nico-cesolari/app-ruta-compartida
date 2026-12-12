@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PrepararViajesParaListado.test.ts
 import type { Ride } from '../src/modules/viajes';
 import { prepararViajesParaListado } from '../src/modules/viajes';
 

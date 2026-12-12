@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaRestablecerContrasena.tsx
 /** Permite establecer una contraseña nueva mediante un token de recuperación. */
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

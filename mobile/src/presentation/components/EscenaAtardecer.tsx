@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/EscenaAtardecer.tsx
 /** Compone la escena animada que acompaña la confirmación de una reserva. */
 import React from 'react';
 import {

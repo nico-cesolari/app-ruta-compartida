@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/EncabezadoPasoReservaInicio.tsx
 /**
  * Encabezado del wizard: avance claro y resumen persistente de los asientos.
  */

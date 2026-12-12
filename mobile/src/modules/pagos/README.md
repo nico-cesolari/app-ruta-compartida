@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/pagos/README.md -->
 # Módulo Pagos
 
 Pagos es dueño de los métodos que una persona configura para pagar o cobrar viajes.

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/TiposAsientos.ts
 /**
  * Responsabilidad: contratos y constantes del dominio de asientos.
  */

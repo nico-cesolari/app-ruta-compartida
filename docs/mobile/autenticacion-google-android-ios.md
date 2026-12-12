@@ -1,3 +1,4 @@
+<!-- Archivo: docs/mobile/autenticacion-google-android-ios.md -->
 # Inicio de sesión con Google en Android e iOS
 
 Ruta Compartida utiliza un proveedor nativo de Google. En Android se apoya en

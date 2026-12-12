@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PantallaPerfil.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ProfileScreen } from '../src/presentation/screens/PantallaPerfil';

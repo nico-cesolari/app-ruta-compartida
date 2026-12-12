@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/GrabadorAudioChat.tsx
 /** Graba y prepara una nota de voz para enviarla en una conversación. */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';

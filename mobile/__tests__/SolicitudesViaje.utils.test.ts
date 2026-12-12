@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SolicitudesViaje.utils.test.ts
 import {
   coincideBusquedaSolicitud,
   fechaSalidaSolicitud,

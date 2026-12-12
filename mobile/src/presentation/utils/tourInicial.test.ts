@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/tourInicial.test.ts
 import { crearPasosTourInicial } from './tourInicial';
 
 describe('crearPasosTourInicial', () => {

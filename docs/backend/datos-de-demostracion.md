@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/datos-de-demostracion.md -->
 # Datos de demostración
 
 El script `seed_demo.py` crea una base de datos de desarrollo con 11 cuentas demo (conductores y pasajeros), perfiles de vehículo y licencia ficticios, eventos, viajes y reservas en distintos estados, chats, paradas, calificaciones, notificaciones y una posición GPS simulada.

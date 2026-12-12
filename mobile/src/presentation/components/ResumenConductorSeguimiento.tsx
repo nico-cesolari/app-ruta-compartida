@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ResumenConductorSeguimiento.tsx
 /**
  * Tarjeta compacta con identidad pública y datos del vehículo del conductor.
  */

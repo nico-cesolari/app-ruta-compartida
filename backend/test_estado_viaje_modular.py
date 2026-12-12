@@ -1,3 +1,4 @@
+# Archivo: backend/test_estado_viaje_modular.py
 """Pruebas de persistencia y contratos del cierre de viajes."""
 from __future__ import annotations
 

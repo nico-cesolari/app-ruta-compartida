@@ -1,3 +1,4 @@
+# Archivo: backend/test_asientos_gestion_modular.py
 """Pruebas del repositorio de gestión de asientos."""
 from __future__ import annotations
 

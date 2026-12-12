@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/reintegros.py
 """Persistencia y auditoría de solicitudes de reintegro de señas."""
 from __future__ import annotations
 

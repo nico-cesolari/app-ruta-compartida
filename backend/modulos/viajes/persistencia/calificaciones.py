@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/calificaciones.py
 """Consultas SQL del agregado de calificaciones."""
 from __future__ import annotations
 

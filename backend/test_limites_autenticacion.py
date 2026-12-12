@@ -1,3 +1,4 @@
+# Archivo: backend/test_limites_autenticacion.py
 """Pruebas de límites distribuidos para las rutas de autenticación."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/solicitudes_creacion.py
 """Consultas y escrituras de solicitudes de reserva."""
 from __future__ import annotations
 

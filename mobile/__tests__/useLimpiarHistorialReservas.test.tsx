@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useLimpiarHistorialReservas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useLimpiarHistorialReservas } from '../src/modules/reservas';
 

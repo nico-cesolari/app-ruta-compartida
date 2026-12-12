@@ -1,3 +1,4 @@
+# Archivo: backend/test_conductores_seguridad_panel.py
 """Pruebas del panel agregado de seguridad comunitaria de conductores."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/repositorio_tickets.py
 """Fachada de compatibilidad para tickets e historial de Soporte."""
 
 from modulos.soporte.persistencia.tickets import (

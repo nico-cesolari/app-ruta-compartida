@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/adaptadores_http.py
 """Traducción de errores de aplicación de Identidad al protocolo HTTP."""
 from __future__ import annotations
 

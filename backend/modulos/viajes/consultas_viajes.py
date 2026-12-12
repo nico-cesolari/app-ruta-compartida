@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/consultas_viajes.py
 """Casos de uso de consulta y presentación de viajes."""
 from __future__ import annotations
 

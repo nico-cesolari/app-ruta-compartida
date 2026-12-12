@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PanelSeguimientoViaje.tsx
 /**
  * Presenta la hoja inferior del seguimiento: estado, conductor, paradas y acciones.
  * El estado del viaje llega preparado; los servicios y la navegación siguen en el padre.

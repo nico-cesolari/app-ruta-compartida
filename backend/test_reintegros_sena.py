@@ -1,3 +1,4 @@
+# Archivo: backend/test_reintegros_sena.py
 """Pruebas del flujo administrativo e idempotente de reintegros."""
 from __future__ import annotations
 

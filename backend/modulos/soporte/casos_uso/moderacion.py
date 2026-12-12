@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/moderacion.py
 """Casos de uso de consulta y revisión administrativa de reportes."""
 from __future__ import annotations
 

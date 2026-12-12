@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePuntoEncuentroReserva.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { SolicitudDto } from '../src/data/datasources/ViajesApi';
 import { usePuntoEncuentroReserva } from '../src/modules/reservas';

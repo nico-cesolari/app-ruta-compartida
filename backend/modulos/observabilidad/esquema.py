@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/esquema.py
 """Esquema persistente de telemetría HTTP acotada."""
 from __future__ import annotations
 

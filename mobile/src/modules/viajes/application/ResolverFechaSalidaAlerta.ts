@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/ResolverFechaSalidaAlerta.ts
 /** Calcula una salida futura para una alerta sin obligar a abrir filtros secundarios. */
 import type { FranjaHorarioSalida } from '../domain/FiltrosViaje';
 

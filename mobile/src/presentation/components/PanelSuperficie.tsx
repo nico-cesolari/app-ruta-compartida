@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PanelSuperficie.tsx
 /**
  * Superficie reutilizable para tarjetas, paneles y bloques de contenido.
  * Centraliza radio, borde, elevación y densidad visual.

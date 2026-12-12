@@ -1,3 +1,4 @@
+/* Archivo: web/src/pages/PortalUsuarios.css */
 /* Portal autenticado de usuarios: interfaz responsive y coherente con la marca. */
 :root{--portal-orange:#F28C28;--portal-orange-dark:#C65B12;--portal-navy:#0F1B3D;--portal-text:#1D2A42;--portal-muted:#68758C;--portal-paper:#F7F8FA;--portal-cream:#FFF8EF;--portal-border:#E6EAF0;--portal-surface:#FFFFFF;--portal-green:#198754;--portal-shadow:0 14px 40px rgba(15,27,61,.07)}
 .portal-app,.portal-auth-screen,.portal-loading{font-family:inherit;color:var(--portal-text)}

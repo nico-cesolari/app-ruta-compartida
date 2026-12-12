@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/FormularioVehiculo.test.ts
 import { hayCambiosFormularioVehiculo, type BorradorVehiculo } from '../FormularioVehiculo';
 
 const borrador: BorradorVehiculo = {

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/limpieza_cuenta.py
 """Limpieza de paquetes y métodos de pago de una cuenta."""
 from __future__ import annotations
 

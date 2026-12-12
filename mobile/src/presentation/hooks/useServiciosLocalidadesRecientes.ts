@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosLocalidadesRecientes.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import type { LocalidadArgentina, ServiciosLocalidadesRecientes } from '../../modules/localidades';

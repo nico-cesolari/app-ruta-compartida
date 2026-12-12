@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/atajos/configuracionAtajos.ts
 import type { NombreIcono } from '../Icono';
 
 export type ModoAtajos = 'pasajero' | 'conductor';

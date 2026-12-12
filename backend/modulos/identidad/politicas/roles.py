@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/politicas/roles.py
 """Políticas puras para evaluar el acceso a roles de cuenta."""
 from __future__ import annotations
 

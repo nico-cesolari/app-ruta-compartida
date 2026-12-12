@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRutaPublicacion.ts
 import { useState } from 'react';
 import type { Evento } from '../../modules/eventos';
 import type { LocalidadArgentina } from '../../modules/localidades';

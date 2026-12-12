@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useReservasServicios.ts
 import { useMemo } from 'react';
 import { localidadVisible } from '../../../../core/utils/localidad';
 import type { ServiciosReservasPantalla } from '../ServiciosReservasPantalla';

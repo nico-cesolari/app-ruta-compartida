@@ -1,3 +1,4 @@
+# Archivo: backend/test_pagos_capas_compatibilidad.py
 """Verifica que las ubicaciones históricas de Pagos deleguen en sus capas."""
 
 from importlib import import_module

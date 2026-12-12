@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/limpieza_cuenta.py
 """Limpieza de viajes, reservas y referencias a eventos de una cuenta."""
 from __future__ import annotations
 

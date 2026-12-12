@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaSolicitudesViaje.tsx
 /** Permite publicar solicitudes de viaje y consultar las solicitudes activas. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';

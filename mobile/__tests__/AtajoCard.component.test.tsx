@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AtajoCard.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';

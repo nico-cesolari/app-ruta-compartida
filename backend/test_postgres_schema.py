@@ -1,3 +1,4 @@
+# Archivo: backend/test_postgres_schema.py
 """Smoke test de integración del esquema sobre un PostgreSQL descartable."""
 from __future__ import annotations
 

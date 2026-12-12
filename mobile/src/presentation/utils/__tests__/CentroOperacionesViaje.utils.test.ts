@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/CentroOperacionesViaje.utils.test.ts
 import {
   calcularTotalCobrado,
   resumirCobrosPorMoneda,

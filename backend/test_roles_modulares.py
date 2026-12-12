@@ -1,3 +1,4 @@
+# Archivo: backend/test_roles_modulares.py
 """Pruebas de persistencia y dependencias de la gestión de roles."""
 from __future__ import annotations
 

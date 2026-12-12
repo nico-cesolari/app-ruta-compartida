@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ObtenerCoordenadasMapaViaje.test.ts
 import type { Ride } from '../src/modules/viajes';
 import { obtenerCoordenadasMapaViaje } from '../src/modules/viajes/application/ObtenerCoordenadasMapaViaje';
 

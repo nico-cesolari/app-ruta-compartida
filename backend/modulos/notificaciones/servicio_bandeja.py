@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/servicio_bandeja.py
 """Fachada de compatibilidad para los casos de uso de bandeja."""
 
 from modulos.notificaciones.modelos import PushTokenBody, PushTokenBajaBody

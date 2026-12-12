@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AutoSedanCenitalSvg.tsx
 import React, { useEffect, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { SvgCssUri } from 'react-native-svg/css';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reservas/ResumenFinalSolicitudReserva.tsx
 /**
  * Resumen compacto de ruta, pasajeros, asientos y coste antes de enviar la solicitud.
  */

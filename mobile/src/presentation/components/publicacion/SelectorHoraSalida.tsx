@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/SelectorHoraSalida.tsx
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';

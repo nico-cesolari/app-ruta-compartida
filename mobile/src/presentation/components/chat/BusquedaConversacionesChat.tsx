@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/BusquedaConversacionesChat.tsx
 import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { colors } from '../../../core/theme/theme';

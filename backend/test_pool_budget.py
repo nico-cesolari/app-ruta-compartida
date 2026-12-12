@@ -1,3 +1,4 @@
+# Archivo: backend/test_pool_budget.py
 """Pruebas para la distribución de presupuestos de conexiones."""
 
 import pytest

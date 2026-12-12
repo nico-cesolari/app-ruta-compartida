@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/BotonAccion.tsx
 /**
  * Botón base reutilizable para todas las acciones de la aplicación.
  * Centraliza variantes, accesibilidad, estados de espera y objetivo táctil.

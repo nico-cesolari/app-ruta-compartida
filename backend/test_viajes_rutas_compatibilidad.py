@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_rutas_compatibilidad.py
 """Verifica que los routers históricos sean alias de las rutas canónicas."""
 
 from __future__ import annotations

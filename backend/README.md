@@ -1,3 +1,4 @@
+<!-- Archivo: backend/README.md -->
 # Backend de Ruta Compartida
 
 API construida con FastAPI y organizada como un **monolito modular**. Se despliega como una unidad; los módulos separan las capacidades del negocio sin crear servicios independientes.

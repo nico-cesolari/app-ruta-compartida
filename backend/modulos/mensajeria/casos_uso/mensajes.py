@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/casos_uso/mensajes.py
 """Caso de uso común para enviar mensajes en viajes y amistades."""
 from __future__ import annotations
 

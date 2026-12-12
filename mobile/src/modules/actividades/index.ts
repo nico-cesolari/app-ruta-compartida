@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/index.ts
 /** API pública para construir y filtrar cronologías que combinan actividades de varios módulos. */
 export { prepararCronologiaActividades } from './application/PrepararCronologiaActividades';
 export {

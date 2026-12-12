@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/PortalUsuarios.tsx
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import LogoRutaCompartida from "../components/LogoRutaCompartida";
 import LocalidadAutocomplete from "../components/LocalidadAutocomplete";

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PagosEndpoints.test.ts
 import { crearPagosEndpoints } from '../src/data/datasources/viajesApi/endpoints/PagosEndpoints';
 import type { AuthorizedApi } from '../src/data/datasources/AuthorizedApi';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/ControlSegmentadoAnimado.tsx
 /** Presenta opciones segmentadas con una transición animada entre selecciones. */
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {

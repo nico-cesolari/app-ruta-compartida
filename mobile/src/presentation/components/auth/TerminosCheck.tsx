@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/auth/TerminosCheck.tsx
 /** Permite aceptar los términos y condiciones del servicio. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

@@ -1,3 +1,4 @@
+# Archivo: backend/test_pagos_ledger_multimotor.py
 """Pruebas multimotor del ledger global e idempotente de señas."""
 from __future__ import annotations
 

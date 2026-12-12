@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/SeccionEventosInicio.tsx
 import React, { useMemo, useState } from 'react';
 import ReanimatedAnimated, { FadeIn } from 'react-native-reanimated';
 import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';

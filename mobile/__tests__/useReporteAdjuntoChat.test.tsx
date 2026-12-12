@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useReporteAdjuntoChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useReporteAdjuntoChat } from '../src/presentation/hooks/useReporteAdjuntoChat';
 import type { MensajeChatDto } from '../src/presentation/hooks/useColaMensajesOffline';

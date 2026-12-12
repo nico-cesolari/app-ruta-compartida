@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/formato.test.ts
 import { eventoVigenteEnFechaLocal, fechaEventoCalendarioISO, fechaLocalISO, formatearFecha, formatearFechaHoraRuta, formatearPrecio, interpretarFechaCalendarioLocal } from '../src/core/utils/formato';
 
 describe('formateo de importes históricos', () => {

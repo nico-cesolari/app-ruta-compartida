@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/trabajador_outbox.py
 """Worker durable con entrega at-least-once de notificaciones push.
 
 Si Expo acepta un mensaje y el proceso cae antes de confirmar la entrega,

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useUbicacionesVivasChat.ts
 import type { Dispatch, SetStateAction } from 'react';
 import type { ViajeDto } from '../../data/datasources/ViajesApi';
 import type { TipoConversacionChat } from '../../modules/mensajeria';

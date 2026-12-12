@@ -1,3 +1,4 @@
+# Archivo: backend/test_estado_asientos_solo_lectura.py
 """Comprueba que leer el estado de asientos no persista reparaciones."""
 from __future__ import annotations
 

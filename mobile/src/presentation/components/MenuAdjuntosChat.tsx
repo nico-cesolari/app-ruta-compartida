@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/MenuAdjuntosChat.tsx
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Animated, Keyboard, Pressable } from 'react-native';
 import type { ArchivoAdjuntoLocal } from '../../data/datasources/ViajesApi';

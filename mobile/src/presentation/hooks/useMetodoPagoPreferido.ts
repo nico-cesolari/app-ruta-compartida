@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useMetodoPagoPreferido.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

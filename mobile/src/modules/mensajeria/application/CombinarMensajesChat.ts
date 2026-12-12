@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/application/CombinarMensajesChat.ts
 interface MensajeCombinable {
   id: string;
   conversacion_id: string;

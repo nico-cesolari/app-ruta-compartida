@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/casos_uso/amistades.py
 """Casos de uso de amistades e invitaciones."""
 from __future__ import annotations
 

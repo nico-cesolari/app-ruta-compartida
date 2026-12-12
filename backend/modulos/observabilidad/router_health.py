@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/observabilidad/router_health.py
 """Endpoints de salud para orquestadores y balanceadores."""
 from __future__ import annotations
 

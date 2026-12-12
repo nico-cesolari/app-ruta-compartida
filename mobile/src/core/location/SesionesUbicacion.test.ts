@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/location/SesionesUbicacion.test.ts
 import {
   normalizarSeguimientoViaje,
   normalizarSesionesUbicacion,

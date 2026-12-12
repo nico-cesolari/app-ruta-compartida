@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/politicas_enlaces.py
 """Políticas puras para validar destinos externos de cobro."""
 
 from __future__ import annotations

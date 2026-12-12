@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/ResumenSelectorAsientos.tsx
 /**
  * Responsabilidad: explica los estados de las plazas y resume selección e importe.
  */

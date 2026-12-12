@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/paquetes/presentation/usePaquetes.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   CheckoutSenaPaquete,

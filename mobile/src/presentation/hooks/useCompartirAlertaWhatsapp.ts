@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCompartirAlertaWhatsapp.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   construirMensajeWhatsappAlerta,

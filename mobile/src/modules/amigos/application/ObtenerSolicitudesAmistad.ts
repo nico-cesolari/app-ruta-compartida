@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/application/ObtenerSolicitudesAmistad.ts
 import type { AmigosRepository } from '../domain/AmigosRepository';
 import type { SolicitudAmistad } from '../domain/Amistad';
 

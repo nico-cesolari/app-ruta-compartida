@@ -1,3 +1,4 @@
+<!-- Archivo: docs/pagos-qr-mercadopago.md -->
 # Cobros por QR dinámico con Mercado Pago
 
 ## Arquitectura y experiencia

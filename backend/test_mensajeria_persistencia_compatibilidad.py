@@ -1,3 +1,4 @@
+# Archivo: backend/test_mensajeria_persistencia_compatibilidad.py
 """Verifica compatibilidad de las fachadas de persistencia de Mensajería."""
 
 from modulos.mensajeria import (

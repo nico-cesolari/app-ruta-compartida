@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/Notificaciones.utils.test.ts
 import type { NotificacionDto } from '../src/modules/viajes';
 import { agruparNotificacionesPorFecha, buscarNotificaciones, filtrarNotificacionesPorEstado, ordenarPorFecha } from '../src/presentation/utils/Notificaciones.utils';
 import { presentarNotificacion } from '../src/presentation/utils/PresentarNotificacion';

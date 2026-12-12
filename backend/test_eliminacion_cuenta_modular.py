@@ -1,3 +1,4 @@
+# Archivo: backend/test_eliminacion_cuenta_modular.py
 """Pruebas de coordinación transaccional del borrado de cuenta."""
 from __future__ import annotations
 

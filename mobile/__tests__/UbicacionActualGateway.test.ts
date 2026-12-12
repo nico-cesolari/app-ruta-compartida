@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/UbicacionActualGateway.test.ts
 import * as Location from 'expo-location';
 import { mensajeUbicacionLegible, obtenerUbicacionActual } from '../src/modules/viajes';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/PermisoUbicacionInicio.tsx
 import React from 'react';
 import { Modal } from 'react-native';
 import { PermisoPanel } from '../PermisoPanel';

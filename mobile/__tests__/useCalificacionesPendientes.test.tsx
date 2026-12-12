@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCalificacionesPendientes.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { CalificacionPendienteDto } from '../src/data/datasources/ViajesApi';
 import { useCalificacionesPendientes } from '../src/presentation/hooks/useCalificacionesPendientes';

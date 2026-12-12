@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useFlujoReservaInicio.ts
 /**
  * Orquesta el ciclo de vida, la navegación y el envío de una reserva iniciada en Inicio.
  * La pantalla consume acciones de alto nivel sin coordinar hooks internos entre sí.

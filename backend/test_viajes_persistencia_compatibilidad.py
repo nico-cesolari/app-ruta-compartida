@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_persistencia_compatibilidad.py
 """Verifica que las ubicaciones históricas de Viajes sigan siendo compatibles."""
 
 from modulos.viajes import (

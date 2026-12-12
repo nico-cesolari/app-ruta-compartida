@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PanelInicioConductor.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PanelInicioConductor } from '../src/modules/viajes/presentation/PanelInicioConductor';

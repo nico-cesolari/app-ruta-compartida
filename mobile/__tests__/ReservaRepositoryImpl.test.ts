@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ReservaRepositoryImpl.test.ts
 import { ReservaRepositoryImpl } from '../src/modules/reservas/data/ReservaRepositoryImpl';
 import type { OperacionesReservas } from '../src/modules/reservas';
 

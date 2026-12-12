@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/mensajeria/application/InterpretarEventoChatSocket.test.ts
 import { interpretarEventoChatSocket } from './InterpretarEventoChatSocket';
 
 describe('interpretarEventoChatSocket', () => {

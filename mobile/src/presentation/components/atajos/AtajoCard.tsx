@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/atajos/AtajoCard.tsx
 import React, { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '../../../core/theme/theme';

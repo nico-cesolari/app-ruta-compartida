@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useDatosRolesConductor.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { EstadoLicenciaDto, RolViajes } from '../src/data/datasources/ViajesApi';
 import { useDatosRolesConductor } from '../src/presentation/hooks/useDatosRolesConductor';

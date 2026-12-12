@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_rutas_compatibilidad.py
 """Verifica que los imports históricos de rutas de Identidad sigan vigentes."""
 
 from importlib import import_module

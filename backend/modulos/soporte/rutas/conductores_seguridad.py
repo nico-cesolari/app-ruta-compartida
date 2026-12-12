@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/conductores_seguridad.py
 """Adaptador HTTP de señales comunitarias para revisión de conductores."""
 from __future__ import annotations
 

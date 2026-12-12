@@ -1,3 +1,4 @@
+// Archivo: mobile/src/data/datasources/viajesApi/normalizarMensajesDto.ts
 import { AppConfig } from '../../../core/config/AppConfig';
 import type { MensajeDto, MensajeDtoWire } from './dto';
 

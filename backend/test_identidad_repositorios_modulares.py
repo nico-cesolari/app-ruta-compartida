@@ -1,3 +1,4 @@
+# Archivo: backend/test_identidad_repositorios_modulares.py
 """Pruebas de persistencia separada por agregado en Identidad."""
 from __future__ import annotations
 

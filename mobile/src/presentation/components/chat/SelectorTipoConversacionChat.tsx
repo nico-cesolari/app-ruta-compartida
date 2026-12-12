@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/SelectorTipoConversacionChat.tsx
 import React from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import type { TipoConversacionChat } from '../../../modules/mensajeria';

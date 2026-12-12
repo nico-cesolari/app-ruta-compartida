@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AutoSilueta.tsx
 /** Renderiza el recurso vectorial reutilizable del vehículo. */
 // Asset vectorial reutilizable del auto lateral de Ruta Compartida.
 import React from 'react';

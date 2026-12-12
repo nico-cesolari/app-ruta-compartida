@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/adaptadores_http.py
 """Adaptación HTTP de errores originados en integraciones de Pagos."""
 
 from fastapi import FastAPI, Request

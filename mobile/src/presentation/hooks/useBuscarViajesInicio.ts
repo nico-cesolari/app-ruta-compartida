@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useBuscarViajesInicio.ts
 import { useCallback, useRef, useState } from 'react';
 import { useControlConsultaAsync } from './useControlConsultaAsync';
 import type { Evento } from '../../modules/eventos';

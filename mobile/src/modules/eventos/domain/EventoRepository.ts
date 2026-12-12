@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/domain/EventoRepository.ts
 import type { DetalleEvento, Evento, NuevoEvento } from './Evento';
 
 /** Puerto de persistencia y consulta del módulo Eventos. */

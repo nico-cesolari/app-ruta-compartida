@@ -1,3 +1,4 @@
+/* Archivo: web/src/pages/ReintegrosSenaPanel.css */
 .refund-panel{display:flex;flex-direction:column;gap:18px}
 .refund-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .refund-summary-grid article{background:#fff;border:1px solid #E7EAF0;border-radius:13px;padding:17px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}

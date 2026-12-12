@@ -1,3 +1,4 @@
+# Archivo: backend/test_contratos_escritura_modular.py
 """Contratos automatizados de propiedad de escrituras entre módulos."""
 from __future__ import annotations
 

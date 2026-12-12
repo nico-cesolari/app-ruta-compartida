@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_bloqueo_lotes.py
 """Pruebas de bloqueo por lote para decisiones masivas de reservas."""
 from __future__ import annotations
 

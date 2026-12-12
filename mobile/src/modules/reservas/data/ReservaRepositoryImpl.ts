@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/data/ReservaRepositoryImpl.ts
 /** Convierte las respuestas HTTP de reservas a contratos estables del dominio. */
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type {

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/casos_uso/notificar.py
 """Caso de uso de publicación de notificaciones mediante Observer."""
 from __future__ import annotations
 import uuid

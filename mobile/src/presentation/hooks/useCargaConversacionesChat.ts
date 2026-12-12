@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCargaConversacionesChat.ts
 import { useCallback, useRef, useState } from 'react';
 import { useControlConsultaAsync } from './useControlConsultaAsync';
 import type { ConversacionAmigo, ConversacionViaje, TipoConversacionChat } from '../../modules/mensajeria';

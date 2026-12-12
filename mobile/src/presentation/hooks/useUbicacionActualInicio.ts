@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useUbicacionActualInicio.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import * as Haptics from 'expo-haptics';
 import type { LocalidadArgentina } from '../../modules/localidades';

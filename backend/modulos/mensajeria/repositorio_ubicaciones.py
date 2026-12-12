@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/repositorio_ubicaciones.py
 """Fachada de compatibilidad para la persistencia de ubicaciones compartidas."""
 
 from modulos.mensajeria.persistencia.esquema import (

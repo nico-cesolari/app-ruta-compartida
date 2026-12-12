@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/repetirBusquedaRecienteInicio.test.ts
 import type { Animated } from 'react-native';
 import type { BusquedaReciente } from '../src/modules/viajes';
 import type { LocalidadArgentina } from '../src/modules/localidades';

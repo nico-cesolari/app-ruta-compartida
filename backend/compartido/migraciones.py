@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/migraciones.py
 """Registro y ejecución de migraciones SQL versionadas del backend.
 
 Los módulos son propietarios de su DDL idempotente. Este runner conserva el

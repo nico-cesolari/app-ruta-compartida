@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/ubicaciones.py
 """Fachada de compatibilidad para la ubicación compartida."""
 from modulos.mensajeria.router_ubicaciones import crear_router
 from modulos.mensajeria.servicio_ubicaciones import (

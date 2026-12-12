@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/BusquedasRecientesInicio.tsx
 /**
  * Responsabilidad: presenta y permite repetir búsquedas guardadas recientemente.
  * No conoce cómo se reconstruye el formulario ni cómo se consulta la API.

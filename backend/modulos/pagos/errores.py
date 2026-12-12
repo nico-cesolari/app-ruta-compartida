@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/errores.py
 """Errores propios de la integración de Pagos con proveedores externos."""
 
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/eventos.py
 """Adaptador HTTP de eventos creados en la aplicación."""
 from __future__ import annotations
 

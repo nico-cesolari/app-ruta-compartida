@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/paquetes/domain/PackageRepository.ts
 import type {
   CheckoutSenaPaquete,
   ConfiguracionPaquetes,

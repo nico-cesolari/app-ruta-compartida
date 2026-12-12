@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useSeleccionSolicitudesRecibidas.ts
 import { useCallback, useMemo, useState } from 'react';
 
 type FiltroSolicitudes = 'pendientes' | 'confirmadas' | 'cerradas';

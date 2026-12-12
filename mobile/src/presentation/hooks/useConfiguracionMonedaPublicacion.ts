@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useConfiguracionMonedaPublicacion.ts
 import { useEffect, useState } from 'react';
 import type { ConfiguracionMonedaDto } from '../../data/datasources/ConfiguracionMonedaApi';
 import { obtenerAdaptadorMoneda } from '../../core/utils/moneda';

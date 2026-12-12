@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/api.py
 """Contrato público compartido del dominio Pagos.
 
 Los demás dominios pueden consumir las operaciones públicas de Pagos y, solo

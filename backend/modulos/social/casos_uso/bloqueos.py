@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/casos_uso/bloqueos.py
 """Casos de uso para bloquear, desbloquear y consultar usuarios."""
 from __future__ import annotations
 

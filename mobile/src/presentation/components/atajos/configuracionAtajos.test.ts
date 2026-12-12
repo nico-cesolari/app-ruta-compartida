@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/atajos/configuracionAtajos.test.ts
 import {
   ATAJOS_POR_MODO,
   CATALOGO_ATAJOS,

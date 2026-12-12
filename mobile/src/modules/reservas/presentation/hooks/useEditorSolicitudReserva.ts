@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useEditorSolicitudReserva.ts
 import { useCallback, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { ViajeDto } from '../../../viajes';
 import type { SolicitudCreada } from '../../domain/SolicitudReserva';

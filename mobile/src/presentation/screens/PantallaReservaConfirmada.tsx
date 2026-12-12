@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaReservaConfirmada.tsx
 /** Presenta la confirmación de una solicitud de reserva y su transición visual. */
 // Pantalla de resultado de una solicitud de reserva, con datos del viaje y animación accesible.
 import React, { useRef, useState } from 'react';

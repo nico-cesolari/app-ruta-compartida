@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/servicios.py
 """Fachada explícita de compatibilidad para contratos históricos de Viajes."""
 from modulos.identidad.api import RolesBody
 from modulos.mensajeria.api import MensajeBody, ReporteAdjuntoBody

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/AsientoVisual.tsx
 /**
  * Responsabilidad: representa una plaza del vehículo y su estado interactivo.
  * No conoce la geometría general del plano ni las reglas de actualización.

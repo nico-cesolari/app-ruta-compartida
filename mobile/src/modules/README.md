@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/README.md -->
 # Arquitectura modular del cliente móvil
 
 El cliente móvil es un **monolito modular**: un proceso React Native, un bundle Expo,

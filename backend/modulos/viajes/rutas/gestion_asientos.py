@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/gestion_asientos.py
 """Endpoints HTTP para la administración de asientos de un viaje."""
 from __future__ import annotations
 

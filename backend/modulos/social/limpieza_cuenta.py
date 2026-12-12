@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/limpieza_cuenta.py
 """Limpieza de amistades e invitaciones propiedad de Social."""
 from __future__ import annotations
 

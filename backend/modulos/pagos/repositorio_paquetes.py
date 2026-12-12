@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/repositorio_paquetes.py
 """Fachada de compatibilidad para paquetes y señas."""
 
 from compartido.persistencia import conexion

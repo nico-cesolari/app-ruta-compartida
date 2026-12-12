@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_recientes_lotes.py
 """Pruebas del registro HTTP por lotes y su cola acotada."""
 
 from __future__ import annotations

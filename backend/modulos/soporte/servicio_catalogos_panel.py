@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/servicio_catalogos_panel.py
 """Fachada compatible del caso de uso de catálogos de Soporte."""
 
 from importlib import import_module

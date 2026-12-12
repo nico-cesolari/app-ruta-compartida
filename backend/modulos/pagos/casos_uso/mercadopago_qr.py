@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/mercadopago_qr.py
 """Casos de uso de conexión OAuth, QR individual y conciliación de órdenes."""
 from __future__ import annotations
 

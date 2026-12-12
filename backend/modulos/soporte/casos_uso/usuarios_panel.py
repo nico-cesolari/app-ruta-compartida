@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/usuarios_panel.py
 """Caso de uso de consulta administrativa de usuarios."""
 from __future__ import annotations
 

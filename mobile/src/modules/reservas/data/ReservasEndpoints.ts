@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/data/ReservasEndpoints.ts
 import type { AuthorizedApi } from '../../../data/datasources/AuthorizedApi';
 import type * as DTO from './dto/ReservasDtos';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/TiposUbicacionesVivasChat.ts
 
 export interface PuntoEncuentroChat {
   lat: number;

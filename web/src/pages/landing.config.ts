@@ -1,3 +1,4 @@
+// Archivo: web/src/pages/landing.config.ts
 // Configuración central de la landing "Próximamente".
 // Cambiá los valores de este archivo para ajustar textos, fecha, premio y conexiones.
 

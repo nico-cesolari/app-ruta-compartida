@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/SeleccionAsientos.ts
 /**
  * Responsabilidad: aplica reglas de selección, límites y totales de plazas.
  */

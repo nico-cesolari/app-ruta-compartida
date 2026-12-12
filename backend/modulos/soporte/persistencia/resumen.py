@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/resumen.py
 """Consultas agregadas para el resumen administrativo del producto."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_propiedad_esquemas_modulares.py
 """Contratos de propiedad para los esquemas de persistencia modulares."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/publicacion.py
 """Persistencia de publicación y configuración inicial de viajes."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/usePaginacionMensajesChat.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useState } from 'react';
 import { usePaginacionMensajesChat } from '../src/presentation/hooks/usePaginacionMensajesChat';

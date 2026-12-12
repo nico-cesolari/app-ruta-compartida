@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/AxiosHttpClient.test.ts
 /**
  * Comprueba caché de lecturas, cancelación y traducción segura de errores HTTP.
  */

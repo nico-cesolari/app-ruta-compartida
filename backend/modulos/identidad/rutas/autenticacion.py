@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/rutas/autenticacion.py
 """Fachada de autenticación: compone OAuth, correo y cierre de sesión."""
 from __future__ import annotations
 

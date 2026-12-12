@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/index.ts
 /**
  * API pública del módulo Identidad.
  * Expone contratos y casos de uso; los adaptadores externos quedan encapsulados.

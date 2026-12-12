@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/paginacion_paquetes.py
 """Codificación y validación de cursores opacos para listados de paquetes."""
 
 from __future__ import annotations

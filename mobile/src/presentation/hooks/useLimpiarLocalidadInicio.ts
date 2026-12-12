@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useLimpiarLocalidadInicio.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { LocalidadArgentina } from '../../modules/localidades';
 import type {

@@ -1,3 +1,4 @@
+# Archivo: backend/test_seguridad_p1_regresiones.py
 """Regresiones P1 para fechas, JWT, búsquedas y autorización REST."""
 
 from datetime import datetime, timezone

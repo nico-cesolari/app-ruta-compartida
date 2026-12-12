@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/GeocodificarDireccionChat.test.ts
 import { geocodificarDireccionChat } from '../src/presentation/services/GeocodificarDireccionChat';
 
 describe('geocodificarDireccionChat', () => {

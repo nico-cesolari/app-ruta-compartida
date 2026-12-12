@@ -1,3 +1,4 @@
+# Archivo: backend/test_soporte_modelos.py
 """Pruebas unitarias de los contratos de entrada de soporte."""
 import pytest
 from pydantic import ValidationError

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PaletaContraste.test.ts
 import { PALETA_CLARA, PALETA_OSCURO } from '../src/core/theme/paletas';
 
 function luminancia(hex: string): number {

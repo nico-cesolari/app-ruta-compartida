@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/adaptadores.py
 """Adaptadores concretos detrás del puerto común de persistencia."""
 from __future__ import annotations
 import importlib

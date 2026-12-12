@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/localidades/presentation/useLocalidadesRecientes.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LocalidadArgentina } from '../domain/LocalidadArgentina';
 

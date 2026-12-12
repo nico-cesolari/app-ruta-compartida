@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useFormularioBusquedaInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useFormularioBusquedaInicio } from '../src/presentation/hooks/useFormularioBusquedaInicio';
 import type { LocalidadArgentina } from '../src/modules/localidades';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/tickets.py
 """Persistencia de tickets de soporte y su rastro de actividad."""
 from __future__ import annotations
 

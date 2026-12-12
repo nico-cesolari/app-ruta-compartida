@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/estado_asientos.py
 """Caso de uso que calcula y repara la disponibilidad de asientos."""
 from __future__ import annotations
 import json

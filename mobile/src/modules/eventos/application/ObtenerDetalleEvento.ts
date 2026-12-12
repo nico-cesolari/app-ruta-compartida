@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/application/ObtenerDetalleEvento.ts
 import type { EventoRepository } from '../domain/EventoRepository';
 
 /** Caso de uso para consultar viajes asociados a un evento. */

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/ModalesInicio.tsx
 import React, { type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { ModalCalificacion } from '../ModalCalificacion';

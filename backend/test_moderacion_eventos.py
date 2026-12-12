@@ -1,3 +1,4 @@
+# Archivo: backend/test_moderacion_eventos.py
 """Regresiones del flujo de moderación y las imágenes externas de eventos."""
 from __future__ import annotations
 

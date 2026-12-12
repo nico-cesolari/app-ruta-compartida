@@ -1,3 +1,4 @@
+# Archivo: backend/test_layout_asientos_flota.py
 """Regresiones para preservar el plano de asientos y respetar el snapshot de flota."""
 from __future__ import annotations
 

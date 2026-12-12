@@ -1,3 +1,4 @@
+<!-- Archivo: CONTRIBUTING.md -->
 # Guía para colaborar en Ruta Compartida
 
 Este repositorio privado contiene la aplicación móvil, la API, la web pública y el dashboard administrativo. Cada integrante trabaja con su propia cuenta de GitHub y su propio entorno local.

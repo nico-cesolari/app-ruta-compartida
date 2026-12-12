@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/deepLinks.ts
 /**
  * Decodifica un segmento de un enlace profundo sin permitir que una secuencia
  * porcentual mal formada interrumpa la navegación de toda la aplicación.

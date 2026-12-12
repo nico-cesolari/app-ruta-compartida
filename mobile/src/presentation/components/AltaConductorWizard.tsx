@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/AltaConductorWizard.tsx
 /**
  * Compone el trámite de habilitación del conductor.
  * Solo solicita y valida la licencia; la gestión de vehículos es independiente.

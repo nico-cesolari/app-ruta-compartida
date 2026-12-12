@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_reservas_soporte_modular.py
 """Pruebas de consultas administrativas modulares de viajes y reservas."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/moderacion.py
 """Consultas y persistencia de revisiones de reportes de mensajes."""
 from __future__ import annotations
 

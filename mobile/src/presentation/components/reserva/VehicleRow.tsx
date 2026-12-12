@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/VehicleRow.tsx
 /**
  * Responsabilidad: presenta los datos identificatorios del vehículo de una reserva.
  */

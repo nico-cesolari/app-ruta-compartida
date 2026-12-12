@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/almacenamiento.py
 """Fachada de compatibilidad de Mensajería sobre el almacenamiento compartido."""
 from compartido.almacenamiento_privado import (
     BUCKET_POR_DEFECTO,

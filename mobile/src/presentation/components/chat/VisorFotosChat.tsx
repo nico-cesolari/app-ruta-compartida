@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/VisorFotosChat.tsx
 import React from 'react';
 import ImageView from 'react-native-image-viewing';
 import { View, Text } from 'react-native';

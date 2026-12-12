@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/conversaciones.py
 """Consultas y escrituras de conversaciones, participantes y lectura de chat."""
 from __future__ import annotations
 

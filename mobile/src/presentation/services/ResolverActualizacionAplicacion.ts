@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/services/ResolverActualizacionAplicacion.ts
 import { compararVersiones } from '../../core/utils/versiones';
 import type { InfoActualizacion } from '../navigation/TiposNavegacion';
 

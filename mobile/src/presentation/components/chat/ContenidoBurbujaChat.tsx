@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/ContenidoBurbujaChat.tsx
 import React, { useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, Share, Text, View, type NativeSyntheticEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';

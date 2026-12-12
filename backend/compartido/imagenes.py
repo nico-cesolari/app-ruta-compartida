@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/imagenes.py
 """Inspección compartida y segura de imágenes rasterizadas."""
 from __future__ import annotations
 

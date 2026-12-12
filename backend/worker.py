@@ -1,3 +1,4 @@
+# Archivo: backend/worker.py
 """Proceso dedicado para tareas asíncronas durables del backend."""
 from __future__ import annotations
 

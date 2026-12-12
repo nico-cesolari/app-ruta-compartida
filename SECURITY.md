@@ -1,3 +1,4 @@
+<!-- Archivo: SECURITY.md -->
 # Política de seguridad
 
 ## Alcance

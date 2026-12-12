@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Tarjeta.tsx
 /** API de tarjeta compatible que reutiliza la superficie común de la aplicación. */
 import React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';

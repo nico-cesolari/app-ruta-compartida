@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/politicas_cobros_viaje.py
 """Reglas puras de interpretación y validación de cobros por asiento."""
 from __future__ import annotations
 

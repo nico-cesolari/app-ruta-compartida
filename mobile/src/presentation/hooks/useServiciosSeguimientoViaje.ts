@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosSeguimientoViaje.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import { leerTokenSesionSeguro } from '../../core/storage/SecureTokenStorage';

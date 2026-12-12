@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/seguridad.py
 """Consulta y gestión de alertas de seguridad del panel privado."""
 from __future__ import annotations
 

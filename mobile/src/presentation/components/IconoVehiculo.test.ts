@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/IconoVehiculo.test.ts
 import { obtenerNombreIconoVehiculo } from './IconoVehiculo';
 
 describe('obtenerNombreIconoVehiculo', () => {

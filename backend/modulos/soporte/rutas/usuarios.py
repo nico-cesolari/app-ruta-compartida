@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/usuarios.py
 """Adaptador HTTP de consulta administrativa de usuarios."""
 from __future__ import annotations
 

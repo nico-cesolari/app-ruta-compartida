@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/GuardarPuntoEncuentroReserva.ts
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type {
   CoordenadasPuntoEncuentro,

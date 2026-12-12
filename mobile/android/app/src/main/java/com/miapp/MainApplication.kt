@@ -1,3 +1,4 @@
+// Archivo: mobile/android/app/src/main/java/com/miapp/MainApplication.kt
 /**
  * Archivo: mobile-android/android/app/src/main/java/com/miapp/MainApplication.kt
  * Responsabilidad: Integra capacidad nativa Android («main application»).

@@ -1,3 +1,4 @@
+# Archivo: backend/test_ubicaciones_chat_modular.py
 """Pruebas de contratos HTTP y repositorio de ubicación compartida."""
 from __future__ import annotations
 

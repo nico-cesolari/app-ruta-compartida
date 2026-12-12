@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/casos_uso/paradas.py
 """Casos de uso para listar, agregar, completar y eliminar paradas."""
 from __future__ import annotations
 

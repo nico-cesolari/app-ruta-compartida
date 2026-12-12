@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useNavegacionSolicitudReserva.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { Ride } from '../../modules/viajes';
 import type { AccionEstadoReservaViaje } from '../../modules/reservas';

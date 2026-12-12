@@ -1,3 +1,4 @@
+<!-- Archivo: backend/modulos/soporte/README.md -->
 # Módulo Soporte
 
 Este documento describe los contratos y responsabilidades que están implementados en `backend/modulos/soporte/`. El panel administrativo es una interfaz interna del equipo: no reemplaza los flujos de la aplicación móvil ni constituye un backend separado.

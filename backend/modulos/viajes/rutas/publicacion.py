@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/publicacion.py
 """Endpoint HTTP de publicación de viajes."""
 from __future__ import annotations
 

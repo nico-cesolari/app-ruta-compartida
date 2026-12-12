@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/casos_uso/bandeja.py
 """Casos de uso de bandeja, tokens push e historial personal."""
 from __future__ import annotations
 

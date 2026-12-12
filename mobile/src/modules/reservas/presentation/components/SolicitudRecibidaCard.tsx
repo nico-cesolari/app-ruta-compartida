@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/SolicitudRecibidaCard.tsx
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors, reservationColors as coloresReserva } from '../../../../core/theme/design-system';

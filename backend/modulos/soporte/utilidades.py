@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/utilidades.py
 """Normalización compartida de búsquedas y límites de paginación en Soporte."""
 from __future__ import annotations
 

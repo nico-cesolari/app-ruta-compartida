@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/ValidarPublicacionViaje.ts
 import { contarCaracteresAlfanumericosUnicode } from './TextoUnicode';
 import type { Evento } from '../../modules/eventos';
 import type { LocalidadArgentina } from '../../modules/localidades';

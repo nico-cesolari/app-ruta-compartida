@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/router_eventos.py
 """Fachada de compatibilidad para la ruta canónica de Viajes."""
 
 import sys as _sys

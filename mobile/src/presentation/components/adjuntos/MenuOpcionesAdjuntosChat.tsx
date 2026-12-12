@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/adjuntos/MenuOpcionesAdjuntosChat.tsx
 
 import {
   ActivityIndicator,

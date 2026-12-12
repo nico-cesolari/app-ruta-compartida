@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useSeleccionAdjuntosChat.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';

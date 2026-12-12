@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/BusquedaReservas.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { BusquedaReservas } from '../src/modules/reservas/presentation/components/BusquedaReservas';

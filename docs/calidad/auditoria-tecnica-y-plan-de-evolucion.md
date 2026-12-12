@@ -1,3 +1,4 @@
+<!-- Archivo: docs/calidad/auditoria-tecnica-y-plan-de-evolucion.md -->
 # Auditoría técnica, reglas operativas y plan de evolución
 
 > **Corte de auditoría:** 23/11/2026  

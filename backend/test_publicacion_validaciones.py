@@ -1,3 +1,4 @@
+# Archivo: backend/test_publicacion_validaciones.py
 """Regresiones de validación para la publicación de viajes."""
 from __future__ import annotations
 

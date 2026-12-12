@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useProgramacionPublicacion.ts
 import { useState } from 'react';
 
 /** Estado de fecha y selector de hora del formulario de publicación. */

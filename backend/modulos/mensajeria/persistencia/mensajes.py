@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/mensajes.py
 """Consultas y escrituras del ciclo de vida de mensajes."""
 from __future__ import annotations
 

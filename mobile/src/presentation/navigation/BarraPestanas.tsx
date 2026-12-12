@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
 /** Renderiza cuatro pestañas principales con una respuesta táctil fluida y accesible. */
 import React, { useEffect, useRef, useState } from 'react';
 import {

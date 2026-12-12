@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/PanelInferiorAnimado.tsx
 /**
  * Animación reutilizable para hojas inferiores.
  * El Modal padre debe usar animationType="none" para que el fondo quede estático;

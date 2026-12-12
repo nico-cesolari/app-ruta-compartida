@@ -1,3 +1,4 @@
+# Archivo: mobile/.dockerignore
 # Build context del cliente móvil unificado.
 node_modules
 .expo

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/persistencia/__init__.py
 """Capa de persistencia del dominio Mensajería.
 
 Contiene las operaciones SQL de conversaciones, mensajes, adjuntos y

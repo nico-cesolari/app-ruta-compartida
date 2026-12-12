@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/__init__.py
 """Adaptadores HTTP y WebSocket del dominio Viajes."""
 
 __all__ = [

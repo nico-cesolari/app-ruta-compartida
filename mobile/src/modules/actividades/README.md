@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/actividades/README.md -->
 # Módulo Actividades
 
 Agrupa la cronología visible que combina información de distintos módulos sin apropiarse de sus datos ni de sus reglas de escritura.

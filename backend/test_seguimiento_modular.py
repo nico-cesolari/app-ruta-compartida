@@ -1,3 +1,4 @@
+# Archivo: backend/test_seguimiento_modular.py
 """Pruebas de permisos, persistencia, ETA y transportes del seguimiento GPS."""
 from __future__ import annotations
 

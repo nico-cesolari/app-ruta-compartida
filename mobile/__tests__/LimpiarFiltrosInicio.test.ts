@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/LimpiarFiltrosInicio.test.ts
 import { Animated } from 'react-native';
 import { limpiarFiltrosInicio } from '../src/presentation/utils/LimpiarFiltrosInicio';
 import type { LocalidadArgentina } from '../src/modules/localidades';

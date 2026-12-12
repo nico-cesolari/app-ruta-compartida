@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_moderacion.py
 """Fachada compatible de rutas de moderación de Soporte."""
 
 from importlib import import_module

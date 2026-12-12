@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/TarjetasDatosIncompletos.test.tsx
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { PaqueteCard } from '../src/modules/paquetes/presentation/components/PaqueteCard';

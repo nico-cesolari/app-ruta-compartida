@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/SkeletonTarjetaReserva.tsx
 import React from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../../../core/theme/design-system';

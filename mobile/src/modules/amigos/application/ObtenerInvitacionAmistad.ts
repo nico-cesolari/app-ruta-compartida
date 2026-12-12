@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/application/ObtenerInvitacionAmistad.ts
 import type { AmigosRepository } from '../domain/AmigosRepository';
 import type { VistaInvitacionAmistad } from '../domain/Amistad';
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/ContenidoUbicacionMensaje.tsx
 import React from 'react';
 import { Linking, Platform, Pressable, Share, Text, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';

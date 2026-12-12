@@ -1,3 +1,4 @@
+# Archivo: backend/test_push.py
 """Pruebas del adaptador síncrono de entregas push de Expo."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useEstadoReservaInicio.ts
 /**
  * Estado y reglas de presentación del formulario de reserva en Inicio.
  * Mantiene la selección, los pasajeros y los cálculos derivados de asientos.

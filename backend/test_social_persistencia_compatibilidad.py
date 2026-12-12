@@ -1,3 +1,4 @@
+# Archivo: backend/test_social_persistencia_compatibilidad.py
 """Verifica las fachadas históricas de persistencia de Social."""
 
 from modulos.social import (

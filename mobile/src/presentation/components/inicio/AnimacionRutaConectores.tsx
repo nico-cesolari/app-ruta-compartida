@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/AnimacionRutaConectores.tsx
 import { Animated, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '../../../core/theme/theme';

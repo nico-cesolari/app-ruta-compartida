@@ -1,3 +1,4 @@
+// Archivo: mobile/app.config.js
 /**
  * Configuración dinámica de Expo por ambiente.
  * Solo expone identificadores OAuth y el dominio público de enlaces asociados.

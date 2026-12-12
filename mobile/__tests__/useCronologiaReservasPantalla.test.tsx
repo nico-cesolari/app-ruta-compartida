@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCronologiaReservasPantalla.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useCronologiaReservasPantalla } from '../src/modules/reservas/presentation/hooks/useCronologiaReservasPantalla';
 

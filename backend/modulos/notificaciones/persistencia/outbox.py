@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/persistencia/outbox.py
 """Persistencia y coordinación de entregas push pendientes."""
 from __future__ import annotations
 

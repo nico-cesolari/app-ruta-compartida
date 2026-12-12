@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/SeccionEventosInicio.component.test.tsx
 import React from 'react';
 import { FlatList, ScrollView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';

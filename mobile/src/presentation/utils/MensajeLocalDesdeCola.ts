@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/MensajeLocalDesdeCola.ts
 import type { MensajeChatDto, MensajeTextoPendiente } from '../hooks/useColaMensajesOffline';
 
 /** Convierte una entrada persistida de la cola offline al modelo visible del chat. */

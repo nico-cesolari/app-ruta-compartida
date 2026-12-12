@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/eventos/data/EventoRepositoryHttp.ts
 import type { ViajesApi, EventoDto, EventoViajesDto, ViajeDto } from '../../../data/datasources/ViajesApi';
 import type { DetalleEvento, Evento, NuevoEvento, ViajeDeEvento } from '../domain/Evento';
 import type { EventoRepository } from '../domain/EventoRepository';

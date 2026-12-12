@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/mapas-y-datos-de-prueba.md -->
 # Mapas, seguimiento GPS y datos de prueba en Expo Go
 
 Esta guía usa exclusivamente Expo Go y Docker. No requiere Xcode, CocoaPods, Android Studio ni builds nativos.

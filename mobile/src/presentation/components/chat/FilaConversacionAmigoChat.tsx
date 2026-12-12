@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/FilaConversacionAmigoChat.tsx
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ConversacionAmigo } from '../../../modules/mensajeria';

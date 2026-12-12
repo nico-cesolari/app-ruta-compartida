@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/modelos.py
 """Esquemas de entrada propios del módulo Mensajería."""
 from __future__ import annotations
 

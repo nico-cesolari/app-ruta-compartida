@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/FechaReserva.test.ts
 import {
   etiquetaFechaRelativa,
   fechaDeSalidaLegible,

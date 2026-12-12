@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/CobroSheet.tsx
 /** Presenta las opciones y el estado del cobro de un viaje. */
 import React, { useCallback, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';

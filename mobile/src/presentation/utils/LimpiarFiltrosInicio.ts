@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/LimpiarFiltrosInicio.ts
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { Animated } from 'react-native';
 import type { Evento } from '../../modules/eventos';

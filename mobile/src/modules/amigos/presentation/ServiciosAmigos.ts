@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/presentation/ServiciosAmigos.ts
 import type {
   Amigo,
   InvitacionAmistad,

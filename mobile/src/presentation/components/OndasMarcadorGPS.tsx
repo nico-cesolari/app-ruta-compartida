@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/OndasMarcadorGPS.tsx
 /** Anima ondas alrededor del marcador de ubicación del vehículo. */
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';

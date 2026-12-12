@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/fechaNacimiento.ts
 /**
  * Normaliza y valida fechas de nacimiento en la capa de presentación.
  * Mantiene un único criterio de edad para el registro y para pasajeros sin cuenta.

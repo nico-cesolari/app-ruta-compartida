@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/servicio_autenticacion_correo.py
 """Fachada compatible del caso de uso de autenticación por correo."""
 
 from importlib import import_module

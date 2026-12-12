@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/adjuntos.py
 """Alias de compatibilidad al caso de uso de adjuntos canónico."""
 from importlib import import_module
 import sys

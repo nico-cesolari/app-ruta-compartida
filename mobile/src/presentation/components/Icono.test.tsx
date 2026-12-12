@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Icono.test.tsx
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { Ticket } from 'lucide-react-native';

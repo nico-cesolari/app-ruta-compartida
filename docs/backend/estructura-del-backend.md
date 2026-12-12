@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/estructura-del-backend.md -->
 # Estructura del backend
 
 ## Objetivo

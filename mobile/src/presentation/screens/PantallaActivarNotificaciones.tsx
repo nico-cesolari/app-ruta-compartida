@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaActivarNotificaciones.tsx
 /** Explica y solicita el permiso para recibir notificaciones. */
 import React from 'react';
 import { PermisoPanel } from '../components/PermisoPanel';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useFiltroConversacionesChat.ts
 import { useMemo } from 'react';
 import type { ConversacionAmigo, ConversacionViaje } from '../../modules/mensajeria';
 import { localidadVisible } from '../../core/utils/localidad';

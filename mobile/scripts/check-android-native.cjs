@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Archivo: mobile/scripts/check-android-native.cjs
 'use strict';
 
 const assert = require('node:assert/strict');

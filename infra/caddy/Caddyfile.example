@@ -1,3 +1,4 @@
+# Archivo: infra/caddy/Caddyfile.example
 # Copiar/adaptar en el servidor como /etc/caddy/Caddyfile.
 # Reemplazar el dominio por el DNS real de la VM.
 api-dev.tudominio.com {

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/repositorio_perfiles_publicos.py
 """Fachada de compatibilidad para perfiles públicos del dominio Social."""
 
 from modulos.social.persistencia.perfiles_publicos import (

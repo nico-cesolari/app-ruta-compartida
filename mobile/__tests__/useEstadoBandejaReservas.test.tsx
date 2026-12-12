@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useEstadoBandejaReservas.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { useEstadoBandejaReservas } from '../src/modules/reservas';
 

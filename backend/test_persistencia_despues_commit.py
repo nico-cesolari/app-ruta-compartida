@@ -1,3 +1,4 @@
+# Archivo: backend/test_persistencia_despues_commit.py
 """Pruebas de efectos diferidos hasta confirmar la transacción."""
 from __future__ import annotations
 

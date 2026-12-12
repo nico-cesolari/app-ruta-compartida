@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/servicio_licencias.py
 """Fachada compatible de políticas de licencias."""
 
 from importlib import import_module

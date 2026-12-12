@@ -1,3 +1,4 @@
+<!-- Archivo: mobile/src/modules/eventos/README.md -->
 # Módulo Eventos
 
 Eventos es un módulo vertical del monolito móvil. Mantiene catálogo, filtros de dominio,

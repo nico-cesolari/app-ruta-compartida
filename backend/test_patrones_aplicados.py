@@ -1,3 +1,4 @@
+# Archivo: backend/test_patrones_aplicados.py
 """Pruebas de los patrones State, Observer e Iterator."""
 from __future__ import annotations
 

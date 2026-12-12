@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/RegistrarTicketSoporte.ts
 import type {
   NuevoTicketSoporte,
   TicketSoporteRegistrado,

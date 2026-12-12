@@ -1,3 +1,4 @@
+# Archivo: backend/test_estados_viaje_transiciones.py
 """Pruebas de la máquina de estados del ciclo de vida de los viajes."""
 
 import pytest

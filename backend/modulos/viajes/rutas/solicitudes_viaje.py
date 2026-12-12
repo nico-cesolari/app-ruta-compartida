@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/solicitudes_viaje.py
 """Endpoints de solicitudes de viaje de pasajeros."""
 from typing import Literal
 

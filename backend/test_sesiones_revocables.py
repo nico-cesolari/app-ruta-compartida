@@ -1,3 +1,4 @@
+# Archivo: backend/test_sesiones_revocables.py
 """Pruebas de revocación de sesiones mediante token_version."""
 from __future__ import annotations
 

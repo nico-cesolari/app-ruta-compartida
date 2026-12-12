@@ -1,3 +1,4 @@
+<!-- Archivo: docs/backend/panel-de-soporte.md -->
 # Panel administrativo web de Ruta Compartida
 
 La web es un **panel interno**, construido con React + TypeScript y Vite. No ofrece formulario público ni crea reclamos: las solicitudes las envían los usuarios desde la app móvil y el portal de usuarios. El panel administra la información de la misma API y la misma persistencia que utiliza la aplicación.

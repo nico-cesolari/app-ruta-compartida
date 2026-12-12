@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/domain/AuthRepository.ts
 import type { Session } from './Session';
 
 export interface AuthRepository {

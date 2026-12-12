@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/CombinarViajesPorPasajeros.ts
 import type { Ride } from '../domain/Ride';
 
 export interface AsignacionViajePasajeros {

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/__tests__/CatalogoVehiculos.test.ts
 import {
   obtenerSugerenciasMarcas,
   obtenerSugerenciasModelos,

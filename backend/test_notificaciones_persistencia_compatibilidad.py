@@ -1,3 +1,4 @@
+# Archivo: backend/test_notificaciones_persistencia_compatibilidad.py
 """Verifica las fachadas históricas de persistencia de Notificaciones."""
 
 from modulos.notificaciones import (

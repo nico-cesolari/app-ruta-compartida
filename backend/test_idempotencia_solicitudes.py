@@ -1,3 +1,4 @@
+# Archivo: backend/test_idempotencia_solicitudes.py
 """Regresiones de idempotencia para la creación de reservas."""
 from __future__ import annotations
 

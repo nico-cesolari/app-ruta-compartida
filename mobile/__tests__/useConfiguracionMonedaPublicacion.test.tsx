@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useConfiguracionMonedaPublicacion.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useConfiguracionMonedaPublicacion } from '../src/presentation/hooks/useConfiguracionMonedaPublicacion';
 

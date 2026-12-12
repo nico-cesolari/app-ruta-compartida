@@ -1,3 +1,4 @@
+# Archivo: backend/composicion_api.py
 """Raíz de composición HTTP del monolito modular de Ruta Compartida.
 
 Los módulos declaran sus routers; este archivo los reúne en una sola API.

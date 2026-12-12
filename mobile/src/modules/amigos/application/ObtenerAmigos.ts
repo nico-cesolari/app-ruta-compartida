@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/amigos/application/ObtenerAmigos.ts
 import type { AmigosRepository } from '../domain/AmigosRepository';
 import type { Amigo } from '../domain/Amistad';
 

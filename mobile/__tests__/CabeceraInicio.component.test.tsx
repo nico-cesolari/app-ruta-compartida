@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CabeceraInicio.component.test.tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';

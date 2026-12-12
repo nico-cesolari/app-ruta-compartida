@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/IndicadorPasosAltaConductor.tsx
 /** Indicador accesible del avance de habilitación de conductor. */
 import React from 'react';
 import { Text, View } from 'react-native';

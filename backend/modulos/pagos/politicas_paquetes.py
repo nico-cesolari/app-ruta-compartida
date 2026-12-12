@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/politicas_paquetes.py
 """Reglas puras del ciclo de vida de paquetes y envíos."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/utils/__tests__/MensajeCompartirViajeWhatsapp.test.ts
 import {
   construirMensajeWhatsappAlerta,
   construirMensajeWhatsappViaje,

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/actividades_usuario.py
 """Fachada compatible para registrar actividad, propiedad de Notificaciones."""
 from __future__ import annotations
 

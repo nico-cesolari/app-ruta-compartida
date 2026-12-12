@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useRides.test.tsx
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { Ride } from '../src/modules/viajes';
 import { useRides, type ServiciosCargaViajes } from '../src/modules/viajes';

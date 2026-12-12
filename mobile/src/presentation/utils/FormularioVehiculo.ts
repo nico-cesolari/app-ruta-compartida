@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/FormularioVehiculo.ts
 /** Detecta cambios reales en el borrador del formulario de vehículos. */
 
 export interface BorradorVehiculo {

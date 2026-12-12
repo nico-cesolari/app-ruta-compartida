@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ValidarPublicacionViaje.test.ts
 import {
   calcularReferenciaPrecio,
   mismaRutaPublicacion,

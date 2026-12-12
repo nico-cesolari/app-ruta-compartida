@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/LocalidadesUseCases.test.ts
 import { ObtenerLocalidadesRecientes, RegistrarLocalidadReciente } from '../src/modules/localidades';
 import type { LocalidadArgentina, LocalidadRecienteRepository } from '../src/modules/localidades';
 

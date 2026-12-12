@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSecuenciaOrigenInicio.ts
 /**
  * Responsabilidad: coordina la secuencia animada entre elegir el origen y abrir destino.
  * Controla sus temporizadores, cancelación y omisión por accesibilidad.

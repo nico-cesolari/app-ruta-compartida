@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/sesiones.py
 """Casos de uso de autenticación, sesión y credenciales de Identidad."""
 from __future__ import annotations
 

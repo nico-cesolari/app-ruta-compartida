@@ -1,3 +1,4 @@
+# Archivo: backend/test_viajes_casos_uso_compatibilidad.py
 """Verifica que los servicios históricos sean alias de los casos de uso actuales."""
 
 from __future__ import annotations

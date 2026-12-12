@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/Avatar.tsx
 /** Muestra la imagen o las iniciales de una persona con un tamaño configurable. */
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PresentacionCorreoCuenta.test.ts
 import { presentarCorreoCuenta } from '../src/presentation/utils/PresentacionCorreoCuenta';
 
 describe('presentarCorreoCuenta', () => {

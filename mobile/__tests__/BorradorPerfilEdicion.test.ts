@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/BorradorPerfilEdicion.test.ts
 import {
   leerBorradorPerfilEdicion,
   serializarBorradorPerfilEdicion,

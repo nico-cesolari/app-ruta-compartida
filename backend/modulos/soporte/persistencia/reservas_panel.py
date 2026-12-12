@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/reservas_panel.py
 """Consultas administrativas de solicitudes y reservas de pasajeros."""
 from __future__ import annotations
 

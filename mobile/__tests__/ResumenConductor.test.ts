@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ResumenConductor.test.ts
 import { ObtenerResumenConductorUseCase } from '../src/modules/viajes/application/ObtenerResumenConductor';
 import type { ResumenConductorRepository } from '../src/modules/viajes/domain/ResumenConductor';
 

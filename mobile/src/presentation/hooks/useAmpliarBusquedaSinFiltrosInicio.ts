@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useAmpliarBusquedaSinFiltrosInicio.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { Evento } from '../../modules/eventos';
 import type { LocalidadArgentina } from '../../modules/localidades';

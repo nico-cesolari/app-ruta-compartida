@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/OrdenamientoResultadosInicio.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { OrdenamientoResultadosInicio } from '../src/presentation/components/inicio/OrdenamientoResultadosInicio';

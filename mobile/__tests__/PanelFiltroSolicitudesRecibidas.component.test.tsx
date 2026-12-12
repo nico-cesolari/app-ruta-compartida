@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PanelFiltroSolicitudesRecibidas.component.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PanelFiltroSolicitudesRecibidas } from '../src/modules/reservas/presentation/components/PanelFiltroSolicitudesRecibidas';

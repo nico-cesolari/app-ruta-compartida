@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/seguimiento_http.py
 """Endpoints HTTP de seguimiento y ubicación de viajes."""
 from __future__ import annotations
 

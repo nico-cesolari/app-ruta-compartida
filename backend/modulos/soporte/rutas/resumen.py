@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/resumen.py
 """Adaptador HTTP del resumen general de métricas administrativas."""
 from __future__ import annotations
 

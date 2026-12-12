@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/presentadores.py
 """Presentación estable de tickets para la app y el panel administrativo."""
 from __future__ import annotations
 

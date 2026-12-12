@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/asientos/SelectorAsientos.styles.ts
 /**
  * Responsabilidad: estilos compartidos por las partes visuales del selector de asientos.
  */

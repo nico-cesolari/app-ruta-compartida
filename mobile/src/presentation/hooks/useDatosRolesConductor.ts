@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useDatosRolesConductor.ts
 /**
  * Carga el estado persistido de roles y licencia.
  * No consulta vehículos: pertenecen a un módulo independiente.

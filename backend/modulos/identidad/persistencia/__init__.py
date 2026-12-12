@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/__init__.py
 """Acceso a datos del dominio Identidad.
 
 Cada archivo concentra las operaciones de persistencia de un agregado.

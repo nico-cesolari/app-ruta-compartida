@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/usePublicarViaje.ts
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { CrearViaje, ViajeDto } from '../../data/datasources/ViajesApi';
 import type { DatosPublicacionViaje } from '../utils/ConstruirSolicitudPublicarViaje';

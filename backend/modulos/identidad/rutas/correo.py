@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/rutas/correo.py
 """Endpoints de registro, acceso y recuperación de contraseña por correo."""
 from __future__ import annotations
 

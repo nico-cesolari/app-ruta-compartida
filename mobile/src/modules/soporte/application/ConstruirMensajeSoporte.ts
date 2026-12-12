@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/soporte/application/ConstruirMensajeSoporte.ts
 import type {
   MotivoSoporte,
   UsuarioSoporteContexto,

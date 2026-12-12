@@ -1,3 +1,4 @@
+# Archivo: backend/test_social_casos_uso_compatibilidad.py
 """Verifica que los servicios históricos de Social deleguen en casos de uso."""
 
 from modulos.social import (

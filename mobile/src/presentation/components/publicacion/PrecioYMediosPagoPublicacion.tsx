@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/PrecioYMediosPagoPublicacion.tsx
 import React from 'react';
 import type { MetodoPagoViaje } from '../../utils/ConstruirSolicitudPublicarViaje';
 import { PrecioPorAsientoPublicacion } from './PrecioPorAsientoPublicacion';

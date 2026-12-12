@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useEstadoBandejaReservas.ts
 import { useEffect, useRef, useState } from 'react';
 
 export type VistaReservas = 'mias' | 'recibidas';

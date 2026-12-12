@@ -1,3 +1,4 @@
+# Archivo: backend/migrate.py
 """Comando único de migraciones del backend.
 
 Inicializa el DDL idempotente de los módulos y ejecuta las migraciones de datos

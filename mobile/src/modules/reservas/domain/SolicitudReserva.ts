@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/domain/SolicitudReserva.ts
 export type MotivoViajeReserva = 'trabajo' | 'deporte' | 'conciertos' | 'estudiantes' | 'visitas' | 'vacaciones' | 'medico' | 'otro';
 
 export type EstadoSolicitudReserva = 'pendiente' | 'aceptada' | 'rechazada' | 'cancelada';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosAyudaSoporte.ts
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 import type { NuevoTicketSoporte } from '../../modules/soporte';

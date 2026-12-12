@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaPaquetes.tsx
 /** Presenta las solicitudes y el estado de los paquetes asociados a viajes. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {

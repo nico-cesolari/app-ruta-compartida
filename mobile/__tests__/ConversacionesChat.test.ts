@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ConversacionesChat.test.ts
 import { ObtenerConversacionesChatUseCase } from '../src/modules/mensajeria/application/ObtenerConversacionesChat';
 import type { ConversacionesChatRepository } from '../src/modules/mensajeria/domain/ConversacionesChat';
 

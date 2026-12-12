@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/rutas/email.py
 """Pantalla pública de confirmación de baja de notificaciones opcionales por email."""
 from __future__ import annotations
 

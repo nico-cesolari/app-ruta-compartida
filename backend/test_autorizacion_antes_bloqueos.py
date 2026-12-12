@@ -1,3 +1,4 @@
+# Archivo: backend/test_autorizacion_antes_bloqueos.py
 """Regresión: los permisos deben validarse antes de bloquear recursos."""
 from __future__ import annotations
 

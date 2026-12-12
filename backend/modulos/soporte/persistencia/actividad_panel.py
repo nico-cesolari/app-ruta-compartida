@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/persistencia/actividad_panel.py
 """Consultas administrativas de actividad y notificaciones."""
 from __future__ import annotations
 

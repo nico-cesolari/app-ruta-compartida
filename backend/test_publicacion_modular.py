@@ -1,3 +1,4 @@
+# Archivo: backend/test_publicacion_modular.py
 """Pruebas de persistencia del caso de uso de publicación."""
 from __future__ import annotations
 

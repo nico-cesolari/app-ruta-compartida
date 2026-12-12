@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ReservasEndpoints.test.ts
 import type { AuthorizedApi } from '../src/data/datasources/AuthorizedApi';
 import { crearReservasEndpoints } from '../src/modules/reservas/data/ReservasEndpoints';
 

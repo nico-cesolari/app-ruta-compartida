@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useSeleccionarLocalidadInicio.ts
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useLimpiarLocalidadInicio } from './useLimpiarLocalidadInicio';

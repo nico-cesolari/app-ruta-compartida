@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/calificaciones.py
 """Consulta administrativa de calificaciones y comentarios."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_estado_viaje.py
 """Fachada temporal de compatibilidad para el estado persistido de viajes."""
 
 from modulos.viajes.persistencia.estado_viaje import (

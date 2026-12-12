@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaOfertaFaceID.tsx
 /** Presenta la opción de habilitar autenticación biométrica. */
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

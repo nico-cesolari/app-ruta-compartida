@@ -1,4 +1,5 @@
 {
+  "_comment": "Archivo: mobile/ios/Podfile.properties.json",
   "expo.jsEngine": "hermes",
   "EX_DEV_CLIENT_NETWORK_INSPECTOR": "true",
   "expo.inlineModules.watchedDirectories": "[]",

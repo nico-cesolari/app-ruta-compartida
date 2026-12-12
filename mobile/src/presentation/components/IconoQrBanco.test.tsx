@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/IconoQrBanco.test.tsx
 import React from 'react';
 import { Image, PixelRatio, StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';

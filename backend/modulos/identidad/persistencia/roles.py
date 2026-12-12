@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/roles.py
 """Persistencia de la asignación de roles de una cuenta."""
 from __future__ import annotations
 

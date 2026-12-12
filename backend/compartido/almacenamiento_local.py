@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/almacenamiento_local.py
 """Adaptador compartido de almacenamiento local para objetos privados."""
 from __future__ import annotations
 

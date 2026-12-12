@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/rutas/reservas.py
 """Fachada de compatibilidad para las rutas de reservas y detalle de viaje."""
 from fastapi import APIRouter
 

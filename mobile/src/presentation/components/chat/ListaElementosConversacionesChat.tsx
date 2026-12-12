@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/ListaElementosConversacionesChat.tsx
 import React from 'react';
 import { FlatList, Platform, RefreshControl, View, type ListRenderItemInfo } from 'react-native';
 import type {

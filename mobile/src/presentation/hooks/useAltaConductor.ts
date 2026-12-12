@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useAltaConductor.ts
 /**
  * Fachada del flujo de habilitación de conductor.
  * La licencia y el estado del rol son independientes de la flota de vehículos.

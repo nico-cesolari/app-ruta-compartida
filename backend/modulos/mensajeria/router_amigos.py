@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/router_amigos.py
 """Facade compatible de las rutas de conversaciones entre amistades."""
 from fastapi import APIRouter
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useServiciosInicio.ts
 import { useCallback, useMemo } from 'react';
 import { container } from '../../di/container';
 import type { FiltrosViaje } from '../../modules/viajes';

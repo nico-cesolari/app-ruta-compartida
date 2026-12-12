@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useRefrescarUbicacionesVivasChat.ts
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import type { TipoConversacionChat } from '../../modules/mensajeria';
 import type { ServiciosChat } from './useServiciosChat';

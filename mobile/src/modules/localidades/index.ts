@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/localidades/index.ts
 /** API pública del módulo Localidades: modelo, contrato, operaciones y hook. */
 export type { LocalidadArgentina } from './domain/LocalidadArgentina';
 export { CIUDADES_FRECUENTES } from './data/CiudadesFrecuentes';

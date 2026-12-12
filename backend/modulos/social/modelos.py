@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/modelos.py
 """Modelos de entrada de las amistades e invitaciones."""
 from pydantic import BaseModel, Field
 

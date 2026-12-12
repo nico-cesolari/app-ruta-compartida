@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/AuthRemoteDataSource.ts
 /**
  * Archivo: mobile/src/data/datasources/AuthRemoteDataSource.ts
  * Responsabilidad: Integra fuente externa «auth remote data source».

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/repositorio_gestion_asientos.py
 """Fachada de compatibilidad para la gestión persistida de asientos."""
 
 from modulos.viajes.persistencia.gestion_asientos import (

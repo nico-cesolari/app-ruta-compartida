@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/data/AppleIdentityProvider.ts
 /**
  * Archivo: mobile/src/data/datasources/AppleIdentityProvider.ts
  * Responsabilidad: Integra fuente externa «apple identity provider».

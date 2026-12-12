@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaFechaNacimiento.tsx
 /** Solicita la fecha de nacimiento necesaria para completar el perfil. */
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';

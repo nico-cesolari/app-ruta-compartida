@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/almacenamiento_privado.py
 """Gateway compartido para almacenamiento privado local y Supabase."""
 from __future__ import annotations
 

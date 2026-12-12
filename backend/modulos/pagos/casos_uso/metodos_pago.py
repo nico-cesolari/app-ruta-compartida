@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/casos_uso/metodos_pago.py
 """Casos de uso para configurar métodos de pago y cobro."""
 from __future__ import annotations
 

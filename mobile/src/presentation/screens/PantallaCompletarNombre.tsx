@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaCompletarNombre.tsx
 /** Solicita el nombre público necesario para completar el perfil. */
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';

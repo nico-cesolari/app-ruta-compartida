@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/casos_uso/catalogos_panel.py
 """Casos de uso de consulta de catálogos administrativos."""
 from __future__ import annotations
 

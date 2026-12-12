@@ -1,3 +1,4 @@
+# Archivo: backend/test_politicas_enlaces_pago.py
 """Pruebas de seguridad para enlaces externos de Mercado Pago."""
 
 import pytest

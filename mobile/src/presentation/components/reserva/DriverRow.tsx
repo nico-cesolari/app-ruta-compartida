@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/reserva/DriverRow.tsx
 /**
  * Responsabilidad: presenta identidad, verificación y reputación del conductor.
  */

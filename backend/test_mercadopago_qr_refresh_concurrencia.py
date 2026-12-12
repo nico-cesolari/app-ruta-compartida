@@ -1,3 +1,4 @@
+# Archivo: backend/test_mercadopago_qr_refresh_concurrencia.py
 """Regresiones de concurrencia al rotar credenciales OAuth de Mercado Pago."""
 
 from __future__ import annotations

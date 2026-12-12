@@ -1,3 +1,4 @@
+# Archivo: backend/test_solicitudes_viaje_concurrencia_postgres.py
 """Concurrencia real: el límite diario de solicitudes de viaje no puede superarse."""
 from __future__ import annotations
 

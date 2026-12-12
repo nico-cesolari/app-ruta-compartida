@@ -1,3 +1,4 @@
+# Archivo: .github/workflows/validacion.yml
 # Ejecuta verificaciones de backend, configuración Expo, tipos, arquitectura y pruebas móviles.
 
 name: Validación móvil

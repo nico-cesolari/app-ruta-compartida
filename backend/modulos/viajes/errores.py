@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/errores.py
 """Errores de reglas del dominio Viajes, independientes del transporte HTTP."""
 
 

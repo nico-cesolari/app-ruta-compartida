@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/esquema.py
 """Esquema de persistencia y migraciones propiedad de Pagos."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/notificaciones/rutas/router.py
 """Adaptadores HTTP de tokens push, notificaciones e historial personal."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Archivo: backend/test_social_rutas_compatibilidad.py
 """Verifica que las rutas históricas de Social deleguen en rutas canónicas."""
 
 from modulos.social import (

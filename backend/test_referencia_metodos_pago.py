@@ -1,3 +1,4 @@
+# Archivo: backend/test_referencia_metodos_pago.py
 """Pruebas del campo referencia separado para medios de cobro."""
 
 import sqlite3

@@ -1,3 +1,4 @@
+<!-- Archivo: docs/operaciones/base-compartida-desarrollo.md -->
 # Entorno compartido de desarrollo y QA
 
 ## Objetivo

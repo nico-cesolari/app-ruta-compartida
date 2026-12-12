@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/trabajador_limpieza_ubicaciones.py
 """Ciclo de vida del proceso periódico de limpieza de ubicaciones."""
 from __future__ import annotations
 

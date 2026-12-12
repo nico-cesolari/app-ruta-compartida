@@ -1,3 +1,4 @@
+// Archivo: web/src/components/admin/AdminPrimitives.tsx
 import type { CSSProperties, ReactNode } from "react";
 
 export const adminTheme = {

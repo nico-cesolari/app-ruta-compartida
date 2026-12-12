@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/screens/PantallaNotificaciones.tsx
 /** Presenta las notificaciones y permite gestionar su estado de lectura. */
 import React, { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, SectionList, Text, TextInput, View } from 'react-native';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/adaptadores_http.py
 """Traducción común de errores de aplicación a respuestas HTTP."""
 from __future__ import annotations
 

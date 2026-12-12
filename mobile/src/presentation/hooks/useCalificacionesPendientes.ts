@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useCalificacionesPendientes.ts
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CalificacionPendienteDto } from '../../data/datasources/ViajesApi';
 import { useControlConsultaAsync } from './useControlConsultaAsync';

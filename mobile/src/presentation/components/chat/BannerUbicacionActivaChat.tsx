@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/BannerUbicacionActivaChat.tsx
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors } from '../../../core/theme/theme';

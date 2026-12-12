@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/CombinarMensajesChat.test.ts
 import { agregarPaginaAnteriorMensajesChat, combinarMensajesChat } from '../src/modules/mensajeria/application/CombinarMensajesChat';
 
 interface MensajePrueba {

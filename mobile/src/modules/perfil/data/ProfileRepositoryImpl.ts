@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/perfil/data/ProfileRepositoryImpl.ts
 import type { CambiosPerfil, User } from '../../identidad';
 import type { ProfileRepository } from '../domain/ProfileRepository';
 import type { AuthorizedApi } from '../../../data/datasources/AuthorizedApi';

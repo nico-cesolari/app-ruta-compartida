@@ -1,3 +1,4 @@
+<!-- Archivo: docs/mobile/notificaciones-push.md -->
 # Notificaciones push (iOS y Android)
 
 Ruta Compartida ya registra el token Expo del dispositivo en el backend y envía los avisos de negocio mediante Expo Push Service. La bandeja interna sigue funcionando aunque el proveedor push no esté disponible.

@@ -1,3 +1,4 @@
+# Archivo: backend/test_dinero.py
 """Pruebas de conversión monetaria decimal a centavos enteros."""
 
 import pytest

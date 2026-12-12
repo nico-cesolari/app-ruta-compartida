@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/persistencia/paquetes.py
 """Persistencia de paquetes y pagos de seña vinculados a un viaje."""
 from __future__ import annotations
 

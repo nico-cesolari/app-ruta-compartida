@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/perfil/application/ActualizarPerfil.ts
 import type { CambiosPerfil, User } from '../../identidad';
 import type { ProfileRepository } from '../domain/ProfileRepository';
 

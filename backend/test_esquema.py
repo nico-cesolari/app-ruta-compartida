@@ -1,3 +1,4 @@
+# Archivo: backend/test_esquema.py
 """Pruebas de bootstrap del esquema separado por responsabilidad."""
 from __future__ import annotations
 

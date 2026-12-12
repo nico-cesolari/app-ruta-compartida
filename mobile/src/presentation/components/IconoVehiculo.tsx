@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/IconoVehiculo.tsx
 /** Representa cada categoría de transporte con una silueta reconocible. */
 import React from 'react';
 import type { TipoVehiculo } from '../../data/datasources/ViajesApi';

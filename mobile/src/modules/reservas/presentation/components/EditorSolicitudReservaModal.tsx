@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/EditorSolicitudReservaModal.tsx
 import React from 'react';
 import {
   ActivityIndicator, Modal, Pressable, ScrollView, Text, View,

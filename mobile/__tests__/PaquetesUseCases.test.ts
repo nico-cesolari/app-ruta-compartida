@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PaquetesUseCases.test.ts
 import {
   CancelPackageUseCase,
   ConsultarEstadoSenaPaqueteUseCase,

@@ -1,3 +1,4 @@
+# Archivo: backend/test_importacion_modulos_mensajeria.py
 """Evita regresiones de imports en todos los submódulos de Mensajería."""
 from __future__ import annotations
 

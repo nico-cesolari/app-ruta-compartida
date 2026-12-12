@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/persistencia/objetos_privados.py
 """Consultas de claves privadas asociadas a una cuenta de Identidad."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useReporteAdjuntoChat.ts
 import { useCallback } from 'react';
 import type { TipoConversacionChat } from '../../modules/mensajeria';
 import type { MensajeChatDto } from './useColaMensajesOffline';

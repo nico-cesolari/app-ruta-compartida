@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/integraciones/analisis_licencia.py
 """Adaptador del proveedor de IA para analizar licencias de conducir."""
 from __future__ import annotations
 

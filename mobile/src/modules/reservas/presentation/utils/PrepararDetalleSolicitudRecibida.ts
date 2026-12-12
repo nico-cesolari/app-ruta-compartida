@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/utils/PrepararDetalleSolicitudRecibida.ts
 /** Prepara datos verificables de asientos y medios de pago para el detalle visual de una reserva. */
 export interface AsientoDetalleSolicitud {
   id: string;

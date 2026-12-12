@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/__tests__/useParadasSeguimientoViaje.test.ts
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(async () => undefined),
   NotificationFeedbackType: { Success: 'success' },

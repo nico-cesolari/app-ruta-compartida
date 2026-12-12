@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/rutas/perfiles_publicos.py
 """Endpoint HTTP de perfiles públicos del módulo Social."""
 from __future__ import annotations
 

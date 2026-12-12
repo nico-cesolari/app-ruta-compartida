@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/cifrado_correo.py
 """Cifrado autenticado y búsqueda privada de correos de identidad.
 
 El correo se cifra con AES-256-GCM antes de persistirlo. Un HMAC separado

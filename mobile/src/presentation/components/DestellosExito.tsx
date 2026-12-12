@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/DestellosExito.tsx
 /**
  * Destellos breves de éxito reutilizables en flujos de la app.
  * Mantiene la animación aislada de las pantallas y respeta el movimiento reducido.

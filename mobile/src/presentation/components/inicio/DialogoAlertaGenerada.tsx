@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/DialogoAlertaGenerada.tsx
 import React, { useEffect, useRef } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, shadow, spacing, typography } from '../../../core/theme/theme';

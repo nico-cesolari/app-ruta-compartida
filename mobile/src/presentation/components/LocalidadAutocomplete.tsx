@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/LocalidadAutocomplete.tsx
 /** Permite buscar y seleccionar localidades mediante sugerencias. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';

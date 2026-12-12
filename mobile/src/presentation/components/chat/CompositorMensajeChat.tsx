@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/chat/CompositorMensajeChat.tsx
 import React from 'react';
 import {
   Animated,

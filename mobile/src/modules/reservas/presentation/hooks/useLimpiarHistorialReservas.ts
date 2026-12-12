@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/hooks/useLimpiarHistorialReservas.ts
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 
 interface OpcionesLimpiarHistorial<TSolicitud extends { estado: string }> {

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/servicio_bloqueos.py
 """Fachada de compatibilidad para casos de uso de bloqueos."""
 
 from modulos.social.casos_uso.bloqueos import (

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/identidad/application/IniciarSesionConApple.ts
 import { AppError } from '../../../core/errors/AppError';
 import type { Session } from '../domain/Session';
 import type { AuthRepository } from '../domain/AuthRepository';

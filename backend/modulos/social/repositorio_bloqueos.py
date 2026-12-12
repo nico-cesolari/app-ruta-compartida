@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/repositorio_bloqueos.py
 """Fachada de compatibilidad para la persistencia de bloqueos."""
 
 from modulos.social.persistencia.bloqueos import (

@@ -1,3 +1,4 @@
+# Archivo: backend/test_revision_manual_licencias.py
 """Pruebas de aprobación manual de licencias para habilitar conductores."""
 
 import sqlite3

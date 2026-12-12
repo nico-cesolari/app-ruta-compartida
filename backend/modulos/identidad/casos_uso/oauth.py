@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/oauth.py
 """Casos de uso para crear o recuperar cuentas mediante proveedores externos."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/__tests__/PrepararCronologiaActividades.test.ts
 import { prepararCronologiaActividades } from '../PrepararCronologiaActividades';
 import type { PaqueteActividad, SolicitudActividad } from '../TiposActividad';
 

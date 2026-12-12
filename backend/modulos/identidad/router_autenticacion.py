@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/router_autenticacion.py
 """Fachada temporal de compatibilidad: fachada de compatibilidad para autenticación."""
 
 import sys

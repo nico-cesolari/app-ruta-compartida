@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_actividad.py
 """Fachada compatible de rutas de actividad de Soporte."""
 
 from importlib import import_module

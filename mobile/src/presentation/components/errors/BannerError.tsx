@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/errors/BannerError.tsx
 /** Presenta un error y, cuando corresponde, permite reintentar la operación. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

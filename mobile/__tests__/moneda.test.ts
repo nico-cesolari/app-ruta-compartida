@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/moneda.test.ts
 import {
   formatearImporte,
   obtenerAdaptadorMoneda,

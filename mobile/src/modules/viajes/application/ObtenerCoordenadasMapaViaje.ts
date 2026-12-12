@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/ObtenerCoordenadasMapaViaje.ts
 import type { Ride } from '../domain/Ride';
 import { CIUDADES_FRECUENTES } from '../../localidades';
 import { normalizarLocalidad } from '../../../core/utils/localidad';

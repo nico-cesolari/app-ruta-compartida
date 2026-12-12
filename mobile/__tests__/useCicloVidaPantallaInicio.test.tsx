@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useCicloVidaPantallaInicio.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import { Keyboard, type FlatList } from 'react-native';
 import type { RefObject } from 'react';

@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/components/EditorPuntoEncuentroSolicitud.tsx
 import React from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';

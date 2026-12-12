@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/useConfiguracionVehiculoPublicacion.ts
 import { useCallback, useEffect, useState } from 'react';
 import { crearLayoutAsientosPorVehiculo } from '../components/asientos/ModeloSelectorAsientos';
 import type { TipoVehiculo } from '../../data/datasources/ViajesApi';

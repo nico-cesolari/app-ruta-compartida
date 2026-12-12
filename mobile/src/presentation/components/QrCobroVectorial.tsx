@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/QrCobroVectorial.tsx
 /** Dibuja el código QR de cobro mediante elementos vectoriales. */
 import React, { useMemo } from 'react';
 import Svg, { Path, Rect } from 'react-native-svg';

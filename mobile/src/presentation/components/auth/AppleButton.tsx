@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/auth/AppleButton.tsx
 /** Presenta el botón de acceso mediante Apple. */
 import React from 'react';
 import {

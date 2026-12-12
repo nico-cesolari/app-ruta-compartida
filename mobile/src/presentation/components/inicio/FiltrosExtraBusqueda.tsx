@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/inicio/FiltrosExtraBusqueda.tsx
 import type { Dispatch, SetStateAction } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Evento } from '../../../modules/eventos';

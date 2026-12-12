@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/casos_uso/autorizacion.py
 """Caso de uso de autorización de roles dentro de una transacción activa."""
 from __future__ import annotations
 

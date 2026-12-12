@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/TextoUnicode.test.ts
 import {
   contarCaracteresAlfanumericosUnicode,
   contarCaracteresUnicode,

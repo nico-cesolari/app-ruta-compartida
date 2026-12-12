@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/api.py
 """Contrato público compartido del módulo Viajes."""
 from .errores import ErrorReglaViaje
 from .casos_uso.actividades import registrar_actividad

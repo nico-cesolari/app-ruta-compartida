@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/adaptadores_http.py
 """Traducción de errores de casos de uso Social a respuestas HTTP."""
 from __future__ import annotations
 

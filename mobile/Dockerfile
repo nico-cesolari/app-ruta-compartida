@@ -1,3 +1,4 @@
+# Archivo: mobile/Dockerfile
 # Entorno Node aislado para Metro, Jest, TypeScript y Expo Development Client.
 # Node 22 sobre Debian Trixie: Bookworm presentó errores de ejecución de binarios en este Docker Desktop.
 FROM node:22.23.5-trixie-slim

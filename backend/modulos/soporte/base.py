@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/base.py
 """API privada del panel React.
 
 La web es solo para el equipo. Los usuarios crean reclamos desde la app móvil;

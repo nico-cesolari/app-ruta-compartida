@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/PasoResumenPublicacion.component.test.tsx
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PasoResumenPublicacion } from '../src/presentation/components/publicacion/PasoResumenPublicacion';

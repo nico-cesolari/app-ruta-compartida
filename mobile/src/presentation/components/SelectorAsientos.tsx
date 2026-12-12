@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/SelectorAsientos.tsx
 /** Permite seleccionar asientos y visualizar su distribución dentro del vehículo. */
 import { useState } from 'react';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';

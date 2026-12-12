@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/lifecycle/iniciarIntervaloEnPrimerPlano.ts
 import { AppState, AppStateStatus } from 'react-native';
 
 interface FuenteAppState {

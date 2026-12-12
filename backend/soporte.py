@@ -1,3 +1,4 @@
+# Archivo: backend/soporte.py
 """Compatibilidad de importación para el panel administrativo.
 
 Los endpoints viven en modulos.soporte y se agrupan por responsabilidad.

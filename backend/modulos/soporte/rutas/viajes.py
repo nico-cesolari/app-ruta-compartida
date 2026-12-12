@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/rutas/viajes.py
 """Adaptador HTTP de consulta administrativa de viajes."""
 from __future__ import annotations
 

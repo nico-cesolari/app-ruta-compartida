@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/soporte/router_tickets.py
 """Fachada compatible de rutas de tickets de Soporte."""
 
 from importlib import import_module

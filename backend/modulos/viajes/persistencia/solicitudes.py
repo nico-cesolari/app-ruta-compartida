@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/persistencia/solicitudes.py
 """Consultas y escrituras SQL del ciclo de vida de las solicitudes de reserva.
 
 Responsabilidad única: persistir datos; no valida reglas ni conoce HTTP.

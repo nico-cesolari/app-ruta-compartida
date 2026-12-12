@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/publicacion/TarjetaViajePublicado.tsx
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import ViewShot, { type ViewShotRef } from 'react-native-view-shot';

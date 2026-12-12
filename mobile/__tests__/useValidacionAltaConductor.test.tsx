@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/useValidacionAltaConductor.test.tsx
 import { act, renderHook } from '@testing-library/react-native';
 import type { EstadoLicenciaDto, RolViajes } from '../src/data/datasources/ViajesApi';
 import { useValidacionAltaConductor } from '../src/presentation/hooks/useValidacionAltaConductor';

@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/proveedores/oauth_mercadopago.py
 """Cliente OAuth server-side de Mercado Pago."""
 from __future__ import annotations
 

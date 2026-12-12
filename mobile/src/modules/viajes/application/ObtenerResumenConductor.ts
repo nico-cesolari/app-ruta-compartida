@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/viajes/application/ObtenerResumenConductor.ts
 import type { ResumenConductor, ResumenConductorRepository } from '../domain/ResumenConductor';
 
 /** Compone el próximo viaje y las solicitudes pendientes del conductor. */

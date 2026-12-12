@@ -1,3 +1,4 @@
+# Archivo: backend/test_eliminacion_cuenta_financiera.py
 """Regresiones de retención financiera, anonimización y baja segura."""
 
 import sqlite3

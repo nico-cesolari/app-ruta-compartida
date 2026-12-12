@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/hooks/usePrecargaUbicacionInicio.ts
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { obtenerUbicacionActual } from '../../modules/viajes';
 import type { LocalidadArgentina } from '../../modules/localidades';

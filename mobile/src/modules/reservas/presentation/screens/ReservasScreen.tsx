@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/presentation/screens/ReservasScreen.tsx
 /** Presenta las reservas y las solicitudes recibidas para cada viaje. */
 import * as Haptics from 'expo-haptics';
 import * as Print from 'expo-print';

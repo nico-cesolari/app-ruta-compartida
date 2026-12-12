@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/viajes/modelos.py
 """Modelos de entrada y validación de los endpoints del backend."""
 from __future__ import annotations
 

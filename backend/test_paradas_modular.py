@@ -1,3 +1,4 @@
+# Archivo: backend/test_paradas_modular.py
 """Pruebas del ciclo de vida modular de paradas de viaje."""
 from __future__ import annotations
 

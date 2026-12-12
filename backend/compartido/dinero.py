@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/dinero.py
 """Fachada de compatibilidad para conversión monetaria.
 
 Las reglas de conversión y formato viven en ``compartido.moneda``. Los importes

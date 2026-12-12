@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/mensajeria/rutas/viajes.py
 """Adaptadores HTTP para conversaciones asociadas a viajes."""
 from __future__ import annotations
 

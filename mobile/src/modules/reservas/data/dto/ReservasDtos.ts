@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/data/dto/ReservasDtos.ts
 import type {
   EstadoSolicitudReserva,
   MotivoViajeReserva,

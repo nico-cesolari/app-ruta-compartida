@@ -1,3 +1,4 @@
+// Archivo: mobile/__tests__/ContenidoSolicitudesRecibidas.component.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ContenidoSolicitudesRecibidas } from '../src/modules/reservas/presentation/components/ContenidoSolicitudesRecibidas';

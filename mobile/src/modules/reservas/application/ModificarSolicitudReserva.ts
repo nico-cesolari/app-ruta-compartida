@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/ModificarSolicitudReserva.ts
 import type { ReservaRepository } from '../domain/ReservaRepository';
 import type { DatosModificarSolicitudReserva, SolicitudCreada } from '../domain/SolicitudReserva';
 

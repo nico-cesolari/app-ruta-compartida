@@ -1,3 +1,4 @@
+// Archivo: mobile/src/core/location/SesionesUbicacion.ts
 /**
  * Normaliza el estado persistido de tareas GPS.
  * Los datos locales nunca controlan el host al que se envía el token de sesión.

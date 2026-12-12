@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/actividades/application/FiltrarActividades.ts
 import { coincideTextoBusqueda, normalizarTextoBusqueda } from '../../../core/utils/texto';
 import type {
   ActividadCronologica,

@@ -1,3 +1,4 @@
+# Archivo: backend/compartido/eventos.py
 """Bus de eventos de dominio síncrono y seguro para uso concurrente."""
 from __future__ import annotations
 

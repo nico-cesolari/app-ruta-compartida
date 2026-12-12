@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/social/servicio_amistades.py
 """Fachada de compatibilidad para casos de uso de amistades."""
 
 from modulos.social.casos_uso.amistades import (

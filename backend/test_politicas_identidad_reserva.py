@@ -1,3 +1,4 @@
+# Archivo: backend/test_politicas_identidad_reserva.py
 """Aísla las huellas de reserva del secreto general de autenticación."""
 from __future__ import annotations
 

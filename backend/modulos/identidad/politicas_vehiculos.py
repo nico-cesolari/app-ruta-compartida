@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/identidad/politicas_vehiculos.py
 """Reglas compartidas para normalizar la identificación de vehículos."""
 from __future__ import annotations
 

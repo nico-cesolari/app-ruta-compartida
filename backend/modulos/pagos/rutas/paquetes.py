@@ -1,3 +1,4 @@
+# Archivo: backend/modulos/pagos/rutas/paquetes.py
 """Fachada HTTP de paquetes: compone operaciones y cobros sin duplicar rutas."""
 from fastapi import APIRouter
 

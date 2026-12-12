@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/utils/PerfilEdicion.ts
 /** Compara el borrador del perfil con los datos guardados para evitar pérdidas accidentales. */
 
 /** Normaliza espacios del nombre sin quitar tildes, diéresis ni caracteres Unicode. */

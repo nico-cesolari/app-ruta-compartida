@@ -1,3 +1,4 @@
+// Archivo: mobile/src/modules/reservas/application/__tests__/CargarDatosReservas.test.ts
 import { cargarDatosReservas } from '../CargarDatosReservas';
 
 describe('cargarDatosReservas', () => {

@@ -1,3 +1,4 @@
+# Archivo: backend/test_adjuntos_compensacion.py
 """Regresiones de compensación de objetos subidos durante el envío de adjuntos."""
 
 from contextlib import contextmanager

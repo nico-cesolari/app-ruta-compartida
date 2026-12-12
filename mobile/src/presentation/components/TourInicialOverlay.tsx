@@ -1,3 +1,4 @@
+// Archivo: mobile/src/presentation/components/TourInicialOverlay.tsx
 /** Recorrido inicial con foco visual sobre la sección activa de la navegación. */
 import React from 'react';
 import {
