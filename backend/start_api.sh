@@ -1,15 +1,25 @@
 #!/bin/sh
 # Archivo: backend/start_api.sh
-# Inicia el servidor con hot reload local o workers Gunicorn en despliegue.
+# Inicia Uvicorn en desarrollo y Gunicorn/Uvicorn en entornos desplegados.
 set -eu
 
-if [ "${APP_ENV:-production}" = "development" ]; then
-  exec uvicorn app:app --host 0.0.0.0 --port 8102 --reload
+PORT="${PORT:-8102}"
+case "$PORT" in
+  ""|*[!0-9]*)
+    echo "PORT debe ser un entero entre 1 y 65535." >&2
+    exit 1
+    ;;
+esac
+if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then
+  echo "PORT debe estar entre 1 y 65535." >&2
+  exit 1
 fi
 
-# El hub de chat distribuye eventos con PostgreSQL LISTEN/NOTIFY y el buffer
-# de diagnóstico es persistente. Para más de un worker debe configurarse una
-# conexión directa o de sesión en CHAT_PUBSUB_DATABASE_URL (no puerto 6543).
+if [ "${APP_ENV:-production}" = "development" ]; then
+  exec uvicorn app:app --host 0.0.0.0 --port "$PORT" --reload
+fi
+
+# Para más de un worker se exige PostgreSQL LISTEN/NOTIFY de sesión/directa.
 WORKERS="${WEB_CONCURRENCY:-1}"
 case "$WORKERS" in
   ""|*[!0-9]*)
@@ -32,7 +42,7 @@ fi
 exec gunicorn \
   --workers "$WORKERS" \
   --worker-class uvicorn.workers.UvicornWorker \
-  --bind 0.0.0.0:8102 \
+  --bind "0.0.0.0:$PORT" \
   --graceful-timeout 30 \
   --timeout 60 \
   --access-logfile - \

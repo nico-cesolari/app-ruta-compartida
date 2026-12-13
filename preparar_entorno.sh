@@ -1,44 +1,81 @@
 #!/usr/bin/env bash
 # Archivo: preparar_entorno.sh
-# Responsabilidad: Define configuración de herramienta «preparar entorno».
-# Diseño de sistemas: Configuración declarativa versionada.
-# Principio SOLID: SRP: un objetivo por archivo.
-# @ruta-compartida-doc:v1:start
-# @ruta-compartida-doc:v1:end
-# Prepara Ruta Compartida con Docker y Expo Development Client. No instala Xcode, CocoaPods ni Node en el host.
+# Prepara Python, Node, dependencias y variables locales sin Docker.
 set -Eeuo pipefail
+
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-die() { printf '\n[ERROR] %s\n' "$*" >&2; exit 1; }
-info() { printf '\n[INFO] %s\n' "$*"; }
+die() {
+  printf '\n[ERROR] %s\n' "$*" >&2
+  exit 1
+}
 
-command -v docker >/dev/null 2>&1 || die "Instalá Docker Desktop."
-docker info >/dev/null 2>&1 || die "Docker Desktop no está iniciado."
-docker compose version >/dev/null 2>&1 || die "Se requiere Docker Compose v2."
-[[ -f .env.docker.example ]] || die "Falta .env.docker.example."
+info() {
+  printf '\n[INFO] %s\n' "$*"
+}
 
+command -v python3.12 >/dev/null 2>&1 || die "Necesitás Python 3.12 instalado y disponible como python3.12."
+command -v node >/dev/null 2>&1 || die "Necesitás Node.js 22.13 o superior."
+command -v npm >/dev/null 2>&1 || die "No se encontró npm; instalá Node.js 22.13 o superior."
+
+python3.12 --version
+node --version
+npm --version
+
+node -e '
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error("Se requiere Node.js >=22.13.0.");
+  process.exit(1);
+}
+'
+
+[[ -f .env.example ]] || die "Falta .env.example."
 if [[ ! -f .env ]]; then
-  cp .env.docker.example .env
-  info "Creé .env con la configuración local de desarrollo."
+  cp .env.example .env
+  info "Creé .env desde .env.example. Completá las credenciales externas cuando las necesites."
+else
+  info "Conservo tu .env existente; no voy a sobrescribir tus variables."
 fi
 
 source "$ROOT_DIR/scripts/configurar_secretos_locales.sh"
-configurar_jwt_secret || die "No se pudo configurar un JWT_SECRET seguro."
+configurar_jwt_secret || die "No se pudo generar o validar JWT_SECRET."
 
-for archivo in mobile/package.json mobile/package-lock.json mobile/app.json mobile/Dockerfile mobile/docker-entrypoint.sh mobile/index.js mobile/ios/Podfile mobile/android/gradlew backend/requirements.txt backend/app.py backend/modulos/enrutamiento.py web/package.json web/Dockerfile web/vite.config.ts web/src/main.tsx web/src/App.tsx scripts/configurar_secretos_locales.sh; do
-  [[ -f "$archivo" ]] || die "Falta el archivo requerido: $archivo"
-done
+PYTHON_VENV="$ROOT_DIR/backend/.venv"
+if [[ ! -x "$PYTHON_VENV/bin/python" ]]; then
+  info "Creando entorno virtual de Python 3.12..."
+  python3.12 -m venv "$PYTHON_VENV"
+fi
 
-info "Validando Docker Compose..."
-docker compose --profile mobile config --quiet
-info "Construyendo el backend modular y el entorno JavaScript aislado para Expo Development Client..."
-docker compose --profile mobile build api web expo-dev-client
+info "Instalando dependencias del backend y herramientas de desarrollo..."
+"$PYTHON_VENV/bin/python" -m pip install --upgrade pip
+"$PYTHON_VENV/bin/python" -m pip install -r "$ROOT_DIR/backend/requirements-dev.txt"
+
+info "Instalando dependencias de Expo desde el lockfile..."
+(
+  cd "$ROOT_DIR/mobile"
+  npm ci --include=dev --no-audit --no-fund
+)
+
+info "Validando sintaxis de los scripts locales..."
+bash -n preparar_entorno.sh iniciar_todo.sh dev.sh backend/start_api.sh scripts/configurar_secretos_locales.sh
+"$PYTHON_VENV/bin/python" -m py_compile scripts/ejecutar_con_entorno.py
+
+info "Validando importación y compilación del backend..."
+(
+  cd "$ROOT_DIR/backend"
+  "$PYTHON_VENV/bin/python" -m compileall -q .
+)
+
+info "Validando configuración Expo..."
+(
+  cd "$ROOT_DIR/mobile"
+  npx expo config --type public --json >/dev/null
+)
 
 echo
 echo "Preparación terminada."
-echo "Iniciá la app con: ./iniciar_todo.sh --seed"
-echo "Para iniciar sin ejemplos: ./iniciar_todo.sh"
-echo "El backend es un solo servicio modular en el puerto 8102."
-echo "La web React queda disponible en http://localhost:5173."
-echo "No hace falta abrir Xcode ni instalar CocoaPods."
+echo "Iniciá el entorno con: ./iniciar_todo.sh --seed"
+echo "Para iniciar sin datos demo: ./iniciar_todo.sh"
+echo "La app mobile requiere Ruta Compartida Development Client instalado."

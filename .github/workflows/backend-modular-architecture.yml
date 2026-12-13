@@ -25,20 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       APP_ENV: test
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: ruta_compartida_test
-          POSTGRES_USER: ruta_test
-          POSTGRES_PASSWORD: ruta_test_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ruta_test -d ruta_compartida_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -141,6 +127,15 @@ jobs:
       - name: Probar idempotencia de solicitudes de reserva
         working-directory: backend
         run: python -m pytest test_idempotencia_solicitudes.py -q
+      - name: Instalar PostgreSQL nativo en el runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y postgresql postgresql-client
+          sudo service postgresql start
+          sudo -u postgres psql --command "CREATE ROLE ruta_test WITH LOGIN PASSWORD 'ruta_test_password';"
+          sudo -u postgres createdb --owner=ruta_test ruta_compartida_test
+          PGPASSWORD=ruta_test_password psql -h 127.0.0.1 -U ruta_test -d ruta_compartida_test -c "SELECT 1"
+
       - name: Integrar contra PostgreSQL real
         working-directory: backend
         env:

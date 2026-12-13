@@ -5,7 +5,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "start": "expo start --go --lan --port 9000",
+    "start": "expo start --dev-client --lan --port 9000",
     "ios": "expo run:ios",
     "android": "expo run:android",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx --ignore-pattern 'ios/**' --ignore-pattern 'android/**' --config ./.eslintrc.js",

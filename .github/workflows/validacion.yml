@@ -1,7 +1,7 @@
 # Archivo: .github/workflows/validacion.yml
-# Ejecuta verificaciones de backend, configuración Expo, tipos, arquitectura y pruebas móviles.
+# Ejecuta verificaciones del backend y de la aplicación mobile sin Docker.
 
-name: Validación móvil
+name: Validación backend y mobile
 
 permissions:
   contents: read
@@ -38,11 +38,9 @@ jobs:
       - name: Verificar sintaxis de todo el backend
         run: python -m compileall -q backend
       - name: Verificar sintaxis de scripts de desarrollo
-        run: bash -n preparar_entorno.sh iniciar_todo.sh dev.sh mobile/docker-entrypoint.sh backend/start_api.sh scripts/migrar_a_repo_nuevo.sh
-      - name: Validar configuración y servicios de Docker Compose
-        run: |
-          cp .env.docker.example .env
-          docker compose --profile mobile config --quiet
+        run: bash -n preparar_entorno.sh iniciar_todo.sh dev.sh backend/start_api.sh scripts/configurar_secretos_locales.sh scripts/migrar_a_repo_nuevo.sh
+      - name: Verificar sintaxis del cargador de entorno local
+        run: python -m py_compile scripts/ejecutar_con_entorno.py
       - name: Probar validación y compresión de adjuntos del chat
         run: python backend/test_chat_media.py
       - name: Probar reproducción HTTP de audios privados
@@ -235,23 +233,3 @@ jobs:
           done
           exit "$failed"
 
-  comprobar-web:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Instalar dependencias web
-        working-directory: web
-        run: npm install --include=dev --no-audit --no-fund
-      - name: Verificar tipos y compilar la web
-        working-directory: web
-        run: npm run build
-      - name: Compilar el dashboard como aplicación independiente
-        working-directory: web
-        run: npm run build:dashboard
