@@ -406,7 +406,7 @@ def crear_tablas_pagos(con) -> None:
                   'conflicto_id_pago', r.estado, 'requiere_revision',
                   'conflicto_id_pago', r.referencia_reintegro,
                   'El ID del pago aparece asociado a ledgers o paquetes incompatibles. Se bloqueó la devolución automática.',
-                  COALESCE(r.registrado_en, CURRENT_TIMESTAMP)
+                  COALESCE(r.registrado_en, CAST(CURRENT_TIMESTAMP AS TEXT))
            FROM pagos_sena_reintegros r
            JOIN pagos_sena_movimientos m ON m.pago_id = r.pago_id
            WHERE m.conflicto_integridad = 1"""
