@@ -287,6 +287,46 @@ export class AxiosHttpClient implements HttpClient {
     }
 
     const estado = error.response.status;
+    // Diagnóstico temporal del rechazo de Apple.
+    const ruta = error.config?.url ?? '';
+
+    if (__DEV__ && /\/auth\/apple(?:\?|$)/.test(ruta)) {
+      const respuesta = error.response.data;
+
+      const objeto =
+        typeof respuesta === 'object' &&
+        respuesta !== null &&
+        !Array.isArray(respuesta)
+          ? respuesta as Record<string, unknown>
+          : null;
+
+      const cabeceras = error.response.headers as unknown as Record<string, unknown>;
+
+      const campos = ['detail', 'message', 'error', 'title', 'code'];
+
+      const resumen: Record<string, unknown> = {};
+
+      for (const campo of campos) {
+        const valor = objeto?.[campo];
+
+        if (typeof valor === 'string' || typeof valor === 'number') {
+          resumen[campo] = String(valor).slice(0, 500);
+        } else if (Array.isArray(valor)) {
+          resumen[campo] = valor.map(item => {
+            if (typeof item !== 'object' || item === null) return String(item);
+
+            const registro = item as Record<string, unknown>;
+
+            return {
+              loc: registro.loc,
+              msg: registro.msg,
+              type: registro.type,
+            };
+          });
+        }
+      }
+    }
+
     if (estado === 428) {
       return new AppError(
         'Necesitamos confirmar tu edad antes de crear la cuenta.',

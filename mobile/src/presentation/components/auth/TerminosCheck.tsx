@@ -1,15 +1,11 @@
-// Archivo: mobile/src/presentation/components/auth/TerminosCheck.tsx
-/** Permite aceptar los términos y condiciones del servicio. */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize } from '../../../core/theme/theme';
 
 interface Props {
   aceptado: boolean;
   onCambiar: (valor: boolean) => void;
   onVerTerminos: () => void;
-  /** Muestra el error si se intentó continuar sin aceptar. */
   mostrarError?: boolean;
 }
 
@@ -19,7 +15,8 @@ export function TerminosCheck({
   onVerTerminos,
   mostrarError,
 }: Props) {
-  const conError = mostrarError && !aceptado;
+  const conError = Boolean(mostrarError && !aceptado);
+
   return (
     <View>
       <View style={styles.fila}>
@@ -28,15 +25,21 @@ export function TerminosCheck({
           accessibilityRole="checkbox"
           accessibilityState={{ checked: aceptado }}
           accessibilityLabel="Aceptar Términos y Condiciones"
-          hitSlop={8}
-          style={[
-            styles.caja,
-            aceptado && styles.cajaActiva,
-            conError && styles.cajaError,
-          ]}
+          style={styles.areaToque}
         >
-          {aceptado ? <Feather name="check" size={16} color="#FFF" /> : null}
+          <View
+            style={[
+              styles.caja,
+              aceptado && styles.cajaActiva,
+              conError && styles.cajaError,
+            ]}
+          >
+            {aceptado && (
+              <Feather name="check" size={15} color="#FFFFFF" />
+            )}
+          </View>
         </Pressable>
+
         <Text style={styles.texto}>
           Acepto los{' '}
           <Text style={styles.link} onPress={onVerTerminos}>
@@ -44,37 +47,61 @@ export function TerminosCheck({
           </Text>
         </Text>
       </View>
-      {conError ? (
+
+      {conError && (
         <Text style={styles.error}>
           Tenés que aceptar los Términos y Condiciones para continuar.
         </Text>
-      ) : null}
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-start', width: '100%' },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+  },
+  areaToque: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 4,
+  },
   caja: {
     width: 22,
     height: 22,
     borderRadius: 6,
-    backgroundColor: colors.primarySoft,
+    borderWidth: 2,
+    borderColor: '#8A94A6',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
-    marginTop: 2,
-    flexShrink: 0,
   },
-  cajaActiva: { backgroundColor: colors.primary },
-  cajaError: { backgroundColor: colors.dangerBg },
-  texto: { flex: 1, flexShrink: 1, fontSize: fontSize.sm, lineHeight: 21, color: colors.textMuted },
-  link: { color: colors.primary, fontWeight: '700' },
+  cajaActiva: {
+    backgroundColor: '#B45309',
+    borderColor: '#B45309',
+  },
+  cajaError: {
+    borderColor: '#B91C1C',
+  },
+  texto: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#5F6B80',
+  },
+  link: {
+    color: '#B45309',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
   error: {
-    fontSize: fontSize.sm,
-    color: colors.danger,
-    textAlign: 'left',
-    marginLeft: 32,
-    marginTop: 6,
+    fontSize: 13,
+    color: '#B91C1C',
+    marginLeft: 52,
+    marginTop: 4,
   },
 });

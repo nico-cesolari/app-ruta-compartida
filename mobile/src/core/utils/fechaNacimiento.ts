@@ -47,7 +47,8 @@ export function calcularEdadDesdeISO(iso: string | null): number | null {
   return edad >= 0 ? edad : null;
 }
 
+// Verifica que la persona tenga al menos 16 años cumplidos.
 export function edadPermitidaParaUsarLaApp(iso: string | null): boolean {
   const edad = calcularEdadDesdeISO(iso);
-  return edad !== null && edad >= 13;
+  return edad !== null && edad >= 16;
 }

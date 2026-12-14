@@ -33,6 +33,11 @@ interface LoginScreenProps {
   onRegistrarse: () => void;
 }
 
+interface Props {
+  inicioEntradaHome: number | null;
+  onDatosInicialesListos: () => void;
+}
+
 /** Renderiza la pantalla de login. */
 export function LoginScreen({
   onIngresarConCorreo,
@@ -53,12 +58,21 @@ export function LoginScreen({
   const reducirMovimiento = usePreferenciaMovimientoReducido();
 
   const entrarConGoogle = async () => {
-    const requiereEdad = await iniciarSesionConGoogle();
-    if (requiereEdad) onRequiereVerificarEdad('google');
+    try {
+      const requiereEdad = await iniciarSesionConGoogle();
+      if (requiereEdad) onRequiereVerificarEdad('google');
+    } catch {
+      // AuthContext ya publica el error para mostrarlo en ErrorBanner.
+    }
   };
+
   const entrarConApple = async () => {
-    const requiereEdad = await iniciarSesionConApple();
-    if (requiereEdad) onRequiereVerificarEdad('apple');
+    try {
+      const requiereEdad = await iniciarSesionConApple();
+      if (requiereEdad) onRequiereVerificarEdad('apple');
+    } catch {
+      // AuthContext ya publica el error para mostrarlo en ErrorBanner.
+    }
   };
 
   // Respeta la preferencia de accesibilidad del sistema antes de iniciar la entrada.

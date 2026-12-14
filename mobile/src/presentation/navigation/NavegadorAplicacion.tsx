@@ -17,9 +17,11 @@ import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { useNavegacionDesdeNotificacionesPush } from '../hooks/useNavegacionDesdeNotificacionesPush';
 import { useActualizacionAplicacion } from '../hooks/useActualizacionAplicacion';
 import { CorreoScreen } from '../screens/PantallaCorreo';
-import { CompletarNombreScreen } from '../screens/PantallaCompletarNombre';
+import { CompletarDatosScreen, type DatosPersonalesFormulario } from '../screens/PantallaCompletarDatos';
 import { HomeScreen } from '../screens/PantallaInicio';
-import { IngresoEnCursoScreen, LoginScreen } from '../screens/PantallaInicioSesion';
+import { LoginScreen } from '../screens/PantallaInicioSesion';
+import { CortinaDeColor } from '../components/transiciones/CortinaDeColor';
+import { LogoPin } from '../components/marca/LogoPin';
 import { ProfileScreen } from '../screens/PantallaPerfil';
 import { ReservasScreen } from '../../modules/reservas';
 import { MensajesScreen } from '../screens/PantallaMensajes';
@@ -29,7 +31,6 @@ import { SinConexion } from '../screens/PantallaSinConexion';
 import { PantallaActualizacionDisponible } from '../screens/PantallaActualizacionDisponible';
 import { RecuperarContrasenaScreen } from '../screens/PantallaRecuperarContrasena';
 import { RestablecerContrasenaScreen } from '../screens/PantallaRestablecerContrasena';
-import { VerificarEdadScreen } from '../screens/PantallaVerificarEdad';
 import { TabBar, TabId } from './BarraPestanas';
 import { decodificarSegmentoDeepLink } from '../../core/utils/deepLinks';
 import { leerIdsDeepLinkViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
@@ -47,6 +48,7 @@ export function AppNavigator() {
     usuario,
     restaurando,
     reintentarRestauracion,
+    restauracionFallida,
     registrar,
     confirmarRegistro,
     reenviarCodigoRegistro,
@@ -57,6 +59,8 @@ export function AppNavigator() {
     solicitarRecuperacionContrasena,
     restablecerContrasena,
     ingresando,
+    actualizarUsuario,
+    cerrarSesion,
   } = useAuth();
   const { conectado, verificando, falloReintento, reintentar } = useConexion();
   const reintentarSplash = useCallback(async () => {
@@ -91,7 +95,7 @@ export function AppNavigator() {
   );
   const [vista, setVista] = useState<VistaAuth>('login');
   // La fecha se mantiene solo en memoria hasta completar la autenticación.
-  const [fechaNacimientoPreAuth, setFechaNacimientoPreAuth] = useState<string | null>(null);
+  const [datosPersonalesPreAuth, setDatosPersonalesPreAuth] = useState<DatosPersonalesFormulario | null>(null);
   const [accionEdadPendiente, setAccionEdadPendiente] = useState<'registro' | 'google' | 'apple' | null>(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState<string | null>(null);
   const [sub, setSub] = useState<Subpantalla | null>(null);
@@ -114,6 +118,10 @@ export function AppNavigator() {
   const [codigoInvitacionPendiente, setCodigoInvitacionPendiente] = useState<string | null>(null);
   const [viajesCompartidosPendientes, setViajesCompartidosPendientes] = useState<string[]>([]);
   const [splashListo, setSplashListo] = useState(false);
+  const [mostrarCortinaIngreso, setMostrarCortinaIngreso] = useState(false);
+  const [datosInicioListos, setDatosInicioListos] = useState(false);
+  const [inicioEntradaHome, setInicioEntradaHome] = useState<number | null>(null);
+  const ingresoSolicitadoRef = useRef(false);
   const [cuentaCreadaVisible, setCuentaCreadaVisible] = useState(false);
   const [modoActivo, setModoActivo] = useState<'pasajero' | 'conductor' | null>(null);
   const [estadoTourInicial, setEstadoTourInicial] = useState<'cargando' | 'pendiente' | 'activo' | 'completado'>('cargando');
@@ -121,40 +129,116 @@ export function AppNavigator() {
   const [rectanguloTourInicial, setRectanguloTourInicial] = useState<LayoutRectangle | null>(null);
   const finalizarCuentaCreada = useCallback(() => setCuentaCreadaVisible(false), []);
 
-  const continuarVerificacionEdad = useCallback((fechaNacimiento: string) => {
-    setFechaNacimientoPreAuth(fechaNacimiento);
-    const accion = accionEdadPendiente;
-    setAccionEdadPendiente(null);
+  // Conserva el intento de ingreso hasta que el usuario esté disponible.
+  useEffect(() => {
+    if (ingresando) ingresoSolicitadoRef.current = true;
 
-    if (accion === 'google') {
-      setVista('login');
-      void iniciarSesionConGoogle(fechaNacimiento).then(requiereEdad => {
-        if (requiereEdad) {
-          setAccionEdadPendiente('google');
-          setVista('edad');
-        }
-      });
+    if (!usuario) {
+      if (!ingresando) {
+        ingresoSolicitadoRef.current = false;
+        setMostrarCortinaIngreso(false);
+        setDatosInicioListos(false);
+      }
       return;
     }
-    if (accion === 'apple') {
-      setVista('login');
-      void iniciarSesionConApple(fechaNacimiento).then(requiereEdad => {
-        if (requiereEdad) {
-          setAccionEdadPendiente('apple');
-          setVista('edad');
-        }
-      });
+
+    const perfilCompleto =
+      usuario.nombreConfirmado === true &&
+      Boolean(usuario.fechaNacimiento);
+
+    if (
+      !perfilCompleto ||
+      (!ingresoSolicitadoRef.current && !cuentaCreadaVisible)
+    ) {
       return;
     }
-    setVista('registro');
-  }, [accionEdadPendiente, iniciarSesionConGoogle, iniciarSesionConApple]);
 
-  const cancelarVerificacionEdad = useCallback(() => {
-    cancelarInicioSocialPendiente();
+    ingresoSolicitadoRef.current = false;
+    setMostrarCortinaIngreso(true);
+    setDatosInicioListos(false);
+    setInicioEntradaHome(null);
+  }, [
+    usuario?.googleId,
+    usuario?.nombreConfirmado,
+    usuario?.fechaNacimiento,
+    ingresando,
+    cuentaCreadaVisible,
+  ]);
+
+  // Informa que Home terminó de preparar sus datos iniciales.
+  const marcarDatosInicioListos = useCallback(() => {
+    setDatosInicioListos(true);
+  }, []);
+
+  // Activa la entrada escalonada de los elementos de Home.
+  const iniciarAnimacionHome = useCallback(() => {
+    setInicioEntradaHome(1);
+  }, []);
+
+  // Retira definitivamente la cortina.
+  const finalizarCortinaIngreso = useCallback(() => {
+    setMostrarCortinaIngreso(false);
+    setCuentaCreadaVisible(false);
+  }, []);
+  /** Guarda los datos personales después de autenticar la cuenta. */
+  const guardarDatosPersonales = useCallback(async (
+    datos: DatosPersonalesFormulario,
+  ) => {
+    const actualizado = await container.updateProfile.ejecutar({
+      nombre: datos.nombre,
+      fechaNacimiento: datos.fechaNacimiento,
+    });
+
+    actualizarUsuario(actualizado);
+    setDatosPersonalesPreAuth(null);
     setAccionEdadPendiente(null);
-    setFechaNacimientoPreAuth(null);
-    setVista('login');
-  }, [cancelarInicioSocialPendiente]);
+    setCuentaCreadaVisible(true);
+  }, [actualizarUsuario]);
+
+  /** Continúa el alta según el proveedor seleccionado. */
+  const continuarDatosPersonales = useCallback(async (
+    datos: DatosPersonalesFormulario,
+  ) => {
+    setDatosPersonalesPreAuth(datos);
+
+    if (accionEdadPendiente === 'registro') {
+      setVista('registro');
+      return;
+    }
+
+    if (accionEdadPendiente === 'google') {
+      const requiereEdad = await iniciarSesionConGoogle(
+        datos.fechaNacimiento,
+      );
+
+      if (requiereEdad) {
+        throw new Error('No pudimos verificar tu fecha de nacimiento.');
+      }
+
+      await guardarDatosPersonales(datos);
+      return;
+    }
+
+    if (accionEdadPendiente === 'apple') {
+      const requiereEdad = await iniciarSesionConApple(
+        datos.fechaNacimiento,
+      );
+
+      if (requiereEdad) {
+        throw new Error('No pudimos verificar tu fecha de nacimiento.');
+      }
+
+      await guardarDatosPersonales(datos);
+      return;
+    }
+
+    throw new Error('No pudimos identificar el proceso de registro.');
+  }, [
+    accionEdadPendiente,
+    iniciarSesionConGoogle,
+    iniciarSesionConApple,
+    guardarDatosPersonales,
+  ]);
 
   const solicitarRegistro = useCallback(() => {
     setAccionEdadPendiente('registro');
@@ -165,6 +249,25 @@ export function AppNavigator() {
     setAccionEdadPendiente(proveedor);
     setVista('edad');
   }, []);
+
+  // Abandona el registro incompleto y vuelve al inicio de sesión.
+  const volverDesdeCompletarDatos = useCallback(async () => {
+    setDatosPersonalesPreAuth(null);
+    setAccionEdadPendiente(null);
+    setCuentaCreadaVisible(false);
+
+    if (usuario) {
+      await cerrarSesion().catch(() => undefined);
+    } else {
+      cancelarInicioSocialPendiente();
+    }
+
+    setVista('login');
+  }, [
+    usuario,
+    cerrarSesion,
+    cancelarInicioSocialPendiente,
+  ]);
 
   useEffect(() => {
     let vigente = true;
@@ -188,6 +291,30 @@ export function AppNavigator() {
       alOcultar.remove();
     };
   }, []);
+
+  // Captura Atrás de Android mientras se completa el registro.
+  useEffect(() => {
+    const completandoDatos = usuario
+      ? usuario.nombreConfirmado !== true || !usuario.fechaNacimiento
+      : vista === 'edad' || (vista === 'registro' && !datosPersonalesPreAuth);
+
+    if (!completandoDatos) return;
+
+    const suscripcion = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        void volverDesdeCompletarDatos();
+        return true;
+      },
+    );
+
+    return () => suscripcion.remove();
+  }, [
+    usuario,
+    vista,
+    datosPersonalesPreAuth,
+    volverDesdeCompletarDatos,
+  ]);
 
   useEffect(() => {
     const t = setTimeout(() => setSplashListo(true), SPLASH_MINIMO_MS);
@@ -249,7 +376,7 @@ export function AppNavigator() {
     setCuentaCreadaVisible(false);
     setAccionEdadPendiente(null);
     if (!usuario) {
-      setFechaNacimientoPreAuth(null);
+      setDatosPersonalesPreAuth(null);
       cancelarInicioSocialPendiente();
     }
   }, [usuario?.googleId, cancelarInicioSocialPendiente]);
@@ -474,7 +601,26 @@ export function AppNavigator() {
     abrirDestino: setSub,
   });
 
-  // 1) Sin internet
+  // Mantiene el splash mientras se recupera la conexión o la sesión.
+  const falloConexion = restauracionFallida || (!usuario && !conectado);
+
+  if (restaurando || restauracionFallida || !splashListo || (!usuario && !conectado)) {
+    return (
+      <SplashView
+        mensaje={
+          falloConexion
+            ? 'Esperando conexión'
+            : 'Preparando tu experiencia'
+        }
+        mostrarError={falloConexion}
+        mensajeError="No pudimos comunicarnos con Ruta Compartida. Revisá tu conexión e intentá nuevamente."
+        onReintentar={reintentarSplash}
+        reintentando={restaurando || verificando}
+      />
+    );
+  }
+
+  // Conserva esta pantalla para usuarios que ya iniciaron sesión.
   if (!conectado) {
     return (
       <SinConexion
@@ -483,10 +629,6 @@ export function AppNavigator() {
         falloReintento={falloReintento}
       />
     );
-  }
-
-  if (restaurando || !splashListo) {
-    return <SplashView onReintentar={reintentarSplash} reintentando={restaurando || verificando} />;
   }
 
   if (actualizacion?.obligatoria) {
@@ -513,17 +655,6 @@ export function AppNavigator() {
     );
   }
 
-  if (cuentaCreadaVisible) {
-    return <IngresoEnCursoScreen cuentaCreada onFinalizada={finalizarCuentaCreada} />;
-  }
-
-  // En cuentas nuevas, mantenemos la transición antes de pedir los datos de perfil.
-  // En cuentas completas, la app se monta detrás de la transición para que los datos
-  // empiecen a cargarse mientras se muestra esta pantalla, evitando un inicio vacío.
-  if (usuario && ingresando && (usuario.nombreConfirmado !== true || !usuario.fechaNacimiento)) {
-    return <IngresoEnCursoScreen />;
-  }
-
   // Los enlaces compartidos son públicos: permiten ver la ficha aun antes de iniciar sesión.
   if (viajesCompartidosPendientes.length > 0) {
     return (
@@ -541,33 +672,59 @@ export function AppNavigator() {
 
     if (vista === 'edad') {
       return (
-        <VerificarEdadScreen
-          onContinuar={continuarVerificacionEdad}
-          onVolver={cancelarVerificacionEdad}
+        <CompletarDatosScreen
+          nombreInicial={datosPersonalesPreAuth?.nombre}
+          fechaNacimientoInicial={datosPersonalesPreAuth?.fechaNacimiento}
+          tipoRegistro={
+            accionEdadPendiente === 'registro'
+              ? 'correo'
+              : 'social'
+          }
+          pasoInicial={1}
+          onContinuar={continuarDatosPersonales}
+          onVolver={volverDesdeCompletarDatos}
         />
       );
     }
 
     if (vista === 'registro') {
-      if (!fechaNacimientoPreAuth) {
+      if (!datosPersonalesPreAuth) {
         return (
-          <VerificarEdadScreen
-            onContinuar={continuarVerificacionEdad}
-            onVolver={cancelarVerificacionEdad}
+          <CompletarDatosScreen
+            tipoRegistro="correo"
+            pasoInicial={1}
+            onContinuar={continuarDatosPersonales}
+            onVolver={volverDesdeCompletarDatos}
           />
         );
       }
-      const fechaRegistro = fechaNacimientoPreAuth;
+
+      const datosRegistro = datosPersonalesPreAuth;
+
       return (
         <CorreoScreen
           modo="registro"
-          onEnviar={(correo, contrasena) => registrar(correo, contrasena, fechaRegistro)}
-          onConfirmar={confirmarRegistro}
+          onEnviar={(correo, contrasena) =>
+            registrar(
+              correo,
+              contrasena,
+              datosRegistro.fechaNacimiento,
+            )
+          }
+          onConfirmar={async (correo, codigo) => {
+            await confirmarRegistro(correo, codigo);
+            await guardarDatosPersonales(datosRegistro);
+          }}
           onReenviar={reenviarCodigoRegistro}
-          onVolver={volver}
+          onVolver={() => {
+            setVista('login');
+            setAccionEdadPendiente(null);
+            setDatosPersonalesPreAuth(null);
+          }}
         />
       );
     }
+
     if (vista === 'correo') {
       return (
         <CorreoScreen
@@ -598,9 +755,12 @@ export function AppNavigator() {
   // Toda cuenta debe confirmar un nombre antes de acceder al resto de la aplicación.
   if (usuario.nombreConfirmado !== true || !usuario.fechaNacimiento) {
     return (
-      <CompletarNombreScreen
-        fechaNacimientoInicial={fechaNacimientoPreAuth ?? undefined}
-        onCuentaCreada={() => setCuentaCreadaVisible(true)}
+      <CompletarDatosScreen
+        key={usuario.googleId}
+        tipoRegistro="perfil"
+        pasoInicial={1}
+        onContinuar={guardarDatosPersonales}
+        onVolver={volverDesdeCompletarDatos}
       />
     );
   }
@@ -665,8 +825,10 @@ export function AppNavigator() {
               onCambiarModo={cambiarModo}
               rolesError={rolesError}
               onReintentarRoles={recargarRoles}
-              activaPantalla={pestana === 'home' && sub === null && !ingresando}
+              activaPantalla={pestana === 'home' && sub === null}
               solicitudVolverArriba={solicitudVolverArribaHome}
+              inicioEntradaHome={inicioEntradaHome}
+              onDatosInicialesListos={marcarDatosInicioListos}
             />
           </View>
         ) : null}
@@ -752,9 +914,15 @@ export function AppNavigator() {
       {pantallaSub ? (
         <View style={styles.capaSubpantalla}>{pantallaSub}</View>
       ) : null}
-      {usuario && ingresando ? (
-        <View style={styles.capaIngreso}>
-          <IngresoEnCursoScreen />
+      {mostrarCortinaIngreso ? (
+        <View style={styles.capaIngreso} pointerEvents="box-none">
+          <CortinaDeColor
+            visible={mostrarCortinaIngreso}
+            datosListos={datosInicioListos}
+            marca={<LogoPin tamano={48} />}
+            onIniciarEntradaHome={iniciarAnimacionHome}
+            onFinalizar={finalizarCortinaIngreso}
+          />
         </View>
       ) : null}
       {estadoTourInicial === 'activo' && pasosTourInicial[pasoTourInicial] ? (
@@ -782,5 +950,5 @@ const styles = StyleSheet.create({
   pantallaTabVisible: { flex: 1, zIndex: 1, opacity: 1 },
   pantallaTabOculta: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, opacity: 0 },
   capaSubpantalla: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: colors.background },
-  capaIngreso: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, elevation: 100, backgroundColor: colors.background },
+  capaIngreso: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, elevation: 100 },
 });

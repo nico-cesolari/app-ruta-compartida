@@ -7,6 +7,8 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  Pressable,
+  Text, 
 } from 'react-native';
 import { colors, fontSize, spacing } from '../../core/theme/theme';
 import { LARGO_MINIMO_CONTRASENA } from '../../domain/validation/credenciales';
@@ -19,6 +21,7 @@ import { useFormularioCorreo } from '../hooks/useFormularioCorreo';
 import { Encabezado } from '../components/Encabezado';
 import { ErrorBanner } from '../components/errors/BannerError';
 import { BotonAccion } from '../components/BotonAccion';
+import { IndicadorProgresoRegistro } from '../components/auth/IndicadorProgresoRegistro';
 
 export type ModoCorreo = 'login' | 'registro';
 
@@ -176,7 +179,13 @@ export function CorreoScreen({ modo, onEnviar, onConfirmar, onReenviar, onVolver
             subtitulo={verificando ? 'Revisá tu bandeja de entrada e ingresá el código que enviamos a ' + f.correo.trim() + '.' : t.subtitulo}
             onVolver={onVolver}
           />
-
+          {esRegistro && (
+            <IndicadorProgresoRegistro
+              pasoActual={verificando ? 3 : 2}
+              totalPasos={3}
+              etiqueta={verificando ? 'Verificación' : 'Datos de acceso'}
+            />
+          )}
           <View style={styles.formulario}>
             {!verificando ? (
               <>
@@ -301,14 +310,22 @@ export function CorreoScreen({ modo, onEnviar, onConfirmar, onReenviar, onVolver
             />
           </View>
           {!esRegistro && onRegistrarse ? (
-            <BotonAccion
-              label="¿No tenés cuenta? Registrate"
-              accessibilityLabel="Crear cuenta"
-              variante="texto"
-              onPress={onRegistrarse}
-              style={styles.registro}
-              labelStyle={styles.registroTexto}
-            />
+            <View style={styles.registro}>
+              <Text style={styles.registroPregunta}>
+                ¿No tenés cuenta?
+              </Text>
+
+              <Pressable
+                onPress={onRegistrarse}
+                accessibilityRole="button"
+                accessibilityLabel="Registrate para crear una cuenta"
+                style={styles.botonRegistro}
+              >
+                <Text style={styles.registroEnlace}>
+                  Registrate
+                </Text>
+              </Pressable>
+            </View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -335,7 +352,29 @@ const styles = StyleSheet.create({
   boton: { marginTop: spacing.sm },
   recuperar: { minHeight: 44, alignSelf: 'flex-end', justifyContent: 'center', paddingHorizontal: spacing.xs, marginTop: -spacing.sm, marginBottom: spacing.xs },
   recuperarTexto: { color: colors.primaryDark, fontWeight: '700', fontSize: fontSize.sm },
-  registro: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
+  registro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.md,
+    gap: 6,
+  },
+  registroPregunta: {
+    color: colors.textMuted,
+    fontSize: fontSize.md,
+    fontWeight: '400',
+  },
+  botonRegistro: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  registroEnlace: {
+    color: '#B45309',
+    fontSize: fontSize.md,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
   registroTexto: { color: colors.textMuted, fontSize: fontSize.md },
   reenviar: { alignSelf: 'center', minHeight: 44, paddingVertical: spacing.xs },
   cambiarCorreo: { alignSelf: 'center', minHeight: 44, paddingVertical: spacing.xs },

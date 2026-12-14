@@ -11,19 +11,25 @@ const TAMANO_PIN = 84;
 function Onda({ retraso }: { retraso: number }) {
   const [progreso] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    const anim = Animated.loop(
-      Animated.sequence([
-        Animated.delay(retraso),
+    const animacion = Animated.sequence([
+      // El retraso se aplica solamente al comienzo.
+      Animated.delay(retraso),
+
+      // Después, la onda se repite indefinidamente.
+      Animated.loop(
         Animated.timing(progreso, {
           toValue: 1,
           duration: 2200,
           easing: Easing.out(Easing.quad),
           useNativeDriver: true,
         }),
-      ]),
-    );
-    anim.start();
-    return () => anim.stop();
+        { iterations: -1 },
+      ),
+    ]);
+
+    animacion.start();
+
+    return () => animacion.stop();
   }, [progreso, retraso]);
 
   return (
@@ -73,18 +79,22 @@ interface Props {
   mensaje?: string;
   onReintentar?: () => void;
   reintentando?: boolean;
+  mostrarError?: boolean;
+  mensajeError?: string;
 }
 
 export function SplashView({
   mensaje = 'Preparando tu experiencia',
   onReintentar,
   reintentando = false,
+  mostrarError = false,
+  mensajeError,
 }: Props) {
   const [caida] = useState(() => new Animated.Value(0));
   const [sombra] = useState(() => new Animated.Value(0));
   const [texto] = useState(() => new Animated.Value(0));
   const [demoraDetectada, setDemoraDetectada] = useState(false);
-
+  const mostrarAviso = demoraDetectada || mostrarError;
   useEffect(() => {
     const temporizador = setTimeout(() => setDemoraDetectada(true), 12000);
     return () => clearTimeout(temporizador);
@@ -180,8 +190,12 @@ export function SplashView({
         <Text style={styles.eslogan}>{mensaje}</Text>
       </Animated.View>
 
-      {!demoraDetectada ? (
-        <View style={styles.puntos} accessibilityRole="progressbar" accessibilityLabel="Preparando Ruta Compartida">
+      {!mostrarAviso ? (
+        <View
+          style={styles.puntos}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Preparando Ruta Compartida"
+        >
           <Punto retraso={0} />
           <Punto retraso={200} />
           <Punto retraso={400} />
@@ -189,13 +203,18 @@ export function SplashView({
       ) : (
         <View style={styles.avisoDemora} accessibilityRole="alert">
           <Text style={styles.avisoDemoraTexto}>
-            Está tardando más de lo habitual. Revisá tu conexión y volvé a intentar.
+            {mensajeError ??
+              'Está tardando más de lo habitual. Revisá tu conexión y volvé a intentar.'}
           </Text>
+
           {onReintentar ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Reintentar"
-              accessibilityState={{ disabled: reintentando, busy: reintentando }}
+              accessibilityState={{
+                disabled: reintentando,
+                busy: reintentando,
+              }}
               disabled={reintentando}
               onPress={onReintentar}
               style={({ pressed }) => [
@@ -204,7 +223,10 @@ export function SplashView({
                 reintentando && styles.botonReintentarDeshabilitado,
               ]}
             >
-              {reintentando ? <ActivityIndicator size="small" color={colors.primaryAction} /> : null}
+              {reintentando ? (
+                <ActivityIndicator size="small" color={colors.primaryAction} />
+              ) : null}
+
               <Text style={styles.botonReintentarTexto}>
                 {reintentando ? 'Reintentando…' : 'Reintentar'}
               </Text>
@@ -266,8 +288,11 @@ const styles = StyleSheet.create({
   avisoDemora: {
     width: '100%',
     maxWidth: 340,
+    alignSelf: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: spacing.lg,
+    marginTop: spacing.lg,
     gap: spacing.md,
   },
   avisoDemoraTexto: {

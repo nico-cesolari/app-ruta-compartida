@@ -62,6 +62,7 @@ import { limpiarFiltrosInicio } from '../utils/LimpiarFiltrosInicio';
 import { useRepetirBusquedaRecienteInicio } from '../hooks/useRepetirBusquedaRecienteInicio';
 import { useFormularioBusquedaInicio } from '../hooks/useFormularioBusquedaInicio';
 import { ContenidoPrincipalInicio } from '../components/inicio/ContenidoPrincipalInicio';
+import { BloqueEntradaHome } from '../components/transiciones/BloqueEntradaHome';
 import { ModalesInicio } from '../components/inicio/ModalesInicio';
 import { AtajosSection, type DisponibilidadAtajos } from '../components/atajos/AtajosSection';
 import type { IdAtajo } from '../components/atajos/configuracionAtajos';
@@ -106,6 +107,8 @@ interface Props {
   onReintentarRoles: () => Promise<void>;
   activaPantalla?: boolean;
   solicitudVolverArriba?: number;
+  inicioEntradaHome: number | null;
+  onDatosInicialesListos: () => void;
 }
 
 const ELEMENTOS_POR_PAGINA_RESULTADOS = 10;
@@ -140,6 +143,8 @@ export function HomeScreen({
   onReintentarRoles,
   activaPantalla = true,
   solicitudVolverArriba = 0,
+  inicioEntradaHome,
+  onDatosInicialesListos,
 }: Props) {
   const { alertar, renderDialogo, renderToast } = useDialogosAplicacion();
   const [generandoAlerta, setGenerandoAlerta] = useState(false);
@@ -188,6 +193,29 @@ export function HomeScreen({
     // El efecto de foco de esta pantalla es el único responsable de la primera consulta.
     cargarAlMontar: false,
   });
+
+  const datosInicialesNotificadosRef = useRef(false);
+
+  // Espera a que terminen las consultas esenciales antes de descubrir Home.
+  useEffect(() => {
+    if (
+      !activaPantalla ||
+      cargando ||
+      rolesCargando ||
+      datosInicialesNotificadosRef.current
+    ) {
+      return;
+    }
+
+    datosInicialesNotificadosRef.current = true;
+    onDatosInicialesListos();
+  }, [
+    activaPantalla,
+    cargando,
+    rolesCargando,
+    onDatosInicialesListos,
+  ]);
+
   const obtenerSolicitudesUsuario = servicios.obtenerSolicitudesUsuario;
   const {
     reservasAceptadas,
@@ -970,7 +998,7 @@ export function HomeScreen({
     && vistaResultados === 'lista'
     && resultadosCorrespondenALaBusqueda
     && viajesVirtualizados.some(viaje => solicitudesEnviadasSet.has(viaje.id));
-  const renderViaje = useCallback(({ item: viaje }: { item: Ride }) => {
+  const renderViaje = useCallback(({ item: viaje, index }: { item: Ride, index: number }) => {
     const claveAnimacion = `${cicloAnimacionBusqueda}:${viaje.id}`;
     const yaFueAnimada = idsTarjetasAnimadasRef.current.has(claveAnimacion);
     const animarTarjeta = animarTarjetasEnBusquedaRef.current
@@ -982,6 +1010,10 @@ export function HomeScreen({
     <ReanimatedAnimated.View
       entering={animarTarjeta ? FadeIn.duration(160) : undefined}
     >
+      <BloqueEntradaHome
+        inicioEntrada={inicioEntradaHome}
+        orden={index + 2}
+      >
       <TripCard
         viaje={viaje}
         compacta
@@ -1020,9 +1052,10 @@ export function HomeScreen({
         destinoBuscado={destinoSeleccionado?.etiqueta}
         activaPantalla={activaPantalla}
       />
+      </BloqueEntradaHome>
     </ReanimatedAnimated.View>
     );
-  }, [onSolicitarPaquete, onAbrirPerfilPublico, reservarViajeComoPasajero, soloConsultaViajes, esPasajero, viajeRecomendadoId, usuario?.googleId, reservasAceptadasSet, solicitudesEnviadasSet, onVerMisReservas, onSeguirViaje, origenSeleccionado?.etiqueta, destinoSeleccionado?.etiqueta, activaPantalla, reducirMovimiento, paginaViajesSegura, cicloAnimacionBusqueda, compartirViaje, compartiendoViajeId, modoActivo]);
+  }, [onSolicitarPaquete, onAbrirPerfilPublico, reservarViajeComoPasajero, soloConsultaViajes, esPasajero, viajeRecomendadoId, usuario?.googleId, reservasAceptadasSet, solicitudesEnviadasSet, onVerMisReservas, onSeguirViaje, origenSeleccionado?.etiqueta, destinoSeleccionado?.etiqueta, activaPantalla, reducirMovimiento, paginaViajesSegura, cicloAnimacionBusqueda, compartirViaje, compartiendoViajeId, modoActivo, inicioEntradaHome]);
 
   const refrescarListasInicio = useCallback(() => {
     setPaginaViajesActual(1);
@@ -1200,20 +1233,35 @@ export function HomeScreen({
         }
         ListHeaderComponent={
           <View>
+            <BloqueEntradaHome
+              inicioEntrada={inicioEntradaHome}
+              orden={0}
+            >
             <ContenidoPrincipalInicio
               esPasajero={esPasajero}
               atajos={
-                <AtajosSection
-                  key={modoActivo}
-                  modo={modoActivo}
-                  usuarioId={usuario?.googleId ?? 'local'}
-                  disponibilidad={disponibilidadAtajos}
-                  destacarAtajo={modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
-                    ? 'seguimiento'
-                    : undefined}
-                  atajoEnCurso={modoActivo === 'pasajero' && viajeEnCursoId ? 'mi-viaje' : undefined}
-                  onAbrirAtajo={abrirAtajo}
-                />
+                  <BloqueEntradaHome
+                    inicioEntrada={inicioEntradaHome}
+                    orden={1}
+                  >
+                  <AtajosSection
+                    key={modoActivo}
+                    modo={modoActivo}
+                    usuarioId={usuario?.googleId ?? 'local'}
+                    disponibilidad={disponibilidadAtajos}
+                    destacarAtajo={
+                      modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
+                        ? 'seguimiento'
+                        : undefined
+                    }
+                    atajoEnCurso={
+                      modoActivo === 'pasajero' && viajeEnCursoId
+                        ? 'mi-viaje'
+                        : undefined
+                    }
+                    onAbrirAtajo={abrirAtajo}
+                  />
+                </BloqueEntradaHome>
               }
               cabecera={{
                 rolesHabilitados,
@@ -1392,6 +1440,7 @@ export function HomeScreen({
                 onVerMisViajes: onVerMisViajes ?? (() => undefined),
               }}
             />
+            </BloqueEntradaHome>
           </View>
         }
         ListFooterComponent={

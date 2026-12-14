@@ -32,6 +32,7 @@ interface AuthContextValue {
   reintentarRestauracion: () => Promise<void>;
   /** true mientras cualquier login social está en curso. */
   cargando: boolean;
+  restauracionFallida: boolean;
   /** Cuál proveedor está en curso (para mostrar el spinner solo en su botón). */
   proveedorActivo: ProveedorSocial | null;
   error: string | null;
@@ -57,6 +58,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [usuario, setUsuario] = useState<User | null>(null);
   const [restaurando, setRestaurando] = useState(true);
+  const [restauracionFallida, setRestauracionFallida] = useState(false);
   const usuarioActualRef = useRef<User | null>(null);
   const restauracionInicialCompletaRef = useRef(false);
   const restauracionEnCursoRef = useRef(false);
@@ -106,20 +108,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError('Ocurrió un error inesperado.');
   }, []);
 
-  // Restaura la sesión y permite reintentarla cuando vuelve internet. Un fallo de
-  // red no equivale a cerrar sesión: AuthRepository conserva los tokens válidos.
+  // Restaura la sesión y distingue una ausencia de sesión de un fallo de red.
   const restaurarSesion = useCallback(async () => {
     if (restauracionEnCursoRef.current || usuarioActualRef.current) return;
+
     restauracionEnCursoRef.current = true;
     setRestaurando(true);
+    setRestauracionFallida(false);
     setError(null);
+
     try {
       const sesion = await container.restoreSession.ejecutar();
+
       if (sesion) {
+        const perfilIncompleto =
+          sesion.usuario.nombreConfirmado !== true ||
+          !sesion.usuario.fechaNacimiento;
+
+        if (perfilIncompleto) {
+          await container.signOut.ejecutar().catch(() => undefined);
+          container.viajesApi.invalidarCache();
+
+          usuarioActualRef.current = null;
+          setUsuario(null);
+          return;
+        }
+
         usuarioActualRef.current = sesion.usuario;
         setUsuario(sesion.usuario);
       }
+
+      setRestauracionFallida(false);
     } catch (e) {
+      setRestauracionFallida(true);
       manejarError(e);
     } finally {
       restauracionInicialCompletaRef.current = true;
@@ -178,8 +199,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setError(null);
           return true;
         }
+
         manejarError(e);
-        return false;
+        throw e;
       } finally {
         setProveedorActivo(null);
       }
@@ -270,6 +292,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       usuario,
       restaurando,
       reintentarRestauracion,
+      restauracionFallida,
       cargando: proveedorActivo !== null,
       proveedorActivo,
       ingresando,
@@ -291,6 +314,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       usuario,
       restaurando,
       reintentarRestauracion,
+      restauracionFallida,
       ingresando,
       proveedorActivo,
       error,

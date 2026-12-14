@@ -30,7 +30,6 @@ describe('AppleIdentityProvider en Expo Go', () => {
     await expect(proveedor.iniciarSesion()).resolves.toBe('identity-token-apple');
     expect(AppleAuthentication.signInAsync).toHaveBeenCalledWith({
       requestedScopes: [
-        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
         AppleAuthentication.AppleAuthenticationScope.EMAIL,
       ],
     });
