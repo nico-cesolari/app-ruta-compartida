@@ -19,7 +19,7 @@ const paquete = (id: string, creado: number, esDemo = false): PaqueteActividad =
 
 describe('prepararCronologiaActividades', () => {
   it('combina reservas y paquetes en orden cronológico descendente', () => {
-    const resultado = prepararCronologiaActividades(
+    const resultado = prepararCronologiaActividades<SolicitudActividad, PaqueteActividad>(
       [solicitud('reserva-1', '2026-10-31T10:00:00.000Z')],
       [paquete('paquete-1', 1793444400)],
       false,
@@ -30,7 +30,7 @@ describe('prepararCronologiaActividades', () => {
   });
 
   it('excluye datos de demostración cuando no deben mostrarse', () => {
-    const resultado = prepararCronologiaActividades(
+    const resultado = prepararCronologiaActividades<SolicitudActividad, PaqueteActividad>(
       [solicitud('real', '2026-10-31T10:00:00.000Z'), solicitud('demo', '2026-10-31T11:00:00.000Z', true)],
       [paquete('real-paquete', 1790848800), paquete('demo-paquete', 1793445300, true)],
       false,
@@ -43,7 +43,7 @@ describe('prepararCronologiaActividades', () => {
   });
 
   it('conserva datos de demostración cuando se habilitan explícitamente', () => {
-    const resultado = prepararCronologiaActividades(
+    const resultado = prepararCronologiaActividades<SolicitudActividad, PaqueteActividad>(
       [solicitud('demo', '2026-10-31T10:00:00.000Z', true)],
       [paquete('demo-paquete', 1790848800, true)],
       true,
@@ -53,7 +53,7 @@ describe('prepararCronologiaActividades', () => {
   });
 
   it('ubica al final las reservas con fecha inválida', () => {
-    const resultado = prepararCronologiaActividades(
+    const resultado = prepararCronologiaActividades<SolicitudActividad, PaqueteActividad>(
       [solicitud('invalida', 'fecha-invalida'), solicitud('valida', '2026-10-31T10:00:00.000Z')],
       [],
       true,

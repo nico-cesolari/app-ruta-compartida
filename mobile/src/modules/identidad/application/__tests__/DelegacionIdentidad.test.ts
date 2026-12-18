@@ -32,11 +32,11 @@ describe('delegación de operaciones de identidad', () => {
       reenviarCodigoRegistro,
     } as unknown as AuthRepository);
 
-    await caso.ejecutar('correo inválido', '123');
+    await caso.ejecutar('correo inválido', '123', '1990-05-12');
     await caso.confirmar('correo inválido', 'abc');
     await caso.reenviar('correo inválido');
 
-    expect(registrarConCorreo).toHaveBeenCalledWith('correo inválido', '123');
+    expect(registrarConCorreo).toHaveBeenCalledWith('correo inválido', '123', '1990-05-12');
     expect(confirmarRegistroConCorreo).toHaveBeenCalledWith('correo inválido', 'abc');
     expect(reenviarCodigoRegistro).toHaveBeenCalledWith('correo inválido');
   });

@@ -121,3 +121,31 @@ def test_pubsub_sin_ack_conserva_timeout_de_respaldo(monkeypatch):
 
     asyncio.run(escenario())
 
+
+
+def test_pool_publicador_usa_un_maximo_de_una_conexion(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    opciones_creadas = {}
+
+    class PoolFalso:
+        def __init__(self, **kwargs):
+            opciones_creadas.update(kwargs)
+
+        def open(self, wait=False):
+            opciones_creadas["wait"] = wait
+
+        def close(self):
+            opciones_creadas["closed"] = True
+
+    monkeypatch.setitem(sys.modules, "psycopg_pool", SimpleNamespace(ConnectionPool=PoolFalso))
+    monkeypatch.setenv("CHAT_PUBSUB_POOL_MAX_SIZE", "1")
+    monkeypatch.setenv("CHAT_PUBSUB_POOL_MAX_TOTAL", "1")
+    monkeypatch.setenv("WEB_CONCURRENCY", "1")
+
+    pubsub._crear_pool_publicador("postgresql://localhost:5432/app")
+
+    assert opciones_creadas["min_size"] == 0
+    assert opciones_creadas["max_size"] == 1
+    assert opciones_creadas["kwargs"]["application_name"] == "ruta-compartida-chat-publisher"

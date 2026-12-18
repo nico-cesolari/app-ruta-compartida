@@ -20,7 +20,10 @@ describe('useCalificacionesPendientes', () => {
     const alertar = jest.fn();
 
     const { result, rerender } = renderHook(
-      ({ usuarioId, obtenerPendientes }) => useCalificacionesPendientes({
+      ({ usuarioId, obtenerPendientes }: {
+        usuarioId: string | null;
+        obtenerPendientes: () => Promise<never[]>;
+      }) => useCalificacionesPendientes({
         usuarioId,
         obtenerPendientes,
         calificar: jest.fn(async () => undefined),
@@ -62,7 +65,10 @@ describe('useCalificacionesPendientes', () => {
     const alertar = jest.fn();
 
     const { result, rerender } = renderHook(
-      ({ usuarioId, obtenerPendientes }) => useCalificacionesPendientes({
+      ({ usuarioId, obtenerPendientes }: {
+        usuarioId: string | null;
+        obtenerPendientes: () => Promise<never[]>;
+      }) => useCalificacionesPendientes({
         usuarioId,
         obtenerPendientes,
         calificar: jest.fn(() => envio.promesa),

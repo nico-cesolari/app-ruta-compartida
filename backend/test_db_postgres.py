@@ -119,8 +119,54 @@ class _PoolFalso:
     def close(self):
         self.cerrado = True
 
-
 class PoolPostgresTests(unittest.TestCase):
+    def test_pool_usa_limites_pequenos_por_defecto(self):
+        with patch.dict("os.environ", {"APP_ENV": "qa", "WEB_CONCURRENCY": "1"}, clear=True), patch.object(
+            db_postgres, "ConnectionPool", _PoolFalso
+        ), patch.object(
+            db_postgres,
+            "DATABASE_URL",
+            "postgresql://usuario:clave@db.example.com:5432/postgres?sslmode=require",
+        ):
+            db_postgres._crear_pool()
+            opciones = _PoolFalso.instancias[-1].opciones
+            self.assertEqual(opciones["min_size"], 1)
+            self.assertEqual(opciones["max_size"], 2)
+            self.assertEqual(opciones["timeout"], 8)
+
+    def test_transaction_pooler_deshabilita_prepared_statements(self):
+        with patch.dict("os.environ", {
+            "DATABASE_POOL_MIN_SIZE": "1",
+            "DATABASE_POOL_MAX_SIZE": "2",
+            "DATABASE_POOL_MAX_TOTAL": "2",
+            "WEB_CONCURRENCY": "1",
+            "DATABASE_POOL_TIMEOUT": "8",
+            "APP_ENV": "qa",
+        }), patch.object(db_postgres, "ConnectionPool", _PoolFalso), patch.object(
+            db_postgres, "DATABASE_URL",
+            "postgresql://usuario:clave@aws-0-region.pooler.supabase.com:6543/postgres?sslmode=require",
+        ):
+            db_postgres._crear_pool()
+            opciones = _PoolFalso.instancias[-1].opciones
+            self.assertIsNone(opciones["kwargs"]["prepare_threshold"])
+            self.assertEqual(opciones["kwargs"]["application_name"], "ruta-compartida-api")
+
+    def test_session_pooler_supabase_no_se_acepta_para_consultas_normales(self):
+        with patch.dict("os.environ", {
+            "DATABASE_POOL_MIN_SIZE": "1",
+            "DATABASE_POOL_MAX_SIZE": "2",
+            "DATABASE_POOL_MAX_TOTAL": "2",
+            "WEB_CONCURRENCY": "1",
+            "DATABASE_POOL_TIMEOUT": "8",
+            "APP_ENV": "qa",
+        }), patch.object(db_postgres, "ConnectionPool", _PoolFalso), patch.object(
+            db_postgres, "DATABASE_URL",
+            "postgresql://usuario:clave@aws-0-region.pooler.supabase.com:5432/postgres?sslmode=require",
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Transaction Pooler.*6543"):
+                db_postgres._crear_pool()
+
+
     def setUp(self):
         db_postgres._POOL = None
         _PoolFalso.instancias = []

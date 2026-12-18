@@ -90,8 +90,8 @@ describe('ModalDetalleViajeInicio', () => {
   });
 
   it('no ofrece envíos cuando el viaje no acepta paquetes', () => {
-    const { queryByText } = renderDetalle();
-    expect(queryByText('Enviar un paquete')).toBeNull();
+    renderDetalle();
+    expect(screen.queryByText('Enviar un paquete')).toBeNull();
   });
 
   it('permite continuar a la selección de asientos para un pasajero', () => {

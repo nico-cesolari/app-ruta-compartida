@@ -47,6 +47,7 @@ const navegacion = {
   onAbrirReservas: jest.fn(),
   onAbrirSeguimiento: jest.fn(),
   onAbrirPaquetes: jest.fn(),
+  onAbrirSolicitudesViaje: jest.fn(),
 };
 
 describe('useGestionNotificaciones', () => {

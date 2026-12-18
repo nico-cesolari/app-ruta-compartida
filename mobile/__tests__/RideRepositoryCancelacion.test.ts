@@ -1,5 +1,4 @@
 // Archivo: mobile/__tests__/RideRepositoryCancelacion.test.ts
-import { AppError } from '../src/core/errors/AppError';
 import type { ViajeDto } from '../src/modules/viajes';
 import {
   RideRepositoryImpl,
@@ -24,20 +23,18 @@ const viajeConEvento = {
 } as unknown as ViajeDto;
 
 describe('RideRepositoryImpl: cancelación', () => {
-  it('propaga la señal a la búsqueda y a la consulta secundaria de eventos', async () => {
+  it('descarta el resultado de viajes cuando la señal se cancela durante la lectura', async () => {
     const controlador = new AbortController();
-    const buscarViajes = jest.fn().mockResolvedValue([viajeConEvento]);
-    const obtenerEventos = jest.fn().mockImplementation(async () => {
+    const buscarViajes = jest.fn().mockImplementation(async () => {
       controlador.abort();
-      throw new AppError('La consulta fue cancelada.', 'CANCELADO');
+      return [viajeConEvento];
     });
-    const fuente: FuenteLecturaViajes = { buscarViajes, obtenerEventos };
+    const fuente: FuenteLecturaViajes = { buscarViajes };
     const repositorio = new RideRepositoryImpl(fuente);
 
     await expect(repositorio.obtenerDisponibles({}, controlador.signal))
       .rejects.toMatchObject({ code: 'CANCELADO' });
 
     expect(buscarViajes).toHaveBeenCalledWith({}, controlador.signal);
-    expect(obtenerEventos).toHaveBeenCalledWith(undefined, controlador.signal);
   });
 });

@@ -1,6 +1,7 @@
 // Archivo: mobile/__tests__/SolicitudesViaje.utils.test.ts
 import {
   coincideBusquedaSolicitud,
+  agruparSolicitudesPorRuta,
   fechaSalidaSolicitud,
 } from '../src/presentation/utils/SolicitudesViaje.utils';
 

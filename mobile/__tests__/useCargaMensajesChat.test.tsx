@@ -100,7 +100,7 @@ describe('useCargaMensajesChat', () => {
       .mockResolvedValueOnce([mensajeServidor('nuevo')]);
     const { result } = preparar(obtener);
 
-    let primera!: Promise<void>;
+    let primera!: Promise<boolean>;
     act(() => { primera = result.current.cargarMensajes('chat-1', 'viaje'); });
     await act(async () => result.current.cargarMensajes('chat-1', 'viaje'));
     await act(async () => { liberarPrimera?.([mensajeServidor('viejo')]); await primera; });

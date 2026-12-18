@@ -309,6 +309,28 @@ describe('AxiosHttpClient (traducción segura de errores)', () => {
     expect(error.message).not.toContain('detalle técnico interno');
   });
 
+  it.each([
+    ['/auth/login', 'El correo o la contraseña no son correctos.'],
+    ['/auth/google', 'No pudimos validar tu identidad con Google.'],
+    ['/auth/apple', 'No pudimos validar tu identidad con Apple.'],
+    ['/auth/register/confirmar', 'El código de verificación no es válido o venció.'],
+    ['/auth/password/reset', 'El enlace de recuperación venció o ya fue utilizado.'],
+  ])('no muestra sesión vencida cuando el 401 viene de %s', (ruta, mensaje) => {
+    const error = traducir(401, 'detalle privado', ruta);
+
+    expect(error.code).toBe('VALIDACION');
+    expect(error.message).toContain(mensaje);
+    expect(error.message).not.toContain('sesión venció');
+    expect(error.message).not.toContain('detalle privado');
+  });
+
+  it('mantiene sesión vencida para los endpoints que requieren una sesión', () => {
+    const error = traducir(401, 'detalle privado', '/auth/refresh');
+
+    expect(error.code).toBe('NO_AUTORIZADO');
+    expect(error.message).toBe('Tu sesión venció. Iniciá sesión de nuevo.');
+  });
+
   it('identifica una cancelación HTTP como cancelación y no como error de red', () => {
     const { cliente } = crearCliente();
     const accesoInterno = cliente as unknown as {

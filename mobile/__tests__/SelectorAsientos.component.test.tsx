@@ -32,10 +32,10 @@ describe('SelectorAsientos (componente)', () => {
 
   it('usa la proporción original del asiento de auto como estándar para todos los vehículos', () => {
     const siluetaCompartida = StyleSheet.flatten(estilosAsientos.asientoSilueta);
-    expect(siluetaCompartida.transform).toEqual([{ scaleX: 1.04 }, { scaleY: 1.09 }]);
+    expect(siluetaCompartida?.transform).toEqual([{ scaleX: 1.04 }, { scaleY: 1.09 }]);
     expect(estilosAsientos.asientoNumeroPosicion.top).toBe('8%');
-    expect(estilosAsientos.asientoSiluetaAuto).toBeUndefined();
-    expect(estilosAsientos.asientoNumeroAuto).toBeUndefined();
+    expect(estilosAsientos).not.toHaveProperty('asientoSiluetaAuto');
+    expect(estilosAsientos).not.toHaveProperty('asientoNumeroAuto');
   });
 
   it('centra los símbolos de la leyenda dentro de indicadores de igual tamaño', () => {

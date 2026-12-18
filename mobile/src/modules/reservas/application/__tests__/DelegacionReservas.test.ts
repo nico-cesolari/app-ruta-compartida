@@ -2,20 +2,21 @@
 import { SolicitarReservaUseCase } from '../SolicitarReserva';
 import { DecidirSolicitudesReservaUseCase } from '../DecidirSolicitudesReserva';
 import { GuardarPasajeroReservaUseCase } from '../GuardarPasajeroReserva';
-import type { ReservaRepository } from '../../domain/ReservaRepository';
-import { RequestPackageUseCase } from '../../../paquetes/application/SolicitarPaquete';
-import type { PackageRepository } from '../../../paquetes/domain/PackageRepository';
+import type { ReservaRepository, SolicitudReservaDatos } from '../..';
+import { RequestPackageUseCase, type PackageRepository } from '../../../paquetes';
 
 describe('delegación de operaciones de negocio', () => {
   it('envía la solicitud de reserva al servidor sin aplicar reglas locales', async () => {
     const solicitar = jest.fn().mockResolvedValue({ id: 'reserva-1' });
     const caso = new SolicitarReservaUseCase({ solicitar } as unknown as ReservaRepository);
-    const datos = {
+    const datos: SolicitudReservaDatos = {
       viajeId: '',
       cantidadAsientos: 0,
       metodoPago: undefined,
       asientosIds: [],
       pasajeros: [],
+      motivoViaje: 'trabajo',
+      detalleMotivoViaje: '',
       acompanantes: {
         viaja_con_mascota: false,
         cantidad_mascotas: 0,

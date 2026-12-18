@@ -28,7 +28,7 @@ describe('useParadasSeguimientoViaje', () => {
     const alertar = jest.fn();
 
     const { result, rerender } = renderHook(
-      ({ viajeId }) => useParadasSeguimientoViaje({
+      ({ viajeId }: { viajeId: string }) => useParadasSeguimientoViaje({
         viajeId,
         servicios: servicios as never,
         alertar,
@@ -163,7 +163,7 @@ describe('useParadasSeguimientoViaje', () => {
     };
 
     const { result, rerender } = renderHook(
-      ({ viajeId }) => useParadasSeguimientoViaje({
+      ({ viajeId }: { viajeId: string }) => useParadasSeguimientoViaje({
         viajeId,
         servicios: servicios as never,
         alertar,

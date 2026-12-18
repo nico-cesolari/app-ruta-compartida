@@ -30,7 +30,8 @@ function crearOpciones(overrides: Partial<Parameters<typeof useEnvioSolicitudRes
 
 const entrada = {
   viaje, asientosSeleccionados: ['A1'], asientosDisponibles: 2,
-  pasajeros: [pasajero], viajaConMascota: false, detalleMascotas: '',
+  pasajeros: [pasajero], motivoViaje: 'trabajo' as const, detalleMotivoViaje: '',
+  viajaConMascota: false, detalleMascotas: '',
   viajaConBebe: false, detalleBebes: '', confirmoCondicionesBebe: false,
 };
 

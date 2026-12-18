@@ -12,7 +12,6 @@ const archivo = (
   size,
   uri: `file:///tmp/${name}`,
   lastModified: Date.now(),
-  file: null,
 });
 
 describe('prepararDocumentosAdjuntosChat', () => {

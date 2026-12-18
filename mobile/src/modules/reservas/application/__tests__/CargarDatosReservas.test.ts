@@ -93,8 +93,8 @@ describe('cargarDatosReservas', () => {
 
     expect(servicios.obtenerSolicitudesRecibidas).toHaveBeenCalledTimes(1);
     expect(servicios.obtenerSolicitudes).not.toHaveBeenCalled();
-    expect(resultado.solicitudesRecibidas.map(solicitud => solicitud.id))
-      .toEqual(['solicitud-2', 'solicitud-1']);
+    expect(resultado.solicitudesRecibidas.map(solicitud => solicitud.viaje_id))
+      .toEqual(['viaje-2', 'viaje-1']);
     expect(resultado.solicitudesRecibidas[0].viajeResumen).toBe('Leones → Córdoba');
   });
 

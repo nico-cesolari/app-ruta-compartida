@@ -179,6 +179,7 @@ describe('CentroOperacionesViaje', () => {
       cantidad_asientos: 1,
       pasajeros: [],
     }]);
+
     mockObtenerCobros.mockResolvedValue({
       confirmaciones: [{
         id: 'cobro-confirmado',
@@ -187,65 +188,13 @@ describe('CentroOperacionesViaje', () => {
         asiento_numero: 1,
         importe: 2500,
         moneda_codigo: 'ARS',
-        moneda_simbolo: '
-    mockObtenerSolicitudes.mockResolvedValue([{
-      id: 'solicitud-1',
-      pasajero_id: 'pasajero-1',
-      estado: 'aceptada',
-      pasajero_nombre: 'Pasajero de prueba',
-      cantidad_asientos: 1,
-      pasajeros: [],
-    }]);
-
-    let resolverConversaciones!: (conversaciones: Array<{
-      id: string;
-      viaje_id: string;
-      pasajero_id: string;
-      conductor_id: string;
-    }>) => void;
-    mockObtenerConversaciones.mockImplementation(() => new Promise(resolve => {
-      resolverConversaciones = resolve;
-    }));
-
-    renderCentroOperaciones();
-    await waitFor(() => expect(screen.getByText('Estado operativo')).toBeTruthy());
-    fireEvent.press(screen.getByRole('tab', { name: 'Pasajeros' }));
-    await waitFor(() => expect(screen.getByText('Pasajero de prueba')).toBeTruthy());
-
-    fireEvent.press(screen.getByRole('checkbox', {
-      name: 'Incluir a Pasajero de prueba en el aviso para varios pasajeros',
-    }));
-    fireEvent.changeText(screen.getByLabelText('Mensaje para varios pasajeros'), 'Salimos a las 08:00');
-
-    const enviar = screen.getByRole('button', { name: 'Enviar a 1 pasajero' });
-    fireEvent.press(enviar);
-    fireEvent.press(enviar);
-
-    expect(mockObtenerConversaciones).toHaveBeenCalledTimes(1);
-    expect(mockEnviarMensaje).not.toHaveBeenCalled();
-
-    resolverConversaciones([{
-      id: 'conversacion-1',
-      viaje_id: 'viaje-envios-paginados',
-      pasajero_id: 'pasajero-1',
-      conductor_id: 'conductor-1',
-    }]);
-
-    await waitFor(() => expect(mockEnviarMensaje).toHaveBeenCalledTimes(1));
-    expect(mockEnviarMensaje).toHaveBeenCalledWith(
-      'conversacion-1',
-      'Salimos a las 08:00',
-      expect.stringMatching(/^aviso-.+-solicitud-1$/),
-    );
-    await waitFor(() => expect(screen.getByText('Aviso enviado a 1 pasajero.')).toBeTruthy());
-  });
-});
-,
+        moneda_simbolo: '$',
         moneda_decimales: 2,
         confirmado_en: '2026-12-02T12:00:00Z',
         estado_pago: 'pagado',
       }],
     });
+
     mockObtenerPagosQr.mockResolvedValue({
       pagos: [{
         id: 'qr-duplicado',
@@ -260,10 +209,17 @@ describe('CentroOperacionesViaje', () => {
     });
 
     renderCentroOperaciones();
-    await waitFor(() => expect(screen.getByText('Estado operativo')).toBeTruthy());
+
+    await waitFor(() => {
+      expect(screen.getByText('Estado operativo')).toBeTruthy();
+    });
+
     fireEvent.press(screen.getByRole('tab', { name: 'Cobros' }));
 
-    await waitFor(() => expect(screen.getByText(/Acreditado/)).toBeTruthy());
+    await waitFor(() => {
+      expect(screen.getByText(/Acreditado/)).toBeTruthy();
+    });
+
     expect(screen.queryByText(/QR duplicado/)).toBeNull();
   });
 

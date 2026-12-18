@@ -9,7 +9,7 @@ describe('useCompartirViajePublicado', () => {
   });
 
   it('agrega el nombre del evento al mensaje de enlace cuando corresponde', async () => {
-    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     const { result } = renderHook(() => useCompartirViajePublicado(jest.fn()));
 
     await act(async () => {
@@ -32,6 +32,7 @@ describe('useCompartirViajePublicado', () => {
   it('comparte el texto y el enlace en un único campo de mensaje', async () => {
     const compartir = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.sharedAction,
+      activityType: undefined,
     });
     const mostrarError = jest.fn();
     const { result } = renderHook(() => useCompartirViajePublicado(mostrarError));

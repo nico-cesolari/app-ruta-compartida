@@ -10,6 +10,7 @@ from modulos.identidad.errores import ErrorIdentidad
 from fastapi.security import HTTPAuthorizationCredentials
 
 from modulos.identidad import servicios
+from modulos.identidad.casos_uso import sesiones as casos_sesiones
 from modulos.identidad.politicas import sesiones as politicas_sesion
 from modulos.identidad.persistencia import sesiones as persistencia_sesiones
 from modulos.identidad import repositorio_sesiones as compatibilidad_sesiones
@@ -209,6 +210,21 @@ def test_kid_desconocido_se_rechaza_incluso_durante_la_ventana_legacy(monkeypatc
 
     assert error.value.codigo_http == 401
     assert "versión" in error.value.mensaje
+
+
+def test_jwt_legacy_no_se_acepta_en_produccion_aunque_se_active_la_variable(monkeypatch):
+    monkeypatch.setattr(casos_sesiones, "APP_ENV", "production")
+    monkeypatch.setattr(casos_sesiones, "JWT_SECRET", "secreto-legacy-de-prueba-0123456789")  # gitleaks:allow
+    monkeypatch.setattr(casos_sesiones, "JWT_ALGORITHM", "HS256")
+    monkeypatch.setenv("ALLOW_LEGACY_ACCESS_TOKENS", "true")
+
+    with pytest.raises(ErrorIdentidad) as error:
+        casos_sesiones._decodificar_token(
+            _token("secreto-legacy-de-prueba-0123456789", 0, kid=None)
+        )
+
+    assert error.value.codigo_http == 401
+    assert "credencial anterior" in error.value.mensaje
 
 
 def test_token_k1_se_verifica_con_su_clave_dedicada(monkeypatch):

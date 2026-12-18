@@ -19,7 +19,6 @@ function crearViaje(id: string): Ride {
     asientosLibres: 2,
     precio: 2500,
     aceptaPaquetes: false,
-    pesoMaximoKg: 0,
     valoracion: 4.8,
   };
 }

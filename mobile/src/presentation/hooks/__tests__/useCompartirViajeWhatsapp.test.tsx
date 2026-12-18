@@ -32,6 +32,7 @@ describe('useCompartirViajeWhatsapp', () => {
   it('entrega el mensaje completo al selector nativo como un único texto', async () => {
     const compartir = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.sharedAction,
+      activityType: undefined,
     });
     const abrir = jest.spyOn(Linking, 'openURL');
     const crearEnlace = jest.fn().mockResolvedValue({ codigo: 'FB8X5O29' });
@@ -58,6 +59,7 @@ describe('useCompartirViajeWhatsapp', () => {
   it('incluye el nombre del evento cuando el viaje pertenece a uno', async () => {
     const compartir = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.sharedAction,
+      activityType: undefined,
     });
     const crearEnlace = jest.fn().mockResolvedValue({ codigo: 'FB8X5O29' });
     const { result } = renderHook(() => useCompartirViajeWhatsapp({
@@ -85,6 +87,7 @@ describe('useCompartirViajeWhatsapp', () => {
   it('comparte con título VIAJO cuando el emisor es conductor', async () => {
     const compartir = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.sharedAction,
+      activityType: undefined,
     });
     const crearEnlace = jest.fn().mockResolvedValue({ codigo: 'FB8X5O29' });
     const { result } = renderHook(() => useCompartirViajeWhatsapp({
