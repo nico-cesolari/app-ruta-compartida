@@ -31,6 +31,11 @@ def registrar_rutas_oauth(router: APIRouter) -> None:
 
 def login_con_google(body: LoginGoogleBody, tareas: BackgroundTasks, request: Request) -> dict:
     """Verifica el token de Google y devuelve la sesión de Ruta Compartida."""
+    if not GOOGLE_AUDIENCIAS:
+        raise HTTPException(
+            status_code=503,
+            detail="El inicio de sesión con Google no está configurado en este entorno.",
+        )
     ip_cliente = obtener_ip_cliente(request)
     exigir_limite_ip("oauth_google", ip_cliente, 300, 900)
     datos = _verificar_token_google(body.id_token)

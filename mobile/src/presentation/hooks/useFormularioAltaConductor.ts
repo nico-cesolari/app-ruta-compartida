@@ -10,11 +10,13 @@ export function useFormularioAltaConductor() {
   const [pasoAlta, setPasoAlta] = useState<1 | 2>(1);
   const [errorAlta, setErrorAlta] = useState<string | null>(null);
   const [imagenLicencia, setImagenLicencia] = useState<string | null>(null);
+  const [consentimientoAnalisisIA, setConsentimientoAnalisisIA] = useState(false);
 
   const preparar = useCallback(() => {
     setPasoAlta(1);
     setErrorAlta(null);
     setImagenLicencia(null);
+    setConsentimientoAnalisisIA(false);
     setPanelAlta(true);
   }, []);
 
@@ -28,6 +30,7 @@ export function useFormularioAltaConductor() {
     setErrorAlta(null);
     setImagenLicencia(null);
     setPasoAlta(1);
+    setConsentimientoAnalisisIA(false);
   }, []);
   const avanzarAConfirmacion = useCallback(() => {
     setErrorAlta(null);
@@ -53,6 +56,9 @@ export function useFormularioAltaConductor() {
     preparar,
     volverPaso,
     cancelar,
+    cancelarAlta: cancelar,
+    consentimientoAnalisisIA,
+    setConsentimientoAnalisisIA,
     avanzarAConfirmacion,
     cerrar,
   };

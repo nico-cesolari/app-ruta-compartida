@@ -1,14 +1,14 @@
 <!-- Archivo: docs/design-system.md -->
-# Design System — Ruta Compartida
+# Sistema de diseño — Ruta Compartida móvil
 
-**Estado:** fundamentos visuales integrados en web y móvil. Las pantallas existentes se migran progresivamente; no se considera terminada la unificación hasta eliminar los estilos duplicados de cada pantalla.
+**Estado:** fundamentos visuales para iOS y Android. Las pantallas existentes se migran progresivamente; no se considera terminada la unificación hasta eliminar los estilos duplicados de cada pantalla.
 
 ## Principios
 
 1. **Claro, confiable y orientado al viaje.** Fondos claros, superficies limpias, azul marino para estructura y naranja para marca/acciones.
 2. **Jerarquía antes que decoración.** Una acción primaria por bloque; los estados se distinguen por color, texto e iconografía, no solo por color.
-3. **Consistencia entre plataformas.** Los nombres semánticos y las escalas se mantienen; cada plataforma adapta únicamente los detalles nativos.
-4. **Accesibilidad por defecto.** Objetivos táctiles de al menos 44 pt/px, foco visible en web, contraste suficiente y respeto por movimiento reducido.
+3. **Consistencia entre iOS y Android.** Los nombres semánticos y las escalas se mantienen; cada plataforma adapta únicamente los detalles nativos.
+4. **Accesibilidad por defecto.** Objetivos táctiles de al menos 44 pt/px, contraste suficiente y respeto por movimiento reducido.
 5. **Sin estilos locales arbitrarios.** Los componentes nuevos consumen tokens; una pantalla no inventa un naranja, radio o sombra propio.
 
 ## Paleta semántica
@@ -55,14 +55,13 @@ Escala base de 4: **4, 8, 12, 16, 20, 24, 28 y 32**. Se usan múltiplos de esta 
 | Label | 14 / 19 | Campos y controles |
 | Caption | 12 / 17 | Metadatos y ayudas |
 
-Web prioriza Manrope con fallback nativo. Móvil utiliza la familia del sistema operativo para respetar las convenciones de cada plataforma.
+Móvil utiliza la familia del sistema operativo para respetar las convenciones de iOS y Android.
 
 ### Controles y movimiento
 
 - Alto táctil mínimo: 44.
 - Botón móvil: 54 estándar / 46 compacto.
 - Animaciones breves y funcionales; evitar movimiento ornamental.
-- En web, los estados `:focus-visible` tienen un anillo perceptible.
 - Con `prefers-reduced-motion` o preferencia nativa activa se desactiva el movimiento no esencial.
 
 ## Componentes
@@ -78,19 +77,6 @@ Web prioriza Manrope con fallback nativo. Móvil utiliza la familia del sistema 
 - **`TemaProvider`** y `useTema()` son la fuente de tema claro/oscuro. No leer `Appearance` desde cada pantalla.
 - **`ScreenContainer`** aplica áreas seguras y anchos responsivos; **`LoadingView`** ofrece un progreso anunciado con su contexto completo para lectores de pantalla.
 - **`src/core/theme/design-system.ts`** es la entrada recomendada a tokens y escalas; los valores originales continúan definidos en `theme.ts` y `paletas.ts`.
-
-### Web
-
-`web/src/design-system.css` se importa al final de las hojas globales. Provee tokens y clases base:
-
-- `.rc-button`, `.rc-button--primary`, `.rc-button--secondary`, `.rc-button--ghost`, `.rc-button--danger`
-- `.rc-card`
-- `.rc-badge` con modificadores semánticos
-- `.rc-field`, `.rc-field__hint`, `.rc-field__error`
-- `.rc-icon-button`
-- `.rc-divider`, `.rc-stack` y `.rc-inline`
-
-Las clases existentes de la web consumen aliases de los mismos tokens para que el cambio sea gradual y no requiera reescribir las pantallas de una sola vez.
 
 ## Reglas de implementación
 

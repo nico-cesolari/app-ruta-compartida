@@ -166,7 +166,7 @@ export function TourInicialOverlay({
 
 const styles = StyleSheet.create({
   raiz: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 140,
     elevation: 140,
   },
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(8, 15, 30, 0.78)',
   },
   oscurecerCompleto: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(8, 15, 30, 0.78)',
   },
   marcoFoco: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     maxWidth: 430,
     padding: spacing.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

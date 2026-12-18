@@ -58,25 +58,24 @@ export function PanelInferiorAnimado({
     return () => entrada.stop();
   }, [visible, reducirMovimiento, duracion, progreso]);
 
+  const estiloAnimado = {
+    transform: [
+      ...transformacionesPersonalizadas,
+      {
+        translateY: progreso.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, distancia],
+          extrapolate: 'clamp',
+        }),
+      },
+    ],
+  } as unknown as Animated.WithAnimatedValue<ViewStyle>;
+
   return (
     <Animated.View
       {...panHandlers}
       accessibilityViewIsModal={accessibilityViewIsModal}
-      style={[
-        style,
-        {
-          transform: [
-            ...transformacionesPersonalizadas,
-            {
-              translateY: progreso.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, distancia],
-                extrapolate: 'clamp',
-              }),
-            },
-          ],
-        },
-      ]}
+      style={[style, estiloAnimado]}
     >
       {children}
     </Animated.View>

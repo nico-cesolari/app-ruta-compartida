@@ -13,7 +13,7 @@
 
 ## Configuración del servidor
 
-Copiá `.env.docker.example` a `.env` y configurá:
+Configurá las variables en el `.env` de la raíz del proyecto:
 
 - `MERCADOPAGO_CLIENT_ID` y `MERCADOPAGO_CLIENT_SECRET`: credenciales de la aplicación Mercado Pago.
 - `MERCADOPAGO_OAUTH_REDIRECT_URI`: URI HTTPS registrada exactamente en Mercado Pago. El callback del backend es `/mobile/pagos/mercadopago/oauth/callback`.
@@ -21,7 +21,7 @@ Copiá `.env.docker.example` a `.env` y configurá:
 - `MERCADOPAGO_WEBHOOK_SECRET`: secreto de firma configurado en Mercado Pago.
 - `MERCADOPAGO_WEBHOOK_URL`: URL pública HTTPS del webhook raíz `/webhooks/mercadopago`.
 
-Después de registrar la app y la URL de retorno en Mercado Pago, reiniciá servicios con `docker compose up -d --build`. No configures credenciales reales en Git ni en clientes móviles.
+Después de registrar la app y la URL de retorno en Mercado Pago, reiniciá la API y el worker con `./iniciar_todo.sh`. En desarrollo local la app y el backend se ejecutan sin Docker. No configures credenciales reales en Git ni en clientes móviles.
 
 ## Pruebas
 

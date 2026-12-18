@@ -1,8 +1,9 @@
 // Archivo: mobile/src/presentation/components/auth/AppleButton.tsx
 /** Presenta el botón de acceso mediante Apple. */
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -26,29 +27,57 @@ export function AppleButton({
   deshabilitado = false,
   titulo = 'Continuar con Apple',
 }: AppleButtonProps) {
+  const progresoPresion = useRef(new Animated.Value(0)).current;
+  const escalaPresion = progresoPresion.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.98],
+  });
+  const opacidadPresion = progresoPresion.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.92],
+  });
+
+  // Anima la respuesta visual al presionar el botón.
+  const animarPresion = (presionado: boolean) => {
+    Animated.timing(progresoPresion, {
+      toValue: presionado ? 1 : 0,
+      duration: 100,
+      useNativeDriver: true,
+    }).start();
+  };
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={cargando || deshabilitado}
-      accessibilityRole="button"
-      accessibilityLabel={titulo} accessibilityState={{ disabled: cargando || deshabilitado, busy: cargando }}
-      style={({ pressed }) => [
-        styles.boton,
-        pressed && styles.presionado,
-        (cargando || deshabilitado) && styles.deshabilitado,
-      ]}
+    <Animated.View
+      style={{
+        width: '100%',
+        opacity: opacidadPresion,
+        transform: [{ scale: escalaPresion }],
+      }}
     >
-      {cargando ? (
-        <ActivityIndicator color={colors.primaryAction} />
-      ) : (
-        <>
-          <View style={styles.icono}>
-            <AppleLogo size={22} color="#1F2937" />
-          </View>
-          <Text style={styles.texto}>{titulo}</Text>
-        </>
-      )}
-    </Pressable>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => animarPresion(true)}
+        onPressOut={() => animarPresion(false)}
+        disabled={cargando || deshabilitado}
+        accessibilityRole="button"
+        accessibilityLabel={titulo}
+        accessibilityState={{ disabled: cargando || deshabilitado, busy: cargando }}
+        style={[
+          styles.boton,
+          (cargando || deshabilitado) && styles.deshabilitado,
+        ]}
+      >
+        {cargando ? (
+          <ActivityIndicator color={colors.primaryAction} />
+        ) : (
+          <>
+            <View style={styles.icono}>
+              <AppleLogo size={22} color="#1F2937" />
+            </View>
+            <Text style={styles.texto}>{titulo}</Text>
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -57,33 +86,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
-    paddingVertical: 12,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    shadowColor: '#7C2D12',
-    shadowOpacity: 0.045,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
-  },
-  presionado: {
-    transform: [{ scale: 0.98 }],
-    backgroundColor: colors.primarySoft,
+    width: '100%',
+    minHeight: 56,
+    paddingVertical: 0,
+    borderRadius: 28,
+    borderWidth: 0,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#1B2A4A',
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   deshabilitado: {
     opacity: 0.7,
   },
   icono: {
-    width: 24,
-    height: 24,
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 14,
   },
   texto: {
-    fontSize: fontSize.md,
+    fontSize: fontSize.md + 1,
     fontWeight: '600',
-    color: '#1F2937',
+    color: colors.ink,
   },
 });

@@ -1,19 +1,13 @@
-/**
- * Archivo: mobile/App.tsx
- * Responsabilidad: Define configuración de herramientas («app»).
- * Diseño de sistemas: Configuración declarativa versionada.
- * Principio SOLID: SRP: un objetivo de configuración por archivo.
- * @ruta-compartida-doc:v1:start
- * @ruta-compartida-doc:v1:end
- */
 // Archivo: mobile/App.tsx
 // Punto de entrada: registra providers globales y el estado visual de la app.
 
-import React from 'react';
-// Registra la tarea antes de montar la navegación para que sobreviva al cambio de pantalla.
-import './src/core/location/ChatLocationTask';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import './src/core/location/ChatLocationTask';
+
 import { AuthProvider } from './src/presentation/context/AuthContext';
 import { TemaProvider, useTema } from './src/presentation/context/TemaContext';
 import { IdiomaProvider } from './src/presentation/context/IdiomaContext';
@@ -22,14 +16,50 @@ import { ErrorBoundaryAplicacion } from './src/presentation/components/errors/Er
 import { useFonts } from '@expo-google-fonts/montserrat/useFonts';
 import { Montserrat_800ExtraBold } from '@expo-google-fonts/montserrat/800ExtraBold';
 
+import {
+  EntradaProvider,
+  useEntradaSplash,
+} from './src/presentation/components/auth/Entrada';
+
+// Evita que Expo oculte el splash antes de cargar los recursos iniciales.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** Gestiona los recursos iniciales y habilita las animaciones al ocultar el splash. */
 function ContenidoApp() {
   const { oscuro } = useTema();
-  useFonts({
+  const { marcarSplashOculto } = useEntradaSplash();
+
+  const [fuentesCargadas, errorFuentes] = useFonts({
     Montserrat_800ExtraBold,
   });
+
+  // Oculta el splash cuando las fuentes están disponibles e inicia las entradas.
+  useEffect(() => {
+    if (!fuentesCargadas && !errorFuentes) return;
+
+    let activo = true;
+
+    async function ocultarSplash() {
+      try {
+        await SplashScreen.hideAsync();
+      } finally {
+        if (activo) {
+          marcarSplashOculto();
+        }
+      }
+    }
+
+    void ocultarSplash();
+
+    return () => {
+      activo = false;
+    };
+  }, [fuentesCargadas, errorFuentes, marcarSplashOculto]);
+
   return (
     <>
       <StatusBar barStyle={oscuro ? 'light-content' : 'dark-content'} />
+
       <AuthProvider>
         <AppNavigator />
       </AuthProvider>
@@ -37,14 +67,16 @@ function ContenidoApp() {
   );
 }
 
-/** Mantiene tema y autenticación disponibles en toda la navegación. */
+/** Mantiene tema, autenticación y animaciones disponibles en toda la navegación. */
 export default function App() {
   return (
     <SafeAreaProvider>
       <ErrorBoundaryAplicacion>
         <IdiomaProvider>
           <TemaProvider>
-            <ContenidoApp />
+            <EntradaProvider>
+              <ContenidoApp />
+            </EntradaProvider>
           </TemaProvider>
         </IdiomaProvider>
       </ErrorBoundaryAplicacion>

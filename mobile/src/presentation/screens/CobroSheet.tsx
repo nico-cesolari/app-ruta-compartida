@@ -350,6 +350,7 @@ const estilos = StyleSheet.create({
   pasajeroTexto: { flex: 1, minWidth: 0, gap: 2 },
   nombre: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   estado: { color: colors.textMuted, fontSize: 12, fontWeight: '400' },
+  comprobanteId: { color: colors.textMuted, fontSize: 10, fontWeight: '500', marginTop: 2 },
   accionPasajero: { minWidth: 78, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderRadius: radius.md, paddingHorizontal: spacing.sm, backgroundColor: colors.primaryAction },
   accionDesactivada: { opacity: 0.48 },
   accionTexto: { color: colors.onPrimary, fontSize: 13, fontWeight: '600' },

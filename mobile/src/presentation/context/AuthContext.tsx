@@ -159,7 +159,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const desuscribir = NetInfo.addEventListener(estado => {
       if (!restauracionInicialCompletaRef.current || usuarioActualRef.current) return;
-      if (estado.isConnected !== true || estado.isInternetReachable === false) return;
+      // En Wi-Fi local puede no haber Internet público y sí acceso a la API de la Mac.
+      if (estado.isConnected !== true) return;
       void restaurarSesion();
     });
     return desuscribir;

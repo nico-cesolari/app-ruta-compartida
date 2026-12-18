@@ -1211,7 +1211,7 @@ export function HomeScreen({
               <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.md }}>
                 {Array.from({ length: 3 }, (_, indice) => <TripCardSkeleton key={indice} />)}
               </View>
-            ) : null
+            ) : undefined
           ) : (
             <EstadoListaViajesInicio
               cargando={cargando}

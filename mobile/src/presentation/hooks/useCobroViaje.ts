@@ -152,7 +152,7 @@ export function useCobroViaje({
         if (pago.estado === 'pendiente' && pago.qr_matriz?.length) {
           qrsRecuperados[pasajeroKey] = {
             pago_id: pago.id,
-            viaje_id: pago.viaje_id,
+            viaje_id: pagosQrViaje.viaje_id,
             solicitud_id: pago.solicitud_id,
             pasajero_id: pago.pasajero_id,
             asiento_numero: pago.asiento_numero,

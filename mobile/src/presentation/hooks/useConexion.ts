@@ -6,37 +6,33 @@
  * @ruta-compartida-doc:v1:start
  * @ruta-compartida-doc:v1:end
  */
-import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
+import NetInfo from '@react-native-community/netinfo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppConfig } from '../../core/config/AppConfig';
 
-const hayRed = (e: NetInfoState) =>
-  e.isConnected !== false && e.isInternetReachable !== false;
 
 const PAUSA_MINIMA_MS = 700;
 const TIMEOUT_PRUEBA_MS = 5000;
-const URLS_PRUEBA = [
-  `${AppConfig.apiBaseUrl}/`,
-  'https://clients3.google.com/generate_204',
-];
+const URL_PRUEBA_API = `${AppConfig.apiBaseUrl}/health`;
 
 const esperar = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
-/** true si alguna URL de prueba responde dentro del tiempo límite. */
-async function responderAlguna(): Promise<boolean> {
-  for (const url of URLS_PRUEBA) {
-    const control = new AbortController();
-    const corte = setTimeout(() => control.abort(), TIMEOUT_PRUEBA_MS);
-    try {
-      await fetch(url, { method: 'GET', signal: control.signal });
-      return true;
-    } catch {
-      // prueba con la siguiente
-    } finally {
-      clearTimeout(corte);
-    }
+/** Comprueba la API real; no confunde Internet disponible con backend disponible. */
+async function apiDisponible(): Promise<boolean> {
+  const control = new AbortController();
+  const corte = setTimeout(() => control.abort(), TIMEOUT_PRUEBA_MS);
+  try {
+    const respuesta = await fetch(URL_PRUEBA_API, {
+      method: 'GET',
+      signal: control.signal,
+      headers: { 'Cache-Control': 'no-cache' },
+    });
+    return respuesta.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(corte);
   }
-  return false;
 }
 
 export function useConexion() {
@@ -44,18 +40,28 @@ export function useConexion() {
   const [verificando, setVerificando] = useState(false);
   const [falloReintento, setFalloReintento] = useState(false);
   const activo = useRef(true);
+  const revisionConexion = useRef(0);
 
   useEffect(() => {
     activo.current = true;
-    const desuscribir = NetInfo.addEventListener(e => {
-      const ok = hayRed(e);
-      setConectado(ok);
-      if (ok) {
-        setFalloReintento(false);
+    const desuscribir = NetInfo.addEventListener(estado => {
+      const revision = ++revisionConexion.current;
+      if (estado.isConnected === false) {
+        setConectado(false);
+        return;
       }
+
+      // Una Wi-Fi puede llegar a la API local aunque el proveedor marque
+      // Internet como no disponible. La API, no el estado WAN, es el contrato.
+      void apiDisponible().then(disponible => {
+        if (!activo.current || revision !== revisionConexion.current) return;
+        setConectado(disponible);
+        setFalloReintento(!disponible);
+      });
     });
     return () => {
       activo.current = false;
+      revisionConexion.current += 1;
       desuscribir();
     };
   }, []);
@@ -64,13 +70,10 @@ export function useConexion() {
     setVerificando(true);
     setFalloReintento(false);
     try {
-      const [estado] = await Promise.all([
-        NetInfo.refresh(),
-        esperar(PAUSA_MINIMA_MS),
-      ]);
-      // NetInfo puede quedar con "sin internet" en caché: se confirma con una
-      // petición real antes de darlo por perdido.
-      const ok = hayRed(estado) || (await responderAlguna());
+      await Promise.all([NetInfo.refresh(), esperar(PAUSA_MINIMA_MS)]);
+      // La comprobación apunta a /mobile/health: evita marcar como conectada
+      // una red con Internet pero sin acceso al backend que necesita la app.
+      const ok = await apiDisponible();
       if (activo.current) {
         setConectado(ok);
         setFalloReintento(!ok);

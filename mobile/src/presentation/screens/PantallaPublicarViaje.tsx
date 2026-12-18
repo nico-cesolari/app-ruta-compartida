@@ -168,12 +168,12 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     };
   }, []);
 
-  const scrollPublicacionRef = useRef<ScrollView | null>(null);
+  const scrollPublicacionRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const campoEnfocadoRef = useRef<number | null>(null);
   const desplazarCampoEnfocado = useCallback((target: number) => {
     campoEnfocadoRef.current = target;
     requestAnimationFrame(() => {
-      scrollPublicacionRef.current?.scrollResponderScrollNativeHandleToKeyboard(target, 144, true);
+      scrollPublicacionRef.current?.scrollToEnd({ animated: true });
     });
   }, []);
 
@@ -182,7 +182,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       const target = campoEnfocadoRef.current;
       if (target !== null) {
         requestAnimationFrame(() => {
-          scrollPublicacionRef.current?.scrollResponderScrollNativeHandleToKeyboard(target, 144, true);
+          scrollPublicacionRef.current?.scrollToEnd({ animated: true });
         });
       }
     });
@@ -546,6 +546,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
             </Pressable>
             <GestionVehiculosConductor
               servicios={serviciosFlota}
+              puedeAsociar={true}
               onFlotaCambiada={actualizarVehiculoFlota}
             />
           </View>

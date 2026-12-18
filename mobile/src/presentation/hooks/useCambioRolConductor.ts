@@ -37,9 +37,9 @@ export function useCambioRolConductor({
   const gestionarPasajero = useCallback(async () => {
     if (guardando || accionEnCurso.current) return;
     const pasajeroActivo = datos.roles.includes('pasajero');
-    const siguientes = pasajeroActivo
+    const siguientes: RolViajes[] = pasajeroActivo
       ? datos.roles.filter(rol => rol !== 'pasajero')
-      : [...new Set([...datos.roles, 'pasajero'])];
+      : [...new Set<RolViajes>([...datos.roles, 'pasajero'])];
     if (siguientes.length === 0) {
       alertar(
         'Mantené al menos un rol activo',

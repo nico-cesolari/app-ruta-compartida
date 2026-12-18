@@ -23,6 +23,7 @@ from modulos.identidad.persistencia.sesiones import (
     rotar_refresh_token,
 )
 from modulos.identidad.configuracion import (
+    APP_ENV,
     ITERACIONES_HASH,
     JWT_ALGORITHM,
     JWT_DURACION_SEGUNDOS,
@@ -192,7 +193,11 @@ def _decodificar_token(token: str) -> dict:
         compatibilidad = (
             (os.getenv("ALLOW_LEGACY_ACCESS_TOKENS") or "").strip().lower()
         )
-        if compatibilidad not in {"1", "true", "yes"}:
+        migracion_habilitada = (
+            compatibilidad in {"1", "true", "yes"}
+            and APP_ENV in {"development", "qa", "test"}
+        )
+        if not migracion_habilitada:
             raise ErrorIdentidad(
                 401,
                 "Tu sesión usa una credencial anterior. Iniciá sesión de nuevo.",

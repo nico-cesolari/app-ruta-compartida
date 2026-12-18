@@ -4,7 +4,7 @@
 
 export type { Ride, LayoutAsiento } from './domain/Ride';
 export type { RolViajes, ViajeDto, EventoDto, TipoVehiculo, LayoutAsientoDto, CrearViaje } from './data/dto/ViajesDtos';
-export type { NotificacionDto, ActividadDto, RespuestaNotificacionesDto } from './data/dto/NotificacionesDtos';
+export type { NotificacionDto, ActividadDto, RespuestaNotificacionesDto } from '../../data/datasources/viajesApi/dto/NotificacionesDtos';
 export type {
   ResultadoQrCobro,
   ResultadoConfirmacionCobro,

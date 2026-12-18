@@ -69,7 +69,7 @@ export function ListaMensajesChat({
             <ActivityIndicator size="small" color={colors.primaryAction} />
             <Text style={styles.pieCargaMensajesTexto}>Cargando mensajes anteriores…</Text>
           </View>
-        ) : null}
+        ) : undefined}
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyExtractor={mensaje => mensaje.id}

@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<!-- Archivo: mobile/ios/RutaCompartida/Info.plist -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!--
-Archivo: mobile-ios/ios/RutaCompartida/Info.plist
-Responsabilidad: Configura integración nativa («info»).
-Diseño de sistemas: Configuración declarativa.
-Principio SOLID: SRP: configuración separada del comportamiento.
-@ruta-compartida-doc:v1:start
-@ruta-compartida-doc:v1:end
--->
 <plist version="1.0">
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -40,7 +30,13 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>rutacompartida</string>
-				<string>com.miapp</string>
+				<string>com.nicocesolari.rutacompartida</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>exp+ruta-compartida</string>
 			</array>
 		</dict>
 	</array>
@@ -52,19 +48,32 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_expo._tcp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Usamos la cámara para adjuntar una foto al chat.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ruta Compartida se conecta a tu Mac por Wi-Fi cuando probás la versión de desarrollo.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Allow $(PRODUCT_NAME) to access your location</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>ExpoLocationFullAccuracy</key>
+		<string>Allow $(PRODUCT_NAME) to access your precise location</string>
+	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Usamos tu ubicación para compartirla con la persona con la que viajás.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Usamos el movimiento del dispositivo únicamente para funciones de seguimiento compatibles.</string>
+	<string>Allow $(PRODUCT_NAME) to detect your current motion activity</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Guardá las imágenes recibidas del chat en Fotos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -85,7 +94,7 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 					<key>UISceneConfigurationName</key>
 					<string>Default Configuration</string>
 					<key>UISceneDelegateClassName</key>
-					<string>EXExpoAppSceneDelegate</string>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 				</dict>
 			</array>
 		</dict>
@@ -107,8 +116,7 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -120,6 +128,6 @@ Principio SOLID: SRP: configuración separada del comportamiento.
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
-	<false/>
+	<true/>
 </dict>
 </plist>

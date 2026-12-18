@@ -1,7 +1,7 @@
 <!-- Archivo: docs/arquitectura/arquitectura-movil.md -->
 # Arquitectura de Ruta Compartida
 
-Ruta Compartida es una aplicación móvil con un backend desplegado como **monolito modular**. La interfaz, navegación, dominio y datos móviles se comparten entre iOS y Android; el backend corre como una única aplicación FastAPI, dentro de un único servicio Docker.
+Ruta Compartida es una aplicación móvil con un backend desplegado como **monolito modular**. La interfaz, navegación, dominio y datos móviles se comparten entre iOS y Android; el backend corre como una única aplicación FastAPI, como una API local o remota, sin requerir Docker para desarrollar la aplicación.
 
 ## Estructura móvil
 
@@ -84,7 +84,7 @@ Los módulos comparten configuración, proceso, despliegue y persistencia. Se ma
 - `/mobile/health` comprueba la disponibilidad de la API móvil.
 - `/health` comprueba el backend.
 - El webhook firmado de Mercado Pago se recibe en `/webhooks/mercadopago` dentro del mismo proceso.
-- SQLite persiste en un volumen Docker local; PostgreSQL/Supabase puede configurarse mediante variables de entorno.
+- SQLite persiste en `backend/app.db` durante el desarrollo local; PostgreSQL/Supabase puede configurarse mediante el `.env` de la raíz.
 - CORS se mantiene cerrado por defecto porque la app nativa no lo necesita.
 
 ## Capas móviles y dirección de dependencias
@@ -162,10 +162,11 @@ Desde la raíz:
 
 ```bash
 ./preparar_entorno.sh
-./iniciar_todo.sh --seed
-docker compose --profile mobile run --rm expo-dev-client npm run typecheck
-docker compose --profile mobile run --rm expo-dev-client npm run lint
-docker compose --profile mobile run --rm expo-dev-client npm test
+./iniciar_todo.sh
+cd mobile
+npm run typecheck
+npm run lint
+npm test -- --runInBand
 ```
 
-`mobile/` es la raíz única del proyecto Expo. Las dependencias se instalan una sola vez desde esa carpeta (`cd mobile && npm install`) o dentro del servicio `expo-dev-client` de Docker.
+`mobile/` es la raíz única del proyecto Expo. Las dependencias se instalan desde esa carpeta con `npm ci` durante `./preparar_entorno.sh`. Para ejecutar la app se requiere Ruta Compartida Development Client; Expo Go no contiene todos los módulos nativos del proyecto.

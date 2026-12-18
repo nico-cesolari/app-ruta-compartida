@@ -9,11 +9,11 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { PanResponderInstance } from 'react-native';
 import { colors, spacing } from '../../../core/theme/design-system';
 import { normalizarLocalidad } from '../../../core/utils/localidad';
-import type { LocalidadArgentina } from '../../components/LocalidadAutocomplete';
-import { SelectorLocalidad } from '../../components/LocalidadAutocomplete';
-import { FilaLocalidad } from '../../components/FilaLocalidad';
-import { HojaInferior } from '../../components/HojaInferior';
-import { Icono } from '../../components/Icono';
+import type { LocalidadArgentina } from '../LocalidadAutocomplete';
+import { SelectorLocalidad } from '../LocalidadAutocomplete';
+import { FilaLocalidad } from '../FilaLocalidad';
+import { HojaInferior } from '../HojaInferior';
+import { Icono } from '../Icono';
 import { styles } from '../../styles/PantallaInicio.styles';
 import { useIdioma } from '../../context/IdiomaContext';
 

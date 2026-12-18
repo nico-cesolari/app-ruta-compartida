@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Carga el .env del proyecto sin interpretarlo como código de shell y ejecuta un proceso."""
+"""Carga el .env del proyecto y ejecuta un proceso."""
 
 from __future__ import annotations
 
@@ -19,10 +19,12 @@ def main() -> None:
 
     archivo_env = Path(sys.argv[1]).expanduser().resolve()
     comando = sys.argv[2:]
+
     if not archivo_env.is_file():
         raise SystemExit(f"No existe el archivo de entorno: {archivo_env}")
 
     load_dotenv(dotenv_path=archivo_env, override=False)
+    os.environ["PYTHON_DOTENV_DISABLED"] = "1"
     os.execvpe(comando[0], comando, os.environ.copy())
 
 

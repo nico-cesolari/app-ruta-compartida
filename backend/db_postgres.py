@@ -19,6 +19,7 @@ import re
 import threading
 import time
 from contextlib import contextmanager
+from urllib.parse import urlsplit
 from typing import Any, Callable, Iterator
 from compartido.postgres import normalizar_url_postgres_tls
 from compartido.pools import maximo_pool_por_proceso
@@ -333,14 +334,14 @@ def _crear_pool() -> ConnectionPool:
     """Construye el pool sin abrir conexiones hasta el primer uso."""
     try:
         minimo = int(os.getenv("DATABASE_POOL_MIN_SIZE", "1"))
-        timeout = float(os.getenv("DATABASE_POOL_TIMEOUT", "10"))
+        timeout = float(os.getenv("DATABASE_POOL_TIMEOUT", "8"))
     except (TypeError, ValueError) as error:
         raise RuntimeError(
             "La configuración del pool de PostgreSQL debe ser numérica."
         ) from error
     maximo = maximo_pool_por_proceso(
-        os.getenv("DATABASE_POOL_MAX_SIZE", "10"),
-        os.getenv("DATABASE_POOL_MAX_TOTAL", "30"),
+        os.getenv("DATABASE_POOL_MAX_SIZE", "2"),
+        os.getenv("DATABASE_POOL_MAX_TOTAL", "2"),
         os.getenv("WEB_CONCURRENCY", "1"),
         "DATABASE_POOL",
     )
@@ -352,12 +353,37 @@ def _crear_pool() -> ConnectionPool:
         raise RuntimeError(
             "DATABASE_POOL_TIMEOUT debe ser un número finito mayor que cero."
         )
+    url = _url_con_tls(DATABASE_URL)
+    opciones_conexion = {
+        "row_factory": dict_row,
+        "connect_timeout": 10,
+        "application_name": "ruta-compartida-api",
+    }
+    try:
+        partes_url = urlsplit(url)
+        puerto = partes_url.port
+        host = (partes_url.hostname or "").lower()
+    except ValueError as error:
+        raise RuntimeError("DATABASE_URL contiene un host o puerto inválido.") from error
+
+    if puerto == 6543 and host.endswith(".pooler.supabase.com"):
+        # El Transaction Pooler compartido no conserva estado de sesión preparado.
+        opciones_conexion["prepare_threshold"] = None
+    elif puerto == 5432 and host.endswith(".pooler.supabase.com"):
+        raise RuntimeError(
+            "DATABASE_URL apunta al Session Pooler de Supabase (puerto 5432). "
+            "Este pool agotó el límite de clientes EMAXCONNSESSION. "
+            "Configurá DATABASE_URL con la URI Transaction Pooler (puerto 6543) "
+            "para API y worker. Reservá el puerto 5432 para "
+            "CHAT_PUBSUB_DATABASE_URL si necesitás LISTEN/NOTIFY."
+        )
+
     return ConnectionPool(
-        conninfo=_url_con_tls(DATABASE_URL),
+        conninfo=url,
         min_size=minimo,
         max_size=maximo,
         timeout=timeout,
-        kwargs={"row_factory": dict_row, "connect_timeout": 10},
+        kwargs=opciones_conexion,
         open=False,
         name="ruta-compartida",
     )

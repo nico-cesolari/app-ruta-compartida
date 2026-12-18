@@ -7,6 +7,8 @@
 > **Último commit de cambios:** `663d3fcf12e509dac41510ab5150e5ad112f4319`  
 > **Objetivo:** contrastar la especificación funcional con el código real, documentar reglas observables y ordenar la siguiente etapa de arquitectura, calidad y UX.
 
+> **Nota de vigencia:** este documento es una auditoría histórica de `main` (23/11/2026). Las referencias a `web/`, panel web, Docker y estados de CI describen ese corte y no significan que esos componentes estén incluidos en el paquete móvil/backend actual.
+
 Este documento registra evidencia estática del repositorio. **No afirma que los tests se hayan ejecutado en esta auditoría ni que una función esté lista para producción por el solo hecho de existir código o una prueba.** Los comportamientos no demostrados quedan como pendientes.
 
 ## 1. Resumen ejecutivo

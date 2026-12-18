@@ -21,7 +21,7 @@ const TTL_CACHE_LISTADOS_MS = 18_000;
 /** Tiempo adicional máximo para mostrar la última lectura si falla la red. */
 const MAX_STALE_CACHE_MS = 120_000;
 /** Reintentos automáticos solo para lecturas idempotentes y fallos transitorios. */
-const MAX_REINTENTOS_GET = 2;
+const MAX_REINTENTOS_GET = 1;
 const RETRASO_INICIAL_REINTENTO_GET_MS = 250;
 
 export class AxiosHttpClient implements HttpClient {
@@ -212,7 +212,7 @@ export class AxiosHttpClient implements HttpClient {
         return await this.ejecutar(peticion);
       } catch (error) {
         const reintentable = error instanceof AppError
-          && (error.code === 'RED' || error.code === 'SERVIDOR');
+          && error.code === 'SERVIDOR';
         if (!reintentable || signal?.aborted || reintentos >= MAX_REINTENTOS_GET) {
           throw error;
         }
@@ -287,46 +287,18 @@ export class AxiosHttpClient implements HttpClient {
     }
 
     const estado = error.response.status;
-    // Diagnóstico temporal del rechazo de Apple.
     const ruta = error.config?.url ?? '';
-
-    if (__DEV__ && /\/auth\/apple(?:\?|$)/.test(ruta)) {
-      const respuesta = error.response.data;
-
-      const objeto =
-        typeof respuesta === 'object' &&
-        respuesta !== null &&
-        !Array.isArray(respuesta)
-          ? respuesta as Record<string, unknown>
-          : null;
-
-      const cabeceras = error.response.headers as unknown as Record<string, unknown>;
-
-      const campos = ['detail', 'message', 'error', 'title', 'code'];
-
-      const resumen: Record<string, unknown> = {};
-
-      for (const campo of campos) {
-        const valor = objeto?.[campo];
-
-        if (typeof valor === 'string' || typeof valor === 'number') {
-          resumen[campo] = String(valor).slice(0, 500);
-        } else if (Array.isArray(valor)) {
-          resumen[campo] = valor.map(item => {
-            if (typeof item !== 'object' || item === null) return String(item);
-
-            const registro = item as Record<string, unknown>;
-
-            return {
-              loc: registro.loc,
-              msg: registro.msg,
-              type: registro.type,
-            };
-          });
-        }
-      }
+    if (estado === 401 && __DEV__) {
+      const cuerpo = error.response.data as { detail?: unknown } | undefined;
+      const detalle = typeof cuerpo?.detail === 'string'
+        ? cuerpo.detail.slice(0, 240)
+        : undefined;
+      console.warn('[HTTP] El servidor rechazó la sesión (401).', {
+        endpoint: ruta,
+        baseURL: error.config?.baseURL,
+        detalle,
+      });
     }
-
     if (estado === 428) {
       return new AppError(
         'Necesitamos confirmar tu edad antes de crear la cuenta.',
@@ -340,6 +312,36 @@ export class AxiosHttpClient implements HttpClient {
       );
     }
     if (estado === 401) {
+      const rutaNormalizada = ruta.split('?')[0].replace(/\/+$/, '');
+      const coincideRuta = (esperada: string) =>
+        rutaNormalizada === esperada || rutaNormalizada.endsWith(esperada);
+
+      // Un 401 durante el login no es una sesión vencida: todavía no hay sesión.
+      if (coincideRuta('/auth/login')) {
+        return new AppError(
+          'El correo o la contraseña no son correctos.',
+          'VALIDACION',
+        );
+      }
+      if (coincideRuta('/auth/google') || coincideRuta('/auth/apple')) {
+        const proveedor = coincideRuta('/auth/google') ? 'Google' : 'Apple';
+        return new AppError(
+          `No pudimos validar tu identidad con ${proveedor}. Revisá la configuración e intentá nuevamente.`,
+          'VALIDACION',
+        );
+      }
+      if (coincideRuta('/auth/register/confirmar')) {
+        return new AppError(
+          'El código de verificación no es válido o venció.',
+          'VALIDACION',
+        );
+      }
+      if (coincideRuta('/auth/password/reset')) {
+        return new AppError(
+          'El enlace de recuperación venció o ya fue utilizado.',
+          'VALIDACION',
+        );
+      }
       return new AppError(
         'Tu sesión venció. Iniciá sesión de nuevo.',
         'NO_AUTORIZADO',

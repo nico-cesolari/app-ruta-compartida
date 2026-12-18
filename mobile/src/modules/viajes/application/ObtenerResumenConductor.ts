@@ -1,5 +1,9 @@
 // Archivo: mobile/src/modules/viajes/application/ObtenerResumenConductor.ts
-import type { ResumenConductor, ResumenConductorRepository } from '../domain/ResumenConductor';
+import type {
+  ResumenConductor,
+  ResumenConductorRepository,
+  ViajeConductorResumen,
+} from '../domain/ResumenConductor';
 
 /** Compone el próximo viaje y las solicitudes pendientes del conductor. */
 export class ObtenerResumenConductorUseCase {
@@ -26,14 +30,15 @@ export class ObtenerResumenConductorUseCase {
         return Number.isFinite(fecha) && fecha <= ahora;
       })
       .sort((a, b) => Date.parse(b.fechaSalida) - Date.parse(a.fechaSalida));
-    const viajePasadoMasReciente = viajesPasados[0] ?? null;
-    const siguienteSalida = activos.find(viaje => {
+    const viajePasadoMasReciente: ViajeConductorResumen | null = viajesPasados[0] ?? null;
+    const siguienteSalida: ViajeConductorResumen | null = activos.find(viaje => {
       const fecha = Date.parse(viaje.fechaSalida);
       return Number.isFinite(fecha) && fecha > ahora;
     }) ?? null;
-    const proximoViaje = siguienteSalida ?? viajePasadoMasReciente ?? activos[0] ?? null;
+    const proximoViaje: ViajeConductorResumen | null =
+      siguienteSalida ?? viajePasadoMasReciente ?? activos[0] ?? null;
 
-    let viajeEnCurso: typeof proximoViaje = null;
+    let viajeEnCurso: ViajeConductorResumen | null = null;
     if (this.repositorio.obtenerEstadoSeguimiento) {
       const candidatos = [viajePasadoMasReciente, siguienteSalida].filter(
         (viaje): viaje is NonNullable<typeof viaje> => viaje !== null,

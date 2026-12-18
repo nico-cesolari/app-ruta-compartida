@@ -17,7 +17,7 @@ En la primera subida el backend comprueba el bucket y, si no existe, lo crea com
 
 ### Desarrollo local sin Supabase
 
-Cuando **ambas** variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` están vacías, el backend usa almacenamiento local persistente para que puedas probar fotos, JPG/JPEG y PDF sin crear un proyecto externo. En Docker guarda en `/data/chat-media` dentro del volumen persistente; fuera de Docker, usa `backend/data/chat-media`. Podés personalizarlo con `CHAT_MEDIA_LOCAL_DIR`.
+Cuando **ambas** variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` están vacías, el backend usa almacenamiento local persistente para que puedas probar fotos, JPG/JPEG y PDF sin crear un proyecto externo. En desarrollo local usa `backend/data/chat-media`; podés personalizar la ubicación con `CHAT_MEDIA_LOCAL_DIR`. Podés personalizarlo con `CHAT_MEDIA_LOCAL_DIR`.
 
 Las descargas locales se sirven solamente con URLs firmadas HMAC de duración limitada (una hora); no se expone el directorio ni hay fallback a enlaces públicos. Para despliegues con varias instancias, usá Supabase, porque cada instancia local tendría su propio disco.
 

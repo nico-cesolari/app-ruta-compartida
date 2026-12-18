@@ -5,7 +5,7 @@
 
 El backend se organiza como un monolito modular: una sola aplicación y un solo despliegue, con límites claros entre dominios. Cada módulo es responsable de sus reglas y de la persistencia de sus propios datos. Los módulos se comunican mediante sus fachadas `api.py`, no importando implementaciones internas de otros dominios.
 
-Esta estructura se migra de forma incremental. No se mueven archivos en bloque si eso obliga a romper imports históricos, contratos HTTP, tareas de Docker o scripts operativos.
+Esta estructura se migra de forma incremental. No se mueven archivos en bloque si eso obliga a romper imports históricos, contratos HTTP, procesos auxiliares o scripts operativos.
 
 ## Mapa de carpetas
 
@@ -35,7 +35,7 @@ backend/
 └── requirements*.txt             # dependencias de ejecución y desarrollo
 ```
 
-Los archivos de entrada actuales y las pruebas que todavía están en la raíz se mantienen durante la transición. No se deben borrar ni mover hasta actualizar todos sus consumidores y las rutas de ejecución de CI/Docker.
+Los archivos de entrada actuales y las pruebas que todavía están en la raíz se mantienen durante la transición. No se deben borrar ni mover hasta actualizar todos sus consumidores y las rutas de ejecución de CI y scripts operativos.
 
 ## Estructura interna estándar de cada módulo
 
@@ -108,7 +108,7 @@ El esquema de base de datos y el código que consulta sus tablas son responsabil
 - Notificaciones adopta `notificaciones/rutas/` para sus adaptadores HTTP y `notificaciones/casos_uso/` para los casos `bandeja.py` y `notificar.py`. La persistencia de la bandeja/tokens y de la outbox permanece separada en `notificaciones/persistencia/`. El worker mantiene el envío push fuera de persistencia; la bandeja y la outbox se escriben en la misma transacción del evento. Los `router.py` y `servicio*.py` anteriores permanecen como fachadas temporales y se validan con pruebas de compatibilidad.
 - Historial separa la coordinación transversal en `historial/casos_uso/limpiar.py` de su adaptador HTTP en `historial/rutas/router.py`. `historial/api.py` publica el caso de uso y los archivos de raíz se conservan como fachadas temporales; una prueba valida el contrato HTTP y la compatibilidad.
 - Observabilidad permanece intencionalmente pequeña: `middleware_request_id.py` es el adaptador ASGI de correlación, `router_health.py` expone liveness/readiness y `servicio_health.py` verifica la dependencia SQL. No se agregan subcarpetas sin responsabilidades adicionales reales.
-- Los tests siguen en la raíz por compatibilidad con los comandos actuales de CI; su traslado a `tests/` requiere actualizar descubrimiento, configuración, imports y Docker en una única etapa coordinada.
+- Los tests siguen en la raíz por compatibilidad con los comandos actuales de CI; su traslado a `tests/` requiere actualizar descubrimiento, configuración, imports y comandos de validación en una única etapa coordinada.
 - Los scripts de migración y arranque siguen en sus ubicaciones actuales hasta identificar y actualizar todos sus puntos de invocación.
 
 ## Orden de migración
@@ -116,7 +116,7 @@ El esquema de base de datos y el código que consulta sus tablas son responsabil
 1. Extraer responsabilidades dentro de cada dominio y crear subpaquetes solo cuando tengan contenido real.
 2. Mantener fachadas de importación durante el período de compatibilidad.
 3. Actualizar pruebas y reglas de Import Linter para impedir dependencias internas entre dominios.
-4. Mover tests y herramientas operativas en cambios específicos, actualizando CI y Docker en el mismo cambio.
+4. Mover tests y herramientas operativas en cambios específicos, actualizando CI y los scripts de validación en el mismo cambio.
 5. Retirar fachadas antiguas únicamente cuando no queden consumidores.
 6. Verificar todos los tests, Import Linter, arranque de API y workers antes de considerar cerrada cada etapa.
 

@@ -20,7 +20,6 @@ function esHostLocal(hostname: string): boolean {
     || host === 'localhost.localdomain'
     || host === '::1'
     || host === '10.0.2.2'
-    || host === 'host.docker.internal'
     || host.endsWith('.local')
     || host.endsWith('.lan')
   ) {

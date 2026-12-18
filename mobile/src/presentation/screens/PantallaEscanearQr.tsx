@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#101A2F',
     ...shadow.card,
   },
-  guiaCamara: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingTop: spacing.xl },
+  guiaCamara: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingTop: spacing.xl },
   marcoEscaneo: { width: '78%', maxWidth: 248, aspectRatio: 1, position: 'relative', transform: [{ translateY: 76 }] },
   esquina: { position: 'absolute', width: 34, height: 34, borderColor: '#FFFFFF', borderWidth: 0 },
   esquinaSuperiorIzquierda: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 14 },

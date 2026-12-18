@@ -14,10 +14,10 @@ Creá los tres clientes OAuth en **el mismo proyecto** de Google Cloud:
 
 1. **Web application:** su Client ID se usa como `webClientId` en la app y como
    `GOOGLE_CLIENT_ID` en el backend. Es el identificador de servidor para el ID token.
-2. **Android:** registrá el package exacto `com.miapp` y la huella SHA-1 del
+2. **Android:** registrá el package exacto `com.nicocesolari.rutacompartida` y la huella SHA-1 del
    certificado que firma cada variante que vayas a probar. El cliente Android
    vincula package + certificado; no se copia en el código JavaScript.
-3. **iOS:** registrá el Bundle ID exacto `com.miapp`. Su Client ID se configura
+3. **iOS:** registrá el Bundle ID exacto `com.nicocesolari.rutacompartida`. Su Client ID se configura
    como `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`; Expo agrega el esquema URL inverso.
 
 Para Android registrá las huellas de los certificados de desarrollo y producción.
@@ -27,14 +27,14 @@ muestra Play Console (no confundirla con la upload key).
 
 ## Variables de entorno
 
-En `mobile/.env`:
+En el `.env` de la raíz del proyecto:
 
 ```dotenv
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=...apps.googleusercontent.com
 ```
 
-En el backend:
+En el mismo `.env` raíz:
 
 ```dotenv
 GOOGLE_CLIENT_ID=...apps.googleusercontent.com
@@ -68,8 +68,8 @@ Después de cambiar un módulo nativo, plugins, package name, Bundle ID o
 credenciales de firma, generá e instalá un nuevo build; reiniciar Metro u
 over-the-air no incorpora código nativo nuevo.
 
-El script `npm start` y el servicio Compose de Metro arrancan en modo
-Development Client. Instalá primero el APK/IPA de desarrollo correspondiente y
+El script `./iniciar_todo.sh` arranca Metro en modo
+Development Client junto con la API y el worker. Instalá primero el APK/IPA de desarrollo correspondiente y
 conectalo al servidor Metro. Expo Go queda disponible solo para probar pantallas
 que no dependan del SDK nativo de Google.
 
@@ -78,7 +78,7 @@ que no dependan del SDK nativo de Google.
 Si Google no aparece o devuelve un error:
 
 - Confirmá que abriste el Development Client, no Expo Go.
-- Confirmá que el package siga siendo `com.miapp`.
+- Confirmá que el package siga siendo `com.nicocesolari.rutacompartida`.
 - Verificá que la SHA-1 corresponda exactamente al APK instalado.
 - Verificá que Web, Android e iOS OAuth pertenezcan al mismo proyecto Google.
 - Asegurate de que el dispositivo tenga Google Play Services actualizado.
@@ -132,7 +132,7 @@ Después de configurar el dominio:
   `/auth/reset-password/`.
 - Publicá en el dominio el archivo
   `/.well-known/apple-app-site-association` con el Team ID y Bundle ID reales.
-- Publicá en `/.well-known/assetlinks.json` el package `com.miapp` y los
+- Publicá en `/.well-known/assetlinks.json` el package `com.nicocesolari.rutacompartida` y los
   fingerprints SHA-256 de los certificados de firma correctos (desarrollo y
   Play App Signing según corresponda).
 

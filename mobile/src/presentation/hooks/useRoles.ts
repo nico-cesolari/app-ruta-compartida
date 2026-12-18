@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RolViajes } from '../../data/datasources/ViajesApi';
 import { useServiciosRoles } from './useServiciosRoles';
 
-const ESPERAS_REINTENTO_MS = [0, 500, 1200] as const;
+const ESPERAS_REINTENTO_MS = [0] as const;
 
 export function useRoles(usuarioId: string | null, activo = true) {
   const [roles, setRoles] = useState<RolViajes[]>([]);

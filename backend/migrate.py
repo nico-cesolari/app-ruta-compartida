@@ -3,7 +3,7 @@
 
 Inicializa el DDL idempotente de los módulos y ejecuta las migraciones de datos
 versionadas, registrando cada versión aplicada en `migraciones_esquema`.
-Compose ejecuta este proceso una vez antes de iniciar los workers HTTP.
+El lanzador local y el despliegue ejecutan este proceso una vez antes de iniciar la API.
 """
 
 from __future__ import annotations

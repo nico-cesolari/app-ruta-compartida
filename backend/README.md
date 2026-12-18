@@ -30,11 +30,11 @@ Los archivos de compatibilidad que todavía existen en la raíz de `backend/` se
 
 ## Migraciones
 
-En producción, ejecutá `python migrate.py` una sola vez por despliegue antes de iniciar los procesos HTTP. Docker Compose lo hace mediante el servicio `migraciones` y bloquea el arranque de `api` hasta que finalice correctamente. La API productiva valida que el esquema exista, pero no ejecuta DDL ni re-cifrado en su lifespan. Desarrollo y tests mantienen el bootstrap automático.
+En producción, ejecutá `python migrate.py` una sola vez por despliegue antes de iniciar los procesos HTTP. La API productiva valida que el esquema exista, pero no ejecuta DDL ni re-cifrado en su lifespan. En desarrollo y tests se mantiene el bootstrap automático.
 
 ## Operación y capacidad
 
-La configuración operativa se encuentra en `.env` y tiene valores de referencia en [`.env.example`](.env.example):
+La configuración operativa se encuentra en el `.env` de la raíz del proyecto y tiene valores de referencia en [`../.env.example`](../.env.example):
 
 - `WEB_CONCURRENCY` define los procesos Gunicorn. El pool principal distribuye `DATABASE_POOL_MAX_TOTAL` entre esos procesos, respetando `DATABASE_POOL_MAX_SIZE` como máximo por proceso.
 - `TRUSTED_PROXY_IPS` define los CIDR de los reverse proxies controlados por la infraestructura. Es obligatorio en producción, se valida antes de iniciar la API y no admite redes globales (`0.0.0.0/0` o `::/0`). Configurá solo las IP/redes reales del balanceador; no confíes en `X-Forwarded-For` desde clientes directos.
@@ -42,7 +42,7 @@ La configuración operativa se encuentra en `.env` y tiene valores de referencia
 - Los límites de autenticación combinan IP y una identidad seudonimizada. OAuth aplica el límite por IP antes de verificar el token externo y, una vez verificada su firma/audiencia, aplica el límite por `sub` antes de sincronizar la cuenta en la base. Login y recuperación por correo limitan por email normalizado antes de ejecutar Argon2/consultas sensibles; refresh limita por IP antes de resolver el token opaco.
 - `IDENTIDAD_RESERVA_KEY_K1` es la clave independiente para calcular las huellas HMAC de pasajeros externos en reservas. En despliegues heredados sin esta variable se usa el fallback versionado `fallback:jwt-secret:k1:`; configurá la clave dedicada y mantenela estable para no invalidar el índice existente.
 - `EVENT_IMAGE_ALLOWED_HOSTS` define los hosts HTTPS exactos permitidos para portadas de eventos. El valor de ejemplo conserva las imágenes de demo en `images.unsplash.com`; añadí solo CDN controlados por el proyecto. Los eventos creados por usuarios quedan en moderación pendiente hasta que un operador o finanzas los apruebe.
-- `DATABASE_POOL_TIMEOUT` limita cuánto espera una petición por una conexión. Las esperas superiores a 250 ms generan el evento estructurado `database_pool_wait`; los agotamientos registran `database_pool_timeout` con las estadísticas disponibles del pool.
+- `DATABASE_POOL_TIMEOUT` limita cuánto espera una petición por una conexión. Los valores seguros predeterminados son 2 conexiones por proceso HTTP y 8 segundos de espera; el proceso `worker.py` limita su pool principal a 1 conexión cuando el despliegue no define valores explícitos. Las esperas superiores a 250 ms generan el evento estructurado `database_pool_wait`; los agotamientos registran `database_pool_timeout` con las estadísticas disponibles del pool.
 - `CHAT_PUBSUB_POOL_MAX_TOTAL` y `CHAT_PUBSUB_POOL_MAX_SIZE` limitan el pool de publicación de eventos de chat de forma independiente.
 - `NOTIFICACIONES_OUTBOX_CONCURRENCIA` configura entre 1 y 8 consumidores en el proceso dedicado `worker.py`. El valor inicial es 2.
 - `NOTIFICACIONES_OUTBOX_RETENCION_DIAS` controla la retención de metadatos de envíos push exitosos. La limpieza se realiza cada hora, en lotes acotados, y no elimina la bandeja del usuario ni eventos pendientes/fallidos.
@@ -112,7 +112,7 @@ python -m pytest -q
 ruff check .
 ```
 
-Para los comandos completos del entorno Docker, configuración de servicios y validación conjunta con móvil/web, consultar el [README principal](../README.md) y la [guía de ejecución](../docs/operaciones/ejecutar-y-probar.md).
+Para preparar e iniciar la aplicación móvil junto con la API y el worker, seguí el [README principal](../README.md) y la [guía de ejecución local](../docs/operaciones/ejecutar-y-probar.md).
 
 
 ## Verificación y disputas de patentes

@@ -59,14 +59,18 @@ def _crear_pool_publicador(dsn: str):
     from psycopg_pool import ConnectionPool
 
     maximo = maximo_pool_por_proceso(
-        os.getenv("CHAT_PUBSUB_POOL_MAX_SIZE", "3"),
-        os.getenv("CHAT_PUBSUB_POOL_MAX_TOTAL", "9"),
+        os.getenv("CHAT_PUBSUB_POOL_MAX_SIZE", "1"),
+        os.getenv("CHAT_PUBSUB_POOL_MAX_TOTAL", "1"),
         os.getenv("WEB_CONCURRENCY", "1"),
         "CHAT_PUBSUB_POOL",
     )
     pool = ConnectionPool(
-        conninfo=dsn, min_size=1, max_size=maximo, timeout=10,
-        kwargs={"connect_timeout": 10}, open=False,
+        conninfo=dsn, min_size=0, max_size=maximo, timeout=5,
+        kwargs={
+            "connect_timeout": 5,
+            "application_name": "ruta-compartida-chat-publisher",
+        },
+        open=False,
         name="ruta-compartida-chat-pubsub",
     )
     try:
@@ -155,7 +159,7 @@ async def _escuchar_eventos_chat(
     while True:
         try:
             async with await psycopg.AsyncConnection.connect(
-                dsn, autocommit=True, connect_timeout=10,
+                dsn, autocommit=True, connect_timeout=5,
                 application_name="ruta-compartida-chat-listener",
             ) as listener:
                 await listener.execute(f"LISTEN {_CANAL}")

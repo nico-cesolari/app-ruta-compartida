@@ -6,7 +6,7 @@ Ruta Compartida mantiene FastAPI como API privada y usa PostgreSQL administrado 
 ## Conectar el backend
 
 1. Abrí el proyecto en Supabase y copiá la URI desde **Connect**.
-2. Configurá la variable secreta `DATABASE_URL` en el entorno del backend. Para despliegues efímeros, evaluá el Transaction Pooler de Supabase; para procesos persistentes, conexión directa o pooler de sesión según la red.
+2. Configurá `DATABASE_URL` con el **Transaction Pooler de Supabase (puerto 6543)** para las consultas normales de la API y del worker. El Session Pooler de Supabase (5432) limita los clientes simultáneos por rol/base y conviene reservarlo para conexiones que requieren estado de sesión.
 3. Usá el URI exacto provisto por Supabase y exigí SSL. Ejemplo de formato, sin credenciales reales:
 
 ```dotenv
@@ -14,6 +14,14 @@ DATABASE_URL=postgresql://postgres.PROJECT_REF:CONTRASENA@HOST.pooler.supabase.c
 ```
 
 No guardes esa URI en Git ni en el cliente móvil. Si la contraseña contiene caracteres reservados, codificalos para URL.
+
+Cuando `DATABASE_URL` usa el puerto `6543`, Psycopg debe desactivar las sentencias preparadas automáticas porque el Transaction Pooler compartido no conserva la sesión de servidor entre transacciones. `db_postgres.py` lo configura automáticamente con `prepare_threshold=None`.
+
+**Importante para el límite de conexiones:** no uses el Session Pooler (5432) como `DATABASE_URL` de la API y del worker. Cada proceso de la API local, cada servicio desplegado y cada worker mantienen sus propios pools; el valor `DATABASE_POOL_MAX_TOTAL` se limita dentro de un servicio/proceso y no es un presupuesto global compartido entre Render y tu Mac. Conectar todos esos procesos al Session Pooler puede agotar el cupo de clientes y producir `EMAXCONNSESSION`. `db_postgres.py` ahora rechaza explícitamente ese URI para impedir que la aplicación arranque con una configuración que ya agotó el límite de 15 clientes. Usá el Transaction Pooler (6543) para las consultas generales y reservá la conexión 5432 para `CHAT_PUBSUB_DATABASE_URL` cuando realmente necesites `LISTEN/NOTIFY`.
+
+### Migración temporal de access tokens anteriores
+
+Los access tokens emitidos antes de incorporar `kid=k1` no se aceptan por defecto. Si una instalación QA conserva sesiones activas emitidas por la versión anterior, se puede habilitar temporalmente `ALLOW_LEGACY_ACCESS_TOKENS=true` en `APP_ENV=qa` para que se validen con el `JWT_SECRET` heredado. La compatibilidad se limita en código a `development`, `qa` y `test`; se ignora en `production`/`prod`. Dejá la variable ausente o en `false` después de que los clientes hayan renovado la sesión. Los refresh tokens ya contemplan hashes K1 y heredados durante la rotación.
 
 ### Eventos WebSocket entre instancias
 
@@ -26,13 +34,13 @@ DATABASE_URL=postgresql://postgres.PROJECT_REF:CONTRASENA@HOST.pooler.supabase.c
 CHAT_PUBSUB_DATABASE_URL=postgresql://postgres.PROJECT_REF:CONTRASENA@HOST.pooler.supabase.com:5432/postgres?sslmode=require
 ```
 
-El listener mantiene una conexión de sesión dedicada por proceso y el publicador reutiliza un pool pequeño de conexiones. El buffer de solicitudes HTTP recientes del panel también se persiste en PostgreSQL/SQLite con una retención global de 300 entradas, compartida entre workers. Con esos estados fuera de la memoria local, se puede aumentar `WEB_CONCURRENCY`; el arranque rechaza varios workers si no detecta una URL PostgreSQL apta para `LISTEN/NOTIFY`. El valor predeterminado sigue siendo 1 para no exigir una conexión de sesión adicional en despliegues que todavía usan únicamente el Transaction Pooler.
+El listener mantiene una conexión de sesión dedicada por proceso y el publicador usa un pool bajo demanda de como máximo una conexión. El presupuesto de `DATABASE_POOL_MAX_TOTAL` se aplica a los workers HTTP de **un proceso/servicio**, no incluye el worker de tareas, el pool de chat ni otras réplicas o servicios. Contabilizá cada servicio y cada réplica por separado. El valor predeterminado de `WEB_CONCURRENCY` es 1. Cuando no se declaran límites, la API usa como máximo 2 conexiones en su pool principal y 8 segundos de espera; `worker.py` limita su pool principal a 1 conexión y el publicador de chat a 1. Estos valores son por proceso, no un cupo global entre servicios o réplicas.
 
 ## Esquema, adaptadores y migraciones
 
 La persistencia se expone mediante `compartido.persistencia`, que selecciona el adaptador SQLite local o PostgreSQL. Los esquemas y las operaciones DDL pertenecen a cada módulo de dominio. `compartido.esquema` solo coordina el orden de los esquemas propietarios; no contiene DDL de negocio.
 
-En producción, el servicio Compose `migraciones` ejecuta `python migrate.py` antes de que arranque la API. El proceso inicializa el DDL propietario de los módulos y aplica las migraciones de datos versionadas, registradas en `migraciones_esquema`. Cada migración se ejecuta una sola vez y en la misma transacción que su registro. Las versiones actuales agregan importes enteros en centavos, normalizan timestamps históricos a ISO-8601 UTC y recalculan la fecha calendario de los viajes en la zona horaria de Córdoba. La API productiva valida que las tablas requeridas estén presentes, pero no ejecuta DDL ni re-cifrado desde los workers HTTP. Desarrollo y tests conservan inicialización automática, incluido el runner versionado.
+En producción, ejecutá `python migrate.py` una sola vez como paso de despliegue antes de iniciar la API. El proceso inicializa el DDL propietario de los módulos y aplica las migraciones de datos versionadas, registradas en `migraciones_esquema`. Cada migración se ejecuta una sola vez y en la misma transacción que su registro. Las versiones actuales agregan importes enteros en centavos, normalizan timestamps históricos a ISO-8601 UTC y recalculan la fecha calendario de los viajes en la zona horaria de Córdoba. La API productiva valida que las tablas requeridas estén presentes, pero no ejecuta DDL ni re-cifrado desde los workers HTTP. Desarrollo y tests conservan inicialización automática, incluido el runner versionado.
 
 La selección de motor está restringida por entorno: `development` y `test` pueden utilizar SQLite; `production` y `prod` fallan al iniciar si no reciben `DATABASE_URL` o `SUPABASE_DB_URL` con esquema `postgresql://` o `postgres://`. Así un despliegue productivo no puede arrancar accidentalmente sobre un archivo SQLite local.
 

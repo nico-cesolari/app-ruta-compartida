@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import signal
 import threading
 
@@ -33,13 +34,24 @@ def _solicitar_detencion(_signum, _frame) -> None:
     _detener.set()
 
 
+def _configurar_presupuesto_persistencia() -> None:
+    """Limita las conexiones del worker sin sobreescribir su configuración explícita."""
+    os.environ.setdefault("DATABASE_POOL_MIN_SIZE", "0")
+    os.environ.setdefault("DATABASE_POOL_MAX_SIZE", "1")
+    os.environ.setdefault("DATABASE_POOL_MAX_TOTAL", "1")
+    os.environ.setdefault("DATABASE_POOL_TIMEOUT", "8")
+    os.environ.setdefault("CHAT_PUBSUB_POOL_MAX_SIZE", "1")
+    os.environ.setdefault("CHAT_PUBSUB_POOL_MAX_TOTAL", "1")
+
+
 def ejecutar() -> None:
     """Ejecuta workers sobre el esquema que la API ya inicializó.
 
-    En Docker, el servicio worker depende del healthcheck de la API. Así existe
-    un único proceso responsable del bootstrap del esquema y se evita ejecutar
-    DDL/migraciones concurrentemente desde ambos contenedores.
+    La API inicializa y valida el esquema antes de iniciar el worker. Así existe
+    un único proceso responsable del bootstrap y se evita ejecutar DDL o
+    migraciones concurrentemente desde los procesos auxiliares.
     """
+    _configurar_presupuesto_persistencia()
     _detener.clear()
     signal.signal(signal.SIGTERM, _solicitar_detencion)
     signal.signal(signal.SIGINT, _solicitar_detencion)

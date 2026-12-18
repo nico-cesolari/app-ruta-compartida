@@ -68,8 +68,8 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
       .then(configuracion => {
         if (!vigente) return;
         setSenaSeguridad(configuracion.sena_seguridad);
-        setMonedaCodigo(configuracion.monedaCodigo || configuracion.moneda || 'ARS');
-        setMonedaDecimales(configuracion.monedaDecimales ?? 2);
+        setMonedaCodigo(configuracion.moneda || 'ARS');
+        setMonedaDecimales(2);
         setPesoMaximoKg(configuracion.peso_maximo_kg);
         setCargandoConfiguracion(false);
       })

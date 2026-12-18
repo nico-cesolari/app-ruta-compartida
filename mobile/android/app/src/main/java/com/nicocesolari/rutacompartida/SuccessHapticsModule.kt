@@ -1,13 +1,13 @@
-// Archivo: mobile/android/app/src/main/java/com/miapp/SuccessHapticsModule.kt
+// Archivo: mobile/android/app/src/main/java/com/nicocesolari/rutacompartida/SuccessHapticsModule.kt
 /**
- * Archivo: mobile-android/android/app/src/main/java/com/miapp/SuccessHapticsModule.kt
+ * Archivo: mobile/android/app/src/main/java/com/nicocesolari/rutacompartida/SuccessHapticsModule.kt
  * Responsabilidad: Integra capacidad nativa Android («success haptics module»).
  * Diseño de sistemas: Adapter / Native Module.
  * Principio SOLID: DIP: aislar el servicio Android de los consumidores JS.
  * @ruta-compartida-doc:v1:start
  * @ruta-compartida-doc:v1:end
  */
-package com.miapp
+package com.nicocesolari.rutacompartida
 
 import android.content.Context
 import android.os.Build
