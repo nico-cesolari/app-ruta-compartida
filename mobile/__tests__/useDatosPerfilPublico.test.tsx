@@ -114,7 +114,7 @@ describe('useDatosPerfilPublico', () => {
       }),
     });
     const { result, rerender } = renderHook(
-      ({ usuarioId }) => useDatosPerfilPublico({
+      ({ usuarioId }: { usuarioId: string }) => useDatosPerfilPublico({
         usuarioId,
         usuarioActualId: 'usuario-actual',
         servicios,

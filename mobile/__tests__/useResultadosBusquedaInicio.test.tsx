@@ -33,6 +33,7 @@ const opcionesBase = {
   tipoVehiculo: '' as const,
   aceptaMascotas: false,
   aceptaPaquetes: false,
+  soloVerificados: false,
   claveBusquedaActual: 'origen:destino',
   claveUltimaBusqueda: 'origen:destino',
   cargando: false,

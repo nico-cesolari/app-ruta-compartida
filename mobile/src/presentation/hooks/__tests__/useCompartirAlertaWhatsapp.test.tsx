@@ -9,7 +9,7 @@ describe('useCompartirAlertaWhatsapp', () => {
   });
 
   it('comparte BUSCO VIAJE con el nombre del evento cuando está asociado', async () => {
-    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     const { result } = renderHook(() => useCompartirAlertaWhatsapp({
       dominio: 'viajes.example.com', mostrarError: jest.fn(),
     }));
@@ -40,6 +40,7 @@ describe('useCompartirAlertaWhatsapp', () => {
   it('comparte BUSCO VIAJE e invita a publicar en Ruta Compartida', async () => {
     const compartir = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.sharedAction,
+      activityType: undefined,
     });
     const abrir = jest.spyOn(Linking, 'openURL');
     const mostrarError = jest.fn();

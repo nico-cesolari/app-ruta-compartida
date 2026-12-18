@@ -1,428 +1,409 @@
-<!-- Archivo: README.md -->
 # Ruta Compartida
 
-**Una plataforma de viajes compartidos para conectar personas que van hacia el mismo destino.**
+Aplicación de viajes compartidos para iOS y Android, desarrollada con React Native, Expo y TypeScript. El proyecto incluye un backend modular desarrollado con FastAPI y Python, responsable de la autenticación, los perfiles, los viajes, las reservas, la mensajería, las notificaciones y la persistencia.
 
-Ruta Compartida es un proyecto de movilidad colaborativa pensado para Argentina. Permite que los conductores publiquen viajes con sus asientos disponibles y que los pasajeros encuentren opciones, envíen solicitudes de reserva y coordinen el recorrido desde una misma aplicación.
+## Contenido del proyecto
 
-El repositorio reúne la aplicación móvil para iOS y Android, una API centralizada, una web pública, un dashboard administrativo independiente y las herramientas necesarias para desarrollar y probar el sistema.
+- `mobile/`: aplicación móvil única para iOS y Android, código TypeScript y proyectos nativos.
+- `backend/`: API FastAPI, módulos de negocio, persistencia, migraciones y worker de tareas.
+- `scripts/`: utilidades de configuración, seguridad y ejecución.
+- `docs/`: documentación técnica, funcional, operativa y de arquitectura.
+- `preparar_entorno.sh`: preparación de dependencias y entorno local.
+- `iniciar_todo.sh`: ejecución de los servicios necesarios para desarrollar y probar la aplicación.
 
-<p align="center">
-  <strong>Aplicación móvil · API · Web · Comunicación · Reservas · Seguimiento</strong>
-</p>
+El proyecto no incluye una web independiente, Docker, Docker Compose ni Caddy.
 
-## ¿Qué problema busca resolver?
-
-En muchos recorridos entre ciudades hay vehículos con asientos libres y personas que necesitan trasladarse hacia la misma zona. Ruta Compartida busca facilitar ese encuentro y organizar el viaje en un espacio común: publicación, búsqueda, reserva, coordinación y seguimiento.
-
-La plataforma contempla dos roles principales:
-
-- **Pasajero:** busca viajes, consulta sus condiciones, selecciona asientos y solicita una reserva.
-- **Conductor:** registra sus vehículos, publica viajes y gestiona las solicitudes recibidas.
-
-Una misma cuenta puede trabajar con los roles habilitados para ella.
-
-## Funcionalidades principales
-
-### Viajes y reservas
-
-- Publicación de viajes por parte de conductores.
-- Búsqueda de viajes por origen, destino, fecha y disponibilidad.
-- Consulta de información del conductor, vehículo, recorrido, precio y condiciones.
-- Distribución visual de los asientos según el vehículo.
-- Selección de uno o varios asientos al solicitar una reserva.
-- Gestión de solicitudes con estados pendiente, aceptada, rechazada y cancelada.
-- Historial de reservas y viajes.
-- Asociación de viajes con eventos y actividades.
-
-### Comunicación y coordinación
-
-- Mensajería entre pasajeros y conductores.
-- Conversaciones asociadas a un viaje.
-- Envío de archivos y contenido multimedia.
-- Ubicación compartida y seguimiento del viaje desde el mapa.
-- Notificaciones dentro de la aplicación y soporte para notificaciones push.
-- Funciones sociales para conectar con otros usuarios.
-
-### Vehículos, perfiles y seguridad
-
-- Perfil personal y selección de roles.
-- Registro y administración de vehículos.
-- Información de identidad y validaciones asociadas al rol conductor.
-- Controles de acceso y autorización en la API.
-- Protección de medios privados y datos de autenticación.
-
-### Servicios complementarios
-
-- Solicitudes de envío de paquetes y gestión de paquetes recibidos.
-- Integración de cobros por QR dinámico con Mercado Pago.
-- Métodos de pago y cobro.
-- Centro de soporte y tickets.
-- Web pública para la comunidad y dashboard administrativo desplegable por separado.
-
-> **Importante sobre las integraciones:** algunas funciones necesitan credenciales y configuración externa. Los cobros reales por Mercado Pago, OAuth de Google/Apple, mapas y notificaciones push no se activan únicamente por levantar Docker. Se detallan sus requisitos en la documentación técnica.
-
-## Recorrido sugerido para presentar el proyecto
-
-El entorno de demostración carga datos ficticios para mostrar los flujos sin tener que crear todos los registros manualmente.
-
-1. Ingresar con una cuenta de conductor y revisar su perfil y vehículo.
-2. Consultar los viajes publicados y mostrar sus recorridos, fechas, precios y asientos disponibles.
-3. Cambiar a una cuenta de pasajero y buscar un viaje.
-4. Seleccionar asientos y enviar una solicitud de reserva.
-5. Volver a la cuenta del conductor y revisar la solicitud recibida.
-6. Mostrar la gestión de la reserva y los estados posibles.
-7. Abrir la conversación asociada al viaje y recorrer las funciones de coordinación.
-8. Mostrar el mapa, las notificaciones, los eventos y el módulo de paquetes.
-
-El seed también incorpora reservas en distintos estados, perfiles, amistades, conversaciones, notificaciones y una posición GPS inicial simulada. Los datos son de desarrollo: no representan personas, viajes ni pagos reales.
+**El backend es un componente necesario:** la aplicación móvil depende de la API para iniciar sesión, consultar información y guardar operaciones. No se debe eliminar ni reemplazar su lógica por implementaciones independientes dentro de la aplicación móvil.
 
 ## Arquitectura
 
-El backend utiliza un **monolito modular**: hay una sola API de negocio FastAPI, pero sus dominios se encuentran separados en módulos con responsabilidades definidas. Esto permite mantener una única unidad de despliegue sin mezclar las reglas de cada área.
+Ruta Compartida utiliza una arquitectura de monolito modular en el backend. Los módulos mantienen responsabilidades separadas y exponen sus operaciones mediante la API.
 
-~~~mermaid
-flowchart TB
-    M["Aplicación móvil<br/>React Native + Expo"]
-    W["Aplicación web<br/>React + TypeScript"]
-    API["API central<br/>FastAPI · monolito modular"]
-    DB[("Persistencia<br/>SQLite / PostgreSQL")]
-    WORKER["Worker<br/>notificaciones y tareas de fondo"]
-    EXT["Servicios externos<br/>Mercado Pago · Google · Apple · Supabase"]
+La aplicación móvil consume esa API y organiza su código en capas de presentación, aplicación, dominio e infraestructura.
 
-    M -->|"API /mobile/*"| API
-    W -->|"API HTTP"| API
-    API <--> DB
-    WORKER <--> DB
-    API <--> EXT
-~~~
+La estructura principal es:
 
-### Módulos principales del backend
-
-- **Identidad:** autenticación, sesiones, perfiles y roles.
-- **Viajes:** publicación, búsqueda, reservas, eventos y seguimiento.
-- **Mensajería:** conversaciones, mensajes, adjuntos y ubicación.
-- **Social:** amistades, invitaciones y bloqueos.
-- **Pagos:** métodos de pago, cobros, paquetes y checkout.
-- **Notificaciones:** bandeja, push y procesamiento de entregas.
-- **Soporte:** reclamos y administración.
-- **Historial:** actividad y cronología.
-- **Observabilidad:** salud, seguridad y diagnóstico.
-
-Los procesos HTTP y el worker se ejecutan por separado. Las migraciones se aplican antes de iniciar la API.
-
-## Tecnologías
-
-| Área | Tecnologías |
-|---|---|
-| Aplicación móvil | React Native, Expo, TypeScript |
-| Navegación y experiencia móvil | Componentes nativos, React Native Maps, Reanimated, SVG |
-| Backend | Python, FastAPI, Pydantic |
-| Persistencia | SQLite para desarrollo; PostgreSQL/Supabase como alternativa configurada |
-| Aplicación web | React, TypeScript, Vite |
-| Comunicación y tareas | API HTTP, mensajería en tiempo real, worker y outbox |
-| Infraestructura local | Docker y Docker Compose |
-| Calidad | Pytest, Ruff, Jest, ESLint, TypeScript y pre-commit |
-
-## Estructura del repositorio
-
-~~~text
+```text
 ruta-compartida/
 ├── backend/
-│   ├── modulos/
-│   │   ├── identidad/
-│   │   ├── viajes/
-│   │   ├── mensajeria/
-│   │   ├── social/
-│   │   ├── pagos/
-│   │   ├── notificaciones/
-│   │   ├── soporte/
-│   │   ├── historial/
-│   │   └── observabilidad/
 │   ├── compartido/
+│   ├── modulos/
 │   ├── app.py
+│   ├── worker.py
 │   ├── migrate.py
-│   └── worker.py
+│   ├── requirements.txt
+│   └── .env.example
 ├── mobile/
 │   ├── src/
-│   │   ├── modules/
-│   │   ├── presentation/
-│   │   ├── data/
-│   │   └── domain/
+│   ├── android/
 │   ├── ios/
-│   └── android/
-├── web/
+│   ├── App.tsx
+│   ├── app.json
+│   └── package.json
 ├── docs/
-├── docker-compose.yml
+├── scripts/
 ├── preparar_entorno.sh
-└── iniciar_todo.sh
-~~~
-
-- **backend/** contiene la API, reglas de negocio, persistencia, migraciones, procesos de fondo y pruebas.
-- **mobile/** contiene una única aplicación Expo/React Native que comparte el código entre iOS y Android.
-- **web/** contiene la aplicación React pública; su entrada no carga el código del dashboard.\n- **Dashboard administrativo:** tiene entrada y compilación propias (`web/dashboard/`, `web/src/dashboard-main.tsx` y `web/vite.dashboard.config.ts`). Se genera como `web/dist-dashboard` y se aloja en un origen distinto del sitio público.
-- **docs/** reúne la documentación funcional, técnica y operativa.
-
-## Web pública y dashboard administrativo
-
-Son dos aplicaciones web independientes, aunque comparten el paquete de dependencias y algunos componentes visuales:
-
-- La web pública se compila con `npm run build` y genera `web/dist`.
-- El dashboard se compila con `npm run build:dashboard` y genera `web/dist-dashboard`.
-- Deben publicarse en **orígenes distintos** (dominios o subdominios diferentes). No se debe montar el dashboard como una ruta dentro del sitio público.
-- La entrada pública no importa ni descarga el código de administración. El dashboard no incluye la landing pública.
-- La ruta administrativa se configura únicamente en el entorno de compilación del dashboard. Generá una ruta aleatoria con `openssl rand -hex 32` y guardala en `web/.env.dashboard.local`; no la agregues al repositorio.
-- No hay enlaces de navegación entre ambas aplicaciones: la web pública no ofrece acceso al dashboard y el dashboard no ofrece un enlace de regreso al sitio público. Tampoco se debe publicar el panel como una ruta dentro del dominio público.
-- El dashboard envía directivas `noindex` y exige su ruta privada configurada, además del login administrativo con contraseña y MFA. La ruta opaca solo reduce el descubrimiento casual: **no es una contraseña ni un secreto** (queda incorporada al JavaScript del dashboard). No reemplaza el control de acceso. Antes de exponerlo en Internet, protegé el dominio completo con una barrera externa (por ejemplo, Cloudflare Access con una lista de emails autorizados).
-- En producción, el hosting de cada web debe reenviar `/mobile/*` a la API HTTPS. Configurá CORS con los dos orígenes exactos, sin comodines.
-
-Compilación local:
-
-```bash
-cd web
-npm ci
-npm run build
-RUTA_DASHBOARD="$(openssl rand -hex 32)"
-cat > .env.dashboard.local <<EOF
-VITE_DASHBOARD_ACCESS_PATH=/$RUTA_DASHBOARD
-VITE_API_PROXY_TARGET=http://api:8102
-EOF
-npm run build:dashboard
+├── iniciar_todo.sh
+├── CONFIGURACION_Y_ARRANQUE.md
+└── README.md
 ```
 
-El archivo `.env.dashboard.local` es local y está ignorado por Git. No compartas su ruta ni credenciales de acceso fuera del equipo autorizado.
+La persistencia y las reglas de negocio pertenecen al backend. La aplicación móvil no debe duplicar reglas críticas de autorización, reservas, pagos o disponibilidad.
 
-## Trabajo con colaboradores
+## Requisitos
 
-El entorno común de QA y la guía de acceso seguro están documentados en:
+Para desarrollar y ejecutar el proyecto necesitás:
 
-- [Base compartida de desarrollo y QA](docs/operaciones/base-compartida-desarrollo.md)
-- [Seguridad para colaboradores](docs/SEGURIDAD-COLABORADORES.md)
+- macOS.
+- Python 3.12.
+- Node.js 22.13 o superior.
+- npm.
+- Xcode para compilar y ejecutar la aplicación en iOS.
+- Un iPhone y una Mac conectados a la misma red Wi-Fi para probar mediante la red local.
+- Android Studio y el SDK de Android si necesitás compilar o ejecutar el proyecto en Android.
 
-Los colaboradores trabajan desde sus equipos y consumen una única API central por HTTPS. No necesitan ni reciben credenciales PostgreSQL ni acceso al Docker Engine del servidor.
-## Cómo ejecutar el proyecto
+Google Sign-In utiliza un módulo nativo. Para probarlo necesitás instalar **Ruta Compartida Development Client**. Expo Go no incluye ese módulo y no permite probar ese flujo.
 
-### Requisitos
+## Primera instalación
 
-- Git.
-- Docker Desktop instalado y en ejecución.
-- Expo Go instalado en el teléfono para probar la aplicación móvil.
-- Para probar en un teléfono físico, la computadora y el teléfono deben estar conectados a la misma red Wi-Fi.
-
-El flujo Docker no necesita instalar Node.js ni Python en la computadora anfitriona. Node.js 22 se utiliza para trabajar o compilar el frontend fuera de Docker.
-
-### 1. Obtener el repositorio
+Desde la raíz del proyecto:
 
 ```bash
-git clone https://github.com/nico-cesolari/ruta-compartida-para-migrar.git
-cd ruta-compartida-para-migrar
-```
-
-### 2. Preparar el entorno
-
-```bash
+chmod +x preparar_entorno.sh iniciar_todo.sh
 ./preparar_entorno.sh
 ```
 
-El script crea el archivo local `.env` a partir de `.env.docker.example` cuando todavía no existe, genera el secreto local de desarrollo y valida/prepara los servicios.
+El script prepara el entorno de desarrollo, las dependencias del backend y las dependencias móviles.
 
-### 3. Configurar las variables de entorno
+También comprueba el espacio disponible antes de instalar las dependencias móviles.
 
-Antes de iniciar el proyecto, cada desarrollador debe configurar su propio archivo `.env`, ya que algunos valores dependen de la computadora y de la red local desde donde se ejecuta la aplicación.
+Antes de ejecutar la preparación, revisá la configuración local y, si vas a reutilizar una base de datos existente, conservá las claves originales.
 
-Abrí el archivo `.env`:
+La guía `CONFIGURACION_Y_ARRANQUE.md` contiene instrucciones adicionales de instalación y configuración.
 
-```bash
-nano .env
+No necesitás Docker ni Docker Compose.
+
+## Configuración del entorno
+
+La configuración local se mantiene fuera del control de versiones.
+
+El backend incluye una plantilla de referencia en:
+
+```text
+backend/.env.example
 ```
 
-Configurá, como mínimo, las siguientes variables:
+La configuración real debe mantenerse en archivos `.env` locales o variables de entorno del proceso, según corresponda.
 
-```env
-# IP local de la computadora en la red Wi-Fi
-MOBILE_METRO_HOST=192.168.x.x 
+No subas archivos `.env` reales ni claves privadas a Git.
 
-# Dirección de la API accesible desde el teléfono
-EXPO_PUBLIC_API_BASE_URL=http://192.168.x.x:8102/mobile
-```
+Para producción, las credenciales deben suministrarse mediante un gestor de secretos o variables protegidas del entorno de ejecución.
 
-Reemplazá `192.168.x.x` por la dirección IP local de tu computadora.
+### Variables importantes
 
-Para consultar la IP en macOS:
+Entre las variables que pueden necesitar configuración se encuentran:
 
-```bash
-ipconfig getifaddr en0
-```
+| Variable | Uso |
+|---|---|
+| `APP_ENV` | Entorno de ejecución. |
+| `DATABASE_URL` | Conexión principal a PostgreSQL. |
+| `JWT_SECRET` | Firma y validación de tokens compatibles. |
+| `ACCESS_TOKEN_SIGNING_KEY_K1` | Firma de tokens de acceso. |
+| `EMAIL_ENCRYPTION_KEY_K1` | Cifrado de correos electrónicos. |
+| `EMAIL_LOOKUP_KEY_K1` | Índices protegidos de correos. |
+| `GOOGLE_CLIENT_ID` | Validación de identidad de Google. |
+| `APPLE_CLIENT_ID` | Validación de identidad de Apple. |
+| `SUPABASE_URL` | Conexión con Supabase Storage y servicios asociados. |
+| `SMTP_HOST` | Servidor de correo electrónico. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Integración de pagos con Mercado Pago. |
+| `GOOGLE_ROUTES_API_KEY` | Integración con Google Routes API. |
 
-Para consultar la IP en Windows:
+No todas las variables son obligatorias para iniciar el entorno local. Los proveedores externos que no estén configurados deben permanecer deshabilitados o responder con errores explícitos de configuración.
 
-```bash
-ipconfig
-```
+## Iniciar la aplicación
 
-En otros sistemas operativos, consultá la dirección IPv4 de la interfaz de red Wi-Fi.
-
-**Importante:**
-
-- No utilices `localhost` ni `127.0.0.1` en `EXPO_PUBLIC_API_BASE_URL`, porque desde el teléfono esas direcciones apuntan al propio dispositivo y no a la computadora.
-- `MOBILE_METRO_HOST` y la dirección de la API deben utilizar la IP local correcta de la computadora.
-- Cada integrante debe configurar estos valores según su propia red.
-- El archivo `.env` contiene configuración local y posibles secretos. No debe subirse al repositorio ni compartirse públicamente.
-- No reemplaces el `.env` de otro integrante por el tuyo: cada entorno debe tener su propia configuración.
-
-Guardá los cambios antes de continuar.
-
-### 4. Iniciar con datos de demostración
-
-```bash
-./iniciar_todo.sh --seed
-```
-
-Este comando prepara la base de datos, aplica las migraciones, carga los datos ficticios, inicia la API, el worker y la web, y levanta Metro para ejecutar la aplicación móvil con Expo Go.
-
-Para iniciar sin datos ficticios:
+Desde la raíz del proyecto:
 
 ```bash
 ./iniciar_todo.sh
 ```
 
-Para cargar únicamente los datos demo sin iniciar Metro:
+El lanzador inicia los componentes necesarios para el desarrollo local:
 
-```bash
-./iniciar_todo.sh --seed-only
+- API FastAPI en el puerto `8102`.
+- Worker para tareas y notificaciones.
+- Metro/Expo en el puerto `9000`.
+
+La API queda disponible localmente en:
+
+```text
+http://localhost:8102/mobile
 ```
 
-### 5. Conectar la aplicación móvil
-
-Al iniciar, el entorno muestra el QR de Metro.
-
-Escanealo desde la aplicación **Expo Go** instalada en el teléfono.
-
-El teléfono debe poder conectarse a la IP local de la computadora. Por eso, ambos dispositivos deben estar en la misma red Wi-Fi y las variables del `.env` deben estar correctamente configuradas.
-
-Si hay varias interfaces de red o el script detecta una IP incorrecta, podés indicar manualmente la IP Wi-Fi:
+Para comprobar que está funcionando:
 
 ```bash
-MOBILE_METRO_HOST=192.168.x.x ./iniciar_todo.sh --seed
+curl -i http://127.0.0.1:8102/mobile/health
 ```
 
-Reemplazá la dirección por la IP real de tu computadora.
+La respuesta esperada es HTTP 200 y un objeto JSON con el estado `ok`.
 
-### 6. Direcciones de acceso a los servicios
+### Conexión desde un iPhone
 
-Una vez iniciado el entorno, los servicios quedan disponibles desde la computadora en las siguientes direcciones:
+Abrí el QR generado por Metro desde **Ruta Compartida Development Client**.
 
-| Servicio | Dirección |
-|---|---|
-| Aplicación web | http://localhost:5173 |
-| Portal de usuarios | http://localhost:5173/portal |
-| API — salud general | http://localhost:8102/health |
-| API móvil — salud | http://localhost:8102/mobile/health |
-| Documentación OpenAPI (desarrollo/test) | http://localhost:8102/docs |
-| Metro / Expo | http://localhost:9000 |
+El lanzador detecta la IP Wi-Fi de la Mac y configura la URL que utiliza el teléfono.
 
-**Acceso desde el teléfono:** para que la aplicación móvil pueda comunicarse con la API, debe utilizarse la IP local de la computadora en lugar de `localhost`.
+Si la detección automática no funciona, podés indicar la IP manualmente:
 
-Esta dirección se configura en `.env` mediante `EXPO_PUBLIC_API_BASE_URL`, utilizando el puerto `8102` y la ruta `/mobile`.
+```bash
+MOBILE_METRO_HOST=192.168.1.25 ./iniciar_todo.sh
+```
 
-## Cuentas para la demostración
+Reemplazá `192.168.1.25` por la IP local de tu Mac.
 
-Después de ejecutar el seed, se pueden utilizar estas cuentas locales:
+Un teléfono físico no debe utilizar `localhost` como dirección de la API, porque `localhost` apunta al propio teléfono.
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| Conductor | conductor@rutacompartida.demo | RutaDemo2026! |
-| Conductora | conductora@rutacompartida.demo | RutaDemo2026! |
-| Pasajero | pasajero@rutacompartida.demo | RutaDemo2026! |
-| Pasajera 2 | pasajero2@rutacompartida.demo | RutaDemo2026! |
+### Iniciar solamente el backend
 
-También se generan cuentas adicionales para probar escenarios de mascotas, bebés, vehículos, reservas y otros recorridos.
+Para ejecutar la API y el worker sin iniciar Metro:
 
-**Estas credenciales son exclusivamente para desarrollo local.** No deben reutilizarse en producción ni en servicios reales. El seed está bloqueado en producción y requiere autorización explícita para cualquier base remota.
+```bash
+./iniciar_todo.sh --backend-only
+```
 
-## Validaciones y pruebas
+### Comprobar procesos activos
 
-### Backend
+Para consultar los procesos que utilizan los puertos del backend y Metro:
 
-Desde la raíz del repositorio:
+```bash
+lsof -nP -iTCP:8102 -sTCP:LISTEN
+lsof -nP -iTCP:9000 -sTCP:LISTEN
+```
 
-~~~bash
-docker compose ps
-docker compose logs -f api
-docker compose logs -f worker
-~~~
+El resultado muestra los PID de los procesos que están escuchando en esos puertos.
 
-Para ejecutar pruebas y análisis localmente:
+Para detener un proceso concreto, primero identificá su PID y después ejecutá:
 
-~~~bash
+```bash
+kill PID
+```
+
+Reemplazá `PID` por el identificador real del proceso. No ejecutes el comando con un PID inventado ni termines procesos del sistema sin identificarlos.
+
+## Base de datos y cuentas
+
+El backend admite SQLite para desarrollo local y PostgreSQL para entornos compartidos o de producción.
+
+La configuración local inicial puede utilizar una base SQLite nueva:
+
+```text
+backend/app.db
+```
+
+Una base SQLite nueva no contiene los usuarios ni los datos de una instancia existente.
+
+### Conexión con Supabase
+
+Para utilizar la base PostgreSQL existente de Supabase, configurá `DATABASE_URL` con una cadena de conexión válida.
+
+Para las consultas normales se recomienda utilizar el **Transaction Pooler (puerto 6543)**.
+
+No utilices el Session Pooler en `DATABASE_URL` para las operaciones habituales de la API, ya que puede consumir demasiadas conexiones disponibles.
+
+La variable `CHAT_PUBSUB_DATABASE_URL` permite configurar una conexión independiente para `LISTEN/NOTIFY` del sistema de mensajería. Cuando sea necesaria la conexión persistente, se utiliza el **Session Pooler (puerto 5432)**.
+
+No configures ambas conexiones con el mismo propósito.
+
+### Conservar cuentas y datos existentes
+
+Para reutilizar una instancia de Supabase que ya tiene usuarios:
+
+1. Conservá una copia segura del archivo `.env` original de la raíz del proyecto anterior.
+2. Trasladá su configuración a la raíz del proyecto actual antes de ejecutar la aplicación.
+3. Conservá `DATABASE_URL` y las claves originales de autenticación, cifrado e índices.
+4. Verificá que `EXPO_PUBLIC_API_BASE_URL` quede vacío cuando quieras utilizar el lanzador local.
+5. Iniciá la aplicación mediante `./iniciar_todo.sh`.
+
+El lanzador configura la dirección local de la API para el teléfono.
+
+**No generes claves nuevas ni reemplaces las existentes cuando reutilices una base de datos con usuarios y datos protegidos.** El cambio de claves puede impedir validar sesiones o descifrar información almacenada anteriormente.
+
+La configuración detallada se encuentra en `CONFIGURACION_Y_ARRANQUE.md`.
+
+## Datos de prueba y Seed
+
+El seed está destinado exclusivamente a bases de datos locales descartables.
+
+No ejecutes un seed contra una base real de Supabase ni contra la base utilizada por usuarios.
+
+Para crear una base local independiente con datos de prueba:
+
+```bash
 cd backend
-python -m pytest -q
-ruff check .
-~~~
 
-### Aplicación móvil
+python3 -m venv .venv
+source .venv/bin/activate
 
-Desde la raíz:
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 
-~~~bash
-docker compose --profile mobile run --rm expo-dev-client npm run typecheck
-docker compose --profile mobile run --rm expo-dev-client npm run lint
-docker compose --profile mobile run --rm expo-dev-client npm test
-docker compose --profile mobile run --rm expo-dev-client npx expo-doctor
-~~~
+APP_ENV=development \
+DATABASE_URL= \
+SUPABASE_DB_URL= \
+DB_PATH=./ruta_demo.db \
+python seed_demo.py
+```
 
-### Aplicación web
+El comando crea o actualiza la base local `backend/ruta_demo.db`.
 
-~~~bash
-docker compose run --rm web npm run typecheck
-docker compose run --rm web npm run build
-~~~
+Para iniciar la API utilizando exactamente esa base:
 
-Para detener los servicios:
+```bash
+APP_ENV=development \
+DATABASE_URL= \
+SUPABASE_DB_URL= \
+DB_PATH=./ruta_demo.db \
+python -m uvicorn app:app --host 0.0.0.0 --port 8102 --reload
+```
 
-~~~bash
-docker compose --profile mobile down
-~~~
+Es importante mantener las mismas variables de entorno al ejecutar el seed y la API. De lo contrario, podrías terminar utilizando dos bases SQLite diferentes.
 
-Los datos locales permanecen en los volúmenes Docker. Para eliminar también la persistencia (operación destructiva):
+Las cuentas y credenciales ficticias que genere el seed son únicamente para pruebas locales.
 
-~~~bash
-docker compose --profile mobile down --volumes
-~~~
+## Inicio de sesión
 
-## Configuración de integraciones
+La aplicación contempla los siguientes proveedores de autenticación:
 
-Las variables de entorno se documentan en .env.docker.example. No agregues credenciales reales al repositorio.
+### Correo y contraseña
 
-- **Google y Apple:** requieren configurar los clientes OAuth y generar un Development Client/build nativo compatible.
-- **Google Maps:** Android requiere una clave de Maps SDK para Android.
-- **Ubicación:** requiere permisos del dispositivo y configuración nativa correspondiente.
-- **Notificaciones push:** requieren configurar el proyecto y las credenciales de Expo correspondientes.
-- **Mercado Pago:** los cobros reales requieren credenciales de aplicación, OAuth, clave de cifrado, URL pública de webhook y secreto de firma.
-- **PostgreSQL/Supabase:** se configura mediante DATABASE_URL o SUPABASE_DB_URL. Sin esas variables, el entorno local usa SQLite.
+Utiliza las cuentas almacenadas en la base configurada para el backend.
 
-En producción y staging puede estar activo el modo piloto, que limita las operaciones de negocio por seguridad. La demo funcional con viajes y reservas ficticias debe ejecutarse en un entorno local de desarrollo.
+### Google
 
-## Documentación del proyecto
+Para habilitar Google Sign-In:
 
-La documentación completa está organizada por tema:
+- Configurá `GOOGLE_CLIENT_ID` en el backend.
+- Registrá los identificadores OAuth correspondientes a iOS y Android.
+- Configurá las huellas de firma necesarias.
+- Cuando uses un cliente OAuth independiente para iOS, completá también `GOOGLE_CLIENT_ID_IOS` y `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
 
-- [Índice de documentación](docs/README.md)
-- [Migración a un repositorio nuevo](docs/operaciones/migrar-a-repositorio-nuevo.md)
-- [Especificación funcional y técnica](docs/producto/especificacion-funcional-y-tecnica.md)
-- [Arquitectura general](ARCHITECTURE.md)
-- [Arquitectura móvil](docs/arquitectura/arquitectura-movil.md)
-- [Arquitectura modular del backend](docs/backend/arquitectura-modular.md)
-- [Guía para ejecutar y probar](docs/operaciones/ejecutar-y-probar.md)
-- [Datos de demostración](docs/backend/datos-de-demostracion.md)
-- [Seguimiento de viajes](docs/operaciones/seguimiento-de-viajes.md)
-- [Cobros QR con Mercado Pago](docs/pagos-qr-mercadopago.md)
-- [Autenticación Google en Android e iOS](docs/mobile/autenticacion-google-android-ios.md)
-- [Notificaciones push](docs/mobile/notificaciones-push.md)
-- [Panel de soporte](docs/backend/panel-de-soporte.md)
+Google utiliza un módulo nativo, por lo que es necesario probarlo con Ruta Compartida Development Client.
 
-## Estado y alcance
+### Apple
 
-Ruta Compartida se encuentra en desarrollo y evolución continua. El repositorio incluye la aplicación móvil, la API modular, el cliente web, pruebas automatizadas y documentación. La disponibilidad de algunas integraciones depende de la configuración de cada entorno; por eso, la demo local utiliza datos ficticios y no procesa cobros reales.
+La API utiliza como audiencia del token el identificador:
 
-Para contribuir, trabajá sobre una rama, agregá o actualizá pruebas cuando corresponda y mantené sincronizada la documentación con los cambios funcionales y técnicos.
+```text
+com.nicocesolari.rutacompartida
+```
+
+Este identificador debe coincidir con el Bundle ID de `mobile/app.json` y con la configuración de Sign in with Apple del portal de desarrolladores de Apple.
+
+La aplicación debe tener habilitada la capacidad nativa correspondiente.
+
+Los errores de autenticación deben distinguir entre credenciales incorrectas, problemas del proveedor y sesiones vencidas. Un rechazo durante el inicio de sesión no debe presentarse incorrectamente como una sesión expirada.
+
+## Plataformas móviles
+
+La carpeta `mobile/` contiene los proyectos nativos:
+
+```text
+mobile/
+├── android/
+└── ios/
+```
+
+Ambos proyectos forman parte de la aplicación y deben mantenerse sincronizados con la configuración de Expo y los módulos nativos instalados.
+
+El identificador actual de la aplicación es:
+
+```text
+com.nicocesolari.rutacompartida
+```
+
+No reemplaces los identificadores de paquete o Bundle ID sin actualizar también las configuraciones nativas y los proveedores de autenticación.
+
+Los archivos de firma y credenciales privadas no deben incorporarse al repositorio.
+
+## Seguridad
+
+Al trabajar con Ruta Compartida:
+
+- No subas archivos `.env` reales.
+- No publiques tokens, contraseñas, claves JWT ni claves de cifrado.
+- No compartas credenciales privadas de Supabase, Apple, Google o Mercado Pago.
+- No reutilices claves de producción en entornos de prueba.
+- No ejecutes seeds sobre bases reales.
+- Conservá las claves de cifrado e índices cuando mantengas una base existente.
+- Utilizá HTTPS en los entornos expuestos a Internet.
+- Mantené las validaciones de autorización y las reglas críticas en el backend.
+- No expongas adjuntos privados ni información personal mediante URLs públicas permanentes.
+
+La información adicional sobre seguridad, autenticación y protección de datos se encuentra en `docs/`.
+
+## Comandos útiles
+
+### Preparar el entorno
+
+```bash
+./preparar_entorno.sh
+```
+
+### Iniciar la aplicación completa
+
+```bash
+./iniciar_todo.sh
+```
+
+### Iniciar solamente backend y worker
+
+```bash
+./iniciar_todo.sh --backend-only
+```
+
+### Verificar TypeScript
+
+```bash
+cd mobile
+npx tsc --noEmit
+```
+
+### Ejecutar pruebas móviles
+
+```bash
+cd mobile
+npm test -- --runInBand
+```
+
+### Ejecutar pruebas del backend
+
+```bash
+cd backend
+source .venv/bin/activate
+pytest
+```
+
+### Comprobar el estado de la API
+
+```bash
+curl -i http://127.0.0.1:8102/mobile/health
+```
+
+## Documentación adicional
+
+Para profundizar en el funcionamiento del proyecto, consultá:
+
+- `CONFIGURACION_Y_ARRANQUE.md`: preparación, configuración y ejecución del entorno.
+- `ARCHITECTURE.md`: arquitectura general.
+- `CONTRIBUTING.md`: criterios para contribuir al código.
+- `backend/README.md`: funcionamiento de la API.
+- `mobile/README.md`: desarrollo de la aplicación móvil.
+- `docs/arquitectura/`: decisiones y separación de responsabilidades.
+- `docs/backend/`: persistencia, PostgreSQL, mensajería y soporte.
+- `docs/mobile/`: configuración y funcionamiento móvil.
+- `docs/calidad/`: calidad, auditorías y evolución técnica.
+
+---
+
+**Ruta Compartida** mantiene una única aplicación móvil para iOS y Android y un backend centralizado para las reglas de negocio, la seguridad y la persistencia.

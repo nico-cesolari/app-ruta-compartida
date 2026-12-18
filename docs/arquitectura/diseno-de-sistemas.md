@@ -93,4 +93,4 @@ Los comentarios internos se reservan para explicar decisiones, invariantes, algo
 
 ## 7. Criterio de validación
 
-Cada lote de refactorización debe preservar contratos HTTP, navegación, autenticación, reservas, disponibilidad de asientos y comportamiento visual esencial. Después de cada lote: ejecutar TypeScript, ESLint y pruebas; luego comprobar los flujos en Expo Go. Si una prueba falla, se corrige antes de seguir acumulando cambios.
+Cada lote de refactorización debe preservar contratos HTTP, navegación, autenticación, reservas, disponibilidad de asientos y comportamiento visual esencial. Después de cada lote: ejecutar TypeScript, ESLint y pruebas; luego comprobar los flujos en Ruta Compartida Development Client. Si una prueba falla, se corrige antes de seguir acumulando cambios.

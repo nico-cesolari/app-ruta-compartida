@@ -198,8 +198,8 @@ export function CortinaDeColor({
     respiracion.start();
     return () => respiracion.stop();
   }, [visible, popCompleto, puedeContinuar, escalaMarca]);
-
   // 2) Expansión de la cortina y 3) disolución sobre Home (solapadas).
+  // Ejecuta la transición y garantiza su finalización aunque se interrumpa.
   useEffect(() => {
     if (
       !visible ||
@@ -213,6 +213,36 @@ export function CortinaDeColor({
 
     transicionIniciada.current = true;
 
+    let homeIniciado = false;
+    let transicionFinalizada = false;
+
+    const iniciarHomeUnaVez = () => {
+      if (homeIniciado) return;
+
+      homeIniciado = true;
+      iniciarHomeRef.current();
+    };
+
+    const finalizarTransicion = () => {
+      if (transicionFinalizada) return;
+
+      transicionFinalizada = true;
+      iniciarHomeUnaVez();
+      finalizarRef.current();
+    };
+
+    // Evita dejar la cortina visible si una animación se interrumpe.
+    const tiempoMaximoRespaldo =
+      Math.max(
+        CONFIG.duracionMovimientoReducido,
+        CONFIG.duracionExpansion + CONFIG.duracionDesvanecimiento,
+      ) + 1000;
+
+    const temporizadorRespaldo = setTimeout(
+      finalizarTransicion,
+      tiempoMaximoRespaldo,
+    );
+
     if (reducirMovimiento.current) {
       const fundido = Animated.timing(opacidadCapa, {
         toValue: 0,
@@ -220,17 +250,21 @@ export function CortinaDeColor({
         useNativeDriver: true,
       });
 
-      // En movimiento reducido Home entra sin animación escalonada.
-      iniciarHomeRef.current();
+      iniciarHomeUnaVez();
+
       fundido.start(({ finished }) => {
-        if (finished) finalizarRef.current();
+        if (!finished) return;
+
+        clearTimeout(temporizadorRespaldo);
+        finalizarTransicion();
       });
 
-      return () => fundido.stop();
+      return () => {
+        clearTimeout(temporizadorRespaldo);
+        fundido.stop();
+      };
     }
 
-    // El fundido arranca poco antes de que termine la expansión,
-    // así no hay una pausa con la pantalla completamente naranja.
     const inicioFundido = Math.max(
       0,
       CONFIG.duracionExpansion - CONFIG.solapamientoDesvanecimiento,
@@ -243,14 +277,12 @@ export function CortinaDeColor({
         easing: Easing.bezier(0.55, 0, 0.25, 1),
         useNativeDriver: true,
       }),
-      // El pin crece un poco mientras se funde con la cortina.
       Animated.timing(escalaMarca, {
         toValue: CONFIG.escalaSalidaMarca,
         duration: CONFIG.duracionExpansion,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      // Los puntos se apagan junto con la cortina.
       Animated.timing(opacidadMarca, {
         toValue: 0,
         duration: CONFIG.duracionDesvanecimiento,
@@ -266,18 +298,21 @@ export function CortinaDeColor({
       }),
     ]);
 
-    // Home empieza a entrar exactamente cuando la cortina empieza a disolverse.
     const temporizadorHome = setTimeout(
-      () => iniciarHomeRef.current(),
+      iniciarHomeUnaVez,
       inicioFundido,
     );
 
     animacion.start(({ finished }) => {
-      if (finished) finalizarRef.current();
+      if (!finished) return;
+
+      clearTimeout(temporizadorRespaldo);
+      finalizarTransicion();
     });
 
     return () => {
       clearTimeout(temporizadorHome);
+      clearTimeout(temporizadorRespaldo);
       animacion.stop();
     };
   }, [

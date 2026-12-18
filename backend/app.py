@@ -1,10 +1,10 @@
 # Archivo: backend/app.py
 """Punto de entrada del monolito modular de Ruta Compartida.
 
-Se despliega como un único servicio FastAPI dentro de un contenedor. Gunicorn
-puede ejecutar varios workers ASGI: la persistencia, el bus PostgreSQL de chat
-y la telemetría HTTP reciente comparten estado entre ellos. La app móvil
-consume /mobile/*; Mercado Pago llega a /webhooks/mercadopago.
+Se ejecuta como una única aplicación FastAPI. Gunicorn puede ejecutar varios
+workers ASGI: la persistencia, el bus PostgreSQL de chat y la telemetría HTTP
+reciente comparten estado entre ellos. La app móvil consume /mobile/*; Mercado
+Pago llega a /webhooks/mercadopago.
 
 Los módulos de negocio conservan sus endpoints y reglas:
 - composicion_api.py: raíz canónica de rutas y adaptadores HTTP de dominio.

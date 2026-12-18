@@ -656,9 +656,11 @@ export function MensajesScreen({ onVolver, conversacionInicial, conversacionAmig
       const actualizado = await servicios.editarMensaje(
         activa, mensajeEnEdicion.id, contenidoEditado, tipoConversacion,
       );
-      if (conversacionActivaRef.current !== activa) return;
+      if (conversacionActivaRef.current.id !== activa) return;
       setMensajes(actuales => actuales.map(m => (
-        m.id === mensajeEnEdicion.id ? { ...m, ...actualizado } : m
+        m.id === mensajeEnEdicion.id && m.tipo === 'text'
+          ? { ...m, contenido: actualizado.contenido }
+          : m
       )));
       setMensajeEnEdicion(null);
       setTextoEdicion('');
@@ -683,7 +685,7 @@ export function MensajesScreen({ onVolver, conversacionInicial, conversacionAmig
       const resultado = await servicios.reaccionarMensaje(
         activa, mensaje.id, emoji, tipoConversacion,
       );
-      if (conversacionActivaRef.current !== activa) return;
+      if (conversacionActivaRef.current.id !== activa) return;
       setMensajes(actuales => actuales.map(m => (
         m.id === mensaje.id ? { ...m, reacciones: resultado.reacciones } : m
       )));

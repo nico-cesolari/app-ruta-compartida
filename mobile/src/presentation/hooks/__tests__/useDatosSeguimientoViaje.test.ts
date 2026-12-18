@@ -59,7 +59,10 @@ describe('useDatosSeguimientoViaje', () => {
     const paradasB = [{ id: 'parada-b' }] as never[];
 
     const { result, rerender } = renderHook(
-      ({ viajeId, cargarParadas }) => useDatosSeguimientoViaje({
+      ({ viajeId, cargarParadas }: {
+        viajeId: string;
+        cargarParadas: () => Promise<ParadaViajeDto[]>;
+      }) => useDatosSeguimientoViaje({
         viajeId,
         viajesApi: viajesApi as never,
         cargarParadas,

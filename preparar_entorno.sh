@@ -52,6 +52,15 @@ info "Instalando dependencias del backend y herramientas de desarrollo..."
 "$PYTHON_VENV/bin/python" -m pip install --upgrade pip
 "$PYTHON_VENV/bin/python" -m pip install -r "$ROOT_DIR/backend/requirements-dev.txt"
 
+# npm ci puede necesitar varios GB temporales; evita una instalación truncada por ENOSPC.
+ESPACIO_DISPONIBLE_KB="$(df -Pk "$ROOT_DIR" | awk 'NR == 2 { print $4 }')"
+if [[ "$ESPACIO_DISPONIBLE_KB" =~ ^[0-9]+$ ]] && (( ESPACIO_DISPONIBLE_KB < 3145728 )); then
+  die "Hay menos de 3 GB libres. Liberá espacio antes de instalar mobile/node_modules para evitar ENOSPC."
+fi
+if [[ "$ESPACIO_DISPONIBLE_KB" =~ ^[0-9]+$ ]] && (( ESPACIO_DISPONIBLE_KB < 6291456 )); then
+  info "Hay menos de 6 GB libres. npm ci puede tardar o necesitar limpieza adicional."
+fi
+
 info "Instalando dependencias de Expo desde el lockfile..."
 (
   cd "$ROOT_DIR/mobile"
@@ -76,6 +85,6 @@ info "Validando configuración Expo..."
 
 echo
 echo "Preparación terminada."
-echo "Iniciá el entorno con: ./iniciar_todo.sh --seed"
-echo "Para iniciar sin datos demo: ./iniciar_todo.sh"
+echo "Iniciá el entorno con: ./iniciar_todo.sh"
+echo "No uses --seed contra una base de datos existente."
 echo "La app mobile requiere Ruta Compartida Development Client instalado."

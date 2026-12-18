@@ -10,6 +10,18 @@ from urllib.parse import urlparse
 
 import pytest
 
+# Las pruebas son siempre aisladas: no cargan el .env del desarrollador ni
+# permiten que una DATABASE_URL real dirija operaciones de test a Supabase.
+os.environ["APP_ENV"] = "test"
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
+os.environ.pop("DATABASE_URL", None)
+os.environ.pop("SUPABASE_DB_URL", None)
+os.environ.setdefault(
+    "JWT_SECRET",
+    "test-only-jwt-secret-not-for-production-0123456789-abcdef",
+)
+os.environ.setdefault("GOOGLE_CLIENT_ID", "cliente-pruebas")
+
 from compartido.esquema import inicializar_esquema
 
 

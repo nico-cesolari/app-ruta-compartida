@@ -3,33 +3,79 @@
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors, spacing } from '../../core/theme/design-system';
 
 interface Props {
-  /** Contenido de la pantalla. */
   children: React.ReactNode;
-  /** Bordes seguros que la pantalla necesita; por defecto reserva arriba y laterales. */
   edges?: Edge[];
-  /** Quita el margen interno para pantallas inmersivas, como una conversación abierta. */
   sinPadding?: boolean;
+  fondo?: string;
+  degradado?: [string, string];
+  alturaDegradado?: number;
 }
 
-/** Envuelve el contenido en un área segura con el fondo de la app. */
-export function ScreenContainer({ children, edges = ['top', 'left', 'right'], sinPadding = false }: Props) {
+/** Envuelve el contenido y permite configurar la altura del degradado. */
+export function ScreenContainer({
+  children,
+  edges = ['top', 'left', 'right'],
+  sinPadding = false,
+  fondo,
+  degradado,
+  alturaDegradado = 260,
+}: Props) {
   const { width } = useWindowDimensions();
   const pantallaAmplia = width >= 700;
 
   return (
-    <SafeAreaView style={styles.seguro} edges={edges}>
-      <View style={[styles.contenido, pantallaAmplia && styles.contenidoAmplio, sinPadding && styles.contenidoSinPadding]}>
-        {children}
-      </View>
-    </SafeAreaView>
+    <View
+      style={[
+        styles.raiz,
+        { backgroundColor: fondo ?? colors.background },
+      ]}
+    >
+      {degradado ? (
+        <LinearGradient
+          colors={degradado}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={[
+            styles.degradadoSuperior,
+            { height: alturaDegradado },
+          ]}
+          pointerEvents="none"
+        />
+      ) : null}
+
+      <SafeAreaView style={styles.seguro} edges={edges}>
+        <View
+          style={[
+            styles.contenido,
+            pantallaAmplia && styles.contenidoAmplio,
+            sinPadding && styles.contenidoSinPadding,
+          ]}
+        >
+          {children}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  seguro: { flex: 1, backgroundColor: colors.background },
+  raiz: {
+    flex: 1,
+  },
+  degradadoSuperior: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  seguro: {
+    flex: 1,
+    backgroundColor: 'transparent',
+  },
   contenido: {
     flex: 1,
     padding: spacing.md,
@@ -41,5 +87,7 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     paddingHorizontal: spacing.xl,
   },
-  contenidoSinPadding: { padding: 0 },
+  contenidoSinPadding: {
+    padding: 0,
+  },
 });

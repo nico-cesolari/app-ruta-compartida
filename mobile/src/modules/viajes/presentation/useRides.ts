@@ -30,7 +30,7 @@ interface OpcionesCargaInicial {
 
 const LIMITE_PAGINA_VIAJES = 30;
 const LIMITE_PAGINA_CANDIDATOS_PASAJEROS = 200;
-const ESPERAS_REINTENTO_MS = [0, 500, 1200] as const;
+const ESPERAS_REINTENTO_MS = [0] as const;
 const MENSAJE_ERROR_GENERICO = 'No se pudieron cargar los viajes. Revisá tu conexión e intentá de nuevo.';
 
 /** Solo los fallos transitorios justifican repetir una lectura automáticamente. */

@@ -15,7 +15,7 @@ describe('ContenidoUbicacionMensaje', () => {
   it('delegates the full map view and supports directions and sharing', async () => {
     const onVerMapa = jest.fn();
     const abrirUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: null });
+    const compartir = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     const ubicacion = { lat: -32.4, lng: -63.2, address: 'Terminal de ómnibus' };
     const { getByLabelText } = render(
       <ContenidoUbicacionMensaje

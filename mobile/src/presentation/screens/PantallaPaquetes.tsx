@@ -430,7 +430,7 @@ export function PaquetesScreen({ onVolver }: Props) {
                 <Text style={styles.cargarMasTexto}>Cargar más paquetes</Text>
               )}
             </Pressable>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           paquetes.length > 0 ? (
@@ -440,7 +440,7 @@ export function PaquetesScreen({ onVolver }: Props) {
               accionTitulo="Limpiar filtros"
               onAccion={limpiarFiltros}
             />
-          ) : error ? null : cargando ? (
+          ) : error ? undefined : cargando ? (
             <SkeletonPaquetes cantidad={3} />
           ) : (
             <EstadoVacio

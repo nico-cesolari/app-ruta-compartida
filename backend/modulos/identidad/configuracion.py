@@ -94,6 +94,9 @@ APPLE_CLIENT_IDS = [
     for valor in ([APPLE_CLIENT_ID] + os.getenv("APPLE_CLIENT_IDS", "").split(","))
     if valor.strip()
 ]
+if not APPLE_CLIENT_IDS and APP_ENV not in {"production", "prod"}:
+    # Coincide con ios.bundleIdentifier / android.package del proyecto móvil.
+    APPLE_CLIENT_IDS = ["com.nicocesolari.rutacompartida"]
 if APP_ENV in {"production", "prod"} and not APPLE_CLIENT_IDS:
     raise RuntimeError(
         "APPLE_CLIENT_ID es obligatorio en producción. Configurá el Bundle ID "
@@ -109,9 +112,6 @@ if (
 _apple_jwks = PyJWKClient("https://appleid.apple.com/auth/keys")
 ITERACIONES_HASH = 240_000
 REGEX_EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-
-if not GOOGLE_AUDIENCIAS:
-    raise RuntimeError("Falta GOOGLE_CLIENT_ID en el archivo .env")
 
 log = logging.getLogger("ruta")
 logging.basicConfig(level=logging.INFO)

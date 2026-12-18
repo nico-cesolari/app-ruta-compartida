@@ -128,7 +128,7 @@ export function ListaElementosConversacionesChat({
   }, [tipo, usuarioId, onAbrir, onEliminar]);
 
   const componenteVacio = React.useMemo(() => {
-    if (error || datos.length > 0) return null;
+    if (error || datos.length > 0) return undefined;
     if (cargando) return <SkeletonConversacionesChat cantidad={4} />;
     return tipo === 'viaje'
       ? <EstadoVacioViajes busquedaActiva={busquedaActiva} />

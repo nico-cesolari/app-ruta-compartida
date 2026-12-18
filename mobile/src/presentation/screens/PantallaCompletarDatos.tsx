@@ -4,8 +4,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Keyboard,
+  Linking,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,9 +27,11 @@ import { ErrorBanner } from '../components/errors/BannerError';
 import { LogoPin } from '../components/marca/LogoPin';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenContainer } from '../components/ScreenContainer';
+import { BotonVolver } from '../components/BotonVolver';
 import { normalizarNombrePersona } from '../utils/PerfilEdicion';
 import { TerminosCheck } from '../components/auth/TerminosCheck';
 import { TerminosModal } from '../components/auth/TerminosModal';
+import { obtenerUrlDocumentoLegal, type DocumentoLegal } from '../../core/config/EnlacesLegales';
 
 const PALETA = {
   naranja: '#B45309',
@@ -49,14 +51,18 @@ const PATRON_NOMBRE =
 
 export interface DatosPersonalesFormulario {
   nombre: string;
+  nombres: string;
+  apellidos: string;
   fechaNacimiento: string;
-  aceptaTerminos: true;
+  aceptaTerminos?: true;
 }
 
 interface Props {
   nombreInicial?: string;
+  nombresIniciales?: string;
+  apellidosIniciales?: string;
   fechaNacimientoInicial?: string;
-  urlPoliticaPrivacidad?: string;
+  aceptaTerminosInicial?: boolean;
   tipoRegistro?: 'correo' | 'social' | 'perfil';
   pasoInicial?: number;
   onContinuar: (datos: DatosPersonalesFormulario) => Promise<void>;
@@ -77,7 +83,7 @@ interface CampoDatoProps {
   autoCapitalize?: TextInputProps['autoCapitalize'];
   keyboardType?: TextInputProps['keyboardType'];
   returnKeyType?: TextInputProps['returnKeyType'];
-  inputRef?: React.Ref<TextInput>;
+  inputRef?: React.Ref<React.ComponentRef<typeof TextInput>>;
   onChangeText: (valor: string) => void;
   onBlur: () => void;
   onSubmitEditing?: () => void;
@@ -111,16 +117,21 @@ function useTecladoVisible(): boolean {
 
   useEffect(() => {
     const ios = Platform.OS === 'ios';
+
     const mostrar = Keyboard.addListener(
       ios ? 'keyboardWillShow' : 'keyboardDidShow',
       () => setVisible(true),
     );
+
     const ocultar = Keyboard.addListener(
       ios ? 'keyboardWillHide' : 'keyboardDidHide',
       () => setVisible(false),
     );
 
-    return () => { mostrar.remove(); ocultar.remove(); };
+    return () => {
+      mostrar.remove();
+      ocultar.remove();
+    };
   }, []);
 
   return visible;
@@ -222,17 +233,64 @@ function CampoDato({
   );
 }
 
+/** Separa un nombre completo legado para conservar el formulario al retroceder. */
+function separarNombreInicial(
+  nombre: string | undefined,
+): { nombres: string; apellidos: string } {
+  const partes = normalizarNombrePersona(nombre ?? '').split(' ').filter(Boolean);
+
+  if (partes.length < 2) {
+    return { nombres: partes[0] ?? '', apellidos: '' };
+  }
+
+  return {
+    nombres: partes.slice(0, -1).join(' '),
+    apellidos: partes[partes.length - 1],
+  };
+}
+
+/** Convierte la fecha ISO guardada por el paso anterior al formato visible. */
+function fechaInicialVisible(fechaISO: string | undefined): string {
+  if (!fechaISO) return '';
+
+  const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fechaISO);
+
+  if (!coincidencia) return formatearFechaNacimientoVisible(fechaISO);
+
+  return `${coincidencia[3]}/${coincidencia[2]}/${coincidencia[1]}`;
+}
+
 export function CompletarDatosScreen({
+  nombreInicial,
+  nombresIniciales,
+  apellidosIniciales,
+  fechaNacimientoInicial,
+  aceptaTerminosInicial = false,
   tipoRegistro = 'correo',
   pasoInicial = 1,
   onContinuar,
   onVolver,
 }: Props) {
-  const [nombres, setNombres] = useState('');
-  const [apellidos, setApellidos] = useState('');
-  const [fecha, setFecha] = useState('');
+  const nombreSeparado = useMemo(
+    () => separarNombreInicial(nombreInicial),
+    [nombreInicial],
+  );
+
+  const [nombres, setNombres] = useState(
+    nombresIniciales ?? nombreSeparado.nombres,
+  );
+
+  const [apellidos, setApellidos] = useState(
+    apellidosIniciales ?? nombreSeparado.apellidos,
+  );
+
+  const [fecha, setFecha] = useState(
+    () => fechaInicialVisible(fechaNacimientoInicial),
+  );
+
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+
   const tecladoVisible = useTecladoVisible();
 
   const [tocados, setTocados] = useState({
@@ -241,10 +299,10 @@ export function CompletarDatosScreen({
     fecha: false,
   });
 
-  const [aceptaTerminos, setAceptaTerminos] = useState(false);
-  const [documentoLegal, setDocumentoLegal] = useState<
-    'terminos' | 'privacidad' | null
-  >(null);
+  const [aceptaTerminos, setAceptaTerminos] = useState(aceptaTerminosInicial);
+  const [documentoLegal, setDocumentoLegal] = useState<DocumentoLegal | null>(null);
+
+  const mostrarAceptacionLegal = tipoRegistro !== 'correo';
 
   const [pasoActual, setPasoActual] = useState(pasoInicial);
 
@@ -256,9 +314,9 @@ export function CompletarDatosScreen({
     ? 'Vinculación de cuenta'
     : 'Datos personales';
 
-  const apellidoInputRef = useRef<TextInput>(null);
-  const fechaInputRef = useRef<TextInput>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const apellidoInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const fechaInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const posiciones = useRef({ seccion: 0, formulario: 0 });
 
@@ -266,6 +324,7 @@ export function CompletarDatosScreen({
   function llevarFechaAVista() {
     setTimeout(() => {
       const { seccion, formulario } = posiciones.current;
+
       scrollRef.current?.scrollTo({
         y: Math.max(0, seccion + formulario - 8),
         animated: true,
@@ -303,7 +362,7 @@ export function CompletarDatosScreen({
     && apellidosValidos
     && nombreCompletoValido
     && fechaValida
-    && aceptaTerminos;
+    && (!mostrarAceptacionLegal || aceptaTerminos);
 
   const errorNombres = tocados.nombres
     ? nombresValidos
@@ -327,6 +386,22 @@ export function CompletarDatosScreen({
     ? obtenerErrorFecha(fecha, fechaISO, edad)
     : undefined;
 
+  /** Abre el enlace legal configurado o muestra el documento integrado si no hay URL publicada. */
+  async function abrirDocumentoLegal(documento: DocumentoLegal) {
+    const url = obtenerUrlDocumentoLegal(documento);
+
+    if (url) {
+      try {
+        await Linking.openURL(url);
+        return;
+      } catch {
+        // Mantiene disponible el documento local si el enlace externo no puede abrirse.
+      }
+    }
+
+    setDocumentoLegal(documento);
+  }
+
   /** Marca los campos y evita avanzar con información incompleta. */
   async function continuar() {
     setTocados({
@@ -347,11 +422,16 @@ export function CompletarDatosScreen({
     try {
       await onContinuar({
         nombre: nombreCompleto,
+        nombres: nombresNormalizados,
+        apellidos: apellidosNormalizados,
         fechaNacimiento: fechaISO as string,
-        aceptaTerminos: true,
+        ...(mostrarAceptacionLegal
+          ? { aceptaTerminos: true as const }
+          : {}),
       });
     } catch (error) {
       setPasoActual(pasoInicial);
+
       setErrorGeneral(
         error instanceof Error
           ? error.message
@@ -363,8 +443,19 @@ export function CompletarDatosScreen({
   }
 
   return (
-    <ScreenContainer edges={['top', 'left', 'right']} sinPadding>
+    <ScreenContainer
+      degradado={['#FFF1E0', '#F6F7FB']}
+      alturaDegradado={440}
+      fondo="#F6F7FB"
+    >
       <View style={styles.pantalla}>
+        {onVolver ? (
+          <BotonVolver
+            onPress={onVolver}
+            style={styles.volver}
+          />
+        ) : null}
+
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
@@ -377,7 +468,6 @@ export function CompletarDatosScreen({
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
         >
-          {/* Todo el formulario ocupa su espacio normal. */}
           <View
             style={[
               styles.seccionFormulario,
@@ -388,31 +478,20 @@ export function CompletarDatosScreen({
             }}
           >
             <View style={styles.encabezado}>
-              {onVolver ? (
-                <Pressable
-                  onPress={onVolver}
-                  disabled={guardando}
-                  accessibilityRole="button"
-                  accessibilityLabel="Volver"
-                  style={styles.botonVolver}
-                >
-                  <Icono nombre="chevron-left" tamano={22} color={PALETA.titulo} />
-                  <Text style={styles.textoVolver}>Volver</Text>
-                </Pressable>
-              ) : (
-                <View style={styles.espacioEncabezado} />
-              )}
+              <View style={styles.espacioEncabezado} />
             </View>
-
-            <IndicadorProgresoRegistro
-              pasoActual={pasoActual}
-              totalPasos={totalPasos}
-              etiqueta={etiquetaPaso}
-            />
-
+            <View style={styles.indicadorAlineado}>
+              <IndicadorProgresoRegistro
+                pasoActual={pasoActual}
+                totalPasos={totalPasos}
+                etiqueta={etiquetaPaso}
+              />
+            </View>
             <View style={styles.marca}>
-              <LogoPin tamano={56} />
+              <LogoPin tamano={56} color="#D9640A" />
+
               <Text style={styles.titulo}>Completá tus datos</Text>
+
               <Text style={styles.descripcion}>
                 Como figuran en tu DNI.
               </Text>
@@ -492,15 +571,21 @@ export function CompletarDatosScreen({
                 onFocusCampo={llevarFechaAVista}
               />
 
-              <TerminosCheck
-                aceptado={aceptaTerminos}
-                onCambiar={setAceptaTerminos}
-                onVerTerminos={() => setDocumentoLegal('terminos')}
-              />
+              {mostrarAceptacionLegal ? (
+                <TerminosCheck
+                  aceptado={aceptaTerminos}
+                  onCambiar={setAceptaTerminos}
+                  onVerTerminos={() => {
+                    void abrirDocumentoLegal('terminos');
+                  }}
+                  onVerPrivacidad={() => {
+                    void abrirDocumentoLegal('privacidad');
+                  }}
+                />
+              ) : null}
             </View>
           </View>
 
-          {/* El pie es el último bloque del contenido, no una capa superpuesta. */}
           <View style={styles.pie}>
             <PrimaryButton
               titulo="Continuar"
@@ -512,20 +597,6 @@ export function CompletarDatosScreen({
               style={styles.botonContinuar}
               labelStyle={styles.textoBoton}
             />
-
-            <View style={styles.legal}>
-              <Text style={styles.textoLegal}>Consultá nuestra </Text>
-              <Pressable
-                onPress={() => setDocumentoLegal('privacidad')}
-                accessibilityRole="link"
-                accessibilityLabel="Política de privacidad"
-                style={styles.enlacePrivacidad}
-              >
-                <Text style={styles.textoPrivacidad}>
-                  Política de privacidad
-                </Text>
-              </Pressable>
-            </View>
           </View>
         </ScrollView>
       </View>
@@ -543,7 +614,7 @@ const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
     minHeight: 0,
-    backgroundColor: PALETA.fondo,
+    backgroundColor: 'transparent',
   },
   scroll: {
     flex: 1,
@@ -568,18 +639,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  botonVolver: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingRight: 12,
-  },
-  textoVolver: {
-    color: PALETA.titulo,
-    fontSize: 15,
-    fontWeight: '600',
   },
   espacioEncabezado: {
     width: 48,
@@ -607,7 +666,7 @@ const styles = StyleSheet.create({
   },
   formulario: {
     marginTop: -15,
-    width: '100%',
+    marginHorizontal: -12,
   },
   grupoCampo: {
     marginBottom: 12,
@@ -669,27 +728,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
-  legal: {
-    minHeight: 48,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
+  volver: {
+    position: 'absolute',
+    top: 8,
+    left: 4,
+    zIndex: 10,
   },
-  textoLegal: {
-    color: PALETA.secundario,
-    fontSize: 12,
-  },
-  enlacePrivacidad: {
-    minHeight: 48,
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 4,
-  },
-  textoPrivacidad: {
-    color: PALETA.naranja,
-    fontSize: 13,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
+  indicadorAlineado: {
+    marginHorizontal: -24,
   },
 });

@@ -1,10 +1,11 @@
 {
-  "_comment": "Archivo: mobile/ios/Podfile.properties.json",
   "expo.jsEngine": "hermes",
   "EX_DEV_CLIENT_NETWORK_INSPECTOR": "true",
   "expo.inlineModules.watchedDirectories": "[]",
   "expo.inlineModules.xcodeProjectTargets": "{\"mainTarget\":\"RutaCompartida\",\"targets\":[]}",
+  "ios.useFrameworks": "dynamic",
   "ios.forceStaticLinking": "[]",
   "apple.privacyManifestAggregationEnabled": "true",
-  "EXPO_USE_PRECOMPILED_MODULES": "true"
+  "EXPO_USE_PRECOMPILED_MODULES": "true",
+  "expo-image.disable-libdav1d": "false"
 }

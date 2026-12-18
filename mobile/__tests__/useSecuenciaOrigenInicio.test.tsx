@@ -63,13 +63,12 @@ describe('useSecuenciaOrigenInicio', () => {
       result,
       animarConfirmacionOrigen,
       setLocalidadEditando,
-      setSecuenciaOrigenActiva,
     } = preparar({ reducirMovimiento: false });
 
     act(() => result.current.iniciarFlujoOrigen());
 
     expect(result.current.secuenciaOrigenActiva).toBe(true);
-    expect(setSecuenciaOrigenActiva).toHaveBeenCalledWith(true);
+    expect(result.current.setSecuenciaOrigenActiva).toBeDefined();
     expect(setLocalidadEditando).not.toHaveBeenCalledWith('destino');
 
     act(() => { jest.advanceTimersByTime(250); });

@@ -1,6 +1,8 @@
 <!-- Archivo: docs/producto/especificacion-funcional-y-tecnica.md -->
 # Especificación funcional y técnica — Ruta Compartida
 
+> **Nota sobre el alcance de este ZIP:** este documento conserva requisitos y decisiones históricas del producto. El paquete entregado aquí incluye únicamente la app móvil y su backend; no contiene el frontend web ni el panel administrativo web mencionados en secciones históricas.
+
 > **Estado:** documento vivo — versión inicial  
 > **Última revisión:** 2026-11-22  
 > **Producto:** Ruta Compartida  
@@ -700,7 +702,7 @@ El panel permite cambiar estado y prioridad. **[PENDIENTE]** enumerar valores v�
 
 La API de negocio se ejecuta en un único proceso FastAPI, con módulos internos que separan responsabilidades. Los módulos comparten proceso, configuración y persistencia; no son microservicios independientes.
 
-La aplicación móvil es un cliente React Native + Expo. La web React + TypeScript es un panel administrativo interno separado.
+La aplicación incluida en este paquete es un cliente móvil React Native + Expo. El backend conserva rutas administrativas para soporte, pero este ZIP no incluye un cliente web ni un panel React/Vite separado.
 
 ### 10.2 Componentes
 
@@ -709,8 +711,8 @@ La aplicación móvil es un cliente React Native + Expo. La web React + TypeScri
 | App móvil | React Native, Expo, TypeScript | Experiencia de pasajero y conductor |
 | Backend | FastAPI, Python | Reglas de negocio, API y autorización |
 | Persistencia | SQLite local / PostgreSQL-Supabase | Datos del sistema |
-| Panel interno | React, TypeScript, Vite | Operación y soporte |
-| Entorno | Docker Compose | Servicios de desarrollo |
+| Soporte administrativo | Rutas del backend FastAPI | Operación y soporte mediante API autorizada |
+| Entorno local | Scripts Bash + Python + Node.js | API, worker y Expo Development Client |
 | Pagos externos | Mercado Pago | Checkout y notificaciones de pago |
 | Identidad externa | Apple / Google | Autenticación federada |
 
@@ -956,15 +958,16 @@ Cada identificador aparece una sola vez. El método indicado es el punto de entr
 ### 16.4 Comandos de validación conocidos
 
 ```bash
-docker compose run --rm web npm run typecheck
-docker compose run --rm web npm run build
-docker compose --profile mobile run --rm expo-go npm run typecheck
-docker compose --profile mobile run --rm expo-go npm run lint
-docker compose --profile mobile run --rm expo-go npm test
-docker compose --profile mobile run --rm expo-go npx expo-doctor
+cd mobile
+npm run typecheck
+npm run lint
+npm test -- --runInBand
+npx expo-doctor
+cd ../backend
+python -m pytest -q
 ```
 
-Los comandos deben ajustarse si cambia la configuración del entorno.
+El entorno local se prepara desde la raíz con `./preparar_entorno.sh` y se inicia con `./iniciar_todo.sh`. No se requiere Docker para el flujo de desarrollo incluido en este paquete.
 
 ---
 

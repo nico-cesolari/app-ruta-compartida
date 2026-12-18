@@ -18,10 +18,11 @@
         "NSPhotoLibraryAddUsageDescription": "Guardamos en Fotos las imágenes que elijas.",
         "NSLocationWhenInUseUsageDescription": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
         "NSFaceIDUsageDescription": "Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida."
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
-      "package": "com.miapp",
+      "package": "com.nicocesolari.rutacompartida",
       "permissions": [
         "CAMERA",
         "READ_MEDIA_IMAGES",
@@ -89,7 +90,8 @@
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "extra": {
       "googleOAuth": {

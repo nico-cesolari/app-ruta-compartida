@@ -71,13 +71,13 @@ describe('SeccionEventosInicio', () => {
 
   it('filtra por categoría y abre el evento seleccionado', () => {
     const onAbrirEvento = jest.fn();
-    const { getByLabelText, queryByLabelText, UNSAFE_getAllByType, queryByType } = render(
+    const { getByLabelText, queryByLabelText, UNSAFE_getAllByType, UNSAFE_queryByType } = render(
       <SeccionEventosInicio eventos={eventos} cargando={false} onAbrirEvento={onAbrirEvento} onVerTodos={jest.fn()} />,
     );
 
     expect(getByLabelText('Ver viajes a este evento: Festival de Música')).toBeTruthy();
     expect(UNSAFE_getAllByType(FlatList).every(lista => lista.props.horizontal !== true)).toBe(true);
-    expect(queryByType(ScrollView)).toBeNull();
+    expect(UNSAFE_queryByType(ScrollView)).toBeNull();
     fireEvent.press(getByLabelText('Filtrar eventos por Ferias'));
 
     expect(queryByLabelText('Ver viajes a este evento: Festival de Música')).toBeNull();

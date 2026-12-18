@@ -89,7 +89,9 @@ def _listar_conversaciones_viaje(con, uid: str) -> list[Any]:
 
 def _listar_conversaciones_amigos(con, uid: str) -> list[Any]:
     return con.execute(
-        """SELECT c.id, c.usuario_1_id, c.usuario_2_id, c.creada,
+        """SELECT amigos.*
+           FROM (
+             SELECT c.id, c.usuario_1_id, c.usuario_2_id, c.creada,
                   u.google_id AS otro_usuario_id, u.nombre AS otro_nombre,
                   '' AS otro_email, u.foto AS otro_foto,
                   EXISTS (SELECT 1 FROM roles_usuario r WHERE r.usuario_id = u.google_id AND r.rol = 'pasajero') AS otro_es_pasajero,
@@ -114,7 +116,8 @@ def _listar_conversaciones_amigos(con, uid: str) -> list[Any]:
                SELECT 1 FROM conversaciones_ocultas h
                WHERE h.usuario_id = ? AND h.chat_tipo = 'amigo' AND h.conversacion_id = c.id
              )
-           ORDER BY coalesce(ultimo_mensaje_fecha, c.creada) DESC""",
+           ) AS amigos
+           ORDER BY COALESCE(amigos.ultimo_mensaje_fecha, amigos.creada) DESC""",
         (uid, uid, uid, uid, uid, uid, uid, uid, uid),
     ).fetchall()
 

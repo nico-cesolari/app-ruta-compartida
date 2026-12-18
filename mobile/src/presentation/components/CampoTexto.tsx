@@ -13,18 +13,18 @@ import { Icono } from './Icono';
 import { dimensions, fontSize, radius, spacing } from '../../core/theme/design-system';
 import { useTema } from '../context/TemaContext';
 import { limitarCaracteresUnicode } from '../utils/TextoUnicode';
-/** Tipo de la instancia de TextInput (en RN 0.87 `TextInput` es un valor). */
+
+/** Tipo de la instancia de TextInput. */
 export type TextInputRef = React.ComponentRef<typeof TextInput>;
 
 interface CampoTextoProps extends TextInputProps {
   etiqueta: string;
-  /** Mensaje de error (rojo). Si viene, la superficie se tiñe suavemente. */
   error?: string;
-  /** Prop de compatibilidad; el estado válido no modifica el color del campo. */
   valido?: boolean;
   contrasena?: boolean;
 }
 
+/** Presenta un campo de texto con protección visual para contraseñas. */
 export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
   function CampoTexto(
     {
@@ -45,47 +45,101 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
     const { palette } = useTema();
     const [enfocado, setEnfocado] = useState(false);
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
+    const [valorInterno, setValorInterno] = useState(defaultValue ?? '');
 
-    const alternarVisibilidad = () => setMostrarContrasena(v => !v);
+    const valorActual = typeof value === 'string' ? value : valorInterno;
+    const ocultarTexto = contrasena && !mostrarContrasena;
+
+    /** Cambia la visibilidad sin alterar el valor de la contraseña. */
+    const alternarVisibilidad = () => {
+      setMostrarContrasena(actual => !actual);
+    };
+
+    /** Actualiza el valor respetando el límite de caracteres Unicode. */
+    function cambiarTexto(texto: string) {
+      const nuevoValor = typeof maxLength === 'number'
+        ? limitarCaracteresUnicode(texto, maxLength)
+        : texto;
+
+      setValorInterno(nuevoValor);
+      onChangeText?.(nuevoValor);
+    }
 
     return (
       <View style={styles.contenedor}>
-        <Text style={[styles.etiqueta, { color: palette.text }]}>{etiqueta}</Text>
+        <Text style={[styles.etiqueta, { color: palette.text }]}>
+          {etiqueta}
+        </Text>
 
-        <View style={[styles.caja, {
-          backgroundColor: error ? palette.dangerBg : enfocado ? palette.primarySoft : palette.surface,
-          borderColor: error ? palette.danger : enfocado ? palette.primaryAction : palette.border,
-        }]}>
+        <View
+          style={[
+            styles.caja,
+            {
+              backgroundColor: error ? palette.dangerBg : palette.surface,
+              borderColor: error
+                ? palette.danger
+                : enfocado
+                  ? palette.primaryAction
+                  : palette.border,
+            },
+          ]}
+        >
           <TextInput
             {...resto}
             ref={ref}
             value={value}
             defaultValue={value === undefined ? defaultValue : undefined}
-            onChangeText={texto => onChangeText?.(
-              typeof maxLength === 'number'
-                ? limitarCaracteresUnicode(texto, maxLength)
-                : texto,
-            )}
+            onChangeText={cambiarTexto}
             secureTextEntry={contrasena ? !mostrarContrasena : resto.secureTextEntry}
-            style={[styles.input, { color: palette.text }, style]}
+            style={[
+              styles.input,
+              { color: palette.text },
+              style,
+              ocultarTexto && styles.textoTransparente,
+            ]}
             placeholderTextColor={palette.textMuted}
             accessibilityLabel={etiqueta}
-            accessibilityHint={error ? `Error: ${error}. Corregí este dato antes de continuar.` : resto.accessibilityHint}
+            accessibilityHint={
+              error
+                ? `Error: ${error}. Corregí este dato antes de continuar.`
+                : resto.accessibilityHint
+            }
             selectionColor={palette.primaryAction}
             autoCapitalize={resto.autoCapitalize ?? 'none'}
             autoCorrect={resto.autoCorrect ?? false}
             spellCheck={resto.spellCheck ?? false}
-            onFocus={e => {
+            onFocus={evento => {
               setEnfocado(true);
-              onFocus?.(e);
+              onFocus?.(evento);
             }}
-            onBlur={e => {
+            onBlur={evento => {
               setEnfocado(false);
-              onBlur?.(e);
+              onBlur?.(evento);
             }}
           />
 
-          {contrasena && (
+          {ocultarTexto && valorActual.length > 0 ? (
+            <View
+              pointerEvents="none"
+              style={styles.mascaraContrasena}
+              accessible={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.mascaraTexto,
+                  style,
+                  { color: palette.text },
+                ]}
+              >
+                {'•'.repeat(Array.from(valorActual).length)}
+              </Text>
+            </View>
+          ) : null}
+
+          {contrasena ? (
             <Pressable
               style={styles.botonOjo}
               onPress={alternarVisibilidad}
@@ -97,13 +151,21 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
               accessibilityHint="Cambia si la contraseña se muestra o permanece oculta."
               accessibilityState={{ expanded: mostrarContrasena }}
             >
-              <Icono nombre={mostrarContrasena ? 'eye' : 'eye-off'} tamano={21} color={palette.textMuted} />
+              <Icono
+                nombre={mostrarContrasena ? 'eye' : 'eye-off'}
+                tamano={21}
+                color={palette.textMuted}
+              />
             </Pressable>
-          )}
+          ) : null}
         </View>
 
         {error ? (
-          <Text style={[styles.error, { color: palette.danger }]} accessibilityLiveRegion="polite" accessibilityRole="alert">
+          <Text
+            style={[styles.error, { color: palette.danger }]}
+            accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
+          >
             {error}
           </Text>
         ) : null}
@@ -113,13 +175,16 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
 );
 
 const styles = StyleSheet.create({
-  contenedor: { marginBottom: spacing.md },
+  contenedor: {
+    marginBottom: spacing.md,
+  },
   etiqueta: {
     fontSize: fontSize.sm + 1,
     fontWeight: '700',
     marginBottom: spacing.sm,
   },
   caja: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: dimensions.controlHeight,
@@ -132,6 +197,21 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     paddingVertical: 0,
   },
+  textoTransparente: {
+    color: 'transparent',
+  },
+  mascaraContrasena: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md + dimensions.touchTarget + spacing.xs,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+  },
+  mascaraTexto: {
+    fontSize: fontSize.md,
+    paddingVertical: 0,
+  },
   botonOjo: {
     marginLeft: spacing.xs,
     width: dimensions.touchTarget,
@@ -140,5 +220,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  error: { fontSize: fontSize.sm, marginTop: spacing.xs },
+  error: {
+    fontSize: fontSize.sm,
+    marginTop: spacing.xs,
+  },
 });

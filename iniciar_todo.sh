@@ -50,7 +50,9 @@ done
 
 [[ -f "$ENV_FILE" ]] || die "Falta .env. Ejecutá primero ./preparar_entorno.sh."
 [[ -x "$PYTHON" ]] || die "Falta backend/.venv. Ejecutá primero ./preparar_entorno.sh."
-[[ -d "$MOBILE_DIR/node_modules" ]] || die "Faltan dependencias mobile. Ejecutá primero ./preparar_entorno.sh."
+if [[ "$BACKEND_ONLY" -eq 0 ]]; then
+  [[ -d "$MOBILE_DIR/node_modules" ]] || die "Faltan dependencias mobile. Ejecutá primero ./preparar_entorno.sh."
+fi
 command -v curl >/dev/null 2>&1 || die "Se necesita curl para comprobar la disponibilidad de la API."
 
 leer_env() {
@@ -70,6 +72,18 @@ API_PORT="${API_PORT:-8102}"
 [[ "$API_PORT" =~ ^[0-9]+$ ]] || die "PORT debe ser un número entre 1 y 65535."
 (( API_PORT >= 1 && API_PORT <= 65535 )) || die "PORT debe estar entre 1 y 65535."
 
+# Evita iniciar una segunda API sobre un proceso existente.
+if command -v lsof >/dev/null 2>&1; then
+  PIDS_PUERTO="$(lsof -nP -t -iTCP:"$API_PORT" -sTCP:LISTEN 2>/dev/null | sort -u || true)"
+  if [[ -n "$PIDS_PUERTO" ]]; then
+    echo "[ERROR] El puerto $API_PORT ya está ocupado:" >&2
+    while IFS= read -r pid; do
+      [[ -n "$pid" ]] && ps -p "$pid" -o pid=,command= >&2 || true
+    done <<< "$PIDS_PUERTO"
+    die "Cerrá la instancia anterior antes de iniciar otra."
+  fi
+fi
+
 LAN_HOST="${MOBILE_METRO_HOST:-$(leer_env MOBILE_METRO_HOST)}"
 if [[ -z "$LAN_HOST" ]]; then
   if command -v ipconfig >/dev/null 2>&1; then
@@ -86,9 +100,42 @@ if [[ -z "$LAN_HOST" ]]; then
 fi
 [[ -n "$LAN_HOST" ]] || die "No pude detectar la IP local. Ejecutá MOBILE_METRO_HOST=192.168.x.x ./iniciar_todo.sh."
 
-API_URL_CONFIGURADA="${EXPO_PUBLIC_API_BASE_URL:-$(leer_env EXPO_PUBLIC_API_BASE_URL)}"
-export EXPO_PUBLIC_API_BASE_URL="${API_URL_CONFIGURADA:-http://${LAN_HOST}:${API_PORT}/mobile}"
-export APP_ENV=development
+# Autoriza únicamente la IP LAN detectada y los hosts loopback en esta ejecución local.
+# No modifica .env ni agrega comodines a TrustedHostMiddleware.
+HOSTS_CONFIGURADOS="${ALLOWED_HOSTS:-$(leer_env ALLOWED_HOSTS)}"
+for host_local in "$LAN_HOST" "localhost" "127.0.0.1"; do
+  hosts_sin_espacios="${HOSTS_CONFIGURADOS//[[:space:]]/}"
+  case ",$hosts_sin_espacios," in
+    *",$host_local,"*) ;;
+    *) HOSTS_CONFIGURADOS="${HOSTS_CONFIGURADOS:+$HOSTS_CONFIGURADOS,}$host_local" ;;
+  esac
+done
+export ALLOWED_HOSTS="$HOSTS_CONFIGURADOS"
+
+# En desarrollo local la app debe hablar con esta API, no con Render.
+# Solo se usa un destino remoto cuando se pasa explícitamente en el comando.
+API_URL_CONFIGURADA="${EXPO_PUBLIC_API_BASE_URL:-}"
+if [[ -n "$API_URL_CONFIGURADA" ]]; then
+  export EXPO_PUBLIC_API_BASE_URL="$API_URL_CONFIGURADA"
+else
+  export EXPO_PUBLIC_API_BASE_URL="http://${LAN_HOST}:${API_PORT}/mobile"
+fi
+
+# El ID web de Google también es la audiencia que valida el backend.
+# Si la variable pública está vacía, se reutiliza el GOOGLE_CLIENT_ID del .env raíz.
+GOOGLE_WEB_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-$(leer_env GOOGLE_CLIENT_ID)}"
+export EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID"
+
+# El ID iOS es opcional, pero se propaga cuando está configurado.
+GOOGLE_IOS_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-$(leer_env GOOGLE_CLIENT_ID_IOS)}"
+export EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID"
+
+# El token nativo de Apple usa como audiencia el Bundle ID de iOS.
+APPLE_CLIENT_ID_LOCAL="${APPLE_CLIENT_ID:-$(leer_env APPLE_CLIENT_ID)}"
+export APPLE_CLIENT_ID="${APPLE_CLIENT_ID_LOCAL:-com.nicocesolari.rutacompartida}"
+
+APP_ENV_CONFIGURADO="${LOCAL_APP_ENV:-${APP_ENV:-$(leer_env APP_ENV)}}"
+export APP_ENV="${APP_ENV_CONFIGURADO:-development}"
 export PORT="$API_PORT"
 export EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
 
@@ -141,20 +188,44 @@ if [[ "$SEED_ONLY" -eq 1 ]]; then
   exit 0
 fi
 
+API_POOL_MIN="${DATABASE_POOL_MIN_SIZE:-$(leer_env DATABASE_POOL_MIN_SIZE)}"
+API_POOL_MAX="${DATABASE_POOL_MAX_SIZE:-$(leer_env DATABASE_POOL_MAX_SIZE)}"
+API_POOL_TOTAL="${DATABASE_POOL_MAX_TOTAL:-$(leer_env DATABASE_POOL_MAX_TOTAL)}"
+API_POOL_TIMEOUT="${DATABASE_POOL_TIMEOUT:-$(leer_env DATABASE_POOL_TIMEOUT)}"
+CHAT_POOL_MAX="${CHAT_PUBSUB_POOL_MAX_SIZE:-$(leer_env CHAT_PUBSUB_POOL_MAX_SIZE)}"
+CHAT_POOL_TOTAL="${CHAT_PUBSUB_POOL_MAX_TOTAL:-$(leer_env CHAT_PUBSUB_POOL_MAX_TOTAL)}"
+API_POOL_MIN="${API_POOL_MIN:-1}"
+API_POOL_MAX="${API_POOL_MAX:-2}"
+API_POOL_TOTAL="${API_POOL_TOTAL:-2}"
+API_POOL_TIMEOUT="${API_POOL_TIMEOUT:-8}"
+CHAT_POOL_MAX="${CHAT_POOL_MAX:-1}"
+CHAT_POOL_TOTAL="${CHAT_POOL_TOTAL:-1}"
+
 echo "[Backend] Iniciando API en http://0.0.0.0:${API_PORT}..."
-ejecutar_backend "$BACKEND_DIR" sh "$BACKEND_DIR/start_api.sh" \
+DATABASE_POOL_MIN_SIZE="$API_POOL_MIN" \
+DATABASE_POOL_MAX_SIZE="$API_POOL_MAX" \
+DATABASE_POOL_MAX_TOTAL="$API_POOL_TOTAL" \
+DATABASE_POOL_TIMEOUT="$API_POOL_TIMEOUT" \
+CHAT_PUBSUB_POOL_MAX_SIZE="$CHAT_POOL_MAX" \
+CHAT_PUBSUB_POOL_MAX_TOTAL="$CHAT_POOL_TOTAL" \
+  ejecutar_backend "$BACKEND_DIR" sh "$BACKEND_DIR/start_api.sh" \
   >"$LOG_DIR/api.log" 2>&1 &
 API_PID=$!
 
 api_lista=0
 for intento in $(seq 1 45); do
-  if curl -fsS --max-time 2 "http://127.0.0.1:${API_PORT}/mobile/health" >/dev/null 2>&1; then
-    api_lista=1
-    break
-  fi
+  # Comprueba primero el proceso iniciado por este lanzador.
   if ! kill -0 "$API_PID" >/dev/null 2>&1; then
     tail -n 100 "$LOG_DIR/api.log" >&2 || true
     die "La API terminó durante el arranque."
+  fi
+  if curl -fsS --max-time 2 "http://127.0.0.1:${API_PORT}/mobile/health" >/dev/null 2>&1; then
+    if ! kill -0 "$API_PID" >/dev/null 2>&1; then
+      tail -n 100 "$LOG_DIR/api.log" >&2 || true
+      die "La API terminó después de responder."
+    fi
+    api_lista=1
+    break
   fi
   sleep 1
 done
@@ -164,7 +235,8 @@ done
 }
 
 echo "[Backend] Iniciando worker..."
-ejecutar_backend "$BACKEND_DIR" "$PYTHON" worker.py \
+DATABASE_POOL_MIN_SIZE=0 DATABASE_POOL_MAX_SIZE=1 DATABASE_POOL_MAX_TOTAL=1 DATABASE_POOL_TIMEOUT=8 \
+  ejecutar_backend "$BACKEND_DIR" "$PYTHON" worker.py \
   >"$LOG_DIR/worker.log" 2>&1 &
 WORKER_PID=$!
 sleep 1
@@ -178,17 +250,30 @@ echo "[OK] API:    http://localhost:${API_PORT}/mobile"
 echo "[OK] Salud:  http://localhost:${API_PORT}/mobile/health"
 echo "[OK] Worker: logs en .logs/worker.log"
 echo "[OK] API:    logs en .logs/api.log"
+
+if [[ "$BACKEND_ONLY" -eq 1 ]]; then
+  echo "Modo backend-only. Presioná Ctrl+C para detener API y worker."
+  while true; do
+    estado_api="$(ps -o stat= -p "$API_PID" 2>/dev/null | tr -d ' ' || true)"
+    if [[ -z "$estado_api" || "$estado_api" == Z* ]]; then
+      wait "$API_PID" || codigo=$?
+      tail -n 100 "$LOG_DIR/api.log" >&2 || true
+      die "La API terminó inesperadamente (código ${codigo:-desconocido})."
+    fi
+    estado_worker="$(ps -o stat= -p "$WORKER_PID" 2>/dev/null | tr -d ' ' || true)"
+    if [[ -z "$estado_worker" || "$estado_worker" == Z* ]]; then
+      wait "$WORKER_PID" || codigo=$?
+      tail -n 100 "$LOG_DIR/worker.log" >&2 || true
+      die "El worker terminó inesperadamente (código ${codigo:-desconocido})."
+    fi
+    sleep 1
+  done
+fi
+
 echo "[Mobile]  Metro: puerto 9000"
 echo "[Mobile]  API configurada: ${EXPO_PUBLIC_API_BASE_URL}"
 echo "[Mobile]  Abrí el QR con Ruta Compartida Development Client."
 echo "[Mobile]  El teléfono y la computadora deben estar en la misma Wi-Fi."
-echo
-
-if [[ "$BACKEND_ONLY" -eq 1 ]]; then
-  echo "Modo backend-only. Presioná Ctrl+C para detener API y worker."
-  wait "$API_PID"
-  exit $?
-fi
 
 cd "$MOBILE_DIR"
 "$PYTHON" "$ROOT_DIR/scripts/ejecutar_con_entorno.py" "$ENV_FILE" \

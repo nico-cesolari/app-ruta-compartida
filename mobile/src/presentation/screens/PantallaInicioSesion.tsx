@@ -1,6 +1,6 @@
 // Archivo: mobile/src/presentation/screens/PantallaInicioSesion.tsx
 /** Presenta las opciones de acceso y registro de Ruta Compartida. */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
@@ -10,16 +10,23 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { Entrance } from '../components/auth/Entrada';
+import { ChevronRight, Mail } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import { escalar } from '../../core/theme/responsive';
 import { colors, fontSize, spacing } from '../../core/theme/theme';
 import { AppleButton } from '../components/auth/AppleButton';
 import { GoogleButton } from '../components/auth/GoogleButton';
-import { TerminosModal } from '../components/auth/TerminosModal';
 import { ErrorBanner } from '../components/errors/BannerError';
+import {
+  FondoAccesoContenido,
+  FondoAccesoOlas,
+} from '../components/marca/FondoAcceso';
 import { LogoPin } from '../components/marca/LogoPin';
-import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useAuth } from '../context/AuthContext';
 import { usePreferenciaMovimientoReducido } from '../hooks/usePreferenciaMovimientoReducido';
@@ -31,11 +38,6 @@ interface LoginScreenProps {
   onRequiereVerificarEdad: (proveedor: 'google' | 'apple') => void;
   /** Lleva a la pantalla de registro. */
   onRegistrarse: () => void;
-}
-
-interface Props {
-  inicioEntradaHome: number | null;
-  onDatosInicialesListos: () => void;
 }
 
 /** Renderiza la pantalla de login. */
@@ -53,10 +55,29 @@ export function LoginScreen({
     limpiarError,
   } = useAuth();
 
-  const [documentoLegal, setDocumentoLegal] = useState<'terminos' | 'privacidad' | null>(null);
   const insets = useSafeAreaInsets();
-  const reducirMovimiento = usePreferenciaMovimientoReducido();
+  const { height } = useWindowDimensions();
+  const pantallaCompacta = height < 760;
+  const progresoPresionCorreo = useRef(new Animated.Value(0)).current;
+  const escalaPresionCorreo = progresoPresionCorreo.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.98],
+  });
+  const opacidadPresionCorreo = progresoPresionCorreo.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.92],
+  });
 
+  // Anima el feedback táctil del acceso por correo.
+  const animarPresionCorreo = (presionado: boolean) => {
+    Animated.timing(progresoPresionCorreo, {
+      toValue: presionado ? 1 : 0,
+      duration: 100,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  // Inicia sesión con Google y deriva a la validación de edad si corresponde.
   const entrarConGoogle = async () => {
     try {
       const requiereEdad = await iniciarSesionConGoogle();
@@ -66,6 +87,7 @@ export function LoginScreen({
     }
   };
 
+  // Inicia sesión con Apple y deriva a la validación de edad si corresponde.
   const entrarConApple = async () => {
     try {
       const requiereEdad = await iniciarSesionConApple();
@@ -75,154 +97,280 @@ export function LoginScreen({
     }
   };
 
-  // Respeta la preferencia de accesibilidad del sistema antes de iniciar la entrada.
-  const [opacidad] = useState(() => new Animated.Value(0));
-  const [elevacionEntrada] = useState(() => new Animated.Value(14));
-  useEffect(() => {
-    if (reducirMovimiento === null) return;
-
-    if (reducirMovimiento) {
-      opacidad.setValue(1);
-      elevacionEntrada.setValue(0);
-      return;
-    }
-
-    Animated.parallel([
-      Animated.timing(opacidad, {
-        toValue: 1,
-        duration: 560,
-        useNativeDriver: true,
-      }),
-      Animated.spring(elevacionEntrada, {
-        toValue: 0,
-        speed: 14,
-        bounciness: 2,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [opacidad, elevacionEntrada, reducirMovimiento]);
+  const paddingSuperiorMarca = pantallaCompacta ? escalar(58) : escalar(100);
+  const posicionVerticalRuta =
+    insets.top + escalar(24) + paddingSuperiorMarca + escalar(53) - 130;
 
   return (
-    <ScreenContainer>
+    <View style={styles.pantalla}>
+      <StatusBar style="dark" />
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[styles.fondo, { paddingBottom: insets.bottom + 16 }]}
+        style={styles.scrollAcceso}
+        contentContainerStyle={[
+          styles.contenidoScroll,
+          { minHeight: height },
+        ]}
         showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        bounces={false}
+        alwaysBounceVertical={false}
+        overScrollMode="never"
+        decelerationRate="normal"
+        removeClippedSubviews={false}
       >
-        <Animated.View style={[styles.contenido, { opacity: opacidad, transform: [{ translateY: elevacionEntrada }] }]}>
-          <View style={styles.marca}>
-            <View style={styles.logo}>
-              <View style={styles.halo} pointerEvents="none" />
-              <LogoPin tamano={62} />
-            </View>
-            <Text style={styles.titulo}>Ruta</Text>
-            <Text style={styles.tituloLigero}>Compartida</Text>
-            <Text style={styles.subtitulo}>
-              Viajá mejor,{'\n'}compartí el camino.
-            </Text>
-          </View>
-
-          <View style={styles.acciones}>
-            {error ? <ErrorBanner mensaje={error} onCerrar={limpiarError} /> : null}
+        {/* Las formas decorativas viajan con el contenido y cubren los rebotes. */}
+        <FondoAccesoContenido />
+        <FondoAccesoOlas />
 
 
-            <PrimaryButton
-              titulo="Iniciar sesión con correo"
-              onPress={onIngresarConCorreo}
-              deshabilitado={cargando}
-            />
-
-            <>
-              <View style={styles.separadorMetodos} accessible accessibilityLabel="O continuá con">
-                <View style={styles.lineaSeparador} />
-                <Text style={styles.textoSeparador}>O CONTINUÁ CON</Text>
-                <View style={styles.lineaSeparador} />
-              </View>
-
-              {Platform.OS === 'ios' || Platform.OS === 'android' ? (
-                <GoogleButton
-                  onPress={() => { void entrarConGoogle(); }}
-                  cargando={proveedorActivo === 'google'}
-                  deshabilitado={cargando}
-                />
-              ) : null}
-              {Platform.OS === 'ios' ? (
-                <AppleButton
-                  onPress={() => { void entrarConApple(); }}
-                  cargando={proveedorActivo === 'apple'}
-                  deshabilitado={cargando}
-                />
-              ) : null}
-            </>
-
-            <Pressable
-              onPress={onRegistrarse}
-              disabled={cargando}
-              accessibilityRole="button"
-              accessibilityLabel="¿No tenés cuenta? Creá una"
-              accessibilityState={{ disabled: cargando }}
-              hitSlop={8}
-              style={styles.registro}
+        {/* El padding seguro y horizontal pertenece solo al contenido. */}
+        <View
+          style={[
+            styles.contenidoInterno,
+            {
+              paddingTop: insets.top + escalar(24),
+              paddingBottom: insets.bottom + escalar(54),
+              paddingHorizontal: escalar(20),
+            },
+          ]}
+        >
+          <View style={styles.contenidoCompleto}>
+            {/* MARCA */}
+            <View
+              style={[
+                styles.marca,
+                pantallaCompacta && styles.marcaCompacta,
+              ]}
             >
-              <Text style={styles.registroTexto}>
-                ¿No tenés cuenta? <Text style={styles.registroEnlace}>Creá una</Text>
-              </Text>
-            </Pressable>
+              {/* 0. LOGO */}
+              <Entrance index={0}>
+                <View style={styles.logoMarco}>
+                  <LogoPin tamano={escalar(68)} color="#D9640A" />
+                </View>
+              </Entrance>
+              {/* 1. TÍTULO */}
+              <Entrance index={1}>
+                <Text
+                  style={styles.nombreMarca}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  <Text style={styles.nombreMarcaFuerte}>Ruta</Text>
+                  {' '}Compartida
+                </Text>
+              </Entrance>
+              {/* 2. FRASE */}
+              <Entrance index={2}>
+                <View style={styles.subtituloContenedor}>
+                  <Text
+                    style={styles.subtitulo}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    Cada viaje, un momento para compartir.
+                  </Text>
+                </View>
+              </Entrance>
+            </View>
 
-            <Text style={styles.legal}>
-              Al continuar, aceptás nuestros{' '}
-              <Text accessibilityRole="link" style={styles.enlaceTerminos} onPress={() => setDocumentoLegal('terminos')}>
-                Términos y Condiciones
-              </Text>
-              {'\n'}y la{' '}
-              <Text accessibilityRole="link" style={styles.enlaceTerminos} onPress={() => setDocumentoLegal('privacidad')}>
-                Política de Privacidad
-              </Text>
-              .
-            </Text>
+            {/* ACCIONES DE AUTENTICACIÓN */}
+            <View style={styles.acciones}>
+              {error ? (
+                <ErrorBanner
+                  mensaje={error}
+                  onCerrar={limpiarError}
+                />
+              ) : null}
+
+              {/* ACCESO CON CORREO */}
+              <Entrance index={3}>
+                <Animated.View
+                  style={[
+                    styles.botonAnimado,
+                    {
+                      opacity: opacidadPresionCorreo,
+                      transform: [{ scale: escalaPresionCorreo }],
+                    },
+                  ]}
+                >
+                  <Pressable
+                    onPress={onIngresarConCorreo}
+                    onPressIn={() => animarPresionCorreo(true)}
+                    onPressOut={() => animarPresionCorreo(false)}
+                    disabled={cargando}
+                    accessibilityRole="button"
+                    accessibilityLabel="Iniciar sesión con correo"
+                    accessibilityState={{ disabled: cargando }}
+                    style={[
+                      styles.botonCorreo,
+                      cargando && styles.botonCorreoDeshabilitado,
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={['#D9640A', '#C2570A']}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={StyleSheet.absoluteFill}
+                      pointerEvents="none"
+                    />
+                    {cargando && !proveedorActivo ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <>
+                        <View style={styles.iconoCorreo}>
+                          <Mail
+                            size={escalar(24)}
+                            color="#FFFFFF"
+                            strokeWidth={2.2}
+                          />
+                        </View>
+
+                        <View style={styles.divisorCorreo} />
+
+                        <Text
+                          style={styles.textoBotonCorreo}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                        >
+                          Iniciar sesión con correo
+                        </Text>
+
+                        <View
+                          style={styles.flechaCorreo}
+                          pointerEvents="none"
+                          accessibilityElementsHidden
+                          importantForAccessibility="no"
+                        >
+                          <ChevronRight
+                            size={escalar(25)}
+                            color="#FFFFFF"
+                            strokeWidth={2.1}
+                          />
+                        </View>
+                      </>
+                    )}
+                  </Pressable>
+                </Animated.View>
+              </Entrance>
+              {/* SEPARADOR */}
+              <Entrance index={4}>
+                <View
+                  style={styles.separadorMetodos}
+                  accessible
+                  accessibilityLabel="O continuá con"
+                >
+                  <View style={styles.lineaSeparador} />
+
+                  <Text style={styles.textoSeparador}>
+                    o continuá con
+                  </Text>
+
+                  <View style={styles.lineaSeparador} />
+                </View>
+              </Entrance>
+
+              {/* 5. ACCESO CON GOOGLE */}
+              {(Platform.OS === 'ios' ||
+                Platform.OS === 'android') && (
+                <Entrance index={5}>
+                  <GoogleButton
+                    onPress={() => {
+                      void entrarConGoogle();
+                    }}
+                    cargando={proveedorActivo === 'google'}
+                    deshabilitado={cargando}
+                  />
+                </Entrance>
+              )}
+
+              {/*6. ACCESO CON APPLE */}
+              {Platform.OS === 'ios' && (
+                <Entrance index={6}>
+                  <View style={styles.espacioBotonSecundario}>
+                    <AppleButton
+                      onPress={() => {
+                        void entrarConApple();
+                      }}
+                      cargando={proveedorActivo === 'apple'}
+                      deshabilitado={cargando}
+                    />
+                  </View>
+                </Entrance>
+              )}
+
+              {/*7. REGISTRO */}
+              <Entrance index={7}>
+                <Pressable
+                  onPress={onRegistrarse}
+                  disabled={cargando}
+                  accessibilityRole="button"
+                  accessibilityLabel="¿No tenés cuenta? Creá una"
+                  accessibilityState={{ disabled: cargando }}
+                  hitSlop={8}
+                  style={styles.registro}
+                >
+                  <Text style={styles.registroTexto}>
+                    ¿No tenés cuenta?{' '}
+                    <Text style={styles.registroEnlace}>
+                      Creá una
+                    </Text>
+                  </Text>
+                </Pressable>
+              </Entrance>
+            </View>
           </View>
-        </Animated.View>
+        </View>
       </ScrollView>
-
-      <TerminosModal
-        visible={documentoLegal !== null}
-        modo={documentoLegal ?? 'terminos'}
-        onCerrar={() => setDocumentoLegal(null)}
-      />
-    </ScreenContainer>
+    </View>
   );
 }
 
 /**
- * Transición breve y automática entre autenticación confirmada y la app.
- * Se presenta desde el navegador mientras las pestañas se preparan.
+ * Presenta la transición entre la autenticación confirmada y la aplicación.
  */
-export function IngresoEnCursoScreen({ cuentaCreada = false, onFinalizada }: { cuentaCreada?: boolean; onFinalizada?: () => void }) {
-  const [opacidad] = useState(() => new Animated.Value(0));
+export function IngresoEnCursoScreen({
+  cuentaCreada = false,
+  onFinalizada,
+}: {
+  cuentaCreada?: boolean;
+  onFinalizada?: () => void;
+}) {
+  const [opacidad] = useState(
+    () => new Animated.Value(1),
+  );
+
   const reducirMovimiento = usePreferenciaMovimientoReducido();
 
   useEffect(() => {
-    if (reducirMovimiento === null) return;
-    if (reducirMovimiento) {
+    if (reducirMovimiento !== false) {
       opacidad.setValue(1);
       return;
     }
+
+    opacidad.setValue(0);
+
     const animacion = Animated.timing(opacidad, {
       toValue: 1,
       duration: 220,
       useNativeDriver: true,
     });
+
     animacion.start();
+
     return () => {
       animacion.stop();
       opacidad.stopAnimation();
     };
   }, [opacidad, reducirMovimiento]);
 
+  // Finaliza la transición cuando se creó una cuenta.
   useEffect(() => {
     if (!cuentaCreada || !onFinalizada) return undefined;
+
     const temporizador = setTimeout(onFinalizada, 1450);
+
     return () => clearTimeout(temporizador);
   }, [cuentaCreada, onFinalizada]);
 
@@ -230,22 +378,47 @@ export function IngresoEnCursoScreen({ cuentaCreada = false, onFinalizada }: { c
     <ScreenContainer>
       <View style={styles.ingresoContenedor}>
         <Animated.View
-          style={[styles.ingresoTarjeta, { opacity: opacidad }]}
+          style={[
+            styles.ingresoTarjeta,
+            { opacity: opacidad },
+          ]}
           accessibilityRole="progressbar"
           accessibilityLabel="Ingresando a tu cuenta"
         >
           <View style={styles.ingresoLogo}>
             <LogoPin tamano={48} />
           </View>
-          <Text style={styles.ingresoTitulo}>{cuentaCreada ? '¡Cuenta creada!' : 'Ingresando a tu cuenta'}</Text>
-          <Text style={styles.ingresoDetalle}>
-            {cuentaCreada ? 'Tu perfil está listo. ¡Ya podés empezar a compartir viajes!' : 'Estamos dejando todo listo para vos.'}
-          </Text>
-          <View style={styles.ingresoEstado}>
+
+          <Text style={styles.ingresoTitulo}>
             {cuentaCreada
-              ? <Text accessibilityLabel="Cuenta creada correctamente" style={styles.ingresoCheck}>✓</Text>
-              : <ActivityIndicator size="small" color={colors.primaryAction} />}
-            <Text style={styles.ingresoEstadoTexto}>{cuentaCreada ? 'Todo listo' : 'Un momento…'}</Text>
+              ? '¡Cuenta creada!'
+              : 'Ingresando a tu cuenta'}
+          </Text>
+
+          <Text style={styles.ingresoDetalle}>
+            {cuentaCreada
+              ? 'Tu perfil está listo. ¡Ya podés empezar a compartir viajes!'
+              : 'Estamos dejando todo listo para vos.'}
+          </Text>
+
+          <View style={styles.ingresoEstado}>
+            {cuentaCreada ? (
+              <Text
+                accessibilityLabel="Cuenta creada correctamente"
+                style={styles.ingresoCheck}
+              >
+                ✓
+              </Text>
+            ) : (
+              <ActivityIndicator
+                size="small"
+                color={colors.primaryAction}
+              />
+            )}
+
+            <Text style={styles.ingresoEstadoTexto}>
+              {cuentaCreada ? 'Todo listo' : 'Un momento…'}
+            </Text>
           </View>
         </Animated.View>
       </View>
@@ -254,57 +427,254 @@ export function IngresoEnCursoScreen({ cuentaCreada = false, onFinalizada }: { c
 }
 
 const styles = StyleSheet.create({
-  ingresoContenedor: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, backgroundColor: colors.background },
-  ingresoTarjeta: { width: '100%', maxWidth: 360, alignItems: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  ingresoLogo: { width: 76, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft, marginBottom: spacing.lg },
-  ingresoTitulo: { color: colors.ink, fontSize: fontSize.lg, fontWeight: '700', textAlign: 'center', letterSpacing: -0.3 },
-  ingresoDetalle: { color: colors.textMuted, fontSize: fontSize.sm, textAlign: 'center', lineHeight: 21, marginTop: spacing.sm, maxWidth: 280 },
-  ingresoEstado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl },
-  ingresoEstadoTexto: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
-  ingresoCheck: { color: colors.success, fontSize: 24, lineHeight: 28, fontWeight: '800' },
-  scroll: { flex: 1 },
-  fondo: { flexGrow: 1, paddingTop: spacing.sm },
-  contenido: { flexGrow: 1, width: '100%', justifyContent: 'space-between', alignItems: 'center' },
-  marca: { width: '100%', alignItems: 'center', justifyContent: 'center', flexGrow: 1, paddingTop: escalar(48), paddingBottom: spacing.md },
-  logo: { width: escalar(112), height: escalar(112), marginBottom: spacing.sm, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', top: escalar(4), left: escalar(4), width: escalar(104), height: escalar(104), borderRadius: escalar(52), backgroundColor: colors.primarySoft, borderWidth: 0 },
-  titulo: {
-    fontSize: escalar(38),
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -1,
-    lineHeight: escalar(44),
+  pantalla: {
+    flex: 1,
+    backgroundColor: '#FCF8F3',
   },
-  tituloLigero: {
+
+  scrollAcceso: {
+    flex: 1,
+    backgroundColor: '#FCF8F3',
+  },
+
+  contenidoScroll: {
+    flexGrow: 1,
+    position: 'relative',
+    backgroundColor: '#FCF8F3',
+  },
+
+  contenidoInterno: {
+    flexGrow: 1,
+    width: '100%',
+    alignItems: 'center',
+    position: 'relative',
+    zIndex: 3,
+  },
+
+  botonAnimado: {
+    width: '100%',
+  },
+
+  contenidoCompleto: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+    justifyContent: 'flex-start',
+    position: 'relative',
+    zIndex: 3,
+  },
+
+  marca: {
+    width: '100%',
+    alignItems: 'center',
+    paddingTop: escalar(100),
+    paddingBottom: escalar(18),
+  },
+
+  marcaCompacta: {
+    paddingTop: escalar(58),
+  },
+
+  logoMarco: {
+    width: escalar(106),
+    height: escalar(106),
+    borderRadius: escalar(53),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FDEBD3',
+    marginBottom: 0,
+  },
+
+  nombreMarca: {
+    color: colors.ink,
+    marginTop: escalar(8),
     fontSize: escalar(34),
-    fontWeight: '300',
-    color: colors.text,
-    letterSpacing: -0.7,
-    lineHeight: escalar(38),
+    fontWeight: '400',
+    letterSpacing: -0.9,
+    lineHeight: escalar(42),
+    textAlign: 'center',
   },
+
+  nombreMarcaFuerte: {
+    fontWeight: '800',
+  },
+
+  subtituloContenedor: {
+    width: '100%',
+    alignItems: 'center',
+  },
+
   subtitulo: {
-    fontSize: fontSize.md,
     color: colors.textMuted,
-    textAlign: 'center',
+    fontSize: fontSize.md + 1,
+    fontWeight: '400',
     lineHeight: escalar(24),
-    marginTop: spacing.md,
-  },
-  acciones: { width: '100%', marginTop: spacing.md, gap: spacing.sm, paddingBottom: spacing.xs },
-  separadorMetodos: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 14, marginBottom: 14 },
-  lineaSeparador: { flex: 1, height: 1, backgroundColor: colors.border },
-  textoSeparador: { color: colors.textMuted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
-  registro: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs, marginBottom: spacing.xs },
-  registroTexto: { textAlign: 'center', fontSize: fontSize.sm + 1, color: colors.textMuted },
-  registroEnlace: { color: colors.primaryDark, fontWeight: '700', textDecorationLine: 'underline' },
-  legal: {
     textAlign: 'center',
-    fontSize: fontSize.sm - 1,
-    color: colors.textMuted,
-    lineHeight: 19,
+    marginTop: escalar(6),
   },
-  enlaceTerminos: {
+
+  acciones: {
+    width: '100%',
+    marginTop: escalar(45),
+    paddingBottom: escalar(4),
+  },
+
+  botonCorreo: {
+    width: '100%',
+    minHeight: escalar(60),
+    borderRadius: escalar(30),
+    paddingHorizontal: escalar(16),
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#D95F0A',
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+
+  botonCorreoDeshabilitado: {
+    opacity: 0.72,
+  },
+
+  iconoCorreo: {
+    width: escalar(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  divisorCorreo: {
+    width: StyleSheet.hairlineWidth,
+    height: escalar(28),
+    backgroundColor: colors.onPrimaryOverlay42,
+  },
+
+  textoBotonCorreo: {
+    flex: 1,
+    color: '#FFFFFF',
+    fontSize: fontSize.md + 1,
+    fontWeight: '600',
+    textAlign: 'center',
+    paddingHorizontal: escalar(8),
+  },
+
+  flechaCorreo: {
+    width: escalar(30),
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+
+  separadorMetodos: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: escalar(14),
+    marginTop: escalar(24),
+    marginBottom: escalar(17),
+  },
+
+  lineaSeparador: {
+    flex: 1,
+    height: escalar(1.6),
+    borderRadius: escalar(1),
+    backgroundColor: colors.border,
+  },
+
+  textoSeparador: {
     color: colors.textMuted,
-    fontWeight: '500',
+    fontSize: fontSize.sm + 1,
+    fontWeight: '600',
+  },
+
+  espacioBotonSecundario: {
+    marginTop: escalar(8),
+  },
+
+  registro: {
+    minHeight: escalar(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: escalar(24),
+  },
+
+  registroTexto: {
+    textAlign: 'center',
+    fontSize: fontSize.md + 1,
+    color: colors.textMuted,
+  },
+
+  registroEnlace: {
+    color: '#C2570A',
+    fontWeight: '700',
     textDecorationLine: 'underline',
+  },
+
+  ingresoContenedor: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.background,
+  },
+
+  ingresoTarjeta: {
+    width: '100%',
+    maxWidth: 360,
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  ingresoLogo: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+    marginBottom: spacing.lg,
+  },
+
+  ingresoTitulo: {
+    color: colors.ink,
+    fontSize: fontSize.lg,
+    fontWeight: '700',
+    textAlign: 'center',
+    letterSpacing: -0.3,
+  },
+
+  ingresoDetalle: {
+    color: colors.textMuted,
+    fontSize: fontSize.sm,
+    textAlign: 'center',
+    lineHeight: 21,
+    marginTop: spacing.sm,
+    maxWidth: 280,
+  },
+
+  ingresoEstado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xl,
+  },
+
+  ingresoEstadoTexto: {
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  ingresoCheck: {
+    color: colors.success,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '800',
   },
 });

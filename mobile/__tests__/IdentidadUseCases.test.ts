@@ -60,10 +60,10 @@ describe('módulo Identidad: casos de uso', () => {
     const auth = { registrarConCorreo } as unknown as AuthRepository;
     const caso = new RegisterWithEmailUseCase(auth);
 
-    await caso.ejecutar(' persona@correo.com ', '123456');
+    await caso.ejecutar(' persona@correo.com ', '123456', '1990-05-12');
 
-    expect(registrarConCorreo).toHaveBeenCalledWith('persona@correo.com', '123456');
-    await expect(caso.ejecutar('persona@correo.com', '123'))
+    expect(registrarConCorreo).toHaveBeenCalledWith('persona@correo.com', '123456', '1990-05-12');
+    await expect(caso.ejecutar('persona@correo.com', '123', '1990-05-12'))
       .rejects.toMatchObject({ code: 'VALIDACION' });
     expect(registrarConCorreo).toHaveBeenCalledTimes(1);
   });

@@ -75,6 +75,11 @@ export class AuthorizedApi {
     const token = await this.storage.get(this.claveToken);
     this.verificarConsultaActiva(signal);
     if (!token) {
+      if (__DEV__) {
+        console.warn('[AUTH] No se encontró el token de acceso en SecureStore.', {
+          clave: this.claveToken,
+        });
+      }
       throw new AppError('Tu sesión venció. Iniciá sesión de nuevo.', 'NO_AUTORIZADO');
     }
     try {

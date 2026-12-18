@@ -110,31 +110,25 @@ describe('ContenidoPasajeroInicio después de buscar', () => {
         deshabilitado: false,
         reducirMovimiento: true,
         onBuscar: jest.fn(),
-        onEditarBusqueda: jest.fn(),
       },
     };
   }
 
-  it('oculta formulario, historial y botón cuando encuentra viajes, dejando acceso para editar', () => {
+  it('mantiene accesibles los criterios y muestra los resultados de la búsqueda', () => {
     const props = crearProps({
       resultadosCorrespondenALaBusqueda: true,
       viajes: [{ id: 'viaje-1' }] as unknown as ComponentProps<typeof ResultadosViajesInicio>['viajes'],
     });
-    const { getByLabelText, getByText, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <IdiomaProvider>
         <ContenidoPasajeroInicio {...props} />
       </IdiomaProvider>,
     );
 
-    expect(queryByTestId('formulario-ruta')).toBeNull();
+    expect(getByTestId('formulario-ruta')).toBeTruthy();
+    expect(getByTestId('accion-busqueda')).toBeTruthy();
+    expect(getByTestId('resultados-viajes')).toBeTruthy();
     expect(queryByTestId('busquedas-recientes')).toBeNull();
-    expect(queryByTestId('accion-busqueda')).toBeNull();
-    expect(getByText('Villa María → Córdoba')).toBeTruthy();
-
-    fireEvent.press(getByLabelText(
-      'Búsqueda seleccionada: Villa María a Córdoba. Volver a filtros',
-    ));
-    expect(props.accionBusqueda.onEditarBusqueda).toHaveBeenCalledTimes(1);
   });
 
   it('mantiene Buscar viajes y el formulario cuando todavía no hay resultados', () => {

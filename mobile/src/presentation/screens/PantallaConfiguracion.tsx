@@ -19,6 +19,7 @@ import { Tarjeta } from '../components/Tarjeta';
 import { useTema, type ModoColor } from '../context/TemaContext';
 import { useAuth } from '../context/AuthContext';
 import { useIdioma } from '../context/IdiomaContext';
+import { useEntradaSplash } from '../components/auth/Entrada';
 
 interface Props {
   onVolver: () => void;
@@ -51,10 +52,11 @@ export function ConfiguracionScreen({ onVolver }: Props) {
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [dialogo, setDialogo] = useState<EstadoDialogo | null>(null);
-  const barraRadioRef = useRef<View>(null);
+  const barraRadioRef = useRef<React.ComponentRef<typeof View>>(null);
   const izquierdaBarraRadioRef = useRef(0);
   const anchoBarraRadioRef = useRef(0);
   const indiceRadio = Math.max(0, RADIOS_BUSQUEDA_KM.indexOf(radioBusquedaKm as (typeof RADIOS_BUSQUEDA_KM)[number]));
+  const { reiniciarAnimacionesEntrada } = useEntradaSplash();
 
   const seleccionarRadioPorPosicion = useCallback((posicionX: number) => {
     const anchoUtil = Math.max(1, anchoBarraRadioRef.current - 24);
@@ -147,6 +149,7 @@ export function ConfiguracionScreen({ onVolver }: Props) {
       const respuesta = await servicios.eliminarCuenta();
       if (!respuesta.ok) throw new Error('El servidor no confirmó la eliminación de la cuenta.');
       setEliminandoCuenta(false);
+      reiniciarAnimacionesEntrada();
       await cerrarSesion();
     } catch (e) {
       setEliminandoCuenta(false);

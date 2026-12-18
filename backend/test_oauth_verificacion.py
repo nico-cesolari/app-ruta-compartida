@@ -74,7 +74,7 @@ def test_oauth_limita_por_sub_tras_verificar_token_y_antes_de_sincronizar(monkey
     monkeypatch.setattr(oauth, "respuesta_sesion", lambda _usuario: {"token": "sesion"})
 
     resultado = oauth.login_con_google(
-        LoginGoogleBody(id_token="token-google", fecha_nacimiento="2000-01-01"),
+        LoginGoogleBody(id_token="token-google-de-prueba-con-longitud-valida-1234567890", fecha_nacimiento="2000-01-01"),
         BackgroundTasks(),
         None,
     )
@@ -86,3 +86,17 @@ def test_oauth_limita_por_sub_tras_verificar_token_y_antes_de_sincronizar(monkey
     assert eventos[4] == (
         "sub", "oauth_google", "google-sub-verificado",
     )
+
+
+def test_google_sin_audiencias_configuradas_no_impide_iniciar_api(monkeypatch) -> None:
+    from modulos.identidad.rutas import oauth
+
+    monkeypatch.setattr(oauth, "GOOGLE_AUDIENCIAS", [])
+    with pytest.raises(HTTPException) as error:
+        oauth.login_con_google(
+            object(),  # La configuración se valida antes de inspeccionar el cuerpo.
+            object(),
+            object(),
+        )
+    assert error.value.status_code == 503
+    assert "Google" in str(error.value.detail)

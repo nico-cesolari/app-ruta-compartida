@@ -5,22 +5,21 @@ Este documento describe la arquitectura que está implementada en el repositorio
 
 ## 1. Vista del sistema
 
-Ruta Compartida es una aplicación móvil y web respaldada por una API de negocio única:
+Ruta Compartida es una aplicación móvil iOS/Android respaldada por una API única:
 
 - **Móvil:** React Native + Expo para iOS y Android.
-- **Web:** React + TypeScript para el portal de usuarios y el panel administrativo.
 - **Backend:** FastAPI/Python organizado como monolito modular.
-- **Persistencia:** SQLite en desarrollo local y PostgreSQL/Supabase en los despliegues que usan PostgreSQL.
-- **Procesos auxiliares:** migraciones y workers separados del proceso HTTP.
+- **Persistencia:** SQLite en desarrollo local y PostgreSQL/Supabase cuando se configura una base remota.
+- **Procesos auxiliares:** migraciones y worker de tareas fuera del proceso HTTP.
 
-La aplicación móvil y el portal web utilizan los mismos contratos y reglas del backend. No existe un segundo backend de negocio exclusivo para la web.
+Este paquete no incluye un frontend web público ni un panel administrativo web. El backend conserva rutas API de soporte y administración, pero el único cliente de usuario entregado aquí es la aplicación móvil.
 
-### Límites de los clientes
+### Límites de la aplicación
 
-- **Móvil:** las capacidades nuevas se implementan dentro de `mobile/src/modules/<capacidad>/`, con `domain`, `application`, `data` y `presentation` según corresponda. Cada módulo publica su contrato desde `index.ts`; `mobile/src/di/container.ts` es la única raíz de composición.
-- **Web:** páginas y componentes presentan los flujos; los adaptadores de `web/src/api/` centralizan transporte, autenticación y manejo de sesión. No acceden a persistencia ni replican políticas de negocio.
-- Ambos clientes pueden adaptar estados de carga, errores y navegación, pero la autorización, las transiciones, la validación definitiva y la consistencia de datos pertenecen al backend.
-- Un adaptador HTTP de cliente no es un servicio de negocio independiente: las operaciones siguen llegando a la misma API FastAPI y al módulo dueño de cada capacidad.
+- Las capacidades nuevas se implementan dentro de `mobile/src/modules/<capacidad>/`, con `domain`, `application`, `data` y `presentation` según corresponda.
+- Cada módulo móvil publica su contrato desde `index.ts`; `mobile/src/di/container.ts` es la única raíz de composición.
+- La app móvil consume HTTP/WebSocket y almacena localmente solo lo necesario para la experiencia. No accede directamente a la base de datos.
+- La autorización, las transiciones, la validación definitiva y la consistencia de datos pertenecen al backend.
 
 ## 2. Backend: monolito modular
 
@@ -58,7 +57,7 @@ Los módulos principales son:
 El flujo normal de una operación de negocio es:
 
 ```text
-App móvil / portal web
+App móvil
         |
         v
 FastAPI: router del módulo
@@ -82,7 +81,7 @@ La capa compartida mantiene los adaptadores SQLite y PostgreSQL. La compatibilid
 En producción:
 
 1. `python migrate.py` ejecuta las migraciones antes de iniciar los procesos HTTP.
-2. Docker Compose realiza ese paso en el servicio `migraciones`.
+2. El proceso de despliegue ejecuta ese paso antes de iniciar API y worker.
 3. La API comprueba que el esquema necesario esté preparado; no debe ejecutar DDL ni backfills durante el tráfico HTTP productivo.
 
 Las migraciones versionadas registran su aplicación en `migraciones_esquema`. Deben ser repetibles de forma segura, preservar los datos existentes y separar los cambios de esquema de los procesos de negocio. Desarrollo y tests conservan el bootstrap automático para facilitar la ejecución local.

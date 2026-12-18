@@ -263,7 +263,7 @@ export function NotificacionesScreen({
                     </Pressable>
                   )}
                 </View>
-              ) : null
+              ) : undefined
             }
             ListFooterComponent={
               !cargando && hayMas && notificacionesVisibles.length > 0 ? (
@@ -275,7 +275,7 @@ export function NotificacionesScreen({
                     onPress={() => { void cargarMas(); }}
                   />
                 </View>
-              ) : null
+              ) : undefined
             }
           />
         </View>

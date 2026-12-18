@@ -16,7 +16,7 @@ import { useRoles } from '../hooks/useRoles';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { useNavegacionDesdeNotificacionesPush } from '../hooks/useNavegacionDesdeNotificacionesPush';
 import { useActualizacionAplicacion } from '../hooks/useActualizacionAplicacion';
-import { CorreoScreen } from '../screens/PantallaCorreo';
+import { CorreoScreen, type BorradorRegistroCorreo } from '../screens/PantallaCorreo';
 import { CompletarDatosScreen, type DatosPersonalesFormulario } from '../screens/PantallaCompletarDatos';
 import { HomeScreen } from '../screens/PantallaInicio';
 import { LoginScreen } from '../screens/PantallaInicioSesion';
@@ -42,8 +42,46 @@ import { crearPasosTourInicial, CLAVE_TOUR_INICIAL_COMPLETADO } from '../utils/t
 /** Tiempo mínimo que se ve el splash para que la animación se aprecie. */
 const SPLASH_MINIMO_MS = 700;
 
-/** Renderiza la pantalla correspondiente al estado actual. */
+/** Mantiene el splash por encima de la aplicación hasta completar el fundido. */
+//const MANTENER_SPLASH_VISIBLE = true; //PROBAR PANTALLA DE CARGA
+
 export function AppNavigator() {
+  const [splashSaliendo, setSplashSaliendo] = useState(false);
+  const [splashVisible, setSplashVisible] = useState(true);
+
+  const iniciarSalidaSplash = useCallback(() => {
+    //if (MANTENER_SPLASH_VISIBLE) return; //PROBAR PANTALLA DE CARGA
+    setSplashSaliendo(true);
+  }, []);
+
+  const finalizarSalidaSplash = useCallback(() => {
+    setSplashVisible(false);
+  }, []);
+
+  return (
+    <View style={styles.raiz}>
+      <AppNavigatorContenido onPreparado={iniciarSalidaSplash} />
+      {splashVisible ? (
+        <View
+          pointerEvents="auto"
+          style={StyleSheet.absoluteFill}
+        >
+          <SplashView
+            saliendo={splashSaliendo}
+            onSalidaCompleta={finalizarSalidaSplash}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Gestiona las vistas principales mientras el splash permanece superpuesto. */
+function AppNavigatorContenido({
+  onPreparado,
+}: {
+  onPreparado: () => void;
+}) {
   const {
     usuario,
     restaurando,
@@ -94,8 +132,14 @@ export function AppNavigator() {
     Boolean(usuario && conectado),
   );
   const [vista, setVista] = useState<VistaAuth>('login');
+  const [mantenerRegistroTrasVerificacion, setMantenerRegistroTrasVerificacion] = useState(false);
   // La fecha se mantiene solo en memoria hasta completar la autenticación.
   const [datosPersonalesPreAuth, setDatosPersonalesPreAuth] = useState<DatosPersonalesFormulario | null>(null);
+  const [editarDatosRegistro, setEditarDatosRegistro] = useState(false);
+  const [borradorCorreoRegistro, setBorradorCorreoRegistro] = useState<BorradorRegistroCorreo | null>(null);
+  const guardarBorradorCorreoRegistro = useCallback((borrador: BorradorRegistroCorreo) => {
+    setBorradorCorreoRegistro(borrador);
+  }, []);
   const [accionEdadPendiente, setAccionEdadPendiente] = useState<'registro' | 'google' | 'apple' | null>(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState<string | null>(null);
   const [sub, setSub] = useState<Subpantalla | null>(null);
@@ -118,10 +162,13 @@ export function AppNavigator() {
   const [codigoInvitacionPendiente, setCodigoInvitacionPendiente] = useState<string | null>(null);
   const [viajesCompartidosPendientes, setViajesCompartidosPendientes] = useState<string[]>([]);
   const [splashListo, setSplashListo] = useState(false);
+  const splashPreparadoRef = useRef(false);
+  const [arranqueInicialCompletado, setArranqueInicialCompletado] = useState(false);
   const [mostrarCortinaIngreso, setMostrarCortinaIngreso] = useState(false);
   const [datosInicioListos, setDatosInicioListos] = useState(false);
   const [inicioEntradaHome, setInicioEntradaHome] = useState<number | null>(null);
   const ingresoSolicitadoRef = useRef(false);
+  const omitirCortinaIngresoCorreoRef = useRef(false);
   const [cuentaCreadaVisible, setCuentaCreadaVisible] = useState(false);
   const [modoActivo, setModoActivo] = useState<'pasajero' | 'conductor' | null>(null);
   const [estadoTourInicial, setEstadoTourInicial] = useState<'cargando' | 'pendiente' | 'activo' | 'completado'>('cargando');
@@ -131,6 +178,14 @@ export function AppNavigator() {
 
   // Conserva el intento de ingreso hasta que el usuario esté disponible.
   useEffect(() => {
+    if (omitirCortinaIngresoCorreoRef.current) {
+      if (!ingresando && usuario?.nombreConfirmado === true && usuario.fechaNacimiento) {
+        omitirCortinaIngresoCorreoRef.current = false;
+        ingresoSolicitadoRef.current = false;
+      }
+      return;
+    }
+
     if (ingresando) ingresoSolicitadoRef.current = true;
 
     if (!usuario) {
@@ -165,6 +220,29 @@ export function AppNavigator() {
     cuentaCreadaVisible,
   ]);
 
+  // Completa el arranque una sola vez y evita volver a mostrar SplashView al regresar.
+  useEffect(() => {
+    if (
+      arranqueInicialCompletado
+      || !splashListo
+      || restaurando
+      || restauracionFallida
+      || (!usuario && !conectado)
+    ) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setArranqueInicialCompletado(true);
+  }, [
+    arranqueInicialCompletado,
+    splashListo,
+    restaurando,
+    restauracionFallida,
+    usuario,
+    conectado,
+  ]);
+
   // Informa que Home terminó de preparar sus datos iniciales.
   const marcarDatosInicioListos = useCallback(() => {
     setDatosInicioListos(true);
@@ -180,20 +258,43 @@ export function AppNavigator() {
     setMostrarCortinaIngreso(false);
     setCuentaCreadaVisible(false);
   }, []);
-  /** Guarda los datos personales después de autenticar la cuenta. */
-  const guardarDatosPersonales = useCallback(async (
+  /** Actualiza el perfil sin cerrar el flujo visual del registro. */
+  const actualizarDatosPersonalesUsuario = useCallback(async (
     datos: DatosPersonalesFormulario,
   ) => {
     const actualizado = await container.updateProfile.ejecutar({
       nombre: datos.nombre,
       fechaNacimiento: datos.fechaNacimiento,
     });
-
     actualizarUsuario(actualizado);
+  }, [actualizarUsuario]);
+
+  /** Guarda los datos personales después de autenticar la cuenta. */
+  const guardarDatosPersonales = useCallback(async (
+    datos: DatosPersonalesFormulario,
+  ) => {
+    await actualizarDatosPersonalesUsuario(datos);
     setDatosPersonalesPreAuth(null);
+    setEditarDatosRegistro(false);
+    setBorradorCorreoRegistro(null);
     setAccionEdadPendiente(null);
     setCuentaCreadaVisible(true);
-  }, [actualizarUsuario]);
+  }, [actualizarDatosPersonalesUsuario]);
+
+  /** Guarda el perfil pendiente y finaliza el registro después de mostrar el éxito. */
+  const finalizarRegistroCorreo = useCallback(async () => {
+    if (datosPersonalesPreAuth) {
+      await actualizarDatosPersonalesUsuario(datosPersonalesPreAuth);
+    }
+    setDatosPersonalesPreAuth(null);
+    setEditarDatosRegistro(false);
+    setBorradorCorreoRegistro(null);
+    setAccionEdadPendiente(null);
+    setCuentaCreadaVisible(false);
+    setMostrarCortinaIngreso(false);
+    ingresoSolicitadoRef.current = false;
+    setMantenerRegistroTrasVerificacion(false);
+  }, [datosPersonalesPreAuth, actualizarDatosPersonalesUsuario]);
 
   /** Continúa el alta según el proveedor seleccionado. */
   const continuarDatosPersonales = useCallback(async (
@@ -202,6 +303,7 @@ export function AppNavigator() {
     setDatosPersonalesPreAuth(datos);
 
     if (accionEdadPendiente === 'registro') {
+      setEditarDatosRegistro(false);
       setVista('registro');
       return;
     }
@@ -241,6 +343,9 @@ export function AppNavigator() {
   ]);
 
   const solicitarRegistro = useCallback(() => {
+    setDatosPersonalesPreAuth(null);
+    setEditarDatosRegistro(false);
+    setBorradorCorreoRegistro(null);
     setAccionEdadPendiente('registro');
     setVista('edad');
   }, []);
@@ -253,6 +358,8 @@ export function AppNavigator() {
   // Abandona el registro incompleto y vuelve al inicio de sesión.
   const volverDesdeCompletarDatos = useCallback(async () => {
     setDatosPersonalesPreAuth(null);
+    setEditarDatosRegistro(false);
+    setBorradorCorreoRegistro(null);
     setAccionEdadPendiente(null);
     setCuentaCreadaVisible(false);
 
@@ -296,7 +403,7 @@ export function AppNavigator() {
   useEffect(() => {
     const completandoDatos = usuario
       ? usuario.nombreConfirmado !== true || !usuario.fechaNacimiento
-      : vista === 'edad' || (vista === 'registro' && !datosPersonalesPreAuth);
+      : vista === 'edad' || (vista === 'registro' && (!datosPersonalesPreAuth || editarDatosRegistro));
 
     if (!completandoDatos) return;
 
@@ -313,6 +420,7 @@ export function AppNavigator() {
     usuario,
     vista,
     datosPersonalesPreAuth,
+    editarDatosRegistro,
     volverDesdeCompletarDatos,
   ]);
 
@@ -374,6 +482,8 @@ export function AppNavigator() {
     setEntradaReserva(null);
     setModoActivo(null);
     setCuentaCreadaVisible(false);
+    setEditarDatosRegistro(false);
+    setBorradorCorreoRegistro(null);
     setAccionEdadPendiente(null);
     if (!usuario) {
       setDatosPersonalesPreAuth(null);
@@ -601,23 +711,41 @@ export function AppNavigator() {
     abrirDestino: setSub,
   });
 
-  // Mantiene el splash mientras se recupera la conexión o la sesión.
+  // Determina cuándo ya hay una pantalla real para descubrir bajo el splash.
   const falloConexion = restauracionFallida || (!usuario && !conectado);
+  const falloInicialDefinitivo = falloConexion && !restaurando && !verificando;
 
-  if (restaurando || restauracionFallida || !splashListo || (!usuario && !conectado)) {
-    return (
-      <SplashView
-        mensaje={
-          falloConexion
-            ? 'Esperando conexión'
-            : 'Preparando tu experiencia'
-        }
-        mostrarError={falloConexion}
-        mensajeError="No pudimos comunicarnos con Ruta Compartida. Revisá tu conexión e intentá nuevamente."
-        onReintentar={reintentarSplash}
-        reintentando={restaurando || verificando}
-      />
-    );
+  useEffect(() => {
+    if (
+      !splashListo
+      || (!arranqueInicialCompletado && !falloInicialDefinitivo)
+      || splashPreparadoRef.current
+    ) {
+      return;
+    }
+
+    splashPreparadoRef.current = true;
+    onPreparado();
+  }, [
+    splashListo,
+    arranqueInicialCompletado,
+    falloInicialDefinitivo,
+    onPreparado,
+  ]);
+
+  // Mantiene el splash mientras se restaura la sesión o se comprueba la conexión.
+  if (!arranqueInicialCompletado) {
+    if (falloInicialDefinitivo) {
+      return (
+        <SinConexion
+          onReintentar={reintentarSplash}
+          reintentando={restaurando || verificando}
+          falloReintento={falloReintento}
+        />
+      );
+    }
+
+    return null;
   }
 
   // Conserva esta pantalla para usuarios que ya iniciaron sesión.
@@ -667,7 +795,7 @@ export function AppNavigator() {
 
   // 2) Sin sesión: el acceso vuelve directamente al login. La edad se verifica
   // únicamente al iniciar un registro o cuando OAuth identifica una cuenta nueva.
-  if (!usuario) {
+  if (!usuario || mantenerRegistroTrasVerificacion) {
     const volver = () => setVista('login');
 
     if (vista === 'edad') {
@@ -688,11 +816,15 @@ export function AppNavigator() {
     }
 
     if (vista === 'registro') {
-      if (!datosPersonalesPreAuth) {
+      if (!datosPersonalesPreAuth || editarDatosRegistro) {
         return (
           <CompletarDatosScreen
             tipoRegistro="correo"
             pasoInicial={1}
+            nombresIniciales={datosPersonalesPreAuth?.nombres}
+            apellidosIniciales={datosPersonalesPreAuth?.apellidos}
+            nombreInicial={datosPersonalesPreAuth?.nombre}
+            fechaNacimientoInicial={datosPersonalesPreAuth?.fechaNacimiento}
             onContinuar={continuarDatosPersonales}
             onVolver={volverDesdeCompletarDatos}
           />
@@ -704,6 +836,8 @@ export function AppNavigator() {
       return (
         <CorreoScreen
           modo="registro"
+          borradorInicial={borradorCorreoRegistro ?? undefined}
+          onBorradorChange={guardarBorradorCorreoRegistro}
           onEnviar={(correo, contrasena) =>
             registrar(
               correo,
@@ -712,15 +846,21 @@ export function AppNavigator() {
             )
           }
           onConfirmar={async (correo, codigo) => {
-            await confirmarRegistro(correo, codigo);
-            await guardarDatosPersonales(datosRegistro);
+            setMantenerRegistroTrasVerificacion(true);
+            omitirCortinaIngresoCorreoRef.current = true;
+            try {
+              // La animación de éxito depende solamente de la respuesta de verificación.
+              // El perfil se guarda después, al continuar desde la pantalla de éxito.
+              await confirmarRegistro(correo, codigo);
+            } catch (error) {
+              omitirCortinaIngresoCorreoRef.current = false;
+              setMantenerRegistroTrasVerificacion(false);
+              throw error;
+            }
           }}
+          onFinalizarRegistro={finalizarRegistroCorreo}
           onReenviar={reenviarCodigoRegistro}
-          onVolver={() => {
-            setVista('login');
-            setAccionEdadPendiente(null);
-            setDatosPersonalesPreAuth(null);
-          }}
+          onVolver={() => setEditarDatosRegistro(true)}
         />
       );
     }
@@ -821,6 +961,7 @@ export function AppNavigator() {
               onAbrirActividades={() => setSub({ tipo: 'actividades' })}
               roles={rolesActuales.filter(rol => rol === modoActual)}
               rolesHabilitados={rolesActuales}
+              rolesCargando={rolesCargando}
               modoActivo={modoActual}
               onCambiarModo={cambiarModo}
               rolesError={rolesError}

@@ -17,7 +17,7 @@ describe('CampoNumeroPublicacion', () => {
       />,
     );
 
-    fireEvent.focus(screen.getByLabelText('Lugares disponibles'), {
+    fireEvent(screen.getByLabelText('Lugares disponibles'), 'focus', {
       nativeEvent: { target: 42 },
     });
 

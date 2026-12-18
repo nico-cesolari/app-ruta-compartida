@@ -1,13 +1,13 @@
-// Archivo: mobile/android/app/src/main/java/com/miapp/MainActivity.kt
+// Archivo: mobile/android/app/src/main/java/com/nicocesolari/rutacompartida/MainActivity.kt
 /**
- * Archivo: mobile-android/android/app/src/main/java/com/miapp/MainActivity.kt
+ * Archivo: mobile/android/app/src/main/java/com/nicocesolari/rutacompartida/MainActivity.kt
  * Responsabilidad: Integra capacidad nativa Android («main activity»).
  * Diseño de sistemas: Adapter / Native Module.
  * Principio SOLID: DIP: desacoplar interfaz JS del detalle Android.
  * @ruta-compartida-doc:v1:start
  * @ruta-compartida-doc:v1:end
  */
-package com.miapp
+package com.nicocesolari.rutacompartida
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

@@ -3,12 +3,19 @@
  * Configuración dinámica de Expo por ambiente.
  * Solo expone identificadores OAuth y el dominio público de enlaces asociados.
  */
+function validarUrlLegal(valor) {
+  const url = (valor ?? '').trim();
+  return /^https:\/\/[^\s]+$/i.test(url) ? url : '';
+}
+
 module.exports = ({ config }) => {
-  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() ?? '';
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() ?? '';
+  const webClientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '').trim();
+  const iosClientId = (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || process.env.GOOGLE_CLIENT_ID_IOS || '').trim();
   const googleMapsAndroidApiKey = (process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? process.env.GOOGLE_MAPS_API_KEY ?? '').trim();
   const googleMapsIosApiKey = (process.env.GOOGLE_MAPS_IOS_API_KEY ?? '').trim();
   const dominioEntrada = (process.env.EXPO_PUBLIC_APP_LINK_DOMAIN ?? '').trim();
+  const urlTerminos = validarUrlLegal(process.env.EXPO_PUBLIC_TERMINOS_URL);
+  const urlPrivacidad = validarUrlLegal(process.env.EXPO_PUBLIC_PRIVACIDAD_URL);
   const dominioSinProtocolo = dominioEntrada.startsWith('https://')
     ? dominioEntrada.slice(8)
     : dominioEntrada.startsWith('http://')
@@ -86,6 +93,7 @@ module.exports = ({ config }) => {
         androidConfigurado: Boolean(googleMapsAndroidApiKey),
       },
       appLinks: { domain: dominioValido },
+      enlacesLegales: { terminos: urlTerminos, privacidad: urlPrivacidad },
     },
   };
 };

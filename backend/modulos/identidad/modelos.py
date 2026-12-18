@@ -67,12 +67,8 @@ class LoginCorreoBody(BaseModel):
     def validar_edad_login_correo(cls, valor: str | None) -> str | None:
         return validar_fecha_nacimiento_adulto(valor) if valor is not None else None
 
-    @field_validator("password")
-    @classmethod
-    def rechazar_espacios_en_password(cls, valor: str) -> str:
-        if any(caracter.isspace() for caracter in valor):
-            raise ValueError("La contraseña no puede contener espacios.")
-        return valor
+    # El inicio de sesión acepta claves heredadas que podían contener espacios.
+    # Las restricciones para nuevas claves se aplican en RegistroBody.
 
 
 class RegistroBody(LoginCorreoBody):
@@ -83,6 +79,13 @@ class RegistroBody(LoginCorreoBody):
     @classmethod
     def validar_edad_registro(cls, valor: str) -> str:
         return validar_fecha_nacimiento_adulto(valor)
+
+    @field_validator("password")
+    @classmethod
+    def rechazar_espacios_en_password(cls, valor: str) -> str:
+        if any(caracter.isspace() for caracter in valor):
+            raise ValueError("La contraseña no puede contener espacios.")
+        return valor
 
 
 

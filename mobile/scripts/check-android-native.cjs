@@ -36,7 +36,10 @@ const entrypoint = read('index.js');
 const gradle = read('android/app/build.gradle');
 const manifest = read('android/app/src/main/AndroidManifest.xml');
 const strings = read('android/app/src/main/res/values/strings.xml');
-const mainApplication = read('android/app/src/main/java/com/miapp/MainApplication.kt');
+const androidPackage = appConfig.expo?.android?.package;
+assert.ok(androidPackage, 'app.json debe declarar android.package.');
+const mainApplicationPath = `android/app/src/main/java/${androidPackage.replace(/\./g, '/')}/MainApplication.kt`;
+const mainApplication = read(mainApplicationPath);
 
 assert.equal(packageJson.main, 'index.js', 'El entrypoint del paquete debe ser index.js.');
 assert.match(
@@ -47,16 +50,22 @@ assert.match(
 
 const namespace = gradle.match(/namespace\s+["']([^"']+)["']/)?.[1];
 const applicationId = gradle.match(/applicationId\s+["']([^"']+)["']/)?.[1];
-const androidPackage = appConfig.expo?.android?.package;
 
 assert.ok(namespace, 'Gradle debe declarar el namespace Android.');
 assert.ok(applicationId, 'Gradle debe declarar applicationId.');
 assert.ok(androidPackage, 'app.json debe declarar android.package.');
 assert.equal(namespace, androidPackage, 'app.json y Gradle deben usar el mismo namespace.');
 assert.equal(applicationId, androidPackage, 'app.json y Gradle deben usar el mismo applicationId.');
+assert.match(mainApplication, new RegExp(`^\\s*package\\s+${androidPackage.replace(/\\./g, '\\.')}`, 'm'), 'MainApplication debe usar el paquete declarado en app.json.');
 
 const mainActivityPath = `android/app/src/main/java/${namespace.replace(/\./g, '/')}/MainActivity.kt`;
 const mainActivity = read(mainActivityPath);
+assert.match(mainActivity, new RegExp(`^\\s*package\\s+${androidPackage.replace(/\\./g, '\\.')}`, 'm'), 'MainActivity debe usar el paquete declarado en app.json.');
+const iosBundleIdentifier = appConfig.expo?.ios?.bundleIdentifier;
+const iosProject = read('ios/RutaCompartida.xcodeproj/project.pbxproj');
+assert.ok(iosBundleIdentifier, 'app.json debe declarar ios.bundleIdentifier.');
+assert.match(iosProject, new RegExp(`PRODUCT_BUNDLE_IDENTIFIER = ${iosBundleIdentifier.replace(/\\./g, '\\.')};`), 'Xcode y app.json deben usar el mismo bundleIdentifier.');
+
 const componentName = mainActivity.match(
   /override\s+fun\s+getMainComponentName\s*\(\s*\)\s*:\s*String\s*=\s*["']([^"']+)["']/
 )?.[1];

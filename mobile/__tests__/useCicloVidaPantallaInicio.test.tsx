@@ -5,7 +5,9 @@ import type { RefObject } from 'react';
 import type { Ride } from '../src/modules/viajes';
 import { useCicloVidaPantallaInicio } from '../src/presentation/hooks/useCicloVidaPantallaInicio';
 
-function crearOpciones(overrides: Partial<Parameters<typeof useCicloVidaPantallaInicio>[0]> = {}) {
+type OpcionesCicloVida = Parameters<typeof useCicloVidaPantallaInicio>[0];
+
+function crearOpciones(overrides: Partial<OpcionesCicloVida> = {}) {
   return {
     activa: true,
     solicitudVolverArriba: 0,
@@ -24,7 +26,7 @@ describe('useCicloVidaPantallaInicio', () => {
   it('refresca viajes y roles una sola vez al entrar y otra al recuperar el foco', () => {
     const opciones = crearOpciones();
     const { rerender } = renderHook(
-      props => useCicloVidaPantallaInicio(props),
+      (props: OpcionesCicloVida) => useCicloVidaPantallaInicio(props),
       { initialProps: opciones },
     );
 
@@ -44,7 +46,7 @@ describe('useCicloVidaPantallaInicio', () => {
   it('vuelve al inicio cuando cambia la solicitud de desplazamiento', () => {
     const opciones = crearOpciones();
     const { rerender } = renderHook(
-      props => useCicloVidaPantallaInicio(props),
+      (props: OpcionesCicloVida) => useCicloVidaPantallaInicio(props),
       { initialProps: opciones },
     );
 
@@ -59,8 +61,11 @@ describe('useCicloVidaPantallaInicio', () => {
     const suscripciones: Record<string, (evento?: unknown) => void> = {};
     const removerMostrar = jest.fn();
     const removerOcultar = jest.fn();
-    jest.spyOn(Keyboard, 'addListener').mockImplementation(((nombre, listener) => {
-      suscripciones[nombre] = listener as (evento?: unknown) => void;
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      nombre: Parameters<typeof Keyboard.addListener>[0],
+      listener: Parameters<typeof Keyboard.addListener>[1],
+    ) => {
+      suscripciones[nombre] = listener as unknown as (evento?: unknown) => void;
       return { remove: nombre === 'keyboardDidShow' ? removerMostrar : removerOcultar } as never;
     }) as never);
     const opciones = crearOpciones();

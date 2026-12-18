@@ -22,7 +22,7 @@ export function revisarRuta(valor: string): string {
 }
 
 /** Convierte minutos de duración en una etiqueta breve, sin mostrar segmentos vacíos. */
-function formatearDuracion(minutos?: number): string {
+function formatearDuracion(minutos?: number | null): string {
   if (typeof minutos !== 'number' || minutos <= 0) return '';
   const horas = Math.floor(minutos / 60);
   const minutosRestantes = minutos % 60;
@@ -54,7 +54,7 @@ export function prepararDatosResumenReservaConfirmada(
   const cantidadFinal = solicitud?.cantidad_asientos ?? asientos;
 
   return {
-    fechaSalida: solicitud?.fecha_salida ?? viaje.fechaSalidaISO,
+    fechaSalida: solicitud?.fecha_salida ?? viaje.fechaSalidaISO ?? '',
     nombreConductor,
     subtituloConductor,
     puntoEncuentro,

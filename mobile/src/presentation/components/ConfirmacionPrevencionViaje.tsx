@@ -7,7 +7,7 @@ import { Icono } from './Icono';
 import type { ConfirmacionPrevencionViajeDto } from '../../data/datasources/ViajesApi';
 
 interface RequisitoPrevencion {
-  id: string;
+  id: keyof ConfirmacionPrevencionViajeDto;
   titulo: string;
   detalle: string;
 }
@@ -75,14 +75,14 @@ export function ConfirmacionPrevencionViaje({
   onConfirmar,
 }: Props) {
   const { height } = useWindowDimensions();
-  const [marcados, setMarcados] = useState<Set<string>>(() => new Set());
+  const [marcados, setMarcados] = useState<Set<keyof ConfirmacionPrevencionViajeDto>>(() => new Set());
   const todosConfirmados = REQUISITOS.every(item => marcados.has(item.id));
 
   useEffect(() => {
     if (visible) setMarcados(new Set());
   }, [visible]);
 
-  const alternar = (id: string) => {
+  const alternar = (id: keyof ConfirmacionPrevencionViajeDto) => {
     setMarcados(actual => {
       const siguiente = new Set(actual);
       if (siguiente.has(id)) siguiente.delete(id);
@@ -173,9 +173,17 @@ export function ConfirmacionPrevencionViaje({
                   disabled={!todosConfirmados || loading}
                   leadingIcon={<Icono nombre="shield" tamano={16} color={colors.onPrimary} />}
                   onPress={() => {
-                    const confirmacion = Object.fromEntries(
-                      REQUISITOS.map(item => [item.id, marcados.has(item.id)]),
-                    ) as ConfirmacionPrevencionViajeDto;
+                    const confirmacion: ConfirmacionPrevencionViajeDto = {
+                      cinturones: marcados.has('cinturones'),
+                      documentacion: marcados.has('documentacion'),
+                      luces: marcados.has('luces'),
+                      alcohol: marcados.has('alcohol'),
+                      menores: marcados.has('menores'),
+                      capacidad: marcados.has('capacidad'),
+                      velocidad: marcados.has('velocidad'),
+                      atencion: marcados.has('atencion'),
+                      vehiculo: marcados.has('vehiculo'),
+                    };
                     void onConfirmar(confirmacion);
                   }}
                 />

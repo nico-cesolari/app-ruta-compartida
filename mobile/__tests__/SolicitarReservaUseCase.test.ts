@@ -5,6 +5,8 @@ import { SolicitarReservaUseCase } from '../src/modules/reservas';
 const datos: SolicitudReservaDatos = {
   viajeId: 'viaje-1',
   cantidadAsientos: 2,
+  motivoViaje: 'trabajo',
+  detalleMotivoViaje: '',
   metodoPago: 'transferencia',
   asientosIds: ['A1', 'A2'],
   pasajeros: [

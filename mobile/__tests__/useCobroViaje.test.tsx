@@ -61,7 +61,7 @@ function crearOpciones() {
 }
 
 function respuestaCompartida(): Awaited<ReturnType<typeof Share.share>> {
-  return { action: Share.sharedAction, activityType: null };
+  return { action: Share.sharedAction, activityType: undefined };
 }
 
 describe('useCobroViaje', () => {

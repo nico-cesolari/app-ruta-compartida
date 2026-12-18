@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   vistaCamara: { flex: 1, overflow: 'hidden', backgroundColor: '#070D18' },
   preview: { flex: 1, backgroundColor: '#070D18', justifyContent: 'center', alignItems: 'center' },
   imagenPreview: { width: '100%', height: '100%' },
-  guiaCamara: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  guiaCamara: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   esquinas: { width: '78%', maxWidth: 290, aspectRatio: 0.8, position: 'relative' },
   esquina: { position: 'absolute', width: 34, height: 34, borderColor: '#FFFFFF', borderWidth: 0 },
   superiorIzquierda: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 13 },

@@ -758,7 +758,7 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
                 accionTitulo="Limpiar búsqueda"
                 onAccion={() => setBusqueda('')}
               />
-            ) : null
+            ) : undefined
           }
           ListFooterComponent={
             <>

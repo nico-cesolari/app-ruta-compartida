@@ -21,6 +21,7 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { useAuth } from '../context/AuthContext';
 import { useIdioma, type IdiomaApp } from '../context/IdiomaContext';
 import { presentarCorreoCuenta } from '../utils/PresentacionCorreoCuenta';
+import { useEntradaSplash } from '../components/auth/Entrada';
 
 interface Props {
   onVolver?: () => void;
@@ -119,6 +120,7 @@ export function ProfileScreen({
   const [cerrandoSesion, setCerrandoSesion] = useState(false);
   const [errorCierreSesion, setErrorCierreSesion] = useState<string | null>(null);
   const [errorIdiomaVisible, setErrorIdiomaVisible] = useState(false);
+  const { reiniciarAnimacionesEntrada } = useEntradaSplash();
 
   useEffect(() => {
     if (solicitudVolverArriba === ultimaSolicitudVolverArribaRef.current) return;
@@ -130,6 +132,7 @@ export function ProfileScreen({
   const ejecutarCierreSesion = async () => {
     setCerrandoSesion(true);
     try {
+      reiniciarAnimacionesEntrada();
       await cerrarSesion();
     } catch {
       setConfirmacionCierreVisible(false);

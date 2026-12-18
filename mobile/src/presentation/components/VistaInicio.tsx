@@ -1,324 +1,221 @@
-// Archivo: mobile/src/presentation/components/VistaInicio.tsx
-/** Presenta la transición visual inicial mientras se restaura la sesión. */
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, spacing } from '../../core/theme/theme';
-import { LogoPin } from './marca/LogoPin';
+/** Presenta el splash de Ruta Compartida durante la preparación de la app. */
+import React, { useEffect, useRef } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  StatusBar,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
+import { usePreferenciaMovimientoReducido } from '../hooks/usePreferenciaMovimientoReducido';
 
-const TAMANO_PIN = 84;
+const ANCHO_LOGO = 108;
+const ALTO_LOGO = ANCHO_LOGO * 1.21;
+const LOGO_PIN_SPLASH = require('../../assets/logo-pin-splash.png');
 
-/** Una onda que se expande y se desvanece en bucle. */
-function Onda({ retraso }: { retraso: number }) {
-  const [progreso] = useState(() => new Animated.Value(0));
+interface Props {
+  saliendo?: boolean;
+  onSalidaCompleta?: () => void;
+}
+
+/** Muestra el fondo concéntrico y la marca mientras arranca la aplicación. */
+export function SplashView({
+  saliendo = false,
+  onSalidaCompleta,
+}: Props) {
+  const { width, height } = useWindowDimensions();
+  const reducirMovimiento = usePreferenciaMovimientoReducido();
+  const flotacion = useRef(new Animated.Value(0)).current;
+  const opacidad = useRef(new Animated.Value(1)).current;
+  const salidaIniciada = useRef(false);
+
+  // Anima el pin en un ciclo completo de tres segundos.
   useEffect(() => {
-    const animacion = Animated.sequence([
-      // El retraso se aplica solamente al comienzo.
-      Animated.delay(retraso),
+    if (reducirMovimiento !== false) {
+      flotacion.setValue(0);
+      return;
+    }
 
-      // Después, la onda se repite indefinidamente.
-      Animated.loop(
-        Animated.timing(progreso, {
+    const animacion = Animated.loop(
+      Animated.sequence([
+        Animated.timing(flotacion, {
           toValue: 1,
-          duration: 2200,
-          easing: Easing.out(Easing.quad),
+          duration: 1500,
+          easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
-        { iterations: -1 },
-      ),
-    ]);
+        Animated.timing(flotacion, {
+          toValue: 0,
+          duration: 1500,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
 
     animacion.start();
+    return () => animacion.stop();
+  }, [flotacion, reducirMovimiento]);
+
+  // Descubre la pantalla principal mediante un fundido de 300 ms.
+  useEffect(() => {
+    if (!saliendo || reducirMovimiento === null || salidaIniciada.current) return;
+
+    salidaIniciada.current = true;
+
+    if (reducirMovimiento) {
+      opacidad.setValue(0);
+      onSalidaCompleta?.();
+      return;
+    }
+
+    const animacion = Animated.timing(opacidad, {
+      toValue: 0,
+      duration: 300,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    });
+
+    animacion.start(({ finished }) => {
+      if (finished) onSalidaCompleta?.();
+    });
 
     return () => animacion.stop();
-  }, [progreso, retraso]);
+  }, [onSalidaCompleta, opacidad, reducirMovimiento, saliendo]);
+
+  const radioExterior = width * 0.77;
+  const radioInterior = width * 0.51;
+  const desplazamientoLogo = flotacion.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -8],
+  });
 
   return (
     <Animated.View
-      pointerEvents="none"
-      style={[
-        styles.onda,
-        {
-          opacity: progreso.interpolate({
-            inputRange: [0, 0.15, 1],
-            outputRange: [0, 0.35, 0],
-          }),
-          transform: [
-            {
-              scale: progreso.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.5, 2.6],
-              }),
-            },
-          ],
-        },
-      ]}
-    />
-  );
-}
+      style={[styles.fondo, { opacity: opacidad }]}
+      accessibilityRole="progressbar"
+      accessibilityLabel="Cargando Ruta Compartida"
+    >
+      <StatusBar barStyle="light-content" />
 
-/** Punto de la ruta que late con un desfase. */
-function Punto({ retraso }: { retraso: number }) {
-  const [v] = useState(() => new Animated.Value(0.3));
-  useEffect(() => {
-    const anim = Animated.loop(
-      Animated.sequence([
-        Animated.delay(retraso),
-        Animated.timing(v, { toValue: 1, duration: 350, useNativeDriver: true }),
-        Animated.timing(v, { toValue: 0.3, duration: 350, useNativeDriver: true }),
-        Animated.delay(600 - retraso),
-      ]),
-    );
-    anim.start();
-    return () => anim.stop();
-  }, [v, retraso]);
-  return <Animated.View style={[styles.punto, { opacity: v }]} />;
-}
+      <Svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        style={StyleSheet.absoluteFill}
+      >
+        <Defs>
+          <LinearGradient id="fondoBase" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#7A3405" />
+            <Stop offset="0.5" stopColor="#8A3D06" />
+            <Stop offset="1" stopColor="#A24808" />
+          </LinearGradient>
+          <LinearGradient id="circuloExterior" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#9C4608" />
+            <Stop offset="0.5" stopColor="#B9570C" />
+            <Stop offset="1" stopColor="#D2690F" />
+          </LinearGradient>
+          <LinearGradient id="circuloInterior" x1="0" y1="0.5" x2="1" y2="0.5">
+            <Stop offset="0" stopColor="#8F4007" />
+            <Stop offset="0.5" stopColor="#AA4D09" />
+            <Stop offset="1" stopColor="#C9620F" />
+          </LinearGradient>
+          <RadialGradient id="resplandorIzquierdoSuperior" cx="50%" cy="50%" rx="50%" ry="50%">
+            <Stop offset="0" stopColor="#E88A2E" stopOpacity="0.5" />
+            <Stop offset="1" stopColor="#E88A2E" stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id="resplandorIzquierdoMedio" cx="50%" cy="50%" rx="50%" ry="50%">
+            <Stop offset="0" stopColor="#E88A2E" stopOpacity="0.5" />
+            <Stop offset="1" stopColor="#E88A2E" stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id="resplandorInferiorDerecho" cx="50%" cy="50%" rx="50%" ry="50%">
+            <Stop offset="0" stopColor="#F59A3C" stopOpacity="0.6" />
+            <Stop offset="1" stopColor="#F59A3C" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
 
-interface Props {
-  /** Texto bajo la marca (por defecto un eslogan). */
-  mensaje?: string;
-  onReintentar?: () => void;
-  reintentando?: boolean;
-  mostrarError?: boolean;
-  mensajeError?: string;
-}
-
-export function SplashView({
-  mensaje = 'Preparando tu experiencia',
-  onReintentar,
-  reintentando = false,
-  mostrarError = false,
-  mensajeError,
-}: Props) {
-  const [caida] = useState(() => new Animated.Value(0));
-  const [sombra] = useState(() => new Animated.Value(0));
-  const [texto] = useState(() => new Animated.Value(0));
-  const [demoraDetectada, setDemoraDetectada] = useState(false);
-  const mostrarAviso = demoraDetectada || mostrarError;
-  useEffect(() => {
-    const temporizador = setTimeout(() => setDemoraDetectada(true), 12000);
-    return () => clearTimeout(temporizador);
-  }, []);
-
-  useEffect(() => {
-    Animated.sequence([
-      Animated.parallel([
-        Animated.spring(caida, {
-          toValue: 1,
-          friction: 4,
-          tension: 70,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sombra, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.timing(texto, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [caida, sombra, texto]);
-
-  return (
-    <View style={styles.fondo} accessibilityLabel="Cargando RutaCompartida">
-      <View style={styles.escena}>
-        <Onda retraso={0} />
-        <Onda retraso={730} />
-        <Onda retraso={1460} />
-
-        <Animated.View
-          style={[
-            styles.sombra,
-            {
-              opacity: sombra.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, 0.25],
-              }),
-              transform: [{ scaleX: caida }],
-            },
-          ]}
+        <Rect width={width} height={height} fill="url(#fondoBase)" />
+        <Circle
+          cx={width / 2}
+          cy={height / 2}
+          r={radioExterior}
+          fill="url(#circuloExterior)"
         />
-        <Animated.View
-          style={{
-            opacity: caida.interpolate({
-              inputRange: [0, 0.3],
-              outputRange: [0, 1],
-              extrapolate: 'clamp',
-            }),
-            transform: [
-              {
-                translateY: caida.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-90, 0],
-                }),
-              },
-              {
-                scale: caida.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0.6, 1],
-                }),
-              },
-            ],
-          }}
-        >
-          <LogoPin tamano={TAMANO_PIN} color="#FFFFFF" colorPunto={colors.primary} />
-        </Animated.View>
-      </View>
+        <Circle
+          cx={width / 2}
+          cy={height / 2}
+          r={radioInterior}
+          fill="url(#circuloInterior)"
+        />
+        <Circle
+          cx={width * 0.13}
+          cy={height * 0.25}
+          r={width * 0.22}
+          fill="url(#resplandorIzquierdoSuperior)"
+        />
+        <Circle
+          cx={width * 0.13}
+          cy={height * 0.47}
+          r={width * 0.18}
+          fill="url(#resplandorIzquierdoMedio)"
+        />
+        <Circle
+          cx={width * 0.8}
+          cy={height * 0.78}
+          r={width * 0.4}
+          fill="url(#resplandorInferiorDerecho)"
+        />
+      </Svg>
 
       <Animated.View
-        style={{
-          alignItems: 'center',
-          opacity: texto,
-          transform: [
-            {
-              translateY: texto.interpolate({
-                inputRange: [0, 1],
-                outputRange: [14, 0],
-              }),
-            },
-          ],
-        }}
+        pointerEvents="none"
+        style={[
+          styles.logo,
+          {
+            left: (width - ANCHO_LOGO) / 2,
+            top: (height - ALTO_LOGO) / 2,
+            transform: [{ translateY: desplazamientoLogo }],
+          },
+        ]}
       >
-        <Text style={styles.marca}>
-          Ruta<Text style={styles.marcaLigera}>Compartida</Text>
-        </Text>
-        <Text style={styles.eslogan}>{mensaje}</Text>
+        <Image
+          source={LOGO_PIN_SPLASH}
+          resizeMode="contain"
+          style={styles.imagenLogo}
+          accessibilityLabel="Logo de Ruta Compartida"
+        />
       </Animated.View>
-
-      {!mostrarAviso ? (
-        <View
-          style={styles.puntos}
-          accessibilityRole="progressbar"
-          accessibilityLabel="Preparando Ruta Compartida"
-        >
-          <Punto retraso={0} />
-          <Punto retraso={200} />
-          <Punto retraso={400} />
-        </View>
-      ) : (
-        <View style={styles.avisoDemora} accessibilityRole="alert">
-          <Text style={styles.avisoDemoraTexto}>
-            {mensajeError ??
-              'Está tardando más de lo habitual. Revisá tu conexión y volvé a intentar.'}
-          </Text>
-
-          {onReintentar ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Reintentar"
-              accessibilityState={{
-                disabled: reintentando,
-                busy: reintentando,
-              }}
-              disabled={reintentando}
-              onPress={onReintentar}
-              style={({ pressed }) => [
-                styles.botonReintentar,
-                pressed && !reintentando && styles.botonReintentarPresionado,
-                reintentando && styles.botonReintentarDeshabilitado,
-              ]}
-            >
-              {reintentando ? (
-                <ActivityIndicator size="small" color={colors.primaryAction} />
-              ) : null}
-
-              <Text style={styles.botonReintentarTexto}>
-                {reintentando ? 'Reintentando…' : 'Reintentar'}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      )}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   fondo: {
     flex: 1,
-    backgroundColor: colors.primaryAction,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  escena: {
-    width: 220,
-    height: 220,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
-  },
-  onda: {
-    position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-  },
-  sombra: {
-    position: 'absolute',
-    bottom: 40,
-    width: 54,
-    height: 10,
-    borderRadius: 27,
-    backgroundColor: '#7A2E00',
-  },
-  marca: {
-    fontSize: fontSize.xxl,
-    fontWeight: '700',
-    color: colors.onPrimary,
-    letterSpacing: -0.8,
-  },
-  marcaLigera: { fontWeight: '300' },
-  eslogan: {
-    fontSize: fontSize.md,
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: spacing.xs,
-  },
-  puntos: {
-    position: 'absolute',
-    bottom: 72,
-    flexDirection: 'row',
-    gap: 10,
-  },
-  avisoDemora: {
     width: '100%',
-    maxWidth: 340,
-    alignSelf: 'center',
+    height: '100%',
+    backgroundColor: '#7A3405',
+    overflow: 'hidden',
+  },
+  logo: {
+    position: 'absolute',
+    width: ANCHO_LOGO,
+    height: ALTO_LOGO,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.lg,
-    gap: spacing.md,
   },
-  avisoDemoraTexto: {
-    color: colors.onPrimary,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  botonReintentar: {
-    minHeight: 46,
-    minWidth: 140,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    borderRadius: 999,
-    backgroundColor: colors.surface,
-  },
-  botonReintentarPresionado: { opacity: 0.78 },
-  botonReintentarDeshabilitado: { opacity: 0.72 },
-  botonReintentarTexto: { color: colors.primaryDark, fontSize: 14, fontWeight: '800' },
-  punto: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.onPrimary,
+  imagenLogo: {
+    width: ANCHO_LOGO,
+    height: ALTO_LOGO,
   },
 });

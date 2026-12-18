@@ -155,7 +155,10 @@ export async function cargarDatosReservas<
     }
 
     if (!cargadaPorLote) {
-      recibidas = (await mapearConConcurrencia(
+      const solicitudesPorViaje = await mapearConConcurrencia<
+        TViaje,
+        (TSolicitud & { viajeResumen: string })[]
+      >(
         viajesPropios,
         MAX_CONSULTAS_SOLICITUDES_POR_LOTE,
         async viaje => {
@@ -169,7 +172,13 @@ export async function cargarDatosReservas<
             return [];
           }
         },
-      )).flat();
+      );
+      recibidas = solicitudesPorViaje.reduce<
+        (TSolicitud & { viajeResumen: string })[]
+      >((acumuladas, solicitudes) => {
+        acumuladas.push(...solicitudes);
+        return acumuladas;
+      }, []);
     }
   }
 
@@ -178,6 +187,6 @@ export async function cargarDatosReservas<
     viajesPropios,
     solicitudesPropias,
     detallesViajes,
-    solicitudesRecibidas: recibidas.flat(),
+    solicitudesRecibidas: recibidas,
   };
 }

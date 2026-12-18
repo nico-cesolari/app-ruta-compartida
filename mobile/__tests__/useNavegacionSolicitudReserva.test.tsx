@@ -16,7 +16,8 @@ function preparar(overrides: Partial<Parameters<typeof useNavegacionSolicitudRes
         viaje: viajeSimple, cantidadSeleccionada: 1,
         asientosDisponibles: 2, asientosSeleccionados: ['A1'],
         viajaConMascota: false, detalleMascotas: '', viajaConBebe: false,
-        confirmoCondicionesBebe: false, pasajerosListos: true, pasajeroUnicoEsUsuario: false,
+        confirmoCondicionesBebe: false, motivoViaje: null, detalleMotivoViaje: '',
+        pasajerosListos: true,
         ...overrides, paso, setPaso, dispatch,
       }),
       paso,
@@ -34,24 +35,40 @@ describe('useNavegacionSolicitudReserva', () => {
     expect(result.current.paso).toBe(3);
   });
 
-  it('salta pasajeros cuando reserva un solo asiento para sí y sus datos y pago ya están completos', () => {
-    const { result } = preparar({ pasajeroUnicoEsUsuario: true });
+  it('requiere motivo del viaje antes de avanzar al resumen', () => {
+    const { result, dispatch } = preparar({ paso: 3 });
+
+    act(() => result.current.continuar());
+
+    expect(result.current.paso).toBe(3);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      tipo: 'error-validacion',
+      mensaje: expect.stringContaining('motivo de tu viaje'),
+    }));
+  });
+
+  it('avanza al resumen cuando el motivo y los pasajeros están completos', () => {
+    const { result } = preparar({
+      paso: 3,
+      motivoViaje: 'trabajo',
+      pasajerosListos: true,
+    });
 
     act(() => result.current.continuar());
 
     expect(result.current.paso).toBe(4);
   });
 
-  it('desde el resumen vuelve a acompañantes cuando omitió el paso de pasajeros', () => {
+  it('desde el resumen vuelve al paso de motivo y pasajeros', () => {
     const { result } = preparar({
       viaje: viajeConAcompanantes,
       paso: 4,
-      pasajeroUnicoEsUsuario: true,
+      motivoViaje: 'trabajo',
     });
 
     act(() => result.current.volver());
 
-    expect(result.current.paso).toBe(2);
+    expect(result.current.paso).toBe(3);
   });
 
   it('incluye el paso de acompañantes cuando el viaje lo admite', () => {
@@ -69,7 +86,7 @@ describe('useNavegacionSolicitudReserva', () => {
 
     act(() => result.current.continuar());
 
-    expect(result.current.paso).toBe(1);
+    expect(result.current.paso).toBe(2);
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({
       tipo: 'error-validacion',
       mensaje: expect.stringContaining('mascota'),

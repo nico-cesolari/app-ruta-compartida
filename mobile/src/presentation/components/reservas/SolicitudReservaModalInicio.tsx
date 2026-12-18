@@ -3,7 +3,7 @@
  * Responsabilidad: renderiza el flujo modal de solicitud de reserva en cuatro pasos.
  * Recibe estado y acciones; las reglas y transiciones permanecen en los casos de uso.
  */
-import { useRef, type ComponentProps } from 'react';
+import { useRef, type ComponentProps, type ComponentRef } from 'react';
 import { ActivityIndicator, Animated, Dimensions, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '../../../core/theme/theme';
 import type { Ride } from '../../../modules/viajes';
@@ -98,7 +98,7 @@ export function SolicitudReservaModalInicio({
   acciones,
 }: Props) {
   const visible = viaje !== null;
-  const cuerpoReservaRef = useRef<ScrollView | null>(null);
+  const cuerpoReservaRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const enfocarDescripcion = () => cuerpoReservaRef.current?.scrollToEnd({ animated: true });
   const omitirPasoPasajeros = false;
   const alturaContenido = Math.max(
@@ -283,7 +283,7 @@ export function SolicitudReservaModalInicio({
                     onContinuar={acciones.continuar}
                     onReservar={acciones.reservar}
                     onLimpiarAsientos={acciones.limpiarAsientos}
-                    compacto={paso === 1}
+                    compacto={false}
                   />
                 </View>
               ) : null}

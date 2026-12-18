@@ -15,7 +15,7 @@ const destino = {
   etiqueta: 'Rosario, Santa Fe',
 };
 
-function crearOpciones(overrides: Partial<Parameters<typeof useBuscarViajesInicio>[0]> = {}) {
+function crearOpciones(overrides: Partial<Parameters<typeof useBuscarViajesInicio>[0]> = {}): Parameters<typeof useBuscarViajesInicio>[0] {
   return {
     recargar: jest.fn().mockResolvedValue(undefined),
     origen,
