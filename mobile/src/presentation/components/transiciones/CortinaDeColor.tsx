@@ -41,9 +41,11 @@ export function CortinaDeColor({
   const [preferenciaLista, setPreferenciaLista] = useState(false);
   const [popCompleto, setPopCompleto] = useState(false);
   const [esperaAgotada, setEsperaAgotada] = useState(false);
+  const [puedeContinuar, setPuedeContinuar] = useState(false);
 
   const reducirMovimiento = useRef(false);
   const transicionIniciada = useRef(false);
+  const homeIniciadoRef = useRef(false);
 
   const iniciarHomeRef = useRef(onIniciarEntradaHome);
   const finalizarRef = useRef(onFinalizar);
@@ -54,9 +56,6 @@ export function CortinaDeColor({
   const opacidadMarca = useRef(new Animated.Value(0)).current;
   const escalaCirculo = useRef(new Animated.Value(0)).current;
   const opacidadCapa = useRef(new Animated.Value(1)).current;
-
-  // Puede continuar cuando Home está listo o cuando se agotó la espera máxima.
-  const puedeContinuar = datosListos || esperaAgotada;
 
   useEffect(() => {
     iniciarHomeRef.current = onIniciarEntradaHome;
@@ -92,10 +91,23 @@ export function CortinaDeColor({
     };
   }, []);
 
+  // Conserva habilitada la transición una vez que Home está listo.
+  useEffect(() => {
+    if (!visible) {
+      setPuedeContinuar(false);
+      return;
+    }
+
+    if (datosListos || esperaAgotada) {
+      setPuedeContinuar(true);
+    }
+  }, [visible, datosListos, esperaAgotada]);
+
   // 1) Pop del pin, una sola vez.
   useEffect(() => {
     if (!visible) {
       transicionIniciada.current = false;
+      homeIniciadoRef.current = false;
       setPopCompleto(false);
       setEsperaAgotada(false);
       return;
@@ -156,16 +168,17 @@ export function CortinaDeColor({
     escalaCirculo,
   ]);
 
-  // Espera máxima: si Home no avisa a tiempo, continúa igual.
+  // Continúa aunque Home no termine de preparar sus datos.
   useEffect(() => {
-    if (!visible || !popCompleto || datosListos) return;
+    if (!visible || !popCompleto || puedeContinuar) return;
 
     const temporizador = setTimeout(
       () => setEsperaAgotada(true),
       CONFIG.esperaMaximaDatos,
     );
+
     return () => clearTimeout(temporizador);
-  }, [visible, popCompleto, datosListos]);
+  }, [visible, popCompleto, puedeContinuar]);
 
   // Mientras espera a Home, el pin "respira".
   useEffect(() => {
@@ -212,14 +225,13 @@ export function CortinaDeColor({
     }
 
     transicionIniciada.current = true;
-
-    let homeIniciado = false;
+    
     let transicionFinalizada = false;
 
     const iniciarHomeUnaVez = () => {
-      if (homeIniciado) return;
+      if (homeIniciadoRef.current) return;
 
-      homeIniciado = true;
+      homeIniciadoRef.current = true;
       iniciarHomeRef.current();
     };
 
@@ -262,6 +274,9 @@ export function CortinaDeColor({
       return () => {
         clearTimeout(temporizadorRespaldo);
         fundido.stop();
+        if (!transicionFinalizada) {
+          transicionIniciada.current = false;
+        }
       };
     }
 
@@ -314,6 +329,9 @@ export function CortinaDeColor({
       clearTimeout(temporizadorHome);
       clearTimeout(temporizadorRespaldo);
       animacion.stop();
+      if (!transicionFinalizada) {
+        transicionIniciada.current = false;
+      }
     };
   }, [
     visible,

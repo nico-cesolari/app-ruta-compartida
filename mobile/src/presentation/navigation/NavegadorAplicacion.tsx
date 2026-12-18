@@ -176,6 +176,7 @@ function AppNavigatorContenido({
   const [rectanguloTourInicial, setRectanguloTourInicial] = useState<LayoutRectangle | null>(null);
   const finalizarCuentaCreada = useCallback(() => setCuentaCreadaVisible(false), []);
 
+
   // Conserva el intento de ingreso hasta que el usuario esté disponible.
   useEffect(() => {
     if (omitirCortinaIngresoCorreoRef.current) {
@@ -209,6 +210,10 @@ function AppNavigatorContenido({
     }
 
     ingresoSolicitadoRef.current = false;
+
+    // Evita reiniciar una transición que ya está mostrando la entrada al Home.
+    if (mostrarCortinaIngreso) return;
+
     setMostrarCortinaIngreso(true);
     setDatosInicioListos(false);
     setInicioEntradaHome(null);
@@ -218,7 +223,9 @@ function AppNavigatorContenido({
     usuario?.fechaNacimiento,
     ingresando,
     cuentaCreadaVisible,
+    mostrarCortinaIngreso,
   ]);
+
 
   // Completa el arranque una sola vez y evita volver a mostrar SplashView al regresar.
   useEffect(() => {

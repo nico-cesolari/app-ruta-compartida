@@ -1,3 +1,4 @@
+
 // Archivo: mobile/src/presentation/components/auth/IndicadorProgresoRegistro.tsx
 /** Muestra el avance real de las etapas de registro. */
 import React, { useEffect } from 'react';
@@ -17,7 +18,6 @@ interface Props {
   pasoActual: number;
   totalPasos: 1 | 2 | 3;
   etiqueta: string;
-  /** Completa el último segmento y enciende el marcador al validar el correo. */
   verificacionExitosa?: boolean;
   reducirMovimiento?: boolean;
 }
@@ -63,14 +63,20 @@ export function IndicadorProgresoRegistro({
       ['#E3E7EF', '#B45309'],
     ),
   }));
+
   const estiloHaloPin = useAnimatedStyle(() => ({
     opacity: interpolate(pulsoPin.value, [0, 0.5, 1], [0, 0.22, 0]),
-    transform: [{ scale: interpolate(pulsoPin.value, [0, 0.5, 1], [0.8, 1.25, 1.4]) }],
+    transform: [
+      { scale: interpolate(pulsoPin.value, [0, 0.5, 1], [0.8, 1.25, 1.4]) },
+    ],
   }));
+
   const estiloPin = useAnimatedStyle(() => ({
     opacity: verificacionExitosa ? 1 : 0.38,
     transform: [{ scale: 1 + pulsoPin.value * 0.25 }],
   }));
+
+  const mostrarMarcadorFinal = totalPasos === 3 && paso === 3;
 
   return (
     <View
@@ -87,13 +93,20 @@ export function IndicadorProgresoRegistro({
         </Text>
       </View>
 
-      <View style={styles.filaProgreso}>
+      <View
+        style={[
+          styles.filaProgreso,
+          mostrarMarcadorFinal && styles.filaProgresoConMarcador,
+        ]}
+      >
         <View style={styles.segmentos}>
           {Array.from({ length: totalPasos }, (_, indice) => {
-            const esUltimoPasoPendiente = totalPasos === 3
-              && paso === 3
-              && indice === 2
-              && !verificacionExitosa;
+            const esUltimoPasoPendiente =
+              totalPasos === 3 &&
+              paso === 3 &&
+              indice === 2 &&
+              !verificacionExitosa;
+
             const activo = indice < paso && !esUltimoPasoPendiente;
 
             if (totalPasos === 3 && paso === 3 && indice === 2) {
@@ -114,7 +127,7 @@ export function IndicadorProgresoRegistro({
           })}
         </View>
 
-        {totalPasos === 3 && paso === 3 ? (
+        {mostrarMarcadorFinal ? (
           <View style={styles.marcadorFinal} accessible={false}>
             <Animated.View style={[styles.haloPin, estiloHaloPin]} />
             <Animated.View style={estiloPin}>
@@ -128,14 +141,61 @@ export function IndicadorProgresoRegistro({
 }
 
 const styles = StyleSheet.create({
-  contenedor: { width: '100%', marginTop: 4, marginBottom: 28 },
-  informacion: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  etiqueta: { color: '#121C3D', fontSize: 13, fontWeight: '600' },
-  numero: { color: '#5F6B80', fontSize: 12, fontWeight: '600' },
-  filaProgreso: { position: 'relative', paddingRight: 17 },
-  segmentos: { flexDirection: 'row', gap: 7, width: '100%' },
-  segmento: { flex: 1, height: 5, borderRadius: 999, backgroundColor: '#E3E7EF' },
-  segmentoActivo: { backgroundColor: '#B45309' },
-  marcadorFinal: { position: 'absolute', right: -1, top: -7, width: 17, height: 19, alignItems: 'center', justifyContent: 'center' },
-  haloPin: { position: 'absolute', width: 21, height: 21, borderRadius: 11, backgroundColor: 'rgba(180,83,9,0.18)' },
+  contenedor: {
+    width: '100%',
+    marginTop: 4,
+    marginBottom: 28,
+  },
+  informacion: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  etiqueta: {
+    color: '#121C3D',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  numero: {
+    color: '#5F6B80',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  filaProgreso: {
+    position: 'relative',
+  },
+  filaProgresoConMarcador: {
+    paddingRight: 17,
+  },
+  segmentos: {
+    flexDirection: 'row',
+    gap: 7,
+    width: '100%',
+  },
+  segmento: {
+    flex: 1,
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: '#E3E7EF',
+  },
+  segmentoActivo: {
+    backgroundColor: '#B45309',
+  },
+  marcadorFinal: {
+    position: 'absolute',
+    right: -1,
+    top: -7,
+    width: 17,
+    height: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  haloPin: {
+    position: 'absolute',
+    width: 21,
+    height: 21,
+    borderRadius: 11,
+    backgroundColor: 'rgba(180,83,9,0.18)',
+  },
 });

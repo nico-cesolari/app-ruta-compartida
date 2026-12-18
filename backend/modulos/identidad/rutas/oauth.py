@@ -1,7 +1,7 @@
 # Archivo: backend/modulos/identidad/rutas/oauth.py
 """Endpoints de inicio de sesión mediante Google y Apple."""
 from __future__ import annotations
-
+from modulos.identidad.persistencia.identidades_externas import resolver_usuario_id
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from google.auth.exceptions import GoogleAuthError, TransportError
 from google.auth.transport import requests as google_requests
@@ -43,8 +43,12 @@ def login_con_google(body: LoginGoogleBody, tareas: BackgroundTasks, request: Re
     email = _exigir_correo_google_verificado(datos)
     exigir_limite_autenticacion("oauth_google", datos["sub"], 10, 900)
     nombre = datos.get("name") or email.split("@")[0]
+    usuario_id = resolver_usuario_id("google", datos["sub"])
     usuario, es_nuevo = gestor_oauth.sincronizar_google(
-        datos["sub"], email, nombre, datos.get("picture"),
+        usuario_id,
+        email,
+        nombre,
+        datos.get("picture"),
         body.fecha_nacimiento,
     )
     _enviar_bienvenida_si_corresponde(tareas, usuario, es_nuevo)
@@ -92,8 +96,11 @@ def login_con_apple(body: LoginAppleBody, tareas: BackgroundTasks, request: Requ
     exigir_limite_ip("oauth_apple", ip_cliente, 300, 900)
     datos = _verificar_token_apple(body.identity_token)
     exigir_limite_autenticacion("oauth_apple", datos["sub"], 10, 900)
+    usuario_id = resolver_usuario_id("apple", datos["sub"])
     usuario, es_nuevo = gestor_oauth.sincronizar_apple(
-        f"apple-{datos['sub']}", datos.get("email"), datos.get("email_verified"),
+        usuario_id,
+        datos.get("email"),
+        datos.get("email_verified"),
         body.fecha_nacimiento,
     )
     _enviar_bienvenida_si_corresponde(tareas, usuario, es_nuevo)
@@ -104,15 +111,46 @@ def _verificar_token_apple(token: str) -> dict:
     try:
         clave = _apple_jwks.get_signing_key_from_jwt(token)
         return jwt.decode(
-            token, clave.key, algorithms=["RS256"],
-            audience=APPLE_CLIENT_IDS, issuer="https://appleid.apple.com",
+            token,
+            clave.key,
+            algorithms=["RS256"],
+            audience=APPLE_CLIENT_IDS,
+            issuer="https://appleid.apple.com",
         )
     except (jwt.InvalidTokenError, jwt.PyJWKClientError) as error:
-        log.warning("Apple: identityToken rechazado (audiencias configuradas=%s): %s", APPLE_CLIENT_IDS, error)
-        raise HTTPException(status_code=401, detail="Token de Apple inválido")
+        try:
+            datos_sin_verificar = jwt.decode(
+                token,
+                options={
+                    "verify_signature": False,
+                    "verify_aud": False,
+                    "verify_iss": False,
+                    "verify_exp": False,
+                    "verify_nbf": False,
+                    "verify_iat": False,
+                },
+            )
+            audiencia_recibida = datos_sin_verificar.get("aud")
+        except Exception:
+            audiencia_recibida = "no disponible"
+
+        log.warning(
+            "Apple: token rechazado (audiencia recibida=%s; "
+            "audiencias configuradas=%s): %s",
+            str(audiencia_recibida)[:200],
+            APPLE_CLIENT_IDS,
+            error,
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Token de Apple inválido",
+        )
     except Exception as error:
         log.error("Apple: no se pudo verificar el token: %s", error)
-        raise HTTPException(status_code=503, detail="No se pudo verificar con Apple. Probá de nuevo.")
+        raise HTTPException(
+            status_code=503,
+            detail="No se pudo verificar con Apple. Probá de nuevo.",
+        )
 
 
 def _enviar_bienvenida_si_corresponde(

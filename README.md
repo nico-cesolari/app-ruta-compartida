@@ -353,14 +353,29 @@ La información adicional sobre seguridad, autenticación y protección de datos
 ### Iniciar la aplicación completa
 
 ```bash
-./iniciar_todo.sh
+1- ./iniciar_todo.sh
+2- ./iniciar_todo.sh --seed
 ```
-
 ### Iniciar solamente backend y worker
 
 ```bash
 ./iniciar_todo.sh --backend-only
 ```
+## Levantar solo el back
+
+LOCAL_APP_ENV=development \
+DATABASE_URL= \
+SUPABASE_DB_URL= \
+CHAT_PUBSUB_DATABASE_URL= \
+DB_PATH=app-local-seed.db \
+ALLOW_EXPO_GO_APPLE_AUTH=true \
+./iniciar_todo.sh --seed --backend-only
+
+## Levantar expo
+cd mobile
+
+IP_MAC="$(ipconfig getifaddr en0)"
+EXPO_PUBLIC_API_BASE_URL="http://${IP_MAC}:8102/mobile" npx expo start --go --lan --port 9000 --clear
 
 ### Verificar TypeScript
 

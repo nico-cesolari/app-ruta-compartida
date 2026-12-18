@@ -104,6 +104,22 @@ def crear_tablas_base(con) -> None:
         )"""
     )
     con.execute(
+        """CREATE TABLE IF NOT EXISTS identidades_externas (
+            proveedor TEXT NOT NULL
+                CHECK (proveedor IN ('apple', 'google')),
+            subject_hash TEXT NOT NULL,
+            usuario_id TEXT NOT NULL,
+            creado TEXT NOT NULL,
+            PRIMARY KEY (proveedor, subject_hash),
+            UNIQUE (proveedor, usuario_id)
+        )"""
+    )
+    con.execute(
+        """CREATE INDEX IF NOT EXISTS idx_identidades_externas_usuario
+           ON identidades_externas (usuario_id)"""
+    )
+
+    con.execute(
         """CREATE INDEX IF NOT EXISTS idx_eliminaciones_storage_pendientes
            ON eliminaciones_storage_pendientes (proximo_intento, creado)"""
     )

@@ -35,6 +35,10 @@ def obtener_cuenta(con: sqlite3.Connection, usuario_id: str):
 def eliminar_datos_identidad(
     con: sqlite3.Connection, usuario_id: str, correo: str
 ) -> None:
+    con.execute(
+        "DELETE FROM identidades_externas WHERE usuario_id = ?",
+        (usuario_id,),
+    )
     _eliminar_credenciales(con, usuario_id, correo)
     _eliminar_registros_pendientes(con, usuario_id, correo)
     _eliminar_perfil_y_roles(con, usuario_id)
