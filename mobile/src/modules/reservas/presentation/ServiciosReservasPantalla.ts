@@ -1,6 +1,15 @@
 // Archivo: mobile/src/modules/reservas/presentation/ServiciosReservasPantalla.ts
 import type { RolViajes, ViajeDto } from '../../viajes';
-import type { SolicitudDto } from '../data/dto/ReservasDtos';
+import type {
+  SolicitudDto,
+  DecisionSolicitudConductorDto,
+  ResultadoDecisionIndividualDto,
+  EncuentroPasajeroBodyDto,
+  ResultadoEncuentrosPasajerosDto,
+  ResultadoCancelacionConductorDto,
+  RespuestaPropuestaParcialBodyDto,
+  ResultadoPropuestaParcialDto,
+} from '../data/dto/ReservasDtos';
 import type { PackageRequest, PaginaPaquetes } from '../../paquetes';
 import type { SolicitudCreada } from '../domain/SolicitudReserva';
 
@@ -38,4 +47,9 @@ export interface ServiciosReservasPantalla {
   }>;
   limpiarHistorial: () => Promise<unknown>;
   invalidarCache: () => void;
+  decidirSolicitudIndividual: (solicitudId: string, body: DecisionSolicitudConductorDto) => Promise<ResultadoDecisionIndividualDto>;
+  proponerCantidadParcial: (solicitudId: string, cantidadAsientos: number) => Promise<ResultadoPropuestaParcialDto>;
+  responderPropuesta: (solicitudId: string, body: RespuestaPropuestaParcialBodyDto) => Promise<ResultadoPropuestaParcialDto>;
+  guardarEncuentrosPasajeros: (solicitudId: string,encuentros: EncuentroPasajeroBodyDto[]) => Promise<ResultadoEncuentrosPasajerosDto>;
+  cancelarSolicitudConductor: (solicitudId: string,motivo?: string) => Promise<ResultadoCancelacionConductorDto>;
 }

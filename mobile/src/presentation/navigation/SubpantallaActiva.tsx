@@ -30,7 +30,7 @@ import { ConfiguracionScreen } from '../screens/PantallaConfiguracion';
 import { AyudaSoporteScreen } from '../screens/PantallaAyudaSoporte';
 import { ReservaConfirmadaScreen } from '../screens/PantallaReservaConfirmada';
 import { PerfilPublicoScreen } from '../screens/PantallaPerfilPublico';
-import { PantallaEscanearQr } from '../screens/PantallaEscanearQr';
+import { MisDocumentosScreen } from '../screens/PantallaMisDocumentos';
 
 interface Props {
   sub: Subpantalla;
@@ -47,7 +47,7 @@ interface Props {
   onRolesActualizados: (roles: RolViajes[]) => void;
   roles: RolViajes[];
   rolesCargando: boolean;
-  onEscanearQr: () => void;
+  onVerMisViajes: () => void;
 }
 
 /** Renderiza una subpantalla y coordina sus transiciones sin cargar el navegador raíz de detalles. */
@@ -66,7 +66,7 @@ export function SubpantallaActiva({
   onRolesActualizados,
   roles,
   rolesCargando,
-  onEscanearQr,
+  onVerMisViajes,
 }: Props) {
   switch (sub.tipo) {
     case 'perfil':
@@ -157,8 +157,6 @@ export function SubpantallaActiva({
           />
         </ErrorBoundaryNotificaciones>
       );
-    case 'escanearQr':
-      return <PantallaEscanearQr onVolver={onCerrar} />;
     case 'roles':
       return (
         <RolesScreen
@@ -170,9 +168,15 @@ export function SubpantallaActiva({
       return (
         <HabilitacionConductorScreen
           onVolver={onCerrar}
+          onVerDocumentos={() => onCambiarSub({ tipo: 'misDocumentos' })}
+          onVerMisViajes={onVerMisViajes}
           onRolesActualizados={onRolesActualizados}
         />
       );
+
+    case 'misDocumentos':
+      return <MisDocumentosScreen onVolver={onCerrar} />;
+
     case 'vehiculos':
       return (
         <MisVehiculosScreen
@@ -245,8 +249,6 @@ export function SubpantallaActiva({
           </View>
           <TabBar
             activa={activa}
-            mostrarQr={false}
-            onEscanearQr={onEscanearQr}
             // La confirmación corresponde a una solicitud como pasajero aunque tenga rol conductor.
             esConductor={false}
             onCambiar={id => {

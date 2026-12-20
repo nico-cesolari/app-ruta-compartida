@@ -8,7 +8,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
 import { Icono } from '../Icono';
 import { useIdioma } from '../../context/IdiomaContext';
@@ -65,7 +64,7 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         <Text style={styles.titulo}>{t('home.searchTitle')}</Text>
         <Text style={styles.descripcion}>{t('home.searchDescription')}</Text>
 
-        <View style={styles.accion}>
+        <View testID="accion-buscar-viaje" style={styles.accion}>
           <Text style={styles.accionTexto}>{t('home.searchCta')}</Text>
           <View style={styles.accionIcono}>
             <Icono nombre="arrow-right" tamano={18} color={colors.primaryAction} />
@@ -81,32 +80,6 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         pointerEvents="none"
       >
         <View style={[styles.sol, pantallaCompacta && styles.solCompacto]} />
-
-        <Svg
-          width="100%"
-          height="100%"
-          viewBox="0 0 160 204"
-          preserveAspectRatio="none"
-          style={styles.caminoRuta}
-        >
-          <Path
-            d="M 20 116 C 14 50, 57 88, 80 50 C 125 50, 88 66, 128 66"
-            fill="none"
-            stroke="#f974163e"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeDasharray="7 8"
-          />
-          <Path
-            d="M 128 31.7 C 119.8 31.7 113.7 38.1 113.7 46 C 113.7 56.7 128 66 128 66 C 128 66 142.3 56.7 142.3 46 C 142.3 38.1 136.2 31.7 128 31.7 Z"
-            fill="#EF910D"
-            stroke="#FFFFFF"
-            strokeWidth={2.1}
-            strokeLinejoin="round"
-          />
-          <Circle cx={128} cy={45.7} r={4.9} fill="none" stroke="#FFFFFF" strokeWidth={2.1} />
-        </Svg>
-
         <View style={styles.vehiculoMarco} pointerEvents="none" collapsable={false}>
           <ExpoImage
             source={AUTO_CONSULTAR}
@@ -254,15 +227,6 @@ const styles = StyleSheet.create({
   solCompacto: {
     width: '95%',
     top: '12%',
-  },
-
-  caminoRuta: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    zIndex: 2,
   },
 
   // Mantiene una caja de renderizado idéntica al entrar y volver de una pantalla.

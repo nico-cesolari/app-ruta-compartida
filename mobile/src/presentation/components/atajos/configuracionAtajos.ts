@@ -14,7 +14,6 @@ export type IdAtajo =
   | 'mis-reservas'
   | 'alertas-ruta'
   | 'eventos'
-  | 'pagar-qr'
   | 'mensajes'
   | 'invitar-amigos'
   | 'ayuda'
@@ -79,11 +78,6 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
   conductor: {
     id: 'conductor', etiqueta: 'Conductor', icono: 'user-check',
     destino: 'habilitacion-conductor', modosPermitidos: AMBOS_MODOS, visiblePorDefecto: true,
-  },
-  'pagar-qr': {
-    id: 'pagar-qr', etiqueta: 'Pagar con QR', icono: 'maximize',
-    destino: 'pagos/escanear-qr', modosPermitidos: ['pasajero'], visiblePorDefecto: true,
-    condicion: 'reserva-por-pagar',
   },
   mensajes: {
     id: 'mensajes', etiqueta: 'Mensajes', icono: 'message-circle',
@@ -188,26 +182,27 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
 export const ATAJOS_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
   pasajero: ['alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial'],
   conductor: [
-    'publicar-viaje', 'solicitudes', 'alertas-ruta', 'cobrar-qr', 'asientos',
-    'seguimiento', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+    'solicitudes', 'alertas-ruta', 'cobrar-qr', 'seguimiento',
+    'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
   ],
 };
 
-// La barra inferior varía por rol (pasajero: Reservas, QR y Mensajes; conductor: Mis viajes y Mensajes).
-// Estos destinos, junto con otras secciones ya accesibles desde pantallas principales, no se duplican en atajos.
+// Estos destinos pertenecen a acciones principales o secciones propias de cada viaje.
+// Se conservan en el catálogo para reconocer preferencias antiguas, pero no se ofrecen como atajos.
 const ATAJOS_RESERVADOS_EN_OTRAS_SECCIONES: IdAtajo[] = [
   'buscar-viaje', 'eventos', 'mi-viaje', 'mis-reservas',
-  'pagar-qr', 'mensajes', 'mis-viajes',
+  'mensajes', 'mis-viajes',
   'invitar-amigos', 'ayuda', 'cobros-ganancias', 'mis-calificaciones',
   'verificacion-perfil', 'contactos-confianza', 'compartir-viaje',
   'notificaciones', 'configuracion', 'idioma',
   'repetir-ultimo-viaje', 'viajes-recurrentes',
+  'publicar-viaje', 'asientos',
 ];
 
 export const MAXIMO_ATAJOS = 10;
 
 // Catálogo recuperable: permite volver a agregar cualquier atajo válido que el usuario quite.
-// Se normaliza aquí para que nunca pueda ofrecer pestañas principales, aunque entren por error en los valores predeterminados.
+// Se normaliza aquí para que nunca pueda ofrecer pestañas principales ni acciones reservadas.
 export const CATALOGO_EXTRA_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
   pasajero: normalizarAtajos(ATAJOS_POR_MODO.pasajero, 'pasajero'),
   conductor: normalizarAtajos(ATAJOS_POR_MODO.conductor, 'conductor'),

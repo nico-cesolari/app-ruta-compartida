@@ -20,7 +20,6 @@ export type Subpantalla =
   | { tipo: 'solicitudesViaje' }
   | { tipo: 'reservas'; vistaInicial?: 'mias' | 'recibidas'; viajeIdInicial?: string | null; navegacionId?: number }
   | { tipo: 'mensajes'; conversacionId?: string; conversacionAmigoId?: string; nombreContactoInicial?: string; mensajeInicialId?: string; desdeTab?: boolean }
-  | { tipo: 'escanearQr' }
   | { tipo: 'notificaciones' }
   | { tipo: 'preferenciasNotificaciones' }
   | { tipo: 'actividades' }
@@ -31,7 +30,10 @@ export type Subpantalla =
   | { tipo: 'eventos'; eventoInicial?: Evento }
   | { tipo: 'perfilPublico'; usuarioId: string }
   | { tipo: 'seguimiento'; viajeId: string; modo: 'conductor' | 'pasajero'; abrirCobroAlEntrar?: boolean; permitirFinalizarSinSeguimiento?: boolean }
-  | { tipo: 'reservaConfirmada'; viaje: Ride; asientos: number; estadoSolicitud: EstadoSolicitudReserva; solicitud: SolicitudCreada };
+  | { tipo: 'reservaConfirmada'; viaje: Ride; asientos: number; estadoSolicitud: EstadoSolicitudReserva; solicitud: SolicitudCreada }
+  | { tipo: 'habilitacionConductor' }
+  | { tipo: 'misDocumentos' }
+  | { tipo: 'vehiculos' };
 
 export interface EntradaReserva {
   id: string;

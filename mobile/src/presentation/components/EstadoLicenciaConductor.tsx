@@ -52,7 +52,7 @@ export function EstadoLicenciaConductor({ licencia, onActualizar, onRecargar, ac
           <Icono nombre={icono} tamano={19} color={color} />
         </View>
         <View style={styles.estadoLicenciaTitulos}>
-          <Text style={styles.estadoLicenciaEyebrow}>DOCUMENTACIÓN DEL CONDUCTOR</Text>
+          <Text style={styles.estadoLicenciaEyebrow}>LICENCIA DE CONDUCIR</Text>
           <Text style={styles.estadoLicenciaTitulo}>{titulo}</Text>
         </View>
         <View style={[styles.estadoLicenciaPill, { backgroundColor: fondo }]}>

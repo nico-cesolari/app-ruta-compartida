@@ -28,6 +28,7 @@ interface Props {
   cargandoMasPaquetesRecibidos: boolean;
   hayMasPaquetesRecibidos: boolean;
   errorPaquetesRecibidos: string | null;
+  ocultarSolicitudes?: boolean;
   onCargarMasPaquetesRecibidos: () => void;
   onReintentarPaquetesRecibidos: () => void;
   seleccionadas: string[];
@@ -59,6 +60,7 @@ export function ContenidoSolicitudesRecibidas({
   cargandoMasPaquetesRecibidos,
   hayMasPaquetesRecibidos,
   errorPaquetesRecibidos,
+  ocultarSolicitudes = false,
   onCargarMasPaquetesRecibidos,
   onReintentarPaquetesRecibidos,
   seleccionadas,
@@ -85,7 +87,7 @@ export function ContenidoSolicitudesRecibidas({
 
   return (
     <>
-      {viajeIdFiltro ? (
+      {!ocultarSolicitudes && viajeIdFiltro ? (
         <View style={styles.filtroViajeActivo}>
           <View style={styles.filtroViajeActivoDatos}>
             <Icono nombre="filter" tamano={16} color={colors.primaryDark} />
@@ -107,7 +109,7 @@ export function ContenidoSolicitudesRecibidas({
           </Pressable>
         </View>
       ) : null}
-      {cargando && solicitudesRecibidas.length === 0 && paquetesRecibidos.length === 0 && !error ? (
+      {!ocultarSolicitudes && cargando && solicitudesRecibidas.length === 0 && paquetesRecibidos.length === 0 && !error ? (
         <View
           style={styles.cargandoSolicitudes}
           accessible
@@ -129,13 +131,13 @@ export function ContenidoSolicitudesRecibidas({
           detalle="Cuando un pasajero solicite una reserva para este recorrido, vas a poder responderla desde acá."
         />
       ) : null}
-      {!viajeIdFiltro && viajesPropios.length === 0 && !cargando && !error ? (
+      {!ocultarSolicitudes && !viajeIdFiltro && viajesPropios.length === 0 && !cargando && !error ? (
         <EstadoVacio icono="map" titulo="No publicaste viajes" detalle="Publicá un viaje para recibir solicitudes de reserva." />
       ) : null}
-      {!viajeIdFiltro && solicitudesRecibidas.length === 0 && paquetesRecibidos.length === 0 && viajesPropios.length > 0 && !cargando && !error ? (
+      {!ocultarSolicitudes && !viajeIdFiltro && solicitudesRecibidas.length === 0 && paquetesRecibidos.length === 0 && viajesPropios.length > 0 && !cargando && !error ? (
         <EstadoVacio icono="users" titulo="Todavía no recibiste solicitudes" detalle="Cuando alguien reserve uno de tus viajes, vas a poder responder desde esta sección." />
       ) : null}
-      {solicitudesRecibidas.length > 0 && solicitudesFiltradas.length === 0 && !cargando && !error ? (
+      {!ocultarSolicitudes && solicitudesRecibidas.length > 0 && solicitudesFiltradas.length === 0 && !cargando && !error ? (
         <EstadoVacio
           icono={busqueda.trim() ? 'search' : 'users'}
           titulo={busqueda.trim()
@@ -150,7 +152,7 @@ export function ContenidoSolicitudesRecibidas({
                 : 'Las solicitudes rechazadas o canceladas se guardan acá como referencia.'}
         />
       ) : null}
-      {solicitudesFiltradas.length > 0 ? (
+      {!ocultarSolicitudes && solicitudesFiltradas.length > 0 ? (
         <View style={styles.seccionSolicitudesRecibidas}>
           <View style={styles.seccionSolicitudesCabecera} accessibilityLiveRegion="polite">
             <View style={styles.seccionSolicitudesTitulos}>
@@ -174,7 +176,7 @@ export function ContenidoSolicitudesRecibidas({
               <Text style={styles.seccionSolicitudesContadorEtiqueta}>VISIBLES</Text>
             </View>
           </View>
-          {solicitudesFiltradas.map(solicitud => (
+          {!ocultarSolicitudes && solicitudesFiltradas.map(solicitud => (
             <SolicitudRecibidaCard
               key={solicitud.id}
               solicitud={solicitud}
@@ -192,7 +194,7 @@ export function ContenidoSolicitudesRecibidas({
           ))}
         </View>
       ) : null}
-      {!viajeIdFiltro && viajesPropios.length > 0 ? (
+      {!ocultarSolicitudes && !viajeIdFiltro && viajesPropios.length > 0 ? (
         <View style={styles.paquetesRecibidosPanel}>
           <View style={styles.paquetesRecibidosCabecera}>
             <View style={styles.paquetesRecibidosTitulos}>

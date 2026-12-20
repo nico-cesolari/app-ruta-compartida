@@ -13,7 +13,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.nicocesolari.rutacompartida",
       "infoPlist": {
-        "NSCameraUsageDescription": "Usamos la cámara para escanear códigos QR y adjuntar fotos cuando lo elegís.",
+        "NSCameraUsageDescription": "Usamos la cámara para tomar fotos y adjuntarlas cuando lo elegís.",
         "NSPhotoLibraryUsageDescription": "Elegí fotos para compartirlas por el chat.",
         "NSPhotoLibraryAddUsageDescription": "Guardamos en Fotos las imágenes que elijas.",
         "NSLocationWhenInUseUsageDescription": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
@@ -62,7 +62,14 @@
           ]
         }
       ],
-      "expo-asset",
+      [
+        "expo-asset",
+        {
+          "assets": [
+            "./src/assets/logo-wifi-sin-conexion.png"
+          ]
+        }
+      ],
       "expo-font",
       "expo-image",
       "expo-secure-store",
@@ -85,10 +92,10 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Usamos la cámara para escanear códigos QR y adjuntar fotos cuando lo elegís.",
+          "cameraPermission": "Usamos la cámara para tomar fotos y adjuntarlas cuando lo elegís.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
-          "barcodeScannerEnabled": true
+          "barcodeScannerEnabled": false
         }
       ],
       "expo-apple-authentication"

@@ -3,6 +3,7 @@ const path = require('path');
 
 module.exports = {
   preset: 'jest-expo',
+  resolver: 'react-native-reanimated/jest/resolver',
   rootDir: __dirname,
   testMatch: [
     '<rootDir>/__tests__/**/*.test.[jt]s?(x)',

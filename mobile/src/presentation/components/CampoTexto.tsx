@@ -45,10 +45,6 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
     const { palette } = useTema();
     const [enfocado, setEnfocado] = useState(false);
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
-    const [valorInterno, setValorInterno] = useState(defaultValue ?? '');
-
-    const valorActual = typeof value === 'string' ? value : valorInterno;
-    const ocultarTexto = contrasena && !mostrarContrasena;
 
     /** Cambia la visibilidad sin alterar el valor de la contraseña. */
     const alternarVisibilidad = () => {
@@ -61,7 +57,6 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
         ? limitarCaracteresUnicode(texto, maxLength)
         : texto;
 
-      setValorInterno(nuevoValor);
       onChangeText?.(nuevoValor);
     }
 
@@ -90,12 +85,13 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
             value={value}
             defaultValue={value === undefined ? defaultValue : undefined}
             onChangeText={cambiarTexto}
-            secureTextEntry={contrasena ? !mostrarContrasena : resto.secureTextEntry}
+            secureTextEntry={
+              contrasena ? !mostrarContrasena : resto.secureTextEntry
+            }
             style={[
               styles.input,
               { color: palette.text },
               style,
-              ocultarTexto && styles.textoTransparente,
             ]}
             placeholderTextColor={palette.textMuted}
             accessibilityLabel={etiqueta}
@@ -117,27 +113,6 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
               onBlur?.(evento);
             }}
           />
-
-          {ocultarTexto && valorActual.length > 0 ? (
-            <View
-              pointerEvents="none"
-              style={styles.mascaraContrasena}
-              accessible={false}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.mascaraTexto,
-                  style,
-                  { color: palette.text },
-                ]}
-              >
-                {'•'.repeat(Array.from(valorActual).length)}
-              </Text>
-            </View>
-          ) : null}
 
           {contrasena ? (
             <Pressable
@@ -194,21 +169,6 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: fontSize.md,
-    paddingVertical: 0,
-  },
-  textoTransparente: {
-    color: 'transparent',
-  },
-  mascaraContrasena: {
-    position: 'absolute',
-    left: spacing.md,
-    right: spacing.md + dimensions.touchTarget + spacing.xs,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  mascaraTexto: {
     fontSize: fontSize.md,
     paddingVertical: 0,
   },

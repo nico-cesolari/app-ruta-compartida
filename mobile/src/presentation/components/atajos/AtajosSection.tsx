@@ -146,7 +146,7 @@ function AtajosSectionComponent({
     >
       <View style={styles.encabezado}>
         <View style={styles.encabezadoAcento} />
-        <Text accessibilityRole="header" style={styles.titulo}>Accesos rápidos</Text>
+        <Text accessibilityRole="header" style={styles.titulo}>Tus atajos</Text>
       </View>
 
       {skeleton ? (

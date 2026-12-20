@@ -124,6 +124,26 @@ def actualizar_estado(
         liberar_identidades_activas(con, solicitud_id)
     return actualizado_correctamente
 
+def actualizar_estado_con_motivo(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    estado: str,
+    actualizado: str,
+    motivo_rechazo: str,
+) -> bool:
+    """Rechaza una solicitud y guarda el motivo en la misma operación."""
+    cursor = con.execute(
+        """UPDATE solicitudes_reserva
+           SET estado = ?, actualizado = ?, motivo_rechazo = ?
+           WHERE id = ? AND estado = 'pendiente'""",
+        (estado, actualizado, motivo_rechazo, solicitud_id),
+    )
+    correcto = cursor.rowcount == 1
+
+    if correcto and estado == "rechazada":
+        liberar_identidades_activas(con, solicitud_id)
+
+    return correcto
 
 def registrar_identidades_activas(
     con: sqlite3.Connection, solicitud_id: str, identidades_hash: list[str],
@@ -311,6 +331,123 @@ def obtener_para_punto_encuentro(con: sqlite3.Connection, solicitud_id: str) -> 
         (solicitud_id,),
     ).fetchone()
 
+def listar_encuentros_pasajeros(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+) -> list[Any]:
+    """Lista los puntos y horarios individuales de una reserva."""
+    return con.execute(
+        """SELECT solicitud_id, pasajero_indice, punto_encuentro,
+                  hora_encuentro, latitud, longitud, actualizado
+           FROM solicitudes_encuentros_pasajeros
+           WHERE solicitud_id = ?
+           ORDER BY pasajero_indice""",
+        (solicitud_id,),
+    ).fetchall()
+
+def listar_encuentros_por_solicitudes(
+    con: sqlite3.Connection,
+    solicitud_ids: list[str],
+) -> dict[str, list[dict[str, Any]]]:
+    """Lista en una consulta los encuentros de varias solicitudes."""
+    ids = list(dict.fromkeys(
+        solicitud_id for solicitud_id in solicitud_ids
+        if isinstance(solicitud_id, str) and solicitud_id.strip()
+    ))
+    if not ids:
+        return {}
+
+    marcadores = ", ".join("?" for _ in ids)
+    filas = con.execute(
+        f"""SELECT solicitud_id, pasajero_indice, punto_encuentro,
+                   hora_encuentro, latitud, longitud, actualizado
+            FROM solicitudes_encuentros_pasajeros
+            WHERE solicitud_id IN ({marcadores})
+            ORDER BY solicitud_id, pasajero_indice""",
+        ids,
+    ).fetchall()
+
+    resultado: dict[str, list[dict[str, Any]]] = {}
+    for fila in filas:
+        encuentro = dict(fila)
+        resultado.setdefault(encuentro["solicitud_id"], []).append(encuentro)
+
+    return resultado
+
+def reemplazar_encuentros_pasajeros(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    encuentros: list[dict[str, Any]],
+    actualizado: str,
+) -> None:
+    """Reemplaza los encuentros de una reserva dentro de su transacción."""
+    con.execute(
+        """DELETE FROM solicitudes_encuentros_pasajeros
+           WHERE solicitud_id = ?""",
+        (solicitud_id,),
+    )
+
+    if not encuentros:
+        return
+
+    filas = [
+        (
+            solicitud_id,
+            int(encuentro["pasajero_indice"]),
+            str(encuentro["punto_encuentro"]).strip(),
+            encuentro["hora_encuentro"],
+            encuentro.get("latitud"),
+            encuentro.get("longitud"),
+            actualizado,
+        )
+        for encuentro in encuentros
+    ]
+
+    con.executemany(
+        """INSERT INTO solicitudes_encuentros_pasajeros (
+               solicitud_id, pasajero_indice, punto_encuentro,
+               hora_encuentro, latitud, longitud, actualizado
+           )
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        filas,
+    )
+
+
+def guardar_encuentro_pasajero(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    pasajero_indice: int,
+    punto_encuentro: str,
+    hora_encuentro: str,
+    actualizado: str,
+    latitud: float | None = None,
+    longitud: float | None = None,
+) -> bool:
+    """Guarda o actualiza el encuentro de un pasajero específico."""
+    cursor = con.execute(
+        """INSERT INTO solicitudes_encuentros_pasajeros (
+               solicitud_id, pasajero_indice, punto_encuentro,
+               hora_encuentro, latitud, longitud, actualizado
+           )
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (solicitud_id, pasajero_indice)
+           DO UPDATE SET
+               punto_encuentro = excluded.punto_encuentro,
+               hora_encuentro = excluded.hora_encuentro,
+               latitud = excluded.latitud,
+               longitud = excluded.longitud,
+               actualizado = excluded.actualizado""",
+        (
+            solicitud_id,
+            pasajero_indice,
+            punto_encuentro.strip(),
+            hora_encuentro,
+            latitud,
+            longitud,
+            actualizado,
+        ),
+    )
+    return cursor.rowcount > 0
 
 def guardar_punto_encuentro(
     con: sqlite3.Connection, solicitud_id: str, punto: str, actualizado: str,
@@ -357,7 +494,12 @@ def marcar_cancelada(
 ) -> bool:
     """Cancela solo si la solicitud todavía admite cancelación."""
     cursor = con.execute(
-        """UPDATE solicitudes_reserva SET estado = 'cancelada', actualizado = ?
+        """UPDATE solicitudes_reserva
+           SET estado = 'cancelada',
+               actualizado = ?,
+               propuesta_cantidad_asientos = NULL,
+               propuesta_asientos_ids = NULL,
+               propuesta_vencimiento = NULL
            WHERE id = ? AND estado IN ('pendiente', 'aceptada')""",
         (actualizado, solicitud_id),
     )
@@ -366,6 +508,40 @@ def marcar_cancelada(
         liberar_identidades_activas(con, solicitud_id)
     return cancelada
 
+def marcar_cancelada_por_conductor(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    conductor_id: str,
+    actualizado: str,
+    motivo: str | None = None,
+) -> bool:
+    """Cancela una reserva confirmada únicamente por su conductor propietario."""
+    cursor = con.execute(
+        """UPDATE solicitudes_reserva
+           SET estado = 'cancelada',
+               actualizado = ?,
+               motivo_cancelacion = ?,
+               cancelada_por = ?,
+               propuesta_cantidad_asientos = NULL,
+               propuesta_asientos_ids = NULL,
+               propuesta_vencimiento = NULL
+           WHERE id = ?
+             AND estado = 'aceptada'
+             AND EXISTS (
+                 SELECT 1
+                 FROM viajes v
+                 WHERE v.id = solicitudes_reserva.viaje_id
+                   AND v.conductor_id = ?
+             )""",
+        (actualizado, motivo or None, conductor_id, solicitud_id, conductor_id),
+    )
+
+    cancelada = cursor.rowcount == 1
+
+    if cancelada:
+        liberar_identidades_activas(con, solicitud_id)
+
+    return cancelada
 
 def actualizar_disponibilidad(
     con: sqlite3.Connection, viaje_id: str, disponibles: int, estado: str

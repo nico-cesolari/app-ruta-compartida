@@ -41,7 +41,11 @@ export function licenciaVigente(
 }
 
 export function crearRolesConductor(roles: RolViajes[]): RolViajes[] {
-  return roles.includes('pasajero')
-    ? [...roles.filter(rol => rol !== 'conductor'), 'conductor']
-    : ['conductor'];
+  return [
+    ...new Set<RolViajes>([
+      ...roles,
+      'pasajero',
+      'conductor',
+    ]),
+  ];
 }

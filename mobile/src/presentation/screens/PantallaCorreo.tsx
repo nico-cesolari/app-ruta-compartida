@@ -506,8 +506,19 @@ export function CorreoScreen({
                     keyboardType="email-address"
                     maxLength={254}
                     autoCapitalize="none"
-                    autoComplete="email"
-                    textContentType="emailAddress"
+                    autoComplete={
+                      Platform.OS === 'android'
+                        ? (esRegistro ? 'email' : 'username')
+                        : undefined
+                    }
+                    textContentType={
+                      Platform.OS === 'ios'
+                        ? (esRegistro ? 'emailAddress' : 'username')
+                        : undefined
+                    }
+                    importantForAutofill={
+                      Platform.OS === 'android' ? 'yes' : undefined
+                    }
                     returnKeyType="next"
                     onSubmitEditing={() => refContrasena.current?.focus()}
                   />
@@ -520,9 +531,19 @@ export function CorreoScreen({
                     {...f.props('contrasena')}
                     contrasena
                     maxLength={128}
-                    autoComplete={evitarSugerenciaIOS ? 'off' : t.autoComplete}
-                    textContentType={evitarSugerenciaIOS ? 'none' : t.contentType}
-                    importantForAutofill={evitarSugerenciaIOS ? 'no' : 'auto'}
+                    autoComplete={
+                      Platform.OS === 'android'
+                        ? (evitarSugerenciaIOS ? 'off' : t.autoComplete)
+                        : undefined
+                    }
+                    textContentType={
+                      Platform.OS === 'ios'
+                        ? (evitarSugerenciaIOS ? 'none' : t.contentType)
+                        : undefined
+                    }
+                    importantForAutofill={
+                      Platform.OS === 'android' ? 'yes' : undefined
+                    }
                     onKeyPress={evento => { ultimaTeclaContrasena.current = evento.nativeEvent.key; }}
                     returnKeyType={esRegistro ? 'next' : 'done'}
                     onSubmitEditing={esRegistro ? () => refConfirmacion.current?.focus() : () => void enviar()}

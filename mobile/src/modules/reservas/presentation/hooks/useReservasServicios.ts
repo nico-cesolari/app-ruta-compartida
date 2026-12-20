@@ -13,6 +13,9 @@ export function useReservasServicios(servicios: ServiciosReservasPantalla) {
     obtenerMisSolicitudes: servicios.obtenerMisSolicitudes,
     obtenerDetalleViaje: servicios.obtenerDetalleViaje,
     obtenerDetallesViajes: servicios.obtenerDetallesViajes,
+    decidirSolicitudIndividual: servicios.decidirSolicitudIndividual,
+    guardarEncuentrosPasajeros: servicios.guardarEncuentrosPasajeros,
+    cancelarSolicitudConductor: servicios.cancelarSolicitudConductor,
     obtenerSolicitudes: (viaje: { id: string }) => servicios.obtenerSolicitudes(viaje.id),
     resumenViaje: (viaje: { origen: string; destino: string }) =>
       `${localidadVisible(viaje.origen)} → ${localidadVisible(viaje.destino)}`,

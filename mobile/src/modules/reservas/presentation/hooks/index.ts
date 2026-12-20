@@ -11,9 +11,9 @@ export { useSeleccionSolicitudesRecibidas } from './useSeleccionSolicitudesRecib
 export { useEstadoActividadReservas } from './useEstadoActividadReservas';
 export { useCronologiaReservasPantalla } from './useCronologiaReservasPantalla';
 export { useGestionBandejaReservas } from './useGestionBandejaReservas';
+export { useGestionSolicitudesConductor } from './useGestionSolicitudesConductor';
 export type { VistaReservas, FiltroSolicitudesReservas } from './useEstadoBandejaReservas';
 export type { FiltroActividadReservas } from './useEstadoActividadReservas';
-
 export { useTransicionEntradaReserva } from './useTransicionEntradaReserva';
 export { useScrollReservas } from './useScrollReservas';
 

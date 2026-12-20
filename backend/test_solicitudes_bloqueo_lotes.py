@@ -258,7 +258,7 @@ def test_punto_encuentro_bloquea_cuentas_antes_de_viaje_y_solicitud():
         def obtener_para_punto_encuentro(self, _con, _solicitud_id):
             return fila
 
-        def guardar_punto_encuentro(self, _con, _solicitud_id, _punto, _actualizado):
+        def guardar_punto_encuentro(self, _con, _solicitud_id, _punto, _actualizado,_latitud=None,_longitud=None,):
             return True
 
     @contextmanager
@@ -284,7 +284,11 @@ def test_punto_encuentro_bloquea_cuentas_antes_de_viaje_y_solicitud():
         "ok": True,
         "punto_encuentro": "Terminal",
         "punto_encuentro_actualizado": "2026-12-03T00:00:00Z",
+        "punto_encuentro_latitud": None,
+        "punto_encuentro_longitud": None,
+        "aviso_cercania_disponible": False,
     }
+
     assert bloqueos == [
         "cuenta:conductor-1",
         "cuenta:pasajero-1",

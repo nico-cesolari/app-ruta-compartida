@@ -113,6 +113,7 @@ function AppNavigatorContenido({
   const [solicitudVolverArribaMensajes, setSolicitudVolverArribaMensajes] = useState(0);
   const [solicitudVolverArribaPerfil, setSolicitudVolverArribaPerfil] = useState(0);
   const [solicitudAbrirAsientosMisViajes, setSolicitudAbrirAsientosMisViajes] = useState(0);
+  const [solicitudRestablecerFiltrosMisViajes, setSolicitudRestablecerFiltrosMisViajes] = useState(0);
   // Las pestañas se montan al visitarlas y permanecen vivas al cambiar de sección.
   const [pestanasMontadas, setPestanasMontadas] = useState<TabId[]>(['home']);
   const [chatsNoLeidos, setChatsNoLeidos] = useState(0);
@@ -143,16 +144,24 @@ function AppNavigatorContenido({
   const [accionEdadPendiente, setAccionEdadPendiente] = useState<'registro' | 'google' | 'apple' | null>(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState<string | null>(null);
   const [sub, setSub] = useState<Subpantalla | null>(null);
+  const [subChat, setSubChat] = useState<Subpantalla | null>(null);
   // El handler raíz queda debajo de los handlers internos para que modales y
   // controles puedan consumir primero el gesto/botón Atrás de Android.
   const subActualRef = useRef<Subpantalla | null>(sub);
+  const subChatActualRef = useRef<Subpantalla | null>(subChat);
+  subChatActualRef.current = subChat;
   subActualRef.current = sub;
   useEffect(() => {
     const suscripcion = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (subChatActualRef.current) {
+        setSubChat(null);
+        return true;
+      }
       if (!subActualRef.current) return false;
       // El editor de perfil confirma por su cuenta si hay cambios sin guardar.
       if (subActualRef.current.tipo === 'editarPerfil') return false;
       setSub(null);
+      setSubChat(null);
       return true;
     });
     return () => suscripcion.remove();
@@ -663,10 +672,11 @@ function AppNavigatorContenido({
         mostrarAlerta('Chat no disponible', 'No encontramos la conversación de este viaje. Volvé a intentarlo desde tus reservas.');
         return;
       }
-      setSub({
+      setSubChat({
         tipo: 'mensajes',
         conversacionId: conversacion.id,
-        nombreContactoInicial: nombreContacto?.trim() || conversacion.otro_nombre?.trim() || undefined,
+        nombreContactoInicial:
+          nombreContacto?.trim() || conversacion.otro_nombre?.trim() || undefined,
       });
     } catch (e) {
       if (versionSolicitud !== aperturaChatViajeVersionRef.current) return;
@@ -742,11 +752,23 @@ function AppNavigatorContenido({
 
   // Mantiene el splash mientras se restaura la sesión o se comprueba la conexión.
   if (!arranqueInicialCompletado) {
-    if (falloInicialDefinitivo) {
+    const preparandoTrasReintento =
+      splashPreparadoRef.current && !falloConexion;
+
+    if (
+      falloConexion ||
+      restaurando ||
+      verificando ||
+      preparandoTrasReintento
+    ) {
       return (
         <SinConexion
           onReintentar={reintentarSplash}
-          reintentando={restaurando || verificando}
+          reintentando={
+            restaurando ||
+            verificando ||
+            preparandoTrasReintento
+          }
           falloReintento={falloReintento}
         />
       );
@@ -928,7 +950,37 @@ function AppNavigatorContenido({
       onRolesActualizados={manejarRolesActualizados}
       roles={rolesActuales}
       rolesCargando={rolesCargando}
-       onEscanearQr={() => setSub({ tipo: 'escanearQr' })}
+      onVerMisViajes={() => {
+        setSolicitudRestablecerFiltrosMisViajes(actual => actual + 1);
+        setSub(null);
+        seleccionarPestana('mis-viajes');
+      }}
+    />
+  ) : null;
+
+  // El chat se dibuja encima de la subpantalla actual sin desmontarla.
+  const pantallaChat = subChat ? (
+    <SubpantallaActiva
+      sub={subChat}
+      activa={pestana}
+      esConductor={esConductor}
+      onCerrar={() => setSubChat(null)}
+      onCambiarSub={setSubChat}
+      seleccionarPestana={seleccionarPestana}
+      cambiarPestana={cambiarPestana}
+      abrirChatDeViaje={abrirChatDeViaje}
+      setEntradaReserva={setEntradaReserva}
+      serviciosAmigos={container.amigos}
+      serviciosReservas={container.serviciosReservas}
+      onRolesActualizados={manejarRolesActualizados}
+      roles={rolesActuales}
+      rolesCargando={rolesCargando}
+      onVerMisViajes={() => {
+        setSolicitudRestablecerFiltrosMisViajes(actual => actual + 1);
+        setSub(null);
+        setSubChat(null);
+        seleccionarPestana('mis-viajes');
+      }}
     />
   ) : null;
   return (
@@ -1009,6 +1061,7 @@ function AppNavigatorContenido({
             <MisViajesScreen
               activaPantalla={pestana === 'mis-viajes' && sub === null}
               solicitudAbrirAsientos={solicitudAbrirAsientosMisViajes}
+              solicitudRestablecerFiltros={solicitudRestablecerFiltrosMisViajes}
               onAbrirSeguimiento={(viajeId, permitirFinalizarSinSeguimiento = false) => setSub({ tipo: 'seguimiento', viajeId, modo: 'conductor', permitirFinalizarSinSeguimiento })}
               onPublicarViaje={() => setSub({ tipo: 'publicar' })}
             />
@@ -1053,14 +1106,21 @@ function AppNavigatorContenido({
           </View>
         ) : null}
       </View>
-      {!chatAbierto && !sub && !tecladoVisible ? <TabBar activa={pestana} esConductor={esConductor} onCambiar={cambiarPestana} onEscanearQr={() => setSub({ tipo: 'escanearQr' })} chatsNoLeidos={chatsNoLeidos} reservasPendientes={reservasPendientes} pestanaObjetivoTour={estadoTourInicial === 'activo' ? pasosTourInicial[pasoTourInicial]?.pestana ?? null : null} onMedirPestanaTour={medirPestanaTourInicial} onVolverArriba={id => {
+      {!chatAbierto && !sub && !subChat && !tecladoVisible ? <TabBar activa={pestana} esConductor={esConductor} onCambiar={cambiarPestana} chatsNoLeidos={chatsNoLeidos} reservasPendientes={reservasPendientes} pestanaObjetivoTour={estadoTourInicial === 'activo' ? pasosTourInicial[pasoTourInicial]?.pestana ?? null : null} onMedirPestanaTour={medirPestanaTourInicial} onVolverArriba={id => {
         if (id === 'home') setSolicitudVolverArribaHome(actual => actual + 1);
         else if (id === 'reservas') setSolicitudVolverArribaReservas(actual => actual + 1);
         else if (id === 'mensajes') setSolicitudVolverArribaMensajes(actual => actual + 1);
         else if (id === 'perfil') setSolicitudVolverArribaPerfil(actual => actual + 1);
       }} /> : null}
       {pantallaSub ? (
-        <View style={styles.capaSubpantalla}>{pantallaSub}</View>
+        <View style={styles.capaSubpantalla}>
+          {pantallaSub}
+        </View>
+      ) : null}
+      {pantallaChat ? (
+        <View style={styles.capaChatSuperpuesta}>
+          {pantallaChat}
+        </View>
       ) : null}
       {mostrarCortinaIngreso ? (
         <View style={styles.capaIngreso} pointerEvents="box-none">
@@ -1099,4 +1159,14 @@ const styles = StyleSheet.create({
   pantallaTabOculta: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, opacity: 0 },
   capaSubpantalla: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: colors.background },
   capaIngreso: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, elevation: 100 },
+  capaChatSuperpuesta: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 30,
+    elevation: 30,
+    backgroundColor: colors.background,
+  },
 });

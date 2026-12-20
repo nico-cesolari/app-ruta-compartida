@@ -14,11 +14,30 @@ describe('catálogo de atajos', () => {
       'alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial',
     ]);
     expect(ATAJOS_POR_MODO.conductor).toEqual([
-      'publicar-viaje', 'solicitudes', 'alertas-ruta', 'cobrar-qr', 'asientos',
-      'seguimiento', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+      'solicitudes', 'alertas-ruta', 'cobrar-qr', 'seguimiento',
+      'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
     ]);
     expect(new Set(ATAJOS_POR_MODO.pasajero).size).toBe(ATAJOS_POR_MODO.pasajero.length);
     expect(new Set(ATAJOS_POR_MODO.conductor).size).toBe(ATAJOS_POR_MODO.conductor.length);
+  });
+
+  it('no ofrece Publicar viaje ni Asientos como atajos del conductor', () => {
+    expect(ATAJOS_POR_MODO.conductor).not.toContain('publicar-viaje');
+    expect(ATAJOS_POR_MODO.conductor).not.toContain('asientos');
+    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('publicar-viaje');
+    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('asientos');
+  });
+
+  it('elimina Publicar viaje y Asientos de preferencias antiguas', () => {
+    expect(normalizarAtajos([
+      'publicar-viaje',
+      'solicitudes',
+      'asientos',
+      'mis-vehiculos',
+    ], 'conductor')).toEqual([
+      'solicitudes',
+      'mis-vehiculos',
+    ]);
   });
 
   it('permite consultar Alertas de ruta desde ambos roles', () => {
@@ -36,6 +55,8 @@ describe('catálogo de atajos', () => {
 
     expect(migrados).toContain('alertas-ruta');
     expect(migrados).toContain('historial');
+    expect(migrados).not.toContain('publicar-viaje');
+    expect(migrados).not.toContain('asientos');
     expect(migrados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
   });
 
@@ -92,25 +113,25 @@ describe('catálogo de atajos', () => {
 
   it('no duplica las pestañas principales según el modo activo', () => {
     expect(normalizarAtajos([
-      'mis-reservas', 'pagar-qr', 'mensajes', 'mis-viajes',
-      'solicitudes', 'asientos',
+      'mis-reservas', 'mensajes', 'mis-viajes',
+      'solicitudes', 'asientos', 'publicar-viaje',
     ], 'pasajero')).toEqual([]);
 
     expect(normalizarAtajos([
-      'mis-viajes', 'mensajes', 'mis-reservas', 'pagar-qr',
-      'solicitudes', 'asientos',
-    ], 'conductor')).toEqual(['solicitudes', 'asientos']);
+      'mis-viajes', 'mensajes', 'mis-reservas',
+      'solicitudes', 'asientos', 'publicar-viaje',
+    ], 'conductor')).toEqual(['solicitudes']);
   });
 
-  it('nunca devuelve más de diez elementos y conserva vehículos, métodos de cobro y actividad', () => {
-    const todos = Object.keys(CATALOGO_ATAJOS);
+  it('nunca devuelve más de diez elementos y conserva los accesos útiles del conductor', () => {
     const normalizados = normalizarAtajos(
       [...ATAJOS_POR_MODO.conductor, 'repetir-ultimo-viaje', 'viajes-recurrentes'],
       'conductor',
     );
+
     expect(normalizados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
-    expect(normalizados).toContain('asientos');
-    expect(normalizados).not.toContain('mis-viajes');
+    expect(normalizados).not.toContain('publicar-viaje');
+    expect(normalizados).not.toContain('asientos');
     expect(normalizados).toContain('mis-vehiculos');
     expect(normalizados).toContain('metodos-cobro');
     expect(normalizados).toContain('conductor');

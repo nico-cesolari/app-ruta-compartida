@@ -210,15 +210,15 @@ def test_habilitacion_conductor_requiere_vehiculo_verificado_y_persiste_roles_en
     ]
 
 
-def test_gestor_roles_impide_quitar_pasajero_con_reservas_activas():
+def test_gestor_roles_conserva_pasajero_aunque_existan_reservas_activas():
     from contextlib import contextmanager
     from types import SimpleNamespace
 
-    import pytest
     from modulos.identidad.modelos import RolesBody
-    from modulos.viajes.casos_uso.roles import ErrorCambioRoles, GestorRolesViaje
+    from modulos.viajes.casos_uso.roles import GestorRolesViaje
 
     guardados = []
+
     @contextmanager
     def abrir():
         yield object()
@@ -236,32 +236,50 @@ def test_gestor_roles_impide_quitar_pasajero_con_reservas_activas():
         reemplazar_roles=lambda *args: guardados.append(args),
     )
 
-    with pytest.raises(ErrorCambioRoles, match="reservas activas"):
-        gestor.actualizar(
-            RolesBody(roles=["conductor"]),
-            {"google_id": "usuario-1", "nombre": "Ana Pérez"},
-        )
-    assert guardados == []
-
-
-def test_gestor_roles_no_permite_quedar_sin_roles_habilitados() -> None:
-    import pytest
-
-    from modulos.identidad.modelos import RolesBody
-    from modulos.viajes.casos_uso.roles import ErrorCambioRoles, GestorRolesViaje
-
-    guardados = []
-    gestor = GestorRolesViaje(
-        reemplazar_roles=lambda *args: guardados.append(args),
+    resultado = gestor.actualizar(
+        RolesBody(roles=["conductor"]),
+        {"google_id": "usuario-1", "nombre": "Ana Pérez"},
     )
 
-    with pytest.raises(ErrorCambioRoles, match="al menos un rol habilitado"):
-        gestor.actualizar(
-            RolesBody.model_construct(roles=[]),
-            {"google_id": "usuario-1", "nombre": "Ana Pérez"},
-        )
+    assert resultado == {"roles": ["conductor", "pasajero"]}
+    assert guardados[0][1:] == (
+        "usuario-1",
+        ["conductor", "pasajero"],
+    )
 
-    assert guardados == []
+
+def test_actualizar_roles_vacios_conserva_pasajero():
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    from modulos.identidad.modelos import RolesBody
+    from modulos.viajes.casos_uso.roles import GestorRolesViaje
+
+    guardados = []
+
+    @contextmanager
+    def abrir():
+        yield object()
+
+    gestor = GestorRolesViaje(
+        abrir_conexion=abrir,
+        bloquear_cuenta_activa=lambda *_: None,
+        repositorio_roles=SimpleNamespace(
+            contar_viajes_registrados=lambda con, uid: 0,
+            tiene_reservas_activas=lambda con, uid: False,
+        ),
+        reemplazar_roles=lambda con, uid, roles: guardados.append(
+            (uid, roles)
+        ),
+    )
+
+    resultado = gestor.actualizar(
+        RolesBody.model_construct(roles=[]),
+        {"google_id": "usuario-1", "nombre": "Ana Pérez"},
+    )
+
+    assert resultado == {"roles": ["pasajero"]}
+    assert guardados == [("usuario-1", ["pasajero"])]
 
 def test_gestor_roles_no_activa_conductor_sin_vehiculo_verificado():
     from contextlib import contextmanager

@@ -9,7 +9,17 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from modulos.viajes.modelos import DecisionMasivaBody, PuntoEncuentroBody, SolicitudBody
+from modulos.viajes.modelos import (
+    CancelacionSolicitudConductorBody,
+    DecisionMasivaBody,
+    DecisionSolicitudConductorBody,
+    EncuentrosPasajerosBody,
+    PropuestaParcialSolicitudBody,
+    RespuestaPropuestaParcialBody,
+    PuntoEncuentroBody,
+    SolicitudBody,
+)
+from modulos.viajes.casos_uso.propuestas_parciales import GestorPropuestasParciales
 from modulos.viajes.casos_uso.solicitudes import (
     ErrorSolicitud,
     GestorCancelacionSolicitud,
@@ -17,6 +27,7 @@ from modulos.viajes.casos_uso.solicitudes import (
     GestorDecisionSolicitudes,
     GestorModificacionSolicitud,
     GestorPuntoEncuentro,
+    GestorEncuentrosPasajeros,
 )
 
 ESTADOS_HTTP: dict[str, int] = {
@@ -59,6 +70,44 @@ def _endpoint_decision_masiva(usuario_actual, gestor: GestorDecisionSolicitudes)
         return _ejecutar(gestor.ejecutar, body, usuario)
     return endpoint
 
+def _endpoint_decision_individual(usuario_actual, gestor: GestorDecisionSolicitudes):
+    def endpoint(
+        solicitud_id: str,
+        body: DecisionSolicitudConductorBody,
+        usuario: dict = Depends(usuario_actual),
+    ):
+        return _ejecutar(
+            gestor.ejecutar_individual,
+            solicitud_id,
+            body,
+            usuario,
+        )
+
+    return endpoint
+
+def _endpoint_proponer_parcial(usuario_actual, gestor: GestorPropuestasParciales):
+    def endpoint(
+        solicitud_id: str,
+        body: PropuestaParcialSolicitudBody,
+        usuario: dict = Depends(usuario_actual),
+    ):
+        return _ejecutar(
+            gestor.proponer_parcial, solicitud_id, body, usuario,
+        )
+    return endpoint
+
+
+def _endpoint_responder_propuesta(usuario_actual, gestor: GestorPropuestasParciales):
+    def endpoint(
+        solicitud_id: str,
+        body: RespuestaPropuestaParcialBody,
+        usuario: dict = Depends(usuario_actual),
+    ):
+        return _ejecutar(
+            gestor.responder_propuesta, solicitud_id, body, usuario,
+        )
+    return endpoint
+
 
 def _endpoint_modificar(usuario_actual, gestor: GestorModificacionSolicitud):
     def endpoint(solicitud_id: str, body: SolicitudBody,
@@ -73,12 +122,37 @@ def _endpoint_punto_encuentro(usuario_actual, gestor: GestorPuntoEncuentro):
         return _ejecutar(gestor.ejecutar, solicitud_id, body, usuario)
     return endpoint
 
+def _endpoint_encuentros(usuario_actual, gestor: GestorEncuentrosPasajeros):
+    def endpoint(
+        solicitud_id: str,
+        body: EncuentrosPasajerosBody,
+        usuario: dict = Depends(usuario_actual),
+    ):
+        return _ejecutar(gestor.ejecutar, solicitud_id, body, usuario)
+    return endpoint
 
 def _endpoint_cancelar(usuario_actual, gestor: GestorCancelacionSolicitud):
     def endpoint(solicitud_id: str, usuario: dict = Depends(usuario_actual)):
         return _ejecutar(gestor.ejecutar, solicitud_id, usuario)
     return endpoint
 
+def _endpoint_cancelar_conductor(
+    usuario_actual,
+    gestor: GestorCancelacionSolicitud,
+):
+    def endpoint(
+        solicitud_id: str,
+        body: CancelacionSolicitudConductorBody,
+        usuario: dict = Depends(usuario_actual),
+    ):
+        return _ejecutar(
+            gestor.ejecutar_conductor,
+            solicitud_id,
+            body,
+            usuario,
+        )
+
+    return endpoint
 
 def _endpoint_contexto_solicitud(usuario_actual, gestor: GestorConsultaSolicitudes):
     def endpoint(solicitud_id: str, usuario: dict = Depends(usuario_actual)):
@@ -113,6 +187,24 @@ def _rutas(usuario_actual, gestores):
             "decidir_solicitudes",
         ),
         (
+            "/solicitudes/{solicitud_id}/decision",
+            _endpoint_decision_individual(usuario_actual, gestores["decision"]),
+            ["POST"],
+            "decidir_solicitud_individual",
+        ),
+        (
+            "/solicitudes/{solicitud_id}/propuesta-parcial",
+            _endpoint_proponer_parcial(usuario_actual, gestores["propuestas"]),
+            ["POST"],
+            "proponer_reserva_parcial",
+        ),
+        (
+            "/solicitudes/{solicitud_id}/responder-propuesta",
+            _endpoint_responder_propuesta(usuario_actual, gestores["propuestas"]),
+            ["POST"],
+            "responder_propuesta_parcial",
+        ),
+        (
             "/solicitudes/{solicitud_id}",
             _endpoint_modificar(usuario_actual, gestores["modificacion"]),
             ["PUT"],
@@ -125,10 +217,24 @@ def _rutas(usuario_actual, gestores):
             "guardar_punto_encuentro",
         ),
         (
+            "/solicitudes/{solicitud_id}/encuentros",
+            _endpoint_encuentros(usuario_actual, gestores["encuentros"]),
+            ["PUT"],
+            "guardar_encuentros_pasajeros",
+        ),
+        (
             "/solicitudes/{solicitud_id}/cancelar",
             _endpoint_cancelar(usuario_actual, gestores["cancelacion"]),
             ["POST"],
             "cancelar_solicitud",
+        ),
+        (
+            "/solicitudes/{solicitud_id}/cancelar-conductor",
+            _endpoint_cancelar_conductor(
+                usuario_actual, gestores["cancelacion"],
+            ),
+            ["POST"],
+            "cancelar_reserva_conductor",
         ),
         (
             "/solicitudes/{solicitud_id}/contexto",
@@ -144,9 +250,11 @@ def crear_router(usuario_actual: Callable[..., Any]) -> APIRouter:
     gestores = {
         "consulta": GestorConsultaSolicitudes(),
         "decision": GestorDecisionSolicitudes(),
+        "propuestas": GestorPropuestasParciales(),
         "modificacion": GestorModificacionSolicitud(),
         "punto_encuentro": GestorPuntoEncuentro(),
         "cancelacion": GestorCancelacionSolicitud(),
+        "encuentros": GestorEncuentrosPasajeros(),
     }
     router = APIRouter(tags=["viajes compartidos"])
     for path, endpoint, methods, nombre in _rutas(usuario_actual, gestores):

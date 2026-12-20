@@ -264,6 +264,11 @@ function crearContainer(): Container {
       obtenerPaquetesRecibidos: () => manageReceivedPackages.obtenerRecibidos(),
       obtenerPaquetesRecibidosPagina: (cursor, limite) => manageReceivedPackages.obtenerRecibidosPagina(cursor, limite),
       decidirSolicitudes: (ids, accion) => decidirSolicitudesReserva.ejecutar(ids, accion),
+      decidirSolicitudIndividual: (solicitudId, body) => reservasEndpoints.decidirSolicitudIndividual(solicitudId, body),
+      proponerCantidadParcial: (solicitudId, cantidad) => reservasEndpoints.proponerCantidadParcial(solicitudId, cantidad),
+      responderPropuesta: (solicitudId, body) => reservasEndpoints.responderPropuesta(solicitudId, body),
+      guardarEncuentrosPasajeros: (solicitudId, encuentros) => reservasEndpoints.guardarEncuentrosPasajeros(solicitudId, encuentros),
+      cancelarSolicitudConductor: (solicitudId, motivo) => reservasEndpoints.cancelarSolicitudConductor(solicitudId, motivo),
       iniciarCheckoutSena: async paqueteId => {
         const checkout = await iniciarPagoSenaPaquete.ejecutar(paqueteId);
         return { init_point: checkout.initPoint };

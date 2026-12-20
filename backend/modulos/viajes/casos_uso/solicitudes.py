@@ -20,7 +20,7 @@ from modulos.viajes.presentadores import presentar_solicitud
 from modulos.viajes.casos_uso.actividades import registrar_actividad
 from modulos.viajes.casos_uso import solicitudes_creacion as reglas_creacion
 from modulos.viajes.errores import ErrorReglaViaje
-from modulos.viajes.modelos import DecisionMasivaBody, PuntoEncuentroBody, SolicitudBody
+from modulos.viajes.modelos import CancelacionSolicitudConductorBody, DecisionMasivaBody, DecisionSolicitudConductorBody, EncuentrosPasajerosBody , PuntoEncuentroBody, SolicitudBody
 from modulos.viajes.persistencia import solicitudes as repositorio
 from modulos.viajes.politicas_solapamiento import fecha_futura
 
@@ -101,49 +101,138 @@ def _bloquear_viajes_de_solicitudes(
         adquirir(con, f"viaje:{viaje_id}")
 
 def _decidir_una(
-    con: sqlite3.Connection, solicitud_id: str, accion: str, usuario: dict[str, Any],
-    repositorio_solicitudes=None, reloj=None, notificar_usuario=None, registrar=None,
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    accion: str,
+    usuario: dict[str, Any],
+    repositorio_solicitudes=None,
+    reloj=None,
+    notificar_usuario=None,
+    registrar=None,
+    motivo_rechazo: str | None = None,
+    encuentros: list[Any] | None = None,
 ) -> dict[str, Any]:
     destino = repositorio if repositorio_solicitudes is None else repositorio_solicitudes
     ahora = ahora_iso if reloj is None else reloj
+
     fila = destino.buscar_para_decision(con, solicitud_id)
     error = _validar_decision(fila, solicitud_id, accion, usuario["google_id"])
+
     if error:
         return error
+
     return _guardar_decision(
-        con, solicitud_id, accion, usuario, fila, destino, ahora,
+        con,
+        solicitud_id,
+        accion,
+        usuario,
+        fila,
+        destino,
+        ahora,
         notificar if notificar_usuario is None else notificar_usuario,
         registrar_actividad if registrar is None else registrar,
+        motivo_rechazo,
+        encuentros,
     )
 
 
 def _guardar_decision(
-    con, solicitud_id, accion: str, usuario, fila, repositorio_solicitudes=None,
-    reloj=None, notificar_usuario=None, registrar=None,
+    con,
+    solicitud_id,
+    accion,
+    usuario,
+    fila,
+    repositorio_solicitudes=None,
+    reloj=None,
+    notificar_usuario=None,
+    registrar=None,
+    motivo_rechazo=None,
+    encuentros=None,
 ):
     destino = repositorio if repositorio_solicitudes is None else repositorio_solicitudes
     ahora = ahora_iso if reloj is None else reloj
     enviar = notificar if notificar_usuario is None else notificar_usuario
     guardar_actividad = registrar_actividad if registrar is None else registrar
+
     nuevo_estado = "aceptada" if accion == "aceptar" else "rechazada"
+    motivo = " ".join((motivo_rechazo or "").split()) or None
+    instante = ahora()
+
     con.execute("SAVEPOINT decision_reserva")
-    actualizado = destino.actualizar_estado(con, solicitud_id, nuevo_estado, ahora())
+
+    if nuevo_estado == "rechazada" and motivo:
+        actualizado = destino.actualizar_estado_con_motivo(
+            con, solicitud_id, nuevo_estado, instante, motivo,
+        )
+    else:
+        actualizado = destino.actualizar_estado(
+            con, solicitud_id, nuevo_estado, instante,
+        )
+
     if not actualizado:
         _revertir_decision(con)
         return _resultado(solicitud_id, "La solicitud ya fue resuelta.")
+
     if accion == "rechazar":
         destino.liberar_asientos_activos(con, solicitud_id)
-    # La aceptación solo cambia el estado: la plaza ya estaba bloqueada
-    # por la solicitud pendiente y sigue perteneciendo a la misma reserva.
+
+    if accion == "aceptar" and encuentros:
+        reemplazar = getattr(destino, "reemplazar_encuentros_pasajeros", None)
+
+        if not callable(reemplazar):
+            _revertir_decision(con)
+            raise ErrorSolicitud(
+                "conflicto",
+                "No está disponible el almacenamiento de encuentros individuales.",
+            )
+
+        datos_encuentros = [
+            item.model_dump() if hasattr(item, "model_dump") else dict(item)
+            for item in encuentros
+        ]
+
+        try:
+            reemplazar(
+                con,
+                solicitud_id,
+                datos_encuentros,
+                instante,
+            )
+        except Exception:
+            _revertir_decision(con)
+            raise
+
     sincronizar_disponibilidad_viaje(con, fila["viaje_id"])
     con.execute("RELEASE SAVEPOINT decision_reserva")
-    _notificar_decision(con, fila, nuevo_estado, usuario["google_id"], enviar, guardar_actividad)
-    return {"solicitud_id": solicitud_id, "ok": True, "estado": nuevo_estado}
+
+    _notificar_decision(
+        con,
+        fila,
+        nuevo_estado,
+        usuario["google_id"],
+        enviar,
+        guardar_actividad,
+        motivo if nuevo_estado == "rechazada" else None,
+    )
+
+    return {
+        "solicitud_id": solicitud_id,
+        "ok": True,
+        "estado": nuevo_estado,
+    }
 
 
 def _revertir_decision(con) -> None:
     con.execute("ROLLBACK TO SAVEPOINT decision_reserva")
     con.execute("RELEASE SAVEPOINT decision_reserva")
+
+def _tiene_propuesta_parcial(fila: Any) -> bool:
+    """Detecta propuestas activas sin romper fixtures históricos incompletos."""
+    try:
+        return fila["propuesta_cantidad_asientos"] is not None
+    except (KeyError, IndexError, TypeError):
+        return False
+
 
 def _validar_decision(
     fila: Any, solicitud_id: str, accion: str, usuario_id: str
@@ -156,6 +245,12 @@ def _validar_decision(
     # RN-021: Solo una solicitud pendiente puede recibir una decisión o ser modificada.
     if fila["estado"] != "pendiente":
         return _resultado(fila["id"], "La solicitud ya fue resuelta.")
+    if _tiene_propuesta_parcial(fila):
+        return _resultado(
+            fila["id"],
+            "La solicitud tiene una propuesta parcial pendiente. "
+            "El organizador debe responderla antes de que puedas decidir.",
+        )
     if accion == "aceptar":
         return _validar_aceptacion(fila)
     return None
@@ -200,22 +295,48 @@ def _resultado(solicitud_id: str, motivo: str) -> dict[str, Any]:
 
 
 def _notificar_decision(
-    con: sqlite3.Connection, fila: Any, nuevo_estado: str, conductor_id: str,
-    notificar_usuario=None, registrar=None,
+    con: sqlite3.Connection,
+    fila: Any,
+    nuevo_estado: str,
+    conductor_id: str,
+    notificar_usuario=None,
+    registrar=None,
+    motivo_rechazo: str | None = None,
 ) -> None:
     enviar = notificar if notificar_usuario is None else notificar_usuario
     guardar_actividad = registrar_actividad if registrar is None else registrar
+
     cantidad = int(fila["cantidad_asientos"])
     tipo = f"reserva_{nuevo_estado}"
     titulo = "Reserva aceptada" if nuevo_estado == "aceptada" else "Reserva rechazada"
-    detalle = f"Tu solicitud de {cantidad} {_etiqueta_asientos(cantidad)} fue {nuevo_estado}."
-    enviar(con, fila["pasajero_id"], tipo, titulo, detalle, "solicitud", fila["id"])
+
+    detalle = (
+        f"Tu solicitud de {cantidad} {_etiqueta_asientos(cantidad)} "
+        f"fue {nuevo_estado}."
+    )
+
+    if nuevo_estado == "rechazada" and motivo_rechazo:
+        detalle += f" Motivo indicado por el conductor: {motivo_rechazo}"
+
+    enviar(
+        con,
+        fila["pasajero_id"],
+        tipo,
+        titulo,
+        detalle,
+        "solicitud",
+        fila["id"],
+    )
+
     resumen = f"{fila['origen']} → {fila['destino']} · {cantidad} {_etiqueta_asientos(cantidad)}"
+
     _registrar_actividad_decision(
-        con, conductor_id, fila["id"], nuevo_estado, resumen, True, guardar_actividad,
+        con, conductor_id, fila["id"], nuevo_estado,
+        resumen, True, guardar_actividad,
     )
     _registrar_actividad_decision(
-        con, fila["pasajero_id"], fila["id"], nuevo_estado, resumen, False, guardar_actividad,
+        con, fila["pasajero_id"], fila["id"], nuevo_estado,
+        resumen, False, guardar_actividad,
     )
 
 
@@ -249,6 +370,11 @@ def _validar_edicion(fila: Any, pasajero_id: str) -> None:
     # RN-021: Solo una solicitud pendiente puede recibir una decisión o ser modificada.
     if fila["estado"] != "pendiente":
         raise ErrorSolicitud("conflicto", "Solo podés modificar una solicitud que todavía no fue confirmada.")
+    if _tiene_propuesta_parcial(fila):
+        raise ErrorSolicitud(
+            "conflicto",
+            "No podés modificar la reserva mientras haya una propuesta parcial pendiente. Respondé la propuesta primero.",
+        )
     # RN-012: No se puede modificar una reserva cuando el viaje ya no admite solicitudes.
     if not _viaje_admite_reservas(fila):
         raise ErrorSolicitud("conflicto", "Este viaje ya no admite modificaciones.")
@@ -388,6 +514,30 @@ def _validar_cancelacion(fila: Any, usuario_id: str) -> None:
         raise ErrorSolicitud("conflicto", "La solicitud ya está cerrada.")
 
 
+def _bloquear_identidades_propuesta(con, fila, bloquear) -> None:
+    """Serializa la liberación de identidades de una propuesta pendiente."""
+    if not _tiene_propuesta_parcial(fila):
+        return
+
+    try:
+        pasajeros = json.loads(fila["pasajeros_json"] or "[]")
+    except (TypeError, ValueError):
+        pasajeros = []
+
+    if not isinstance(pasajeros, list) or not pasajeros:
+        pasajeros = [{"usuario_id": fila["pasajero_id"]}]
+
+    hashes_anteriores = repositorio.listar_identidades_activas(
+        con, fila["id"],
+    )
+    reglas_creacion._bloquear_identidades_pasajeros(
+        con,
+        pasajeros,
+        bloquear,
+        hashes_adicionales=hashes_anteriores,
+    )
+
+
 def _registrar_cancelacion(
     con: sqlite3.Connection, fila: Any, solicitud_id: str,
     usuario_id: str, estado_anterior: str, notificar_usuario=None, registrar=None,
@@ -408,6 +558,53 @@ def _registrar_cancelacion(
         "Se canceló una reserva", detalle, solicitud_id,
     )
 
+def _registrar_cancelacion_conductor(
+    con: sqlite3.Connection,
+    fila: Any,
+    solicitud_id: str,
+    conductor_id: str,
+    motivo: str | None,
+    notificar_usuario=None,
+    registrar=None,
+) -> None:
+    enviar = notificar if notificar_usuario is None else notificar_usuario
+    guardar_actividad = registrar_actividad if registrar is None else registrar
+
+    cantidad = int(fila["cantidad_asientos"])
+    detalle = f"{cantidad} {_etiqueta_asientos(cantidad)}"
+
+    mensaje = f"El conductor canceló tu reserva de {detalle}."
+    if motivo:
+        mensaje += f" Motivo: {motivo}"
+
+    enviar(
+        con,
+        fila["pasajero_id"],
+        "reserva_cancelada",
+        "El conductor canceló tu reserva",
+        mensaje,
+        "solicitud",
+        solicitud_id,
+    )
+
+    guardar_actividad(
+        con,
+        conductor_id,
+        "reserva_cancelada",
+        "Cancelaste una reserva",
+        detalle,
+        solicitud_id,
+    )
+
+    guardar_actividad(
+        con,
+        fila["pasajero_id"],
+        "reserva_cancelada",
+        "Tu reserva fue cancelada",
+        detalle,
+        solicitud_id,
+    )
+
 class GestorConsultaSolicitudes:
     """Controlador de consultas de solicitudes desde cada perspectiva."""
 
@@ -418,6 +615,28 @@ class GestorConsultaSolicitudes:
         self._autorizar = autorizar_rol or exigir_rol
         self._presentar = presentar or presentar_solicitud
 
+    def _presentar_con_encuentros(self, con, filas) -> list[dict]:
+        solicitudes = [self._presentar(fila) for fila in filas]
+        ids = [solicitud["id"] for solicitud in solicitudes]
+
+        listar_encuentros = getattr(
+            self._repositorio,
+            "listar_encuentros_por_solicitudes",
+            None,
+        )
+        encuentros_por_solicitud = (
+            listar_encuentros(con, ids)
+            if callable(listar_encuentros) and ids
+            else {}
+        )
+
+        for solicitud in solicitudes:
+            solicitud["encuentros"] = encuentros_por_solicitud.get(
+                solicitud["id"], [],
+            )
+
+        return solicitudes
+
     def listar_por_viaje(self, viaje_id: str, usuario: dict[str, Any]) -> dict[str, Any]:
         with self._abrir_conexion() as con:
             uid = usuario["google_id"]
@@ -425,7 +644,9 @@ class GestorConsultaSolicitudes:
             viaje = self._repositorio.obtener_propietario_viaje(con, viaje_id)
             _validar_propietario_viaje(viaje, uid)
             filas = self._repositorio.listar_por_viaje(con, viaje_id)
-        return {"solicitudes": [self._presentar(fila) for fila in filas]}
+            solicitudes = self._presentar_con_encuentros(con, filas)
+
+        return {"solicitudes": solicitudes}
 
     def listar_recibidas(self, usuario: dict[str, Any]) -> dict[str, Any]:
         """Lista las solicitudes de todos los viajes propios con una consulta agregada."""
@@ -433,7 +654,9 @@ class GestorConsultaSolicitudes:
             uid = usuario["google_id"]
             self._autorizar(con, uid, "conductor")
             filas = self._repositorio.listar_por_conductor(con, uid)
-        return {"solicitudes": [self._presentar(fila) for fila in filas]}
+            solicitudes = self._presentar_con_encuentros(con, filas)
+
+        return {"solicitudes": solicitudes}
 
     def obtener_contexto(self, solicitud_id: str, usuario: dict[str, Any]) -> dict[str, str]:
         """Devuelve el viaje de una solicitud solo a su pasajero o conductor."""
@@ -447,9 +670,14 @@ class GestorConsultaSolicitudes:
 
     # CU-008: Recupera las reservas vinculadas al usuario para su consulta y gestión desde la aplicación.
     def listar_propias(self, usuario: dict[str, Any]) -> dict[str, Any]:
+        """Lista las reservas del usuario con sus encuentros individuales."""
         with self._abrir_conexion() as con:
-            filas = self._repositorio.listar_por_pasajero(con, usuario["google_id"])
-        return {"solicitudes": [self._presentar(fila) for fila in filas]}
+            filas = self._repositorio.listar_por_pasajero(
+                con, usuario["google_id"],
+            )
+            solicitudes = self._presentar_con_encuentros(con, filas)
+
+        return {"solicitudes": solicitudes}
 
 
 class GestorDecisionSolicitudes:
@@ -500,7 +728,68 @@ class GestorDecisionSolicitudes:
             resultados = [self._decidir_una(con, sid, body.accion, usuario) for sid in ids]
         return {"resultados": resultados}
 
+    def ejecutar_individual(
+        self,
+        solicitud_id: str,
+        body: DecisionSolicitudConductorBody,
+        usuario: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Procesa una decisión individual del conductor."""
+        uid = usuario["google_id"]
 
+        with self._abrir_conexion() as con:
+            self._autorizar(con, uid, "conductor")
+
+            fila = self._repositorio.buscar_para_decision(con, solicitud_id)
+
+            if not fila:
+                raise ErrorSolicitud("no_encontrada", "Solicitud no encontrada.")
+
+            if fila["conductor_id"] != uid:
+                raise ErrorSolicitud(
+                    "sin_permiso",
+                    "No tenés permiso para gestionar esta solicitud.",
+                )
+
+            _bloquear_contexto_solicitud(
+                con, solicitud_id, fila, uid, self._bloquear,
+            )
+
+            # Revalidamos después de obtener todos los bloqueos.
+            fila = self._repositorio.buscar_para_decision(con, solicitud_id)
+
+            if not fila:
+                raise ErrorSolicitud("no_encontrada", "Solicitud no encontrada.")
+
+            if fila["conductor_id"] != uid:
+                raise ErrorSolicitud(
+                    "sin_permiso",
+                    "No tenés permiso para gestionar esta solicitud.",
+                )
+
+            if body.accion == "aceptar" and body.encuentros:
+                _validar_encuentros_pasajeros(
+                    fila, uid, body.encuentros,
+                )
+
+            motivo = (
+                " ".join(body.motivo.split())
+                if body.accion == "rechazar"
+                else None
+            )
+
+            return _decidir_una(
+                con,
+                solicitud_id,
+                body.accion,
+                usuario,
+                self._repositorio,
+                self._reloj,
+                self._notificar,
+                self._registrar,
+                motivo_rechazo=motivo,
+                encuentros=body.encuentros if body.accion == "aceptar" else None,
+            )
 class GestorModificacionSolicitud:
     """Controlador del caso de uso de modificación de una reserva pendiente."""
 
@@ -661,6 +950,209 @@ class GestorPuntoEncuentro:
             "aviso_cercania_disponible": body.latitud is not None and body.longitud is not None,
         }
 
+def _pasajeros_para_encuentros(fila: Any) -> list:
+    """Recupera la lista declarada, conservando exactamente sus posiciones."""
+    try:
+        pasajeros = json.loads(fila["pasajeros_json"] or "[]")
+    except (TypeError, ValueError):
+        pasajeros = []
+
+    if not isinstance(pasajeros, list) or not pasajeros:
+        return [{"usuario_id": fila["pasajero_id"]}]
+
+    return pasajeros
+
+
+def _validar_encuentros_pasajeros(
+    fila: Any,
+    usuario_id: str,
+    encuentros: list,
+) -> None:
+    """Valida propiedad, estado e índices antes de guardar encuentros."""
+    if not fila:
+        raise ErrorSolicitud("no_encontrada", "Solicitud no encontrada.")
+
+    if fila["conductor_id"] != usuario_id:
+        raise ErrorSolicitud(
+            "sin_permiso",
+            "Solo el conductor del viaje puede modificar los encuentros.",
+        )
+
+    if fila["estado"] not in ("pendiente", "aceptada"):
+        raise ErrorSolicitud(
+            "conflicto",
+            "La solicitud ya está cerrada y no permite modificar encuentros.",
+        )
+
+    pasajeros = _pasajeros_para_encuentros(fila)
+
+    for encuentro in encuentros:
+        indice = encuentro.pasajero_indice
+
+        if indice >= len(pasajeros) or not isinstance(pasajeros[indice], dict):
+            raise ErrorSolicitud(
+                "dato_invalido",
+                "El pasajero indicado ya no pertenece a esta solicitud.",
+            )
+
+
+class GestorEncuentrosPasajeros:
+    """Administra los puntos y horarios individuales de una reserva."""
+
+    def __init__(
+        self,
+        abrir_conexion=None,
+        bloquear=None,
+        repositorio_solicitudes=None,
+        notificar_usuario=None,
+        reloj=None,
+    ):
+        self._abrir_conexion = abrir_conexion or conexion
+        self._bloquear = bloquear or bloquear_recurso
+        self._repositorio = repositorio_solicitudes or repositorio
+        self._notificar = (
+            notificar if notificar_usuario is None else notificar_usuario
+        )
+        self._reloj = reloj or ahora_iso
+
+    def ejecutar(
+        self,
+        solicitud_id: str,
+        body: EncuentrosPasajerosBody,
+        usuario: dict[str, Any],
+    ) -> dict[str, Any]:
+        uid = usuario["google_id"]
+
+        with self._abrir_conexion() as con:
+            fila = self._repositorio.obtener_para_punto_encuentro(
+                con, solicitud_id,
+            )
+            _validar_encuentros_pasajeros(fila, uid, body.encuentros)
+
+            _bloquear_contexto_solicitud(
+                con, solicitud_id, fila, uid, self._bloquear,
+            )
+
+            # Volvemos a consultar después de adquirir los bloqueos.
+            fila = self._repositorio.obtener_para_punto_encuentro(
+                con, solicitud_id,
+            )
+            _validar_encuentros_pasajeros(fila, uid, body.encuentros)
+
+            anteriores = {
+                int(item["pasajero_indice"]): item
+                for item in self._repositorio.listar_encuentros_pasajeros(
+                    con, solicitud_id,
+                )
+            }
+
+            actualizado = self._reloj()
+            cambios = []
+
+            for encuentro in body.encuentros:
+                indice = encuentro.pasajero_indice
+                punto = " ".join(encuentro.punto_encuentro.split())
+
+                if len(punto) < 2:
+                    raise ErrorSolicitud(
+                        "dato_invalido",
+                        "Indicá un punto de encuentro válido.",
+                    )
+
+                hora = encuentro.hora_encuentro
+                latitud = encuentro.latitud
+                longitud = encuentro.longitud
+
+                anterior = anteriores.get(indice)
+
+                cambio = (
+                    anterior is None
+                    or anterior["punto_encuentro"] != punto
+                    or anterior["hora_encuentro"] != hora
+                    or anterior["latitud"] != latitud
+                    or anterior["longitud"] != longitud
+                )
+
+                guardado = self._repositorio.guardar_encuentro_pasajero(
+                    con,
+                    solicitud_id,
+                    indice,
+                    punto,
+                    hora,
+                    actualizado,
+                    latitud,
+                    longitud,
+                )
+
+                if not guardado:
+                    raise ErrorSolicitud(
+                        "conflicto",
+                        "No pudimos guardar el encuentro. Actualizá la reserva e intentá nuevamente.",
+                    )
+
+                if cambio:
+                    cambios.append({
+                        "pasajero_indice": indice,
+                        "punto_encuentro": punto,
+                        "hora_encuentro": hora,
+                    })
+
+            # Las modificaciones de una reserva confirmada se notifican
+            # al titular. Los cambios de solicitudes pendientes no generan
+            # notificaciones anticipadas.
+            if fila["estado"] == "aceptada" and cambios:
+                nombre = usuario.get("nombre") or "El conductor"
+
+                if len(cambios) == 1:
+                    detalle = (
+                        f"{nombre} actualizó el punto de encuentro: "
+                        f"{cambios[0]['punto_encuentro']}. "
+                        f"Horario: {cambios[0]['hora_encuentro']}."
+                    )
+                else:
+                    detalle = (
+                        f"{nombre} actualizó los puntos y horarios "
+                        "de encuentro de tu reserva."
+                    )
+
+                self._notificar(
+                    con,
+                    fila["pasajero_id"],
+                    "punto_encuentro",
+                    "Encuentro actualizado",
+                    detalle,
+                    "solicitud",
+                    solicitud_id,
+                )
+
+            guardados = self._repositorio.listar_encuentros_pasajeros(
+                con, solicitud_id,
+            )
+
+        return {
+            "ok": True,
+            "encuentros": [dict(item) for item in guardados],
+        }
+
+def _validar_cancelacion_conductor(
+    fila: Any,
+    usuario_id: str,
+) -> None:
+    if not fila:
+        raise ErrorSolicitud("no_encontrada", "Reserva no encontrada.")
+
+    if fila["conductor_id"] != usuario_id:
+        raise ErrorSolicitud(
+            "sin_permiso",
+            "Solo el conductor del viaje puede cancelar esta reserva.",
+        )
+
+    if fila["estado"] != "aceptada":
+        raise ErrorSolicitud(
+            "conflicto",
+            "Solo se pueden cancelar reservas confirmadas.",
+        )
+
 class GestorCancelacionSolicitud:
     """Controlador de cancelación y liberación de recursos de una reserva."""
 
@@ -683,6 +1175,7 @@ class GestorCancelacionSolicitud:
             )
             fila = self._repositorio.obtener_para_cancelacion(con, solicitud_id)
             _validar_cancelacion(fila, uid)
+            _bloquear_identidades_propuesta(con, fila, self._bloquear)
             estado = fila["estado"]
             cancelada = self._repositorio.marcar_cancelada(
                 con, solicitud_id, self._reloj(),
@@ -699,4 +1192,60 @@ class GestorCancelacionSolicitud:
             )
         return {"ok": True, "estado": "cancelada"}
 
+    def ejecutar_conductor(
+        self,
+        solicitud_id: str,
+        body: CancelacionSolicitudConductorBody,
+        usuario: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Cancela una reserva confirmada desde la perspectiva del conductor."""
+        uid = usuario["google_id"]
+        motivo = " ".join(body.motivo.split()) or None
 
+        with self._abrir_conexion() as con:
+            fila = self._repositorio.obtener_para_cancelacion(
+                con, solicitud_id,
+            )
+
+            _validar_cancelacion_conductor(fila, uid)
+
+            _bloquear_contexto_solicitud(
+                con, solicitud_id, fila, uid, self._bloquear,
+            )
+
+            # Se verifica nuevamente después de obtener los bloqueos.
+            fila = self._repositorio.obtener_para_cancelacion(
+                con, solicitud_id,
+            )
+
+            _validar_cancelacion_conductor(fila, uid)
+
+            cancelada = self._repositorio.marcar_cancelada_por_conductor(
+                con,
+                solicitud_id,
+                uid,
+                self._reloj(),
+                motivo,
+            )
+
+            if not cancelada:
+                raise ErrorSolicitud(
+                    "conflicto",
+                    "La reserva cambió de estado. Actualizá el listado e intentá nuevamente.",
+                )
+
+            self._repositorio.liberar_asientos_activos(con, solicitud_id)
+
+            sincronizar_disponibilidad_viaje(con, fila["viaje_id"])
+
+            _registrar_cancelacion_conductor(
+                con,
+                fila,
+                solicitud_id,
+                uid,
+                motivo,
+                self._notificar,
+                self._registrar,
+            )
+
+        return {"ok": True, "estado": "cancelada"}

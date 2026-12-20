@@ -1,11 +1,14 @@
 // Archivo: mobile/src/presentation/hooks/useDialogosAplicacion.tsx
 /**
- * Adaptador de avisos nativos a los diálogos visuales de Ruta Compartida.
- * Conserva el flujo de callbacks de Alert.alert para facilitar migraciones por pantalla.
+ * Adaptador de avisos y diálogos de Ruta Compartida.
+ * Centraliza los toasts y conserva la compatibilidad con Alert.alert.
  */
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import {
+  ToastAplicacion,
+  type OpcionesToastAplicacion,
+} from '../components/ToastAplicacion';
 import { DialogoAplicacion, type TipoDialogoAplicacion } from '../components/DialogoAplicacion';
-import { ToastAplicacion } from '../components/ToastAplicacion';
 import { PanelConfirmacionAccion } from '../components/PanelConfirmacionAccion';
 
 export interface BotonAlertaAplicacion {
@@ -30,10 +33,31 @@ interface SolicitudDialogo {
   cancelar?: BotonAlertaAplicacion;
 }
 
-/** Reemplazo gradual y seguro de Alert.alert, conservando botones y acciones. */
-export function useDialogosAplicacion() {
+interface SolicitudToast {
+  id: number;
+  opciones: OpcionesToastAplicacion;
+}
+
+interface OpcionesDialogosAplicacion {
+  /** La pantalla ya está dentro de una SafeAreaView que incluye el borde inferior. */
+  dentroAreaSegura?: boolean;
+}
+
+export function useDialogosAplicacion({
+  dentroAreaSegura = false,
+}: OpcionesDialogosAplicacion = {}) {
   const [solicitud, setSolicitud] = useState<SolicitudDialogo | null>(null);
-  const [mensajeToast, setMensajeToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<SolicitudToast | null>(null);
+  const secuenciaToastRef = useRef(0);
+
+  const notificarToast = useCallback((opciones: OpcionesToastAplicacion) => {
+    secuenciaToastRef.current += 1;
+    setSolicitud(null);
+    setToast({
+      id: secuenciaToastRef.current,
+      opciones,
+    });
+  }, []);
 
   const alertar = useCallback((
     titulo: string,
@@ -45,6 +69,7 @@ export function useDialogosAplicacion() {
     const acciones = disponibles.filter(boton => boton.style !== 'cancel');
     const confirmar = acciones[acciones.length - 1] ?? disponibles[0] ?? { text: 'Entendido' };
     const tituloNormalizado = `${titulo} ${mensaje ?? ''}`.toLocaleLowerCase('es-AR');
+
     const tipo: TipoDialogoAplicacion = confirmar.style === 'destructive'
       ? 'peligro'
       : /no se pudo|no se pudieron|error|inválid|falta/.test(tituloNormalizado)
@@ -56,11 +81,14 @@ export function useDialogosAplicacion() {
             : 'informacion';
 
     if (tipo === 'exito' && !botones?.length) {
-      setSolicitud(null);
-      setMensajeToast(mensaje ?? titulo);
+      notificarToast({
+        variante: 'exito',
+        mensaje: mensaje ?? titulo,
+      });
       return;
     }
-    setMensajeToast(null);
+
+    setToast(null);
     setSolicitud({
       titulo,
       mensaje: mensaje ?? '',
@@ -68,7 +96,7 @@ export function useDialogosAplicacion() {
       confirmar,
       cancelar: cancelar ?? (acciones.length > 1 ? acciones[0] : undefined),
     });
-  }, []);
+  }, [notificarToast]);
 
   const preguntar = useCallback((
     titulo: string,
@@ -77,7 +105,7 @@ export function useDialogosAplicacion() {
     textoCancelar = 'Cancelar',
     tipo: TipoDialogoAplicacion = 'confirmacion',
   ) => new Promise<boolean>(resolver => {
-    setMensajeToast(null);
+    setToast(null);
     setSolicitud({
       titulo,
       mensaje,
@@ -88,11 +116,15 @@ export function useDialogosAplicacion() {
   }), []);
 
   const cerrar = useCallback(() => setSolicitud(null), []);
+
   const notificar = useCallback((mensaje: string) => {
-    setSolicitud(null);
-    setMensajeToast(mensaje);
-  }, []);
-  const ocultarToast = useCallback(() => setMensajeToast(null), []);
+    notificarToast({
+      variante: 'exito',
+      mensaje,
+    });
+  }, [notificarToast]);
+
+  const ocultarToast = useCallback(() => setToast(null), []);
 
   const confirmar = useCallback(() => {
     if (!solicitud) return;
@@ -131,9 +163,24 @@ export function useDialogosAplicacion() {
     />
   ) : null;
 
-  const renderToast = mensajeToast !== null ? (
-    <ToastAplicacion visible mensaje={mensajeToast} onOcultar={ocultarToast} />
+  const renderToast = toast ? (
+    <ToastAplicacion
+      key={toast.id}
+      visible
+      {...toast.opciones}
+      dentroAreaSegura={dentroAreaSegura}
+      onOcultar={ocultarToast}
+    />
   ) : null;
 
-  return { alertar, preguntar, renderDialogo, renderToast, cerrar, notificar };
+  return {
+    alertar,
+    preguntar,
+    renderDialogo,
+    renderToast,
+    cerrar,
+    notificar,
+    notificarToast,
+    ocultarToast,
+  };
 }

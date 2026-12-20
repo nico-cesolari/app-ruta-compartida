@@ -1,6 +1,6 @@
 // Archivo: mobile/src/presentation/hooks/useAccionesAltaConductor.ts
 /**
- * Fachada de acciones: activa roles y coordina validación/confirmación del alta.
+ * Fachada de acciones: activa y desactiva Conductor y coordina el alta.
  */
 import type { useServiciosRoles } from './useServiciosRoles';
 import type { useDatosRolesConductor } from './useDatosRolesConductor';
@@ -14,6 +14,7 @@ interface Props {
   datos: ReturnType<typeof useDatosRolesConductor>;
   formulario: ReturnType<typeof useFormularioAltaConductor>;
   alertar: ReturnType<typeof useDialogosAplicacion>['alertar'];
+  notificarViajesAsociados?: (cantidad: number) => void;
 }
 
 export function useAccionesAltaConductor({
@@ -21,13 +22,16 @@ export function useAccionesAltaConductor({
   datos,
   formulario,
   alertar,
+  notificarViajesAsociados,
 }: Props) {
   const cambioRol = useCambioRolConductor({
     servicios,
     datos,
     alertar,
     prepararFormulario: formulario.preparar,
+    notificarViajesAsociados,
   });
+
   const validacion = useValidacionAltaConductor({
     servicios,
     datos,
@@ -38,7 +42,6 @@ export function useAccionesAltaConductor({
   return {
     guardando: cambioRol.guardando,
     gestionarConductor: cambioRol.gestionar,
-    gestionarPasajero: cambioRol.gestionarPasajero,
     validandoLicencia: validacion.validandoLicencia,
     elegirLicenciaConducir: validacion.elegirLicenciaConducir,
     continuarLicencia: validacion.continuarLicencia,

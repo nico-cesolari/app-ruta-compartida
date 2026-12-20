@@ -1,8 +1,8 @@
-// Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
+
+ // Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
 /** Renderiza cuatro pestañas principales con una respuesta táctil fluida y accesible. */
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Pressable,
@@ -10,13 +10,20 @@ import {
   Text,
   View,
   useWindowDimensions,
+  useColorScheme,
   type LayoutRectangle,
 } from 'react-native';
+import Svg, {
+  Circle,
+  Defs,
+  RadialGradient,
+  Stop,
+} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '../../core/theme/theme';
 import { Icono, NombreIcono } from '../components/Icono';
-import { IconoQrBanco } from '../components/IconoQrBanco';
 import { useIdioma } from '../context/IdiomaContext';
+import { usePreferenciaMovimientoReducido } from '../hooks/usePreferenciaMovimientoReducido';
 
 export type TabId = 'home' | 'reservas' | 'mis-viajes' | 'mensajes' | 'perfil';
 
@@ -24,8 +31,6 @@ interface Props {
   activa: TabId;
   esConductor: boolean;
   onCambiar: (id: TabId) => void;
-  onEscanearQr?: () => void;
-  mostrarQr?: boolean;
   chatsNoLeidos?: number;
   reservasPendientes?: number;
   onVolverArriba?: (id: TabId) => void;
@@ -34,15 +39,23 @@ interface Props {
   onMedirPestanaTour?: (id: TabId, rectangulo: LayoutRectangle) => void;
 }
 
-type ElementoMenu = { id: TabId; etiqueta: string; icono: NombreIcono } | { id: 'qr'; etiqueta: string };
+type ElementoMenu = {
+  id: TabId;
+  etiqueta: string;
+  icono: NombreIcono;
+};
+
+type HaloPestana = {
+  clave: number;
+  pestana: TabId;
+  progreso: Animated.Value;
+};
 
 /** Presenta las cuatro áreas principales y adapta el segundo acceso al rol activo. */
 export function TabBar({
   activa,
   esConductor,
   onCambiar,
-  onEscanearQr,
-  mostrarQr = true,
   chatsNoLeidos = 0,
   reservasPendientes = 0,
   onVolverArriba,
@@ -51,20 +64,31 @@ export function TabBar({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const esquemaColor = useColorScheme();
+  const { t } = useIdioma();
+
+  const reducirMovimiento = usePreferenciaMovimientoReducido();
+
+  // Colores de acento correspondientes a la referencia HTML.
+  const colorHalo = esquemaColor === 'dark'
+    ? '#D97732'
+    : '#ff6f00ff';
+
   const layoutBarraTourRef = useRef<LayoutRectangle | null>(null);
   const layoutsPestanasTourRef = useRef<Partial<Record<TabId, LayoutRectangle>>>({});
+
   const barraAmplia = width >= 700;
-  const { t } = useIdioma();
-  const [reducirMovimiento, setReducirMovimiento] = useState(false);
-  const [pestanaConOnda, setPestanaConOnda] = useState<TabId | null>(null);
-  const progresoOnda = useRef(new Animated.Value(0)).current;
-  const escalaToqueQr = useRef(new Animated.Value(1)).current;
-  const progresoOndaQrA = useRef(new Animated.Value(0)).current;
-  const progresoOndaQrB = useRef(new Animated.Value(0)).current;
+
+  const [haloActivo, setHaloActivo] = useState<HaloPestana | null>(null);
+  const haloActualRef = useRef<HaloPestana | null>(null);
+  const siguienteIdHaloRef = useRef(0);
+
   const layoutsPestanasRef = useRef<Partial<Record<TabId, LayoutRectangle>>>({});
   const indicadorX = useRef(new Animated.Value(0)).current;
+
   // El ancho es estático: el driver nativo no admite animar propiedades de layout.
   const [anchoIndicador, setAnchoIndicador] = useState(44);
+
   const escalaIconoActivo = useRef(new Animated.Value(1)).current;
   const indicadorInicializadoRef = useRef(false);
   const pestanaActivaAnteriorRef = useRef(activa);
@@ -80,16 +104,19 @@ export function TabBar({
     : [
         { id: 'home', etiqueta: t('nav.trips'), icono: 'map-pin' },
         { id: 'reservas', etiqueta: t('nav.reservations'), icono: 'ticket' },
-        ...(mostrarQr ? [{ id: 'qr' as const, etiqueta: 'QR' }] : []),
         { id: 'mensajes', etiqueta: t('nav.messages'), icono: 'message-circle' },
         { id: 'perfil', etiqueta: t('nav.profile'), icono: 'user' },
       ];
 
+  /** Comunica la posición de la pestaña al recorrido inicial. */
   const notificarMedicionTour = React.useCallback((id: TabId) => {
     if (id !== pestanaObjetivoTour || !onMedirPestanaTour) return;
+
     const barra = layoutBarraTourRef.current;
     const pestana = layoutsPestanasTourRef.current[id];
+
     if (!barra || !pestana) return;
+
     onMedirPestanaTour(id, {
       x: barra.x + pestana.x,
       y: barra.y + pestana.y,
@@ -98,19 +125,19 @@ export function TabBar({
     });
   }, [onMedirPestanaTour, pestanaObjetivoTour]);
 
+  /** Posiciona la píldora deslizante debajo de la pestaña activa. */
   const posicionarIndicador = React.useCallback((id: TabId) => {
     const layout = layoutsPestanasRef.current[id];
     if (!layout || layout.width <= 0) return;
 
     const ancho = Math.max(40, layout.width - 18);
     const x = layout.x + (layout.width - ancho) / 2;
+
     setAnchoIndicador(ancho);
 
     if (reducirMovimiento || !indicadorInicializadoRef.current) {
       indicadorX.setValue(x);
     } else {
-      // El nodo Animated.View usa exclusivamente el driver nativo (translateX).
-      // El ancho se actualiza como layout estático para no mezclar drivers.
       Animated.spring(indicadorX, {
         toValue: x,
         stiffness: 300,
@@ -125,34 +152,47 @@ export function TabBar({
 
   useEffect(() => {
     if (!pestanaObjetivoTour) return;
-    const frame = requestAnimationFrame(() => notificarMedicionTour(pestanaObjetivoTour));
+
+    const frame = requestAnimationFrame(() =>
+      notificarMedicionTour(pestanaObjetivoTour),
+    );
+
     return () => cancelAnimationFrame(frame);
   }, [pestanaObjetivoTour, width, height, notificarMedicionTour]);
 
+  // Detiene el halo cuando se activa reducir movimiento.
   useEffect(() => {
-    let vigente = true;
-    const suscripcion = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducirMovimiento);
-    AccessibilityInfo.isReduceMotionEnabled().then(valor => {
-      if (vigente) setReducirMovimiento(valor);
-    }).catch(() => {
-      if (vigente) setReducirMovimiento(false);
-    });
-    return () => {
-      vigente = false;
-      suscripcion.remove();
-    };
-  }, []);
+    if (reducirMovimiento !== true) return;
 
+    haloActualRef.current?.progreso.stopAnimation();
+    haloActualRef.current = null;
+    setHaloActivo(null);
+  }, [reducirMovimiento]);
+
+  // Limpia las animaciones al desmontar la barra.
+  useEffect(() => {
+    return () => {
+      haloActualRef.current?.progreso.stopAnimation();
+      escalaIconoActivo.stopAnimation();
+      indicadorX.stopAnimation();
+    };
+  }, [escalaIconoActivo, indicadorX]);
+
+  // Conserva la animación original del icono activo y de la píldora.
   useEffect(() => {
     const cambio = pestanaActivaAnteriorRef.current !== activa;
     pestanaActivaAnteriorRef.current = activa;
+
     posicionarIndicador(activa);
     escalaIconoActivo.stopAnimation();
+
     if (reducirMovimiento || !cambio) {
       escalaIconoActivo.setValue(1);
       return;
     }
+
     escalaIconoActivo.setValue(0.88);
+
     Animated.spring(escalaIconoActivo, {
       toValue: 1,
       stiffness: 440,
@@ -162,154 +202,57 @@ export function TabBar({
     }).start();
   }, [activa, reducirMovimiento, posicionarIndicador, escalaIconoActivo]);
 
-  useEffect(() => {
-    escalaToqueQr.stopAnimation();
-    if (reducirMovimiento) {
-      escalaToqueQr.setValue(1);
-      return;
-    }
-    Animated.spring(escalaToqueQr, {
-      toValue: 1,
-      stiffness: 300,
-      damping: 18,
-      mass: 0.7,
-      useNativeDriver: true,
-    }).start();
-  }, [escalaToqueQr, reducirMovimiento]);
+  /** Ejecuta el halo radial centrado detrás del icono. */
+  const dispararHalo = (id: TabId) => {
+    if (reducirMovimiento !== false) return;
 
-  // Dos ondas alternadas salen continuamente del botón QR, sin animar propiedades de layout.
-  useEffect(() => {
-    progresoOndaQrA.stopAnimation();
-    progresoOndaQrB.stopAnimation();
-    progresoOndaQrA.setValue(0);
-    progresoOndaQrB.setValue(0);
+    // Detiene el halo anterior para reiniciar también al tocar la pestaña activa.
+    haloActualRef.current?.progreso.stopAnimation();
 
-    if (reducirMovimiento || esConductor || !mostrarQr) {
-      progresoOndaQrA.setValue(1);
-      progresoOndaQrB.setValue(1);
-      return undefined;
-    }
+    const clave = ++siguienteIdHaloRef.current;
+    const progreso = new Animated.Value(0);
 
-    const crearOnda = (progreso: Animated.Value, demora: number) => Animated.loop(
-      Animated.sequence([
-        Animated.delay(demora),
-        Animated.timing(progreso, {
-          toValue: 1,
-          duration: 1750,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(progreso, {
-          toValue: 0,
-          duration: 1,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-
-    const ondaA = crearOnda(progresoOndaQrA, 0);
-    const ondaB = crearOnda(progresoOndaQrB, 875);
-    ondaA.start();
-    ondaB.start();
-
-    return () => {
-      ondaA.stop();
-      ondaB.stop();
-      progresoOndaQrA.stopAnimation();
-      progresoOndaQrB.stopAnimation();
+    const nuevoHalo: HaloPestana = {
+      clave,
+      pestana: id,
+      progreso,
     };
-  }, [esConductor, mostrarQr, progresoOndaQrA, progresoOndaQrB, reducirMovimiento]);
 
-  const escalaOndaQrA = progresoOndaQrA.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1.04, 1.86],
-  });
-  const escalaOndaQrB = progresoOndaQrB.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1.04, 1.86],
-  });
-  const opacidadOndaQrA = progresoOndaQrA.interpolate({
-    inputRange: [0, 0.12, 1],
-    outputRange: [0.38, 0.32, 0],
-  });
-  const opacidadOndaQrB = progresoOndaQrB.interpolate({
-    inputRange: [0, 0.12, 1],
-    outputRange: [0.38, 0.32, 0],
-  });
+    haloActualRef.current = nuevoHalo;
+    setHaloActivo(nuevoHalo);
 
-  const animarToqueQr = (presionado: boolean) => {
-    Animated.spring(escalaToqueQr, {
-      toValue: presionado ? 0.92 : 1,
-      stiffness: 420,
-      damping: 19,
-      mass: 0.6,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  /** Lanza ondas y pequeñas gotas desde el icono de la pestaña seleccionada. */
-  const dispararOnda = (id: TabId) => {
-    progresoOnda.stopAnimation();
-    progresoOnda.setValue(0);
-    if (reducirMovimiento) {
-      setPestanaConOnda(null);
-      return;
-    }
-
-    setPestanaConOnda(id);
-    Animated.timing(progresoOnda, {
+    Animated.timing(progreso, {
       toValue: 1,
-      duration: 620,
-      easing: Easing.out(Easing.cubic),
+      duration: 1000,
+      easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     }).start(({ finished }) => {
-      if (finished) {
-        setPestanaConOnda(actual => actual === id ? null : actual);
-      }
+      if (!finished) return;
+      if (haloActualRef.current?.clave !== clave) return;
+
+      haloActualRef.current = null;
+      setHaloActivo(null);
     });
   };
 
-  const opacidadOndaExterior = progresoOnda.interpolate({
-    inputRange: [0, 0.08, 0.72, 1],
-    outputRange: [0, 0.42, 0.13, 0],
-  });
-  const escalaOndaExterior = progresoOnda.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.36, 1.78],
-  });
-  const opacidadOndaInterior = progresoOnda.interpolate({
-    inputRange: [0, 0.12, 0.82, 1],
-    outputRange: [0, 0.34, 0.08, 0],
-  });
-  const escalaOndaInterior = progresoOnda.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.24, 1.4],
-  });
-  const opacidadGotas = progresoOnda.interpolate({
-    inputRange: [0, 0.12, 0.62, 1],
-    outputRange: [0, 0.95, 0.6, 0],
-  });
-  const escalaGotas = progresoOnda.interpolate({
-    inputRange: [0, 0.22, 1],
-    outputRange: [0.25, 1, 0.55],
-  });
-  const moverGotaIzquierdaX = progresoOnda.interpolate({ inputRange: [0, 1], outputRange: [0, -12] });
-  const moverGotaIzquierdaY = progresoOnda.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
-  const moverGotaDerechaX = progresoOnda.interpolate({ inputRange: [0, 1], outputRange: [0, 12] });
-  const moverGotaDerechaY = progresoOnda.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
-  const moverGotaAbajoY = progresoOnda.interpolate({ inputRange: [0, 1], outputRange: [0, 13] });
-
   /** Conserva el gesto de doble toque para volver al inicio de una pestaña. */
   const seleccionar = (id: TabId) => {
-    dispararOnda(id);
+    dispararHalo(id);
+
     const ahora = Date.now();
     const ultimo = ultimoToquePestanaRef.current;
-    if (activa === id && ultimo?.id === id && ahora - ultimo.momento <= 420) {
+
+    if (
+      activa === id &&
+      ultimo?.id === id &&
+      ahora - ultimo.momento <= 420
+    ) {
       onVolverArriba?.(id);
       ultimoToquePestanaRef.current = null;
     } else {
       ultimoToquePestanaRef.current = { id, momento: ahora };
     }
+
     onCambiar(id);
   };
 
@@ -318,7 +261,10 @@ export function TabBar({
       testID="barra-pestanas"
       onLayout={evento => {
         layoutBarraTourRef.current = evento.nativeEvent.layout;
-        if (pestanaObjetivoTour) notificarMedicionTour(pestanaObjetivoTour);
+
+        if (pestanaObjetivoTour) {
+          notificarMedicionTour(pestanaObjetivoTour);
+        }
       }}
       style={[
         styles.barra,
@@ -340,56 +286,28 @@ export function TabBar({
           },
         ]}
       />
+
       {pestanas.map(elemento => {
-        if (elemento.id === 'qr') {
-          return (
-            <Pressable
-              key="qr"
-              accessibilityRole="button"
-              accessibilityLabel="Escanear código QR"
-              accessibilityState={{ disabled: !onEscanearQr }}
-              accessibilityHint={onEscanearQr
-                ? "Abre la cámara para leer un código QR."
-                : "El escaneo QR no está disponible en este momento."}
-              disabled={!onEscanearQr}
-              onPress={onEscanearQr}
-              onPressIn={() => animarToqueQr(true)}
-              onPressOut={() => animarToqueQr(false)}
-              style={({ pressed }) => [styles.pestanaQr, pressed && styles.pestanaQrPresionada]}
-            >
-              <View style={styles.qrFlotante}>
-                <Animated.View
-                  pointerEvents="none"
-                  testID="onda-qr-1"
-                  style={[
-                    styles.ondaQr,
-                    { opacity: opacidadOndaQrA, transform: [{ scale: escalaOndaQrA }] },
-                  ]}
-                />
-                <Animated.View
-                  pointerEvents="none"
-                  testID="onda-qr-2"
-                  style={[
-                    styles.ondaQr,
-                    { opacity: opacidadOndaQrB, transform: [{ scale: escalaOndaQrB }] },
-                  ]}
-                />
-                <Animated.View style={[styles.burbujaQr, { transform: [{ scale: escalaToqueQr }] }]}>
-                  <IconoQrBanco size={42} color={colors.onPrimary} />
-                </Animated.View>
-              </View>
-            </Pressable>
-          );
-        }
         const esActiva = activa === elemento.id;
-        const muestraOnda = pestanaConOnda === elemento.id;
-        const tieneMensajes = elemento.id === 'mensajes' && chatsNoLeidos > 0;
-        const tieneReservas = (elemento.id === 'reservas' || elemento.id === 'mis-viajes')
-          && reservasPendientes > 0;
+        const muestraHalo = haloActivo?.pestana === elemento.id;
+
+        const tieneMensajes =
+          elemento.id === 'mensajes' && chatsNoLeidos > 0;
+
+        const tieneReservas =
+          (elemento.id === 'reservas' || elemento.id === 'mis-viajes') &&
+          reservasPendientes > 0;
+
         const etiquetaAccesible = tieneMensajes
-          ? t('nav.messagesUnread').replace('{count}', String(chatsNoLeidos))
+          ? t('nav.messagesUnread').replace(
+              '{count}',
+              String(chatsNoLeidos),
+            )
           : tieneReservas
-            ? `${elemento.etiqueta}, ${t('nav.pendingCount').replace('{count}', String(reservasPendientes))}`
+            ? `${elemento.etiqueta}, ${t('nav.pendingCount').replace(
+                '{count}',
+                String(reservasPendientes),
+              )}`
             : elemento.etiqueta;
 
         return (
@@ -397,101 +315,141 @@ export function TabBar({
             key={elemento.id}
             onLayout={evento => {
               const layout = evento.nativeEvent.layout;
+
               layoutsPestanasTourRef.current[elemento.id] = layout;
               layoutsPestanasRef.current[elemento.id] = layout;
-              if (elemento.id === activa) posicionarIndicador(activa);
+
+              if (elemento.id === activa) {
+                posicionarIndicador(activa);
+              }
+
               notificarMedicionTour(elemento.id);
             }}
             accessibilityRole="tab"
             accessibilityLabel={etiquetaAccesible}
             accessibilityState={{ selected: esActiva }}
-            accessibilityHint={esActiva ? t('nav.activeTabHint') : t('nav.changeTabHint')}
+            accessibilityHint={
+              esActiva
+                ? t('nav.activeTabHint')
+                : t('nav.changeTabHint')
+            }
             hitSlop={8}
             onPress={() => seleccionar(elemento.id)}
-            style={({ pressed }) => [styles.pestana, pressed && styles.pestanaPresionada]}
+            style={({ pressed }) => [
+              styles.pestana,
+              pressed && styles.pestanaPresionada,
+            ]}
           >
-            <View testID={`burbuja-pestana-${elemento.id}`} style={styles.burbuja}>
-              {muestraOnda ? (
-                <View pointerEvents="none" testID={`onda-pestana-${elemento.id}`} style={styles.capasAgua}>
-                  <Animated.View
-                    style={[
-                      styles.onda,
-                      styles.ondaExterior,
-                      { opacity: opacidadOndaExterior, transform: [{ scale: escalaOndaExterior }] },
-                    ]}
-                  />
-                  <Animated.View
-                    style={[
-                      styles.onda,
-                      styles.ondaInterior,
-                      { opacity: opacidadOndaInterior, transform: [{ scale: escalaOndaInterior }] },
-                    ]}
-                  />
-                  <Animated.View
-                    style={[
-                      styles.gota,
-                      styles.gotaIzquierda,
-                      {
-                        opacity: opacidadGotas,
-                        transform: [
-                          { translateX: moverGotaIzquierdaX },
-                          { translateY: moverGotaIzquierdaY },
-                          { scale: escalaGotas },
-                        ],
-                      },
-                    ]}
-                  />
-                  <Animated.View
-                    style={[
-                      styles.gota,
-                      styles.gotaDerecha,
-                      {
-                        opacity: opacidadGotas,
-                        transform: [
-                          { translateX: moverGotaDerechaX },
-                          { translateY: moverGotaDerechaY },
-                          { scale: escalaGotas },
-                        ],
-                      },
-                    ]}
-                  />
-                  <Animated.View
-                    style={[
-                      styles.gota,
-                      styles.gotaAbajo,
-                      {
-                        opacity: opacidadGotas,
-                        transform: [{ translateY: moverGotaAbajoY }, { scale: escalaGotas }],
-                      },
-                    ]}
-                  />
-                </View>
+            <View
+              testID={`burbuja-pestana-${elemento.id}`}
+              style={styles.burbuja}
+            >
+              {/* Halo radial centrado detrás del icono. */}
+              {muestraHalo && haloActivo ? (
+                <Animated.View
+                  pointerEvents="none"
+                  testID={`halo-pestana-${elemento.id}`}
+                  style={[
+                    styles.haloAnimado,
+                    {
+                      opacity: haloActivo.progreso.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.55, 0],
+                      }),
+                      transform: [
+                        {
+                          scale: haloActivo.progreso.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0.4, 2.2],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                >
+                  <Svg
+                    width={38}
+                    height={38}
+                    viewBox="0 0 38 38"
+                  >
+                    <Defs>
+                      <RadialGradient
+                        id={`halo-gradiente-${elemento.id}`}
+                        cx="50%"
+                        cy="50%"
+                        r="50%"
+                      >
+                        <Stop
+                          offset="0%"
+                          stopColor={colorHalo}
+                          stopOpacity={1}
+                        />
+                        <Stop
+                          offset="70%"
+                          stopColor={colorHalo}
+                          stopOpacity={0}
+                        />
+                      </RadialGradient>
+                    </Defs>
+
+                    <Circle
+                      cx={19}
+                      cy={19}
+                      r={19}
+                      fill={`url(#halo-gradiente-${elemento.id})`}
+                    />
+                  </Svg>
+                </Animated.View>
               ) : null}
+
+              {/* Icono y contador siempre por encima del halo. */}
               <View style={styles.contenidoBurbuja}>
-                <Animated.View style={esActiva ? { transform: [{ scale: escalaIconoActivo }] } : undefined}>
+                <Animated.View
+                  style={
+                    esActiva
+                      ? { transform: [{ scale: escalaIconoActivo }] }
+                      : undefined
+                  }
+                >
                   <Icono
                     nombre={elemento.icono}
                     tamano={21}
-                    color={esActiva ? colors.primaryAction : colors.textMuted}
+                    color={
+                      esActiva
+                        ? colors.primaryAction
+                        : colors.textMuted
+                    }
                   />
                 </Animated.View>
+
                 {tieneMensajes || tieneReservas ? (
                   <View style={styles.contadorChats}>
                     <Text style={styles.contadorChatsTexto}>
                       {elemento.id === 'mensajes'
-                        ? chatsNoLeidos > 99 ? '99+' : chatsNoLeidos
-                        : reservasPendientes > 99 ? '99+' : reservasPendientes}
+                        ? chatsNoLeidos > 99
+                          ? '99+'
+                          : chatsNoLeidos
+                        : reservasPendientes > 99
+                          ? '99+'
+                          : reservasPendientes}
                     </Text>
                   </View>
                 ) : null}
               </View>
             </View>
-            <View testID={`etiqueta-pestana-${elemento.id}`} style={styles.contenedorEtiqueta}>
+
+            <View
+              testID={`etiqueta-pestana-${elemento.id}`}
+              style={styles.contenedorEtiqueta}
+            >
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.82}
-                style={[styles.texto, esActiva && styles.textoActivo]}
+                style={[
+                  styles.texto,
+                  esActiva && styles.textoActivo,
+                ]}
               >
                 {elemento.etiqueta}
               </Text>
@@ -522,12 +480,14 @@ const styles = StyleSheet.create({
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -5 },
   },
+
   barraAmplia: {
     width: '100%',
     maxWidth: 680,
     alignSelf: 'center',
     marginHorizontal: 0,
   },
+
   pestana: {
     flex: 1,
     minWidth: 0,
@@ -535,10 +495,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+    overflow: 'visible',
     zIndex: 1,
     borderRadius: radius.pill,
   },
-  pestanaPresionada: { opacity: 0.86, transform: [{ scale: 0.975 }] },
+
+  pestanaPresionada: {
+    opacity: 0.86,
+    transform: [{ scale: 0.975 }],
+  },
+
   indicadorActivoMovil: {
     position: 'absolute',
     left: 0,
@@ -548,20 +515,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     zIndex: 0,
   },
-  pestanaQr: { flex: 1, minWidth: 0, minHeight: 70, paddingHorizontal: 1, alignItems: 'center', justifyContent: 'center', gap: 0, zIndex: 20, elevation: 20 },
-  pestanaQrPresionada: { opacity: 0.96 },
-  qrFlotante: { width: 70, height: 70, alignItems: 'center', justifyContent: 'center', overflow: 'visible', transform: [{ translateY: -16 }] },
-  ondaQr: {
-    position: 'absolute',
-    width: 56,
-    height: 56,
-    borderRadius: radius.pill,
-    borderWidth: 2,
-    borderColor: colors.primaryAction,
-    backgroundColor: 'transparent',
-    zIndex: 1,
-  },
-  burbujaQr: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.primaryAction, shadowColor: colors.primaryAction, shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 7, zIndex: 2 },
+
   burbuja: {
     width: 48,
     height: 36,
@@ -570,36 +524,18 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'visible',
   },
-  capasAgua: {
+
+  haloAnimado: {
     position: 'absolute',
-    width: 48,
-    height: 44,
-    left: 0,
-    top: 0,
+    width: 38,
+    height: 38,
+    left: 5,
+    top: -1,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'visible',
-    zIndex: 1,
+    zIndex: 0,
   },
-  onda: {
-    position: 'absolute',
-    width: 42,
-    height: 42,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-  },
-  ondaExterior: { borderColor: colors.primary },
-  ondaInterior: { borderColor: colors.primarySoftBorder },
-  gota: {
-    position: 'absolute',
-    width: 6,
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primary,
-  },
-  gotaIzquierda: { top: 8, left: 8 },
-  gotaDerecha: { top: 8, right: 8 },
-  gotaAbajo: { bottom: 4, left: 21, width: 5, height: 5 },
+
   contenidoBurbuja: {
     width: 48,
     height: 36,
@@ -608,6 +544,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: 2,
   },
+
   contadorChats: {
     position: 'absolute',
     top: -1,
@@ -622,6 +559,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   contadorChatsTexto: {
     color: colors.onPrimary,
     fontSize: 12,
@@ -629,7 +567,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-  contenedorEtiqueta: { width: '100%', minHeight: 22, justifyContent: 'center', alignItems: 'center', marginTop: 0 },
+
+  contenedorEtiqueta: {
+    width: '100%',
+    minHeight: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 0,
+    position: 'relative',
+    zIndex: 2,
+  },
+
   texto: {
     width: '100%',
     maxWidth: '100%',
@@ -640,5 +588,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flexShrink: 1,
   },
-  textoActivo: { color: colors.primaryDark, fontWeight: '800' },
+
+  textoActivo: {
+    color: colors.primaryDark,
+    fontWeight: '800',
+  },
 });

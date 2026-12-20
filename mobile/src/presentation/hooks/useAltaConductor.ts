@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/hooks/useAltaConductor.ts
 /**
- * Fachada del flujo de habilitación de conductor.
- * La licencia y el estado del rol son independientes de la flota de vehículos.
+ * Fachada del flujo de habilitación de Conductor.
+ * Pasajero permanece habilitado permanentemente.
  */
 import type { useServiciosRoles } from './useServiciosRoles';
 import type { useDialogosAplicacion } from './useDialogosAplicacion';
@@ -12,21 +12,27 @@ import { useAccionesAltaConductor } from './useAccionesAltaConductor';
 interface Props {
   servicios: ReturnType<typeof useServiciosRoles>;
   alertar: ReturnType<typeof useDialogosAplicacion>['alertar'];
+  notificarViajesAsociados?: (cantidad: number) => void;
 }
 
-export function useAltaConductor({ servicios, alertar }: Props) {
+export function useAltaConductor({
+  servicios,
+  alertar,
+  notificarViajesAsociados,
+}: Props) {
   const datos = useDatosRolesConductor({ servicios });
   const formulario = useFormularioAltaConductor();
+
   const acciones = useAccionesAltaConductor({
     servicios,
     datos,
     formulario,
     alertar,
+    notificarViajesAsociados,
   });
 
   return {
     ...datos,
-    cambiar: acciones.gestionarPasajero,
     ...formulario,
     ...acciones,
     recargar: datos.cargarDatos,

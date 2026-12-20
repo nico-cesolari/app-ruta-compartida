@@ -1,7 +1,7 @@
 // Archivo: mobile/src/modules/reservas/presentation/components/ActividadCronologicaItem.tsx
 import React, { type MutableRefObject } from 'react';
 import { Animated, type ViewInstance } from 'react-native';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/dto/ReservasDtos';
 import type { ViajeDto } from '../../../viajes';
 import type { PackageRequest } from '../../../paquetes';
 import type { ActividadCronologica } from '../../../actividades';
@@ -25,6 +25,7 @@ interface Props {
   onAbrirChatDeViaje?: (viajeId: string, nombreContacto?: string) => void;
   onCancelarSolicitud: (solicitud: SolicitudDto) => void;
   onEditarSolicitud: (solicitud: SolicitudDto) => void;
+  onResponderPropuesta: (solicitud: SolicitudDto, body: RespuestaPropuestaParcialBodyDto) => Promise<void>;
   reducirMovimiento: boolean | null;
   actividadPasada: (actividad: ActividadPasajeroCronologica) => boolean;
   cancelarPaquete: (id: string) => void;
@@ -49,6 +50,7 @@ export const ActividadCronologicaItem = React.memo(function ActividadCronologica
   onAbrirChatDeViaje,
   onCancelarSolicitud,
   onEditarSolicitud,
+  onResponderPropuesta,
   reducirMovimiento,
   actividadPasada,
   cancelarPaquete,
@@ -94,6 +96,7 @@ export const ActividadCronologicaItem = React.memo(function ActividadCronologica
             ? () => onCancelarSolicitud(solicitud)
             : undefined}
           onEditar={solicitud.estado === 'pendiente' ? () => onEditarSolicitud(solicitud) : undefined}
+          onResponderPropuesta={body => onResponderPropuesta(solicitud, body)}
           animarContenidoEntrada={esEntradaAnimada}
           iniciarCascadaEntrada={esEntradaAnimada && cascadaEntradaActiva}
           reducirMovimiento={reducirMovimiento !== false || esActividadCerrada}

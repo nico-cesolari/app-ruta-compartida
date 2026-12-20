@@ -267,24 +267,28 @@ def crear_tablas_viajes(con) -> None:
             creado TEXT NOT NULL,
             actualizado TEXT NOT NULL)"""
     )
-    columnas_solicitudes_reserva = {f["name"] for f in con.execute("PRAGMA table_info(solicitudes_reserva)")}
-    for columna, declaracion in (
+    columnas_solicitudes_reserva = {
+        f["name"]
+        for f in con.execute("PRAGMA table_info(solicitudes_reserva)")
+    }
+
+    # Agrega las columnas opcionales sin repetir ALTER TABLE.
+    columnas_reserva = (
         ("punto_encuentro", "TEXT"),
         ("punto_encuentro_actualizado", "TEXT"),
         ("punto_encuentro_latitud", "REAL"),
         ("punto_encuentro_longitud", "REAL"),
         ("conductor_cerca_notificada_en", "TEXT"),
         ("conductor_afuera_notificada_en", "TEXT"),
-    ):
-        if columna not in columnas_solicitudes_reserva:
-            con.execute(f"ALTER TABLE solicitudes_reserva ADD COLUMN {columna} {declaracion}")
-    if "metodo_pago" not in columnas_solicitudes_reserva:
-        con.execute("ALTER TABLE solicitudes_reserva ADD COLUMN metodo_pago TEXT")
-    if "asientos_ids" not in columnas_solicitudes_reserva:
-        con.execute("ALTER TABLE solicitudes_reserva ADD COLUMN asientos_ids TEXT")
-    if "pasajeros_json" not in columnas_solicitudes_reserva:
-        con.execute("ALTER TABLE solicitudes_reserva ADD COLUMN pasajeros_json TEXT")
-    for columna, declaracion in (
+        ("motivo_rechazo", "TEXT"),
+        ("motivo_cancelacion", "TEXT"),
+        ("cancelada_por", "TEXT"),
+        ("pasajeros_json", "TEXT"),
+        ("metodo_pago", "TEXT"),
+        ("asientos_ids", "TEXT"),
+        ("propuesta_cantidad_asientos", "INTEGER"),
+        ("propuesta_asientos_ids", "TEXT"),
+        ("propuesta_vencimiento", "TEXT"),
         ("viaja_con_mascota", "INTEGER NOT NULL DEFAULT 0"),
         ("cantidad_mascotas", "INTEGER NOT NULL DEFAULT 0"),
         ("detalle_mascotas", "TEXT NOT NULL DEFAULT ''"),
@@ -292,9 +296,32 @@ def crear_tablas_viajes(con) -> None:
         ("cantidad_bebes", "INTEGER NOT NULL DEFAULT 0"),
         ("detalle_bebes", "TEXT NOT NULL DEFAULT ''"),
         ("confirmo_condiciones_bebe", "INTEGER NOT NULL DEFAULT 0"),
-    ):
+    )
+
+    for columna, declaracion in columnas_reserva:
         if columna not in columnas_solicitudes_reserva:
-            con.execute(f"ALTER TABLE solicitudes_reserva ADD COLUMN {columna} {declaracion}")
+            con.execute(
+                f"ALTER TABLE solicitudes_reserva ADD COLUMN {columna} {declaracion}"
+            )
+            columnas_solicitudes_reserva.add(columna)
+
+    # Cada pasajero tiene su propio punto y horario de encuentro.
+    con.execute(
+        """CREATE TABLE IF NOT EXISTS solicitudes_encuentros_pasajeros (
+            solicitud_id TEXT NOT NULL
+                REFERENCES solicitudes_reserva(id) ON DELETE CASCADE,
+            pasajero_indice INTEGER NOT NULL
+                CHECK (pasajero_indice >= 0 AND pasajero_indice < 60),
+            punto_encuentro TEXT NOT NULL DEFAULT '',
+            hora_encuentro TEXT,
+            latitud REAL,
+            longitud REAL,
+            actualizado TEXT NOT NULL,
+            PRIMARY KEY (solicitud_id, pasajero_indice),
+            CHECK ((latitud IS NULL) = (longitud IS NULL))
+        )"""
+    )
+
     con.execute(
         """CREATE UNIQUE INDEX IF NOT EXISTS idx_reserva_activa_pasajero_viaje
            ON solicitudes_reserva (viaje_id, pasajero_id)
@@ -396,6 +423,7 @@ def crear_tablas_viajes(con) -> None:
         ("solicitud_pago_qr_id", "TEXT"),
         ("estado_pago", "TEXT NOT NULL DEFAULT 'pagado'"),
         ("estado_pago_actualizado_en", "TEXT"),
+
     ):
         if columna not in columnas_confirmaciones:
             con.execute(

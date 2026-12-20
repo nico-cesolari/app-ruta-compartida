@@ -1,0 +1,57 @@
+// Archivo: mobile/src/core/theme/tokensDocumentos.ts
+/** Tokens visuales exclusivos de Habilitación de conductor y Mis documentos. */
+
+export const tokensDocumentos = {
+  color: {
+    fondo: '#F5F6FA',
+    superficie: '#FFFFFF',
+    principal: '#1A1F44',
+    secundario: '#5B6280',
+    acento: '#A65A25',
+    acentoSuave: '#FFF4EA',
+    acentoTexto: '#6B3A12',
+    exito: '#2F6B3F',
+    exitoFondo: '#E3F1E6',
+    pendiente: '#8A4B12',
+    pendienteFondo: '#FDEBD3',
+    neutro: '#3F4668',
+    neutroFondo: '#EEF0F7',
+    peligro: '#A83232',
+    peligroFondo: '#FBE8E8',
+    botonSecundario: '#F0F1F6',
+    divisor: '#E6E8F0',
+    sombra: 'rgba(26, 31, 68, 0.08)',
+  },
+  espacio: {
+    xs: 4,
+    sm: 8,
+    smPlus: 10,
+    md: 12,
+    bloque: 16,
+    pagina: 20,
+    lg: 24,
+  },
+  radio: {
+    celda: 12,
+    boton: 14,
+    tarjeta: 20,
+    pastilla: 999,
+  },
+  fuente: {
+    chip: 11,
+    micro: 12,
+    secundaria: 13,
+    cuerpo: 14,
+    fila: 15,
+    tarjeta: 16,
+    seccion: 18,
+    titulo: 25,
+  },
+  sombraTarjeta: {
+    shadowColor: '#1A1F44',
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+} as const;

@@ -31,8 +31,10 @@ def _conexion():
         );
         CREATE TABLE solicitudes_reserva (
             id TEXT PRIMARY KEY, viaje_id TEXT NOT NULL, pasajero_id TEXT NOT NULL,
-            cantidad_asientos INTEGER NOT NULL, asientos_ids TEXT, estado TEXT NOT NULL,
-            creado TEXT NOT NULL, actualizado TEXT NOT NULL
+            cantidad_asientos INTEGER NOT NULL, asientos_ids TEXT,
+            propuesta_cantidad_asientos INTEGER, propuesta_asientos_ids TEXT,
+            propuesta_vencimiento TEXT, estado TEXT NOT NULL,
+            creado TEXT NOT NULL, actualizado TEXT
         );
         CREATE TABLE solicitudes_asientos_activos (
             viaje_id TEXT NOT NULL, solicitud_id TEXT NOT NULL, asiento_id TEXT NOT NULL,

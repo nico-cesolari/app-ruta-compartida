@@ -104,3 +104,5 @@ jest.mock('@expo/vector-icons/Feather', () => ({
   default: () => null,
 }));
 
+// Inicializa la implementación de Reanimated para las pruebas Jest.
+require('react-native-reanimated').setUpTests();

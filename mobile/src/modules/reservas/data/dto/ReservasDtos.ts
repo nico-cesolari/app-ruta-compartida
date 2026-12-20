@@ -39,6 +39,7 @@ export interface SolicitudDto {
   precio_por_asiento?: number;
   conductor_nombre?: string;
   conductor_foto?: string | null;
+  encuentros?: EncuentroPasajeroDto[];
   /** Solo se entrega al pasajero cuando el conductor acepta la reserva. */
   conductor_telefono?: string | null;
   pasajero_nombre?: string;
@@ -50,6 +51,9 @@ export interface SolicitudDto {
   aviso_cercania_disponible?: boolean;
   metodo_pago?: string | null;
   asientos_ids?: string[] | null;
+  propuesta_cantidad_asientos?: number | null;
+  propuesta_asientos_ids?: string[] | null;
+  propuesta_vencimiento?: string | null;
   pasajeros?: PasajeroReservaDto[];
   viaja_con_mascota?: boolean;
   cantidad_mascotas?: number;
@@ -64,4 +68,71 @@ export type AccionSolicitud = 'aceptar' | 'rechazar';
 
 export interface ResultadoDecision {
   resultados: { solicitud_id: string; ok: boolean; estado?: string; motivo?: string }[];
+}
+
+// Encuentros individuales de los pasajeros de una reserva.
+
+export interface EncuentroPasajeroBodyDto {
+  pasajero_indice: number;
+  punto_encuentro: string;
+  hora_encuentro: string;
+  latitud?: number | null;
+  longitud?: number | null;
+}
+
+export interface EncuentroPasajeroDto extends EncuentroPasajeroBodyDto {
+  solicitud_id: string;
+  actualizado: string;
+  latitud: number | null;
+  longitud: number | null;
+}
+
+export interface ResultadoEncuentrosPasajerosDto {
+  ok: boolean;
+  encuentros: EncuentroPasajeroDto[];
+}
+
+// Decisión individual del conductor.
+
+export interface DecisionSolicitudConductorDto {
+  accion: AccionSolicitud;
+  motivo?: string;
+  encuentros?: EncuentroPasajeroBodyDto[];
+}
+
+export interface ResultadoDecisionIndividualDto {
+  solicitud_id: string;
+  ok: boolean;
+  estado?: EstadoSolicitudReserva;
+  motivo?: string;
+}
+
+// Propuestas parciales de reservas grupales.
+
+export interface PropuestaParcialSolicitudBodyDto {
+  cantidad_asientos: number;
+}
+
+export interface RespuestaPropuestaParcialBodyDto {
+  accion: 'aceptar' | 'rechazar';
+  pasajeros_indices?: number[];
+}
+
+export interface ResultadoPropuestaParcialDto {
+  solicitud_id: string;
+  ok: boolean;
+  estado?: EstadoSolicitudReserva;
+  propuesta_cantidad_asientos?: number;
+  propuesta_asientos_ids?: string[];
+  propuesta_vencimiento?: string;
+  cantidad_asientos?: number;
+  pasajeros?: PasajeroReservaDto[];
+  motivo?: string;
+}
+
+// Cancelación realizada por el conductor.
+
+export interface ResultadoCancelacionConductorDto {
+  ok: boolean;
+  estado: 'cancelada';
 }

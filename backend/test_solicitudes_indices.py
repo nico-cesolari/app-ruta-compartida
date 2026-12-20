@@ -71,6 +71,7 @@ def test_solapamiento_filtra_por_ventana_y_usa_indice_de_fecha():
         CREATE TABLE viajes (
             id TEXT PRIMARY KEY,
             fecha_salida TEXT NOT NULL,
+            estado TEXT NOT NULL DEFAULT 'publicado',
             origen_latitud REAL,
             origen_longitud REAL,
             destino_latitud REAL,
@@ -158,6 +159,7 @@ def test_busqueda_por_identidad_tambien_respeta_la_ventana_temporal():
         """
         CREATE TABLE viajes (
             id TEXT PRIMARY KEY, fecha_salida TEXT NOT NULL,
+            estado TEXT NOT NULL DEFAULT 'publicado',
             origen_latitud REAL, origen_longitud REAL,
             destino_latitud REAL, destino_longitud REAL
         );
@@ -171,7 +173,8 @@ def test_busqueda_por_identidad_tambien_respeta_la_ventana_temporal():
         );
         CREATE INDEX idx_solicitudes_identidad_hash
             ON solicitudes_identidades_activas (identidad_hash, solicitud_id);
-        INSERT INTO viajes VALUES
+        INSERT INTO viajes (id, fecha_salida, origen_latitud, origen_longitud,
+        destino_latitud, destino_longitud) VALUES
             ('v-dentro', '2026-12-01T10:00:00.000000Z', NULL, NULL, NULL, NULL),
             ('v-fuera', '2027-01-15T10:00:00.000000Z', NULL, NULL, NULL, NULL),
             ('v-otro', '2026-12-02T10:00:00.000000Z', NULL, NULL, NULL, NULL);
@@ -240,13 +243,16 @@ def test_historial_pasajero_ordena_empates_por_id_y_usa_indice():
     con.executescript(
         """
         CREATE TABLE usuarios (
-            google_id TEXT PRIMARY KEY, nombre TEXT, foto TEXT
+            google_id TEXT PRIMARY KEY,
+            nombre TEXT,
+            foto TEXT,
+            telefono TEXT
         );
         CREATE TABLE viajes (
             id TEXT PRIMARY KEY, es_demo INTEGER, fecha_salida TEXT,
             origen TEXT, origen_tipo TEXT, origen_evento_id TEXT,
             destino TEXT, destino_tipo TEXT, destino_evento_id TEXT,
-            estado TEXT, precio_por_asiento REAL, conductor_id TEXT
+            estado TEXT NOT NULL DEFAULT 'publicado', precio_por_asiento REAL, conductor_id TEXT
         );
         CREATE TABLE solicitudes_reserva (
             id TEXT PRIMARY KEY, viaje_id TEXT NOT NULL,
@@ -255,7 +261,7 @@ def test_historial_pasajero_ordena_empates_por_id_y_usa_indice():
         );
         CREATE INDEX idx_reservas_pasajero_creado
             ON solicitudes_reserva (pasajero_id, creado DESC, id DESC);
-        INSERT INTO usuarios VALUES
+        INSERT INTO usuarios (google_id, nombre, foto) VALUES
             ('pasajero-1', 'Pasajero', NULL),
             ('conductor-1', 'Conductor', NULL);
         INSERT INTO viajes VALUES

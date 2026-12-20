@@ -1,60 +1,82 @@
+
 // Archivo: mobile/src/presentation/screens/PantallaSinConexion.tsx
-/** Informa la falta de conectividad y permite reintentar la conexión. */
+/** Informa la falta de conexión y permite reintentar la comunicación. */
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize, spacing } from '../../core/theme/theme';
+import { colors, spacing } from '../../core/theme/theme';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenContainer } from '../components/ScreenContainer';
 
 interface Props {
   onReintentar: () => void;
   reintentando?: boolean;
-  /** true si el último reintento no logró conectarse. */
   falloReintento?: boolean;
 }
 
+/** Presenta un estado de desconexión simple y permite recuperar el servicio. */
 export function SinConexion({
   onReintentar,
   reintentando = false,
   falloReintento = false,
 }: Props) {
+  const titulo = reintentando
+    ? 'Restableciendo conexión'
+    : 'Sin conexión';
+
+  const descripcion = reintentando
+    ? 'Estamos comprobando el acceso a Ruta Compartida y preparando la aplicación.'
+    : falloReintento
+      ? 'Todavía no pudimos restablecer la conexión. Revisá tu conexión a internet y volvé a intentar.'
+      : 'No pudimos comunicarnos con Ruta Compartida. Revisá tu conexión a internet e intentá de nuevo.';
   return (
-    <ScreenContainer>
-      <View style={styles.centro}>
-        <View
-          style={styles.circulo}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Feather name="wifi-off" size={44} color={colors.primary} />
-        </View>
-        <Text style={styles.titulo} accessibilityRole="header">Sin conexión</Text>
-        <Text style={styles.texto}>
-          No pudimos comunicarnos con Ruta Compartida. Revisá tu conexión a internet e intentá de nuevo.
+    <ScreenContainer
+      degradado={['#FFF1E0', '#F6F7FB']}
+      alturaDegradado={440}
+      fondo="#F6F7FB"
+    >
+      <View style={styles.contenido}>
+        {/* Espacio reservado para el logo de desconexión. */}
+        <Image
+          source={require('../../assets/logo-wifi-sin-conexion.png')}
+          style={styles.logo}
+          contentFit="contain"
+          accessibilityLabel="Ilustración de sin conexión"
+          onError={error => {
+            console.warn(
+              '[SinConexion] No se pudo cargar el logo:',
+              error.error,
+            );
+          }}
+        />
+
+        <Text style={styles.titulo} accessibilityRole="header">
+          {titulo}
         </Text>
-        <View style={styles.ayuda}>
-          <View style={styles.paso}>
-            <Feather name="check-circle" size={16} color={colors.primary} />
-            <Text style={styles.pasoTexto}>Comprobá que el WiFi o los datos móviles estén activos.</Text>
-          </View>
-          <View style={styles.paso}>
-            <Feather name="refresh-cw" size={16} color={colors.primary} />
-            <Text style={styles.pasoTexto}>Si ya tenés conexión, volvé a intentar.</Text>
-          </View>
-        </View>
-        {falloReintento && !reintentando ? (
-          <Text style={styles.fallo} accessibilityLiveRegion="polite">
-            La conexión todavía no se restableció. Probá nuevamente en unos segundos.
-          </Text>
-        ) : null}
-        <View style={styles.boton}>
+
+        <Text style={styles.descripcion} accessibilityLiveRegion="polite">
+          {descripcion}
+        </Text>
+
+        <View style={styles.acciones}>
           <PrimaryButton
             titulo={reintentando ? 'Comprobando conexión…' : 'Reintentar'}
             accessibilityLabel="Volver a comprobar la conexión"
+            accessibilityHint="Intenta comunicarse nuevamente con Ruta Compartida."
             onPress={onReintentar}
             cargando={reintentando}
             deshabilitado={reintentando}
+            anchoCompleto
+            leadingIcon={
+              <Feather
+                name="refresh-cw"
+                size={19}
+                color={colors.onPrimary}
+              />
+            }
+            style={styles.boton}
+            labelStyle={styles.botonTexto}
           />
         </View>
       </View>
@@ -63,64 +85,72 @@ export function SinConexion({
 }
 
 const styles = StyleSheet.create({
-  centro: {
+  contenido: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.sm,
+    paddingBottom: 0,
   },
-  circulo: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    backgroundColor: colors.primaryTint,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logo: {
+    width: 220,
+    height: 190,
+    marginBottom: 2,
+    resizeMode: 'contain',
   },
   titulo: {
-    fontSize: fontSize.xl,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: spacing.lg,
+    color: colors.ink,
+    fontSize: 32,
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+    textAlign: 'center',
+    marginTop: 0,
+    marginBottom: 18,
   },
-  texto: {
-    fontSize: fontSize.md,
+  descripcion: {
+    maxWidth: 370,
+    marginTop: 0,
     color: colors.textMuted,
-    textAlign: 'center',
+    fontSize: 15,
     lineHeight: 24,
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    maxWidth: 380,
-  },
-  ayuda: {
-    width: '100%',
-    maxWidth: 380,
-    marginTop: spacing.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-    borderRadius: 16,
-    backgroundColor: colors.primarySoftSurface,
-    borderWidth: 1,
-    borderColor: colors.primarySoftBorder,
-  },
-  paso: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  pasoTexto: {
-    flex: 1,
-    color: colors.text,
-    fontSize: fontSize.sm,
-    lineHeight: 20,
-  },
-  fallo: {
-    fontSize: fontSize.sm,
-    color: colors.danger,
+    fontWeight: '500',
     textAlign: 'center',
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.md,
-    lineHeight: 20,
+    paddingHorizontal: spacing.xs,
   },
-  boton: { width: '100%', maxWidth: 380, marginTop: spacing.lg },
+  acciones: {
+    width: '100%',
+    maxWidth: 370,
+    marginTop: 32,
+  },
+  boton: {
+    minHeight: 58,
+    borderRadius: 999,
+  },
+  botonTexto: {
+    fontSize: 17,
+    lineHeight: 23,
+    fontWeight: '700',
+  },
+  estadoCargando: {
+    width: '100%',
+    maxWidth: 370,
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    marginTop: 32,
+    paddingHorizontal: spacing.md,
+  },
+
+  textoCargando: {
+    flexShrink: 1,
+    color: colors.textMuted,
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
 });

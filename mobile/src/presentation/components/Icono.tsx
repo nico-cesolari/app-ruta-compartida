@@ -3,13 +3,12 @@
 import React from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { BusFront, ScanQrCode, Ticket } from 'lucide-react-native';
-import { IconoQrBanco } from './IconoQrBanco';
+import { BusFront, Ticket } from 'lucide-react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../../core/theme/theme';
 
 type NombreIconoFeather = React.ComponentProps<typeof Feather>['name'];
-export type NombreIcono = NombreIconoFeather | 'car' | 'car-front' | 'bus-front' | 'qr-code' | 'scan-qr-code' | 'ticket' | 'conductor-cinturon' | 'mercado-pago';
+export type NombreIcono = NombreIconoFeather | 'car' | 'car-front' | 'bus-front' | 'ticket' | 'conductor-cinturon' | 'mercado-pago';
 
 interface Props {
   nombre: NombreIcono;
@@ -23,12 +22,6 @@ export function Icono({ nombre, tamano = 20, color = colors.text }: Props) {
   }
   if (nombre === 'bus-front') {
     return <BusFront size={tamano} color={color} strokeWidth={2.1} />;
-  }
-  if (nombre === 'qr-code') {
-    return <IconoQrBanco size={tamano} color={color} />;
-  }
-  if (nombre === 'scan-qr-code') {
-    return <ScanQrCode size={tamano} color={color} strokeWidth={2.1} />;
   }
   if (nombre === 'ticket') {
     return (

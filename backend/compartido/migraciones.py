@@ -448,6 +448,36 @@ def _migrar_detalle_motivo_viaje_reserva(con) -> None:
     )
 
 
+def _migrar_propuestas_parciales_reserva(con) -> None:
+    """Agrega los datos de una oferta parcial sin alterar la reserva original."""
+    columnas = _columnas_tabla(con, "solicitudes_reserva")
+    if not columnas:
+        return
+
+    nuevas = (
+        (
+            "propuesta_cantidad_asientos",
+            "INTEGER CHECK (propuesta_cantidad_asientos IS NULL "
+            "OR propuesta_cantidad_asientos > 0)",
+        ),
+        ("propuesta_asientos_ids", "TEXT"),
+        ("propuesta_vencimiento", "TEXT"),
+    )
+    for columna, declaracion in nuevas:
+        if columna not in columnas:
+            con.execute(
+                f"ALTER TABLE solicitudes_reserva "
+                f"ADD COLUMN {columna} {declaracion}"
+            )
+
+    con.execute(
+        """CREATE INDEX IF NOT EXISTS idx_solicitudes_propuesta_vencimiento
+           ON solicitudes_reserva (propuesta_vencimiento)
+           WHERE estado = 'pendiente'
+             AND propuesta_vencimiento IS NOT NULL"""
+    )
+
+
 def _migrar_enlaces_compartidos_viajes(con) -> None:
     """Crea el registro de códigos cortos estables para compartir viajes."""
     if not _columnas_tabla(con, "viajes"):
@@ -475,6 +505,7 @@ MIGRACIONES: tuple[tuple[str, Callable], ...] = (
     ("20261123_006_fecha_salida_local_cordoba", _normalizar_fecha_salida_local),
     ("20261123_007_asientos_reserva_unicos", _migrar_asientos_reservas_activos),
     ("20261123_008_identidades_reservas_activas", _migrar_identidades_reservas_activas),
+    ("20261220_016_propuestas_parciales_reserva", _migrar_propuestas_parciales_reserva),
     ("20261123_009_reconcilia_indice_asientos_activos", _reconstruir_indice_asientos_activos),
     ("20261124_010_idempotencia_solicitudes_reserva", _crear_idempotencia_solicitudes),
     ("20261127_011_moderacion_eventos", _migrar_moderacion_eventos),

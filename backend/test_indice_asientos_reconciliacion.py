@@ -25,7 +25,9 @@ def _conexion() -> sqlite3.Connection:
             layout_asientos TEXT,
             asientos_totales INTEGER,
             asientos_no_disponibles TEXT,
-            asientos_ocupados_conductor TEXT
+            asientos_ocupados_conductor TEXT,
+            tipo_vehiculo TEXT,
+            vehiculo_marca_modelo_snapshot TEXT
         );
         CREATE TABLE solicitudes_reserva (
             id TEXT PRIMARY KEY,
@@ -33,6 +35,9 @@ def _conexion() -> sqlite3.Connection:
             cantidad_asientos INTEGER NOT NULL,
             estado TEXT NOT NULL,
             asientos_ids TEXT,
+            propuesta_cantidad_asientos INTEGER,
+            propuesta_asientos_ids TEXT,
+            propuesta_vencimiento TEXT,
             creado TEXT NOT NULL
         );
         CREATE TABLE solicitudes_asientos_activos (

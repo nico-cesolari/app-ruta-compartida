@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/navigation/BarraPestanas.test.tsx
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
-import { PixelRatio, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TabBar } from './BarraPestanas';
 
@@ -111,40 +111,8 @@ describe('TabBar', () => {
     expect(queryByText('Mis viajes')).toBeNull();
   });
 
-  it('agrega un botón central de escaneo QR para pasajeros y ejecuta la acción', () => {
-    const onEscanearQr = jest.fn();
-    const { getByRole, getByTestId, getAllByRole } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
-      onEscanearQr,
-    });
-    expect(getAllByRole('tab')).toHaveLength(4);
-    const qr = getByRole('button', { name: 'Escanear código QR' });
-    expect(qr.props.style).toBeDefined();
-
-    // Comprueba las dos ondas que salen continuamente del botón QR.
-    const ondaQr1 = StyleSheet.flatten(getByTestId('onda-qr-1').props.style);
-    const ondaQr2 = StyleSheet.flatten(getByTestId('onda-qr-2').props.style);
-    expect(ondaQr1.borderWidth).toBe(2);
-    expect(ondaQr2.borderWidth).toBe(2);
-
-    // Comprueba que la barra usa el icono separado real, no el glifo QR genérico.
-    const imagenQr = getByTestId('qr-recurso-flaticon');
-    const ladoZonaQr = PixelRatio.roundToNearestPixel(42 * 0.72);
-    const margenQr = PixelRatio.roundToNearestPixel(42 * 0.04);
-    expect(imagenQr.props.style).toMatchObject({
-      width: ladoZonaQr + 2 * margenQr,
-      height: ladoZonaQr + 2 * margenQr,
-      left: -margenQr,
-      top: -margenQr,
-    });
-    fireEvent.press(qr);
-    expect(onEscanearQr).toHaveBeenCalledTimes(1);
-  });
-
   it('presenta cuatro accesos claros para conductores', () => {
-    const { getAllByRole, getByText, queryByText, queryByRole } = renderTabBar({
+    const { getAllByRole, getByText, queryByText } = renderTabBar({
       activa: 'home',
       esConductor: true,
       onCambiar: jest.fn(),
@@ -157,7 +125,6 @@ describe('TabBar', () => {
     expect(getByText('Perfil')).toBeTruthy();
     expect(queryByText('Atajos')).toBeNull();
     expect(queryByText('Reservas')).toBeNull();
-    expect(queryByRole('button', { name: 'Escanear código QR' })).toBeNull();
   });
 
   it('permite abrir Perfil desde la navegación del conductor', () => {
@@ -181,7 +148,7 @@ describe('TabBar', () => {
       onCambiar,
     });
 
-    fireEvent.press(getByRole('tab', { name: 'Reservas' }));
+    fireEvent.press(getByRole('tab', { name: 'Mis reservas' }));
 
     expect(onCambiar).toHaveBeenCalledWith('reservas');
   });
@@ -217,19 +184,4 @@ describe('TabBar', () => {
     expect(onVolverArriba).toHaveBeenCalledWith('home');
     expect(onCambiar).toHaveBeenCalledTimes(2);
   });
-
-  it('informa de forma accesible cuando el escaneo QR no está disponible', () => {
-    const { getByRole } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
-    });
-
-    const qr = getByRole('button', { name: 'Escanear código QR' });
-    expect(qr.props.accessibilityState?.disabled).toBe(true);
-    expect(qr.props.accessibilityHint).toBe(
-      'El escaneo QR no está disponible en este momento.',
-    );
-  });
-
 });

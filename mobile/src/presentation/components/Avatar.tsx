@@ -12,13 +12,34 @@ interface Props {
   foto?: string;
   /** Diámetro en puntos (por defecto 64). */
   tamano?: number;
+  /** Colores opcionales para el avatar sin foto; los usos existentes conservan el tema. */
+  fondoRespaldo?: string;
+  colorInicial?: string;
 }
 
-/** Dibuja la foto si existe; si no, un círculo con la primera letra del nombre. */
-export function Avatar({ nombre, foto, tamano = 64 }: Props) {
+/** Calcula iniciales de nombre y apellido, ignorando tokens numéricos. */
+function obtenerIniciales(nombre: string): string {
+  const palabras = nombre
+    .trim()
+    .split(/\s+/)
+    .map(palabra => palabra.replace(/^[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/g, ''))
+    .filter(Boolean);
+
+  if (!palabras.length) return '?';
+
+  const primera = Array.from(palabras[0])[0] ?? '?';
+  const ultima = palabras.length > 1
+    ? Array.from(palabras[palabras.length - 1])[0] ?? ''
+    : Array.from(palabras[0]).slice(1, 2)[0] ?? '';
+
+  return `${primera}${ultima}`.toLocaleUpperCase('es-AR');
+}
+
+/** Dibuja la foto si existe; si no, muestra iniciales del nombre y apellido. */
+export function Avatar({ nombre, foto, tamano = 64, fondoRespaldo, colorInicial }: Props) {
   const { palette } = useTema();
   const [fotoFallidaUrl, setFotoFallidaUrl] = useState<string | null>(null);
-  const inicial = nombre.trim().charAt(0).toLocaleUpperCase('es-AR') || '?';
+  const inicial = obtenerIniciales(nombre);
   const fotoFallida = Boolean(foto && fotoFallidaUrl === foto);
   const medidas = { width: tamano, height: tamano, borderRadius: tamano / 2 };
 
@@ -36,8 +57,8 @@ export function Avatar({ nombre, foto, tamano = 64 }: Props) {
     );
   }
   return (
-    <View style={[styles.respaldo, medidas, { backgroundColor: palette.primaryAction }]} accessibilityRole="image" accessibilityLabel={`Avatar de ${nombre || 'usuario'}`}>
-      <Text style={[styles.inicial, { fontSize: tamano / 2, color: palette.onPrimary }]}>
+    <View style={[styles.respaldo, medidas, { backgroundColor: fondoRespaldo ?? palette.primaryAction }]} accessibilityRole="image" accessibilityLabel={`Avatar de ${nombre || 'usuario'}`}>
+      <Text style={[styles.inicial, { fontSize: tamano / 2, color: colorInicial ?? palette.onPrimary }]}>
         {inicial}
       </Text>
     </View>

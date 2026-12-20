@@ -85,7 +85,10 @@ const styles = StyleSheet.create({
   contenedor: {
     marginHorizontal: spacing.md,
     marginTop: 0,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
-  accion: { width: '100%', minHeight: 56 },
+  accion: {
+    width: '100%',
+    minHeight: 52,
+  },
 });

@@ -3,7 +3,7 @@
 import * as Haptics from 'expo-haptics';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, Text, View } from 'react-native';
 import { colors, spacing } from '../../../../core/theme/design-system';
@@ -20,11 +20,13 @@ import {
   useGestionBandejaReservas,
   type VistaReservas,
 } from '../hooks';
-import { EncabezadoListaReservas, EditorSolicitudReservaModal, BarraAccionesSolicitudesRecibidas, ActividadCronologicaItem } from '../components';
+import { EncabezadoListaReservas, EditorSolicitudReservaModal, BarraAccionesSolicitudesRecibidas, ActividadCronologicaItem, ConductorSolicitudesPanel, CabeceraReservas, BusquedaReservas } from '../components';
 import { styles } from '../styles/Reservas.styles';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/dto/ReservasDtos';
 import { usePaquetes as usePaquetesModulo, usePaquetesRecibidos, useGestionPaquetesReservas, type PackageRequest } from '../../../paquetes';
 import { ScreenContainer } from '../../../../presentation/components/ScreenContainer';
+import { useTema } from '../../../../presentation/context/TemaContext';
+import { obtenerColoresSolicitudes } from '../../../../core/theme/design-system';
 import { useIdioma } from '../../../../presentation/context/IdiomaContext';
 import { PanelConfirmacionAccion } from '../../../../presentation/components/PanelConfirmacionAccion';
 import { useDialogosAplicacion } from '../../../../presentation/hooks/useDialogosAplicacion';
@@ -71,6 +73,39 @@ interface Props {
 
 export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', viajeIdInicial = null, navegacionId, dentroTab = false, modoActivo = 'pasajero', activaPantalla = true, solicitudVolverArriba = 0, onSeguirViaje, onAbrirChatDeViaje, onAbrirPerfilPublico, reservaEntradaId, origenTransicionReserva, onEntradaReservaFinalizada }: Props) {
   const insets = useSafeAreaInsets();
+  const { oscuro } = useTema();
+  const paletaSolicitudes = obtenerColoresSolicitudes(oscuro);
+  const [detalleConductorAbierto, setDetalleConductorAbierto] = useState(false);
+  const [busquedaConductor, setBusquedaConductor] = useState('');
+  const [detalleConductorVista, setDetalleConductorVista] = useState<'solicitud' | 'confirmados' | 'rechazadas'>('solicitud');
+  const [volverDetalleConductor, setVolverDetalleConductor] = useState<
+    (() => void) | null
+  >(null);
+  const registrarCambioDetalleConductor = useCallback((
+    abierto: boolean,
+    volver?: () => void,
+    vista: 'solicitud' | 'confirmados' | 'rechazadas' = 'solicitud',
+  ) => {
+    setDetalleConductorAbierto(abierto);
+    setDetalleConductorVista(abierto ? vista : 'solicitud');
+    setVolverDetalleConductor(abierto && volver ? () => volver : null);
+  }, []);
+  const volverDesdeCabecera = useCallback(() => {
+    if (
+      modoActivo === 'conductor' &&
+      detalleConductorAbierto &&
+      volverDetalleConductor
+    ) {
+      volverDetalleConductor();
+      return;
+    }
+    onVolver?.();
+    }, [
+    modoActivo,
+    detalleConductorAbierto,
+    volverDetalleConductor,
+    onVolver,
+  ]);
   const { t } = useIdioma();
   const { alertar: mostrarFeedback, notificar: mostrarToast, renderDialogo, renderToast } = useDialogosAplicacion();
   const serviciosReservas = useReservasServicios(servicios);
@@ -146,7 +181,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
   });
   const { bandeja, seleccion, decisiones, editor, cancelacion, puntoEncuentro } = gestionBandeja;
   const {
-    vista, setVista,
+    vista,
     viajeIdFiltro, setViajeIdFiltro,
     busquedaSolicitudesRecibidas, setBusquedaSolicitudesRecibidas,
     filtroSolicitudesRecibidas,
@@ -324,6 +359,18 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     void Promise.all([cargar(true), recargarPaquetes(), recargarPaquetesRecibidos()]);
   }, [cargar, recargarPaquetes, recargarPaquetesRecibidos, invalidarCacheReservas]);
 
+  const responderPropuestaParcial = useCallback(async (
+    solicitud: SolicitudDto,
+    body: RespuestaPropuestaParcialBodyDto,
+  ) => {
+    const resultado = await servicios.responderPropuesta(solicitud.id, body);
+    if (!resultado.ok) {
+      throw new Error(resultado.motivo || 'No pudimos responder la propuesta.');
+    }
+    servicios.invalidarCache();
+    await cargar(true);
+  }, [servicios.responderPropuesta, servicios.invalidarCache, cargar]);
+
   const renderActividad = useCallback(({ item: actividad }: { item: ActividadPasajero }) => (
     <ActividadCronologicaItem
       actividad={actividad}
@@ -340,6 +387,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
       onAbrirChatDeViaje={onAbrirChatDeViaje}
       onCancelarSolicitud={cancelar}
       onEditarSolicitud={solicitud => { void abrirEditorSolicitud(solicitud); }}
+      onResponderPropuesta={responderPropuestaParcial}
       reducirMovimiento={reducirMovimiento}
       actividadPasada={actividadPasada}
       cancelarPaquete={cancelarPaquete}
@@ -351,7 +399,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     filtroActividad, reservaEntradaId, tarjetaEntradaRef, medirTarjetaEntrada,
     cascadaEntradaActiva, idEntradaReservaPreparada, morphTarjeta, detallesViajes,
     onAbrirPerfilPublico, compartirSolicitudComoPdf, onAbrirChatDeViaje, cancelar,
-    abrirEditorSolicitud, reducirMovimiento, actividadPasada, cancelarPaquete,
+    abrirEditorSolicitud, responderPropuestaParcial, reducirMovimiento, actividadPasada, cancelarPaquete,
     pagarSena, verificarSena, paquetesProcesando,
   ]);
 
@@ -363,151 +411,222 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     && idsSolicitudesPendientes.every(id => seleccionadas.includes(id));
   const seleccionadasPendientesVisibles = idsSolicitudesPendientes.filter(id => seleccionadas.includes(id));
   return (
-    <ScreenContainer>
+    <ScreenContainer
+      fondo={modoActivo === 'conductor' ? paletaSolicitudes.background : undefined}
+    >
       <View
         ref={raizTransicionRef}
         style={styles.flex}
         onLayout={registrarDimensionesRaiz}
       >
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
-      <FlatList<ActividadPasajero>
-        ref={scrollReservasRef}
-        style={styles.flex}
-        data={vista === 'mias' && puedeReservar && montajeActividadesListo ? actividadesFiltradasPorViaje : []}
-        keyExtractor={extraerClaveActividad}
-        renderItem={renderActividad}
-        initialNumToRender={3}
-        maxToRenderPerBatch={3}
-        windowSize={5}
-        updateCellsBatchingPeriod={40}
-        removeClippedSubviews={Platform.OS === 'android'}
-        showsVerticalScrollIndicator={false}
-        alwaysBounceVertical
-        contentContainerStyle={[
-          styles.contenido,
-          {
-            paddingBottom: vista === 'recibidas' && seleccionadasPendientesVisibles.length > 0
-              ? spacing.md
-              : Math.max(spacing.xl + 64, 96 + insets.bottom),
-          },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescarReservas} tintColor={colors.primary} colors={[colors.primary]} />}
-        ListHeaderComponent={
-          <EncabezadoListaReservas
-            vista={vista}
-            puedeReservar={puedeReservar}
-            puedeGestionar={puedeGestionar}
-            cabecera={{
-              dentroTab,
-              onVolver,
-              vista,
-              cambiarVista: setVista,
-              mostrarTabs: puedeReservar && puedeGestionar && modoActivo === 'conductor',
-              cantidadMisSolicitudes: misSolicitudes.length,
-              cantidadSolicitudesPendientes: solicitudesPendientes.length,
-              errorReservas: error,
-              cerrarErrorReservas: () => setError(null),
-              reintentarReservas: () => { void cargar(); },
-              errorPaquetes,
-              cerrarErrorPaquetes: limpiarErrorPaquetes,
-              reintentarPaquetes: () => { void recargarPaquetes(); },
-              cargando,
-              datosInicialesCargados,
-            }}
-            filtroSolicitudes={{
-              visible: vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 0,
-              conteos: conteoSolicitudesRecibidas,
-              filtro: filtroSolicitudesRecibidas,
-              onCambiarFiltro: elegirFiltroSolicitudes,
-              cantidadSeleccionadas: seleccionadasPendientesVisibles.length,
-              cantidadPendientesVisibles: solicitudesPendientesVisibles.length,
-              todasPendientesSeleccionadas,
-              onAlternarSeleccionMasiva: () => alternarSeleccionMasiva(idsSolicitudesPendientes),
-            }}
-            busqueda={{
-              visible: (vista === 'mias' && puedeReservar && actividadesPasajero.length > 2)
-                || (vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 2),
-              value: vista === 'recibidas' ? busquedaSolicitudesRecibidas : busquedaActividad,
-              placeholder: vista === 'recibidas' ? t('home.searchRequestsPlaceholder') : t('home.searchReservationsPlaceholder'),
-              accessibilityLabel: vista === 'recibidas' ? t('home.searchRequestsAccessibilityLabel') : t('home.searchReservationsAccessibilityLabel'),
-              accessibilityHint: vista === 'recibidas'
-                ? t('home.searchRequestsAccessibilityHint')
-                : t('home.searchReservationsAccessibilityHint'),
-              onChange: texto => {
-                if (vista === 'recibidas') {
-                  limpiarSeleccion();
-                  setBusquedaSolicitudesRecibidas(texto);
-                } else {
-                  setBusquedaActividad(texto);
-                }
+      {modoActivo === 'conductor' ? (
+        <>
+          <View style={{ paddingHorizontal: spacing.xs }}>
+            <CabeceraReservas
+              dentroTab={dentroTab}
+              onVolver={volverDesdeCabecera}
+              vista={vista}
+              modoConductor
+              detalleConductorAbierto={detalleConductorAbierto}
+              detalleConductorVista={detalleConductorVista}
+              errorReservas={error}
+              cerrarErrorReservas={() => setError(null)}
+              reintentarReservas={() => { void cargar(); }}
+              errorPaquetes={errorPaquetes}
+              cerrarErrorPaquetes={limpiarErrorPaquetes}
+              reintentarPaquetes={() => { void recargarPaquetes(); }}
+              cargando={cargando}
+              datosInicialesCargados={datosInicialesCargados}
+            />
+            {!detalleConductorAbierto ? (
+              <BusquedaReservas
+                visible
+                value={busquedaConductor}
+                placeholder="Buscar pasajero o recorrido"
+                accessibilityLabel="Buscar pasajero o recorrido"
+                accessibilityHint="Filtra las solicitudes por pasajero o recorrido."
+                onChange={setBusquedaConductor}
+                onClear={() => setBusquedaConductor('')}
+                paletaSolicitudes
+              />
+            ) : null}
+          </View>
+          <FlatList<ActividadPasajero>
+            ref={scrollReservasRef}
+            style={styles.flex}
+            data={[]}
+            keyExtractor={extraerClaveActividad}
+            renderItem={renderActividad}
+            showsVerticalScrollIndicator={false}
+            alwaysBounceVertical
+            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+            contentContainerStyle={[
+              styles.contenido,
+              {
+                paddingTop: 14,
+                paddingBottom: Math.max(spacing.xl + 64, 96 + insets.bottom),
               },
-              onClear: () => {
-                if (vista === 'recibidas') {
-                  limpiarSeleccion();
-                  setBusquedaSolicitudesRecibidas('');
-                } else {
-                  setBusquedaActividad('');
-                }
-              },
-            }}
-            actividad={{
-              visible: true,
-              opciones: OPCIONES_FILTRO_ACTIVIDAD,
-              filtro: filtroActividad,
-              onCambiarFiltro: cambiarFiltroActividad,
-              hayReservasCerradas: hayReservasCerradasParaLimpiar,
-              limpiandoHistorial,
-              onLimpiarHistorial: () => { void limpiarHistorialCerrado(); },
-              montajeListo: montajeActividadesListo,
-              cargandoReservas: cargando,
-              cargandoPaquetes,
-              errorReservas: error,
-              errorPaquetes,
-              cantidadActividades: actividadesDelViaje.length,
-              cantidadFiltradas: actividadesFiltradasPorViaje.length,
-              viajeFiltro: viajeIdFiltro ? textoViajeFiltrado ?? 'Reserva de un viaje' : null,
-              onQuitarFiltroViaje: () => setViajeIdFiltro(null),
-              busqueda: busquedaActividad,
-            }}
-            contenidoRecibidas={{
-              viajesPropios,
-              viajeIdFiltro,
-              onQuitarFiltroViaje: () => {
-                limpiarSeleccion();
-                setViajeIdFiltro(null);
-              },
-              cargando,
-              error,
-              busqueda: busquedaSolicitudesRecibidas,
-              filtro: filtroSolicitudesRecibidas,
-              solicitudesRecibidas: solicitudesRecibidasContexto,
-              solicitudesFiltradas: solicitudesRecibidasFiltradas,
-              paquetesRecibidos,
-              cargandoMasPaquetesRecibidos,
-              hayMasPaquetesRecibidos,
-              errorPaquetesRecibidos,
-              onCargarMasPaquetesRecibidos: () => { void cargarMasPaquetesRecibidos(); },
-              onReintentarPaquetesRecibidos: () => { void recargarPaquetesRecibidos(); },
-              seleccionadas,
-              puntosEdicion,
-              puntoGuardando,
-              paquetesProcesando,
-              onAbrirPerfilPublico,
-              onCompartirPdf: solicitud => { void compartirSolicitudComoPdf(solicitud); },
-              onAbrirChatDeViaje,
-              onCambiarSeleccion: cambiarSeleccion,
-              onCambiarPuntoEncuentro: (id, valor) => setPuntosEdicion(actuales => ({ ...actuales, [id]: valor })),
-              onGuardarPuntoEncuentro: solicitud => { void guardarPuntoEncuentro(solicitud); },
-              onCancelarPaquete: cancelarPaquete,
-              onCambiarEstadoPaquete: (id, estado) => { void cambiarEstadoPaqueteRecibido(id, estado); },
-            }}
+            ]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescarReservas} tintColor={paletaSolicitudes.accent} colors={[paletaSolicitudes.accent]} />}
+            ListHeaderComponent={
+              <ConductorSolicitudesPanel
+                solicitudes={solicitudesRecibidas}
+                viajes={viajesPropios}
+                actualizarSolicitudes={setSolicitudesRecibidas}
+                servicios={servicios}
+                recargar={cargar}
+                onAbrirChatDeViaje={onAbrirChatDeViaje}
+                onDetalleChange={registrarCambioDetalleConductor}
+                busqueda={busquedaConductor}
+              />
+            }
           />
-        }
-      />
+        </>
+      ) : (
+          <FlatList<ActividadPasajero>
+            ref={scrollReservasRef}
+            style={styles.flex}
+            data={vista === 'mias' && puedeReservar && montajeActividadesListo ? actividadesFiltradasPorViaje : []}
+            keyExtractor={extraerClaveActividad}
+            renderItem={renderActividad}
+            initialNumToRender={3}
+            maxToRenderPerBatch={3}
+            windowSize={5}
+            updateCellsBatchingPeriod={40}
+            removeClippedSubviews={Platform.OS === 'android'}
+            showsVerticalScrollIndicator={false}
+            alwaysBounceVertical
+            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+            contentContainerStyle={[
+              styles.contenido,
+              {
+                paddingBottom: vista === 'recibidas' && seleccionadasPendientesVisibles.length > 0
+                  ? spacing.md
+                  : Math.max(spacing.xl + 64, 96 + insets.bottom),
+              },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescarReservas} tintColor={colors.primary} colors={[colors.primary]} />}
+            ListHeaderComponent={
+              <EncabezadoListaReservas
+                vista={vista}
+                puedeReservar={puedeReservar}
+                puedeGestionar={puedeGestionar}
+                detalleConductorAbierto={detalleConductorAbierto}
+                cabecera={{
+                  dentroTab,
+                  onVolver: volverDesdeCabecera,
+                  vista,
+                  modoConductor: false,
+                  detalleConductorAbierto,
+                  detalleConductorVista,
+                  errorReservas: error,
+                  cerrarErrorReservas: () => setError(null),
+                  reintentarReservas: () => { void cargar(); },
+                  errorPaquetes,
+                  cerrarErrorPaquetes: limpiarErrorPaquetes,
+                  reintentarPaquetes: () => { void recargarPaquetes(); },
+                  cargando,
+                  datosInicialesCargados,
+                }}
+                contenidoConductor={undefined}
+                filtroSolicitudes={{
+                  visible: vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 0,
+                  conteos: conteoSolicitudesRecibidas,
+                  filtro: filtroSolicitudesRecibidas,
+                  onCambiarFiltro: elegirFiltroSolicitudes,
+                  cantidadSeleccionadas: seleccionadasPendientesVisibles.length,
+                  cantidadPendientesVisibles: solicitudesPendientesVisibles.length,
+                  todasPendientesSeleccionadas,
+                  onAlternarSeleccionMasiva: () => alternarSeleccionMasiva(idsSolicitudesPendientes),
+                }}
+                busqueda={{
+                  visible: ((vista === 'mias' && puedeReservar && actividadesPasajero.length > 2))
+                    || (vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 2),
+                  value: vista === 'recibidas' ? busquedaSolicitudesRecibidas : busquedaActividad,
+                  placeholder: vista === 'recibidas' ? t('home.searchRequestsPlaceholder') : t('home.searchReservationsPlaceholder'),
+                  accessibilityLabel: vista === 'recibidas' ? t('home.searchRequestsAccessibilityLabel') : t('home.searchReservationsAccessibilityLabel'),
+                  accessibilityHint: vista === 'recibidas'
+                    ? t('home.searchRequestsAccessibilityHint')
+                    : t('home.searchReservationsAccessibilityHint'),
+                  onChange: texto => {
+                    if (vista === 'recibidas') {
+                      limpiarSeleccion();
+                      setBusquedaSolicitudesRecibidas(texto);
+                    } else {
+                      setBusquedaActividad(texto);
+                    }
+                  },
+                  onClear: () => {
+                    if (vista === 'recibidas') {
+                      limpiarSeleccion();
+                      setBusquedaSolicitudesRecibidas('');
+                    } else {
+                      setBusquedaActividad('');
+                    }
+                  },
+                }}
+                actividad={{
+                  visible: true,
+                  opciones: OPCIONES_FILTRO_ACTIVIDAD,
+                  filtro: filtroActividad,
+                  onCambiarFiltro: cambiarFiltroActividad,
+                  hayReservasCerradas: hayReservasCerradasParaLimpiar,
+                  limpiandoHistorial,
+                  onLimpiarHistorial: () => { void limpiarHistorialCerrado(); },
+                  montajeListo: montajeActividadesListo,
+                  cargandoReservas: cargando,
+                  cargandoPaquetes,
+                  errorReservas: error,
+                  errorPaquetes,
+                  cantidadActividades: actividadesDelViaje.length,
+                  cantidadFiltradas: actividadesFiltradasPorViaje.length,
+                  viajeFiltro: viajeIdFiltro ? textoViajeFiltrado ?? 'Reserva de un viaje' : null,
+                  onQuitarFiltroViaje: () => setViajeIdFiltro(null),
+                  busqueda: busquedaActividad,
+                }}
+                contenidoRecibidas={{
+                  viajesPropios,
+                  viajeIdFiltro,
+                  onQuitarFiltroViaje: () => {
+                    limpiarSeleccion();
+                    setViajeIdFiltro(null);
+                  },
+                  cargando,
+                  error,
+                  busqueda: busquedaSolicitudesRecibidas,
+                  filtro: filtroSolicitudesRecibidas,
+                  solicitudesRecibidas: solicitudesRecibidasContexto,
+                  solicitudesFiltradas: solicitudesRecibidasFiltradas,
+                  paquetesRecibidos,
+                  cargandoMasPaquetesRecibidos,
+                  hayMasPaquetesRecibidos,
+                  errorPaquetesRecibidos,
+                  onCargarMasPaquetesRecibidos: () => { void cargarMasPaquetesRecibidos(); },
+                  onReintentarPaquetesRecibidos: () => { void recargarPaquetesRecibidos(); },
+                  seleccionadas,
+                  puntosEdicion,
+                  puntoGuardando,
+                  paquetesProcesando,
+                  onAbrirPerfilPublico,
+                  onCompartirPdf: solicitud => { void compartirSolicitudComoPdf(solicitud); },
+                  onAbrirChatDeViaje,
+                  onCambiarSeleccion: cambiarSeleccion,
+                  onCambiarPuntoEncuentro: (id, valor) => setPuntosEdicion(actuales => ({ ...actuales, [id]: valor })),
+                  onGuardarPuntoEncuentro: solicitud => { void guardarPuntoEncuentro(solicitud); },
+                  onCancelarPaquete: cancelarPaquete,
+                  onCambiarEstadoPaquete: (id, estado) => { void cambiarEstadoPaqueteRecibido(id, estado); },
+                }}
+              />
+            }
+          />
+      )}
       <BarraAccionesSolicitudesRecibidas
-        visible={vista === 'recibidas' && seleccionadasPendientesVisibles.length > 0}
+        visible={vista === 'recibidas' && modoActivo !== 'conductor' && seleccionadasPendientesVisibles.length > 0}
         cantidad={seleccionadasPendientesVisibles.length}
         procesando={procesando}
         onDecidir={decidir}
@@ -564,4 +683,3 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     </ScreenContainer>
   );
 }
-

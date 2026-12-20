@@ -54,7 +54,7 @@ def guardar_reserva_demo(
     conductor_id: str,
     cantidad: int,
     estado: str,
-) -> None:
+) -> str:
     creada = iso(AHORA - timedelta(minutes=18))
     actualizado = iso(AHORA)
     # El seed puede reciclar IDs estables que hayan quedado asociados a otro
@@ -99,7 +99,7 @@ def guardar_reserva_demo(
     if estado not in ("pendiente", "aceptada"):
         repositorio_solicitudes.liberar_asientos_activos(con, reserva_id)
         sincronizar_disponibilidad_viaje(con, viaje_id)
-        return
+        return reserva_id
     _sincronizar_asientos_demo(con, viaje_id)
     # El listado filtra por el contador persistido en viajes. Recalcularlo
     # después de cada reserva evita que el seed anuncie plazas ya bloqueadas.
@@ -126,6 +126,7 @@ def guardar_reserva_demo(
                 iso(AHORA - timedelta(minutes=5)),
             ),
         )
+    return reserva_id
 
 def sembrar_reservas(con: sqlite3.Connection, datos: DatosDemo) -> None:
     """Deja una reserva aceptada y otra pendiente sin agotar el viaje reutilizable."""

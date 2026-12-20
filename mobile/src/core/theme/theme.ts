@@ -198,6 +198,8 @@ export const dimensions = {
   statusChipHeight: escalar(30),
   statusChipCompactHeight: escalar(26),
   emptyStateIcon: escalar(64),
+  roleSelectorWidth: escalar(260),
+  roleSelectorIconSize: escalar(15),
 };
 
 /** Radios de borde reutilizables. */

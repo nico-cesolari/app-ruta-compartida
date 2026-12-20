@@ -116,6 +116,39 @@ export function crearReservasEndpoints(api: AuthorizedApi) {
       });
     },
 
+    async decidirSolicitudIndividual(
+      solicitudId: string,
+      body: DTO.DecisionSolicitudConductorDto,
+    ): Promise<DTO.ResultadoDecisionIndividualDto> {
+      return api.post<DTO.ResultadoDecisionIndividualDto>(
+        `/solicitudes/${encodeURIComponent(solicitudId)}/decision`,
+        body,
+      );
+    },
+
+    async proponerCantidadParcial(
+      solicitudId: string,
+      cantidadAsientos: number,
+    ): Promise<DTO.ResultadoPropuestaParcialDto> {
+      return api.post<DTO.ResultadoPropuestaParcialDto>(
+        `/solicitudes/${encodeURIComponent(solicitudId)}/propuesta-parcial`,
+        { cantidad_asientos: cantidadAsientos },
+      );
+    },
+
+    async responderPropuesta(
+      solicitudId: string,
+      body: DTO.RespuestaPropuestaParcialBodyDto,
+    ): Promise<DTO.ResultadoPropuestaParcialDto> {
+      return api.post<DTO.ResultadoPropuestaParcialDto>(
+        `/solicitudes/${encodeURIComponent(solicitudId)}/responder-propuesta`,
+        {
+          accion: body.accion,
+          pasajeros_indices: body.pasajeros_indices ?? [],
+        },
+      );
+    },
+
     guardarPuntoEncuentro(
       solicitudId: string,
       puntoEncuentro: string,
@@ -137,9 +170,29 @@ export function crearReservasEndpoints(api: AuthorizedApi) {
       );
     },
 
+    async guardarEncuentrosPasajeros(
+      solicitudId: string,
+      encuentros: DTO.EncuentroPasajeroBodyDto[],
+    ): Promise<DTO.ResultadoEncuentrosPasajerosDto> {
+      return api.put<DTO.ResultadoEncuentrosPasajerosDto>(
+        `/solicitudes/${encodeURIComponent(solicitudId)}/encuentros`,
+        { encuentros },
+      );
+    },
+
     cancelarSolicitud(id: string): Promise<{ ok: boolean; estado: string }> {
       return api.post<{ ok: boolean; estado: string }>(
         `/solicitudes/${encodeURIComponent(id)}/cancelar`,
+      );
+    },
+
+    async cancelarSolicitudConductor(
+      solicitudId: string,
+      motivo = '',
+    ): Promise<DTO.ResultadoCancelacionConductorDto> {
+      return api.post<DTO.ResultadoCancelacionConductorDto>(
+        `/solicitudes/${encodeURIComponent(solicitudId)}/cancelar-conductor`,
+        { motivo },
       );
     },
   };

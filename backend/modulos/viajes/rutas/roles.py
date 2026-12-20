@@ -15,8 +15,15 @@ def _ejecutar(operacion: Callable[..., Any], *argumentos: Any) -> Any:
     try:
         return operacion(*argumentos)
     except ErrorCambioRoles as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
+        detalle: str | dict[str, Any] = str(error)
 
+        if error.codigo == "viajes_asociados" and error.cantidad is not None:
+            detalle = {
+                "codigo": error.codigo,
+                "cantidad": error.cantidad,
+            }
+
+        raise HTTPException(status_code=409, detail=detalle) from error
 
 def _endpoint_listar(usuario_actual, gestor: GestorRolesViaje):
     def listar_roles_http(usuario: dict = Depends(usuario_actual)):

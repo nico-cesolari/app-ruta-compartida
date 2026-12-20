@@ -3,6 +3,7 @@
  * Responsabilidad: muestra los datos completos de una reserva en una hoja modal.
  * Centraliza formato de ubicaciones, asientos, conductor, vehículo y pago.
  */
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -15,6 +16,7 @@ import {
 } from 'react-native';
 import { colors, radius, spacing, reservationColors as c } from '../../../core/theme/theme';
 import type { SolicitudDto, ViajeDto } from '../../../data/datasources/ViajesApi';
+import type { RespuestaPropuestaParcialBodyDto } from '../../../modules/reservas/data/dto/ReservasDtos';
 import { numerarAsientos } from '../SelectorAsientos';
 import { Icono } from '../Icono';
 import { PanelInferiorAnimado } from '../PanelInferiorAnimado';
@@ -33,6 +35,7 @@ interface Props {
   onEnviarMensaje?: () => void;
   onEditar?: () => void;
   onCancelar?: () => void;
+  onResponderPropuesta?: (body: RespuestaPropuestaParcialBodyDto) => Promise<void>;
 }
 
 function separarUbicacion(valor: string) {
@@ -66,13 +69,20 @@ export function DetalleReservaModal({
   onEnviarMensaje,
   onEditar,
   onCancelar,
+  onResponderPropuesta,
 }: Props) {
+  const [pasajerosSeleccionados, setPasajerosSeleccionados] = useState<number[]>([]);
+  const [procesandoRespuesta, setProcesandoRespuesta] = useState(false);
+  const [errorPropuesta, setErrorPropuesta] = useState<string | null>(null);
   const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida_local ?? viaje?.fecha_salida;
   const origenCompleto = solicitud.origen || viaje?.origen || '';
   const destinoCompleto = solicitud.destino || viaje?.destino || '';
   const origenDetalle = separarUbicacion(origenCompleto);
   const destinoDetalle = separarUbicacion(destinoCompleto);
   const estado = solicitud.estado;
+  const cantidadPropuesta = solicitud.propuesta_cantidad_asientos ?? 0;
+  const propuestaActiva = estado === 'pendiente' && cantidadPropuesta > 0;
+  const pasajerosPropuesta = solicitud.pasajeros ?? [];
   const conductorNombre = solicitud.conductor_nombre ?? viaje?.conductor_nombre ?? 'Conductor';
   const telefonoConductor = (solicitud.conductor_telefono ?? '').replace(/[^0-9+]/g, '');
   const puedeLlamarConductor = estado === 'aceptada' && telefonoConductor.length >= 7;
@@ -100,6 +110,52 @@ export function DetalleReservaModal({
     .map(id => numerosPorId.get(id))
     .filter((numero): numero is number => typeof numero === 'number')
     .sort((a, b) => a - b);
+
+  useEffect(() => {
+    setPasajerosSeleccionados([]);
+    setErrorPropuesta(null);
+    setProcesandoRespuesta(false);
+  }, [visible, solicitud.id, cantidadPropuesta]);
+
+  const enviarRespuestaPropuesta = async (accion: 'aceptar' | 'rechazar') => {
+    if (!onResponderPropuesta || procesandoRespuesta) return;
+    if (accion === 'aceptar' && pasajerosSeleccionados.length !== cantidadPropuesta) return;
+
+    setProcesandoRespuesta(true);
+    setErrorPropuesta(null);
+    try {
+      await onResponderPropuesta({
+        accion,
+        pasajeros_indices: accion === 'aceptar'
+          ? [...pasajerosSeleccionados].sort((a, b) => a - b)
+          : [],
+      });
+      onCerrar();
+    } catch (error) {
+      setErrorPropuesta(
+        error instanceof Error && error.message
+          ? error.message
+          : 'No pudimos responder la propuesta. Intentá nuevamente.',
+      );
+    } finally {
+      setProcesandoRespuesta(false);
+    }
+  };
+
+  const confirmarRechazoPropuesta = () => {
+    Alert.alert(
+      '¿Rechazar la propuesta?',
+      'La solicitud se cancelará y se liberarán todos los asientos reservados.',
+      [
+        { text: 'Volver', style: 'cancel' },
+        {
+          text: 'Rechazar propuesta',
+          style: 'destructive',
+          onPress: () => { void enviarRespuestaPropuesta('rechazar'); },
+        },
+      ],
+    );
+  };
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onCerrar}>
@@ -213,7 +269,9 @@ export function DetalleReservaModal({
                     {estado === 'aceptada'
                       ? puntoEncuentro ? 'Revisá el punto de encuentro indicado.' : 'Coordiná el encuentro con el conductor por mensaje.'
                       : estado === 'pendiente'
-                        ? 'El conductor todavía debe responder tu solicitud.'
+                        ? propuestaActiva
+                          ? 'El conductor propuso reducir la cantidad de asientos. Revisá la propuesta para responder.'
+                          : 'El conductor todavía debe responder tu solicitud.'
                         : estado === 'rechazada'
                           ? 'Podés buscar otro viaje disponible.'
                           : 'Esta reserva ya no está activa.'}
@@ -229,6 +287,74 @@ export function DetalleReservaModal({
                 </Text>
               ) : null}
             </View>
+            {propuestaActiva && onResponderPropuesta ? (
+              <View style={[styles.bloque, styles.bloquePropuesta]}>
+                <Text style={styles.propuestaTitulo}>Propuesta del conductor</Text>
+                <Text style={styles.propuestaAyuda}>
+                  El conductor puede llevar {cantidadPropuesta} {cantidadPropuesta === 1 ? 'pasajero' : 'pasajeros'} en lugar de los {solicitud.cantidad_asientos} solicitados. Elegí exactamente quiénes viajarán.
+                </Text>
+                <Text style={styles.propuestaConteo}>
+                  {pasajerosSeleccionados.length} de {cantidadPropuesta} seleccionados
+                </Text>
+                {pasajerosPropuesta.length > 0 ? pasajerosPropuesta.map((pasajero, indice) => {
+                  const seleccionado = pasajerosSeleccionados.includes(indice);
+                  const limiteAlcanzado = pasajerosSeleccionados.length >= cantidadPropuesta;
+                  return (
+                    <Pressable
+                      key={`${solicitud.id}-pasajero-${indice}`}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: seleccionado, disabled: procesandoRespuesta || (!seleccionado && limiteAlcanzado) }}
+                      onPress={() => setPasajerosSeleccionados(actuales => {
+                        if (actuales.includes(indice)) return actuales.filter(valor => valor !== indice);
+                        if (actuales.length >= cantidadPropuesta) return actuales;
+                        return [...actuales, indice];
+                      })}
+                      disabled={procesandoRespuesta || (!seleccionado && limiteAlcanzado)}
+                      style={({ pressed }) => [
+                        styles.opcionPasajero,
+                        seleccionado && styles.opcionPasajeroSeleccionado,
+                        pressed && styles.presionado,
+                      ]}
+                    >
+                      <View style={[styles.opcionPasajeroMarca, seleccionado && styles.opcionPasajeroMarcaSeleccionada]}>
+                        {seleccionado ? <Icono nombre="check" tamano={14} color={colors.onPrimary} /> : null}
+                      </View>
+                      <Text style={styles.opcionPasajeroNombre}>
+                        {pasajero.nombre_completo?.trim() || `Pasajero ${indice + 1}`}
+                      </Text>
+                    </Pressable>
+                  );
+                }) : (
+                  <Text style={styles.propuestaError}>No se pudo cargar la lista de pasajeros de esta solicitud. Actualizá la pantalla para volver a intentar.</Text>
+                )}
+                {pasajerosPropuesta.length > 0 && pasajerosPropuesta.length < cantidadPropuesta ? (
+                  <Text style={styles.propuestaError}>La lista de pasajeros está incompleta. Actualizá la pantalla antes de confirmar.</Text>
+                ) : null}
+                {errorPropuesta ? <Text accessibilityRole="alert" style={styles.propuestaError}>{errorPropuesta}</Text> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={procesandoRespuesta || pasajerosSeleccionados.length !== cantidadPropuesta || pasajerosPropuesta.length < cantidadPropuesta}
+                  onPress={() => { void enviarRespuestaPropuesta('aceptar'); }}
+                  style={({ pressed }) => [
+                    styles.propuestaConfirmar,
+                    (procesandoRespuesta || pasajerosSeleccionados.length !== cantidadPropuesta || pasajerosPropuesta.length < cantidadPropuesta) && styles.propuestaDeshabilitada,
+                    pressed && styles.presionado,
+                  ]}
+                >
+                  <Text style={styles.propuestaConfirmarTexto}>
+                    {procesandoRespuesta ? 'Confirmando...' : 'Confirmar propuesta'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={procesandoRespuesta}
+                  onPress={confirmarRechazoPropuesta}
+                  style={({ pressed }) => [styles.propuestaRechazar, procesandoRespuesta && styles.propuestaDeshabilitada, pressed && styles.presionado]}
+                >
+                  <Text style={styles.propuestaRechazarTexto}>Rechazar propuesta</Text>
+                </Pressable>
+              </View>
+            ) : null}
             {puntoEncuentro || estado === 'aceptada' || estado === 'pendiente' ? (
               <View style={styles.bloque}>
                 <View style={styles.encuentroCabecera}>
@@ -276,8 +402,8 @@ export function DetalleReservaModal({
           </ScrollView>
           {(onEnviarMensaje && estado === 'aceptada')
             || puedeLlamarConductor
-            || (onEditar && estado === 'pendiente')
-            || (onCancelar && (estado === 'pendiente' || estado === 'aceptada')) ? (
+            || (onEditar && estado === 'pendiente' && !propuestaActiva)
+            || (onCancelar && !propuestaActiva && (estado === 'pendiente' || estado === 'aceptada')) ? (
               <View style={styles.acciones}>
                 {puedeLlamarConductor ? (
                   <Pressable
@@ -304,7 +430,7 @@ export function DetalleReservaModal({
                   </Pressable>
                 ) : null}
                 <View style={styles.accionesSecundarias}>
-                  {onEditar && estado === 'pendiente' ? (
+                  {onEditar && estado === 'pendiente' && !propuestaActiva ? (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Modificar solicitud de reserva"
@@ -315,7 +441,7 @@ export function DetalleReservaModal({
                       <Text style={styles.accionModificarTexto}>Modificar</Text>
                     </Pressable>
                   ) : null}
-                  {onCancelar && (estado === 'pendiente' || estado === 'aceptada') ? (
+                  {onCancelar && !propuestaActiva && (estado === 'pendiente' || estado === 'aceptada') ? (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Cancelar reserva"
@@ -338,6 +464,21 @@ export function DetalleReservaModal({
 
 const styles = StyleSheet.create({
   acciones: { gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: c.line },
+  bloquePropuesta: { gap: spacing.sm, backgroundColor: c.softSurface },
+  propuestaTitulo: { color: c.ink, fontSize: 15, lineHeight: 21, fontWeight: '800' },
+  propuestaAyuda: { color: c.muted, fontSize: 12, lineHeight: 18 },
+  propuestaConteo: { color: c.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  opcionPasajero: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: 11, borderWidth: 1, borderColor: c.line, backgroundColor: colors.surface },
+  opcionPasajeroSeleccionado: { borderColor: c.brand, backgroundColor: colors.surface },
+  opcionPasajeroMarca: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.line, backgroundColor: colors.surface },
+  opcionPasajeroMarcaSeleccionada: { borderColor: c.brand, backgroundColor: c.brand },
+  opcionPasajeroNombre: { flex: 1, color: c.ink, fontSize: 13, fontWeight: '600' },
+  propuestaConfirmar: { minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: 12, backgroundColor: c.brand },
+  propuestaConfirmarTexto: { color: colors.onPrimary, fontSize: 13, fontWeight: '800' },
+  propuestaRechazar: { minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: 12, backgroundColor: colors.dangerBg },
+  propuestaRechazarTexto: { color: colors.danger, fontSize: 13, fontWeight: '700' },
+  propuestaError: { color: colors.danger, fontSize: 12, lineHeight: 17 },
+  propuestaDeshabilitada: { opacity: 0.45 },
   contactar: { flex: 1, minWidth: 116, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: spacing.md, borderRadius: 13, backgroundColor: c.brand, borderWidth: 1, borderColor: c.brand },
   llamar: { backgroundColor: colors.ink, borderColor: colors.ink },
   contactarTexto: { color: colors.onPrimary, fontSize: 14, fontWeight: '700' },

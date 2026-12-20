@@ -1,6 +1,6 @@
 // Archivo: mobile/src/presentation/components/chat/PestanasConversacionesChat.tsx
 import React, { type Ref } from 'react';
-import { Animated, FlatList, Pressable, Text, View } from 'react-native';
+import { Animated, FlatList, View } from 'react-native';
 import type {
   ConversacionAmigo,
   ConversacionViaje,
@@ -68,25 +68,6 @@ export function PestanasConversacionesChat({
         onCambiar={onBusquedaCambiar}
       />
 
-      {busqueda.trim() ? (
-        <View style={styles.resumenBusquedaChat} accessibilityLiveRegion="polite">
-          <Text style={styles.resumenBusquedaChatTexto}>
-            {(() => {
-              const cantidad = tipoLista === 'viaje' ? viajes.length : amigos.length;
-              return cantidad === 1 ? '1 conversación encontrada' : `${cantidad} conversaciones encontradas`;
-            })()}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Borrar texto de búsqueda"
-            onPress={() => onBusquedaCambiar('')}
-            hitSlop={8}
-            style={({ pressed }) => [styles.limpiarResumenBusquedaChat, pressed && styles.limpiarResumenBusquedaChatPresionado]}
-          >
-            <Text style={styles.limpiarResumenBusquedaChatTexto}>Borrar</Text>
-          </Pressable>
-        </View>
-      ) : null}
 
       {error ? (
         <ErrorBanner

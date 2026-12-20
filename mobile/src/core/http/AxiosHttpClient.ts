@@ -360,6 +360,39 @@ export class AxiosHttpClient implements HttpClient {
       );
     }
     if (estado === 409) {
+      const rutaNormalizada = ruta.split('?')[0].replace(/\/+$/, '');
+      const cuerpo = error.response.data as {
+        detail?: unknown;
+      } | undefined;
+      const detalle = cuerpo?.detail;
+
+      if (
+        rutaNormalizada.endsWith('/roles')
+        && typeof detalle === 'object'
+        && detalle !== null
+      ) {
+        const datos = detalle as {
+          codigo?: unknown;
+          cantidad?: unknown;
+        };
+
+        if (
+          datos.codigo === 'viajes_asociados'
+          && typeof datos.cantidad === 'number'
+          && Number.isSafeInteger(datos.cantidad)
+          && datos.cantidad > 0
+        ) {
+          return new AppError(
+            'No se pudo desactivar el rol Conductor.',
+            'CONFLICTO',
+            {
+              codigo: 'viajes_asociados',
+              cantidad: datos.cantidad,
+            },
+          );
+        }
+      }
+
       return new AppError(
         'Esta acción ya no está disponible porque la información cambió. Actualizá e intentá nuevamente.',
         'CONFLICTO',

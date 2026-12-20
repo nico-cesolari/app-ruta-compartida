@@ -17,25 +17,13 @@ def asegurar_pasajero(con: sqlite3.Connection, usuario_id: str) -> None:
 def reemplazar_roles(
     con: sqlite3.Connection, usuario_id: str, roles: list[str]
 ) -> None:
-    """Reemplaza los roles y conserva la fecha en que se habilitó Conductor."""
+    """Reemplaza los roles conservando siempre Pasajero y la fecha de Conductor."""
+    roles = sorted(set(roles) | {"pasajero"})
+
     conductor_anterior = con.execute(
         "SELECT habilitado_en FROM roles_usuario WHERE usuario_id = ? AND rol = 'conductor'",
         (usuario_id,),
     ).fetchone()
-    habilitado_en = (
-        conductor_anterior[0]
-        if conductor_anterior is not None
-        else datetime.now(timezone.utc).isoformat()
-    ) if "conductor" in roles else None
-
-    con.execute("DELETE FROM roles_usuario WHERE usuario_id = ?", (usuario_id,))
-    con.executemany(
-        "INSERT INTO roles_usuario (usuario_id, rol, habilitado_en) VALUES (?, ?, ?)",
-        [
-            (usuario_id, rol, habilitado_en if rol == "conductor" else None)
-            for rol in roles
-        ],
-    )
 
 
 def listar_roles(con: sqlite3.Connection, usuario_id: str) -> list[str]:

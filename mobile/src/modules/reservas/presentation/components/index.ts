@@ -8,6 +8,6 @@ export { PanelActividadPasajero } from './PanelActividadPasajero';
 export { BusquedaReservas } from './BusquedaReservas';
 export { EditorSolicitudReservaModal } from './EditorSolicitudReservaModal';
 export { PanelFiltroSolicitudesRecibidas } from './PanelFiltroSolicitudesRecibidas';
+export { ConductorSolicitudesPanel } from './ConductorSolicitudesPanel';
 export { SolicitudRecibidaCard } from './SolicitudRecibidaCard';
-
 export { ActividadCronologicaItem } from './ActividadCronologicaItem';

@@ -38,6 +38,7 @@ interface Props {
   /** Refresca los datos cuando el usuario vuelve a esta pestaña cacheada. */
   activaPantalla?: boolean;
   solicitudAbrirAsientos?: number;
+  solicitudRestablecerFiltros?: number;
 }
 
 export function MisViajesScreen({
@@ -45,6 +46,7 @@ export function MisViajesScreen({
   onPublicarViaje,
   activaPantalla = true,
   solicitudAbrirAsientos = 0,
+  solicitudRestablecerFiltros = 0,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { width: anchoVentana } = useWindowDimensions();
@@ -147,6 +149,24 @@ export function MisViajesScreen({
     ),
     [filtroViajes, viajesOrdenados],
   );
+  const solicitudFiltrosProcesadaRef = useRef(0);
+
+  useEffect(() => {
+    if (
+      !activaPantalla
+      || solicitudRestablecerFiltros === 0
+      || solicitudRestablecerFiltros === solicitudFiltrosProcesadaRef.current
+    ) {
+      return;
+    }
+
+    solicitudFiltrosProcesadaRef.current = solicitudRestablecerFiltros;
+
+    setFiltroViajes('todos');
+    setBusqueda('');
+    setBusquedaEnfocada(false);
+    setViajeExpandidoId(null);
+  }, [activaPantalla, solicitudRestablecerFiltros]);
   const viajesFiltrados = useMemo(
     () => viajesFiltradosPorEstado.filter(viaje =>
       coincideBusquedaRuta(

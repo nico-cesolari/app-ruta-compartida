@@ -29,6 +29,9 @@ def presentar_solicitud(fila) -> dict:
     if (os.getenv("APP_ENV") or "production").strip().lower() not in {"development", "test"}:
         resultado.pop("es_demo", None)
     resultado["asientos_ids"] = _leer_json(resultado.get("asientos_ids")) or []
+    resultado["propuesta_asientos_ids"] = (
+        _leer_json(resultado.get("propuesta_asientos_ids")) or []
+    )
     resultado["pasajeros"] = _leer_json(resultado.get("pasajeros_json")) or []
     resultado["aviso_cercania_disponible"] = (
         resultado.get("punto_encuentro_latitud") is not None

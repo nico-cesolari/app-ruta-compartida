@@ -2,15 +2,78 @@
 """Escenarios ampliados para recorrer estados y variantes de Ruta Compartida."""
 from __future__ import annotations
 
-import sqlite3
+import sqlite3, json
 from datetime import timedelta
 
-from .configuracion import AHORA
-from .datos import DatosDemo
+from .configuracion import AHORA, LOCAL_AR
+from .datos import DatosDemo, FECHA_NACIMIENTO_DEMO
+from modulos.viajes.persistencia import solicitudes as repositorio_solicitudes
 from .fechas import iso
 from .reservas import guardar_reserva_demo
 from .usuarios import guardar_conductor_demo, guardar_usuario_demo
 from .viajes import guardar_viaje_demo
+
+def _pasajero_reserva_demo(
+    usuario_id: str | None,
+    nombre_completo: str,
+) -> dict:
+    nombre, _, apellido = nombre_completo.strip().partition(" ")
+
+    pasajero = {
+        "nombre": nombre,
+        "apellido": apellido,
+        "nombre_completo": nombre_completo.strip(),
+        "fecha_nacimiento": FECHA_NACIMIENTO_DEMO,
+        "nacionalidad": "Argentina",
+        "tiene_cuenta": usuario_id is not None,
+        "metodo_pago": "efectivo",
+    }
+
+    if usuario_id:
+        pasajero["usuario_id"] = usuario_id
+
+    return pasajero
+
+
+def _encuentro_reserva_demo(
+    indice: int,
+    punto: str,
+    salida_relativa: timedelta,
+    coordenadas: tuple[float, float],
+    minutos_antes: int = 15,
+) -> dict:
+    hora = (
+        AHORA + salida_relativa - timedelta(minutes=minutos_antes)
+    ).astimezone(LOCAL_AR).strftime("%H:%M")
+
+    return {
+        "pasajero_indice": indice,
+        "punto_encuentro": punto,
+        "hora_encuentro": hora,
+        "latitud": coordenadas[0],
+        "longitud": coordenadas[1],
+    }
+
+
+def _guardar_detalles_reserva_demo(
+    con: sqlite3.Connection,
+    solicitud_id: str,
+    pasajeros: list[dict],
+    encuentros: list[dict],
+) -> None:
+    con.execute(
+        """UPDATE solicitudes_reserva
+           SET pasajeros_json = ?, metodo_pago = 'efectivo'
+           WHERE id = ?""",
+        (json.dumps(pasajeros, ensure_ascii=False), solicitud_id),
+    )
+
+    repositorio_solicitudes.reemplazar_encuentros_pasajeros(
+        con,
+        solicitud_id,
+        encuentros,
+        iso(AHORA),
+    )
 
 
 def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
@@ -191,7 +254,182 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
     ]
     for solicitud_id, viaje_id, pasajero_id, conductor_id, cantidad, estado in solicitudes:
         guardar_reserva_demo(con, solicitud_id, viaje_id, pasajero_id, conductor_id, cantidad, estado)
+    # ============================================================
+    # ESCENARIO DE GESTIÓN DE SOLICITUDES - CONDUCTOR PRINCIPAL
+    # ============================================================
 
+    conductor_id = datos.conductor["google_id"]
+
+    # Reserva aceptada que ya crea semillas/reservas.py.
+    _guardar_detalles_reserva_demo(
+        con,
+        "demo-reserva-aceptada",
+        [
+            _pasajero_reserva_demo(
+                datos.pasajero["google_id"],
+                datos.pasajero["nombre"],
+            ),
+        ],
+        [
+            _encuentro_reserva_demo(
+                0,
+                "Terminal de Ómnibus de Villa María",
+                timedelta(hours=2),
+                datos.coords["villa_maria"],
+            ),
+        ],
+    )
+
+    # 1. Pendiente con acompañante.
+    salida_trigo = timedelta(days=4, hours=1)
+
+    solicitud_id = guardar_reserva_demo(
+        con,
+        "demo-reserva-mateo-pendiente-trigo-franco",
+        datos.viaje_evento_ida,
+        pasajeros[1][0],
+        conductor_id,
+        2,
+        "pendiente",
+    )
+
+    _guardar_detalles_reserva_demo(
+        con,
+        solicitud_id,
+        [
+            _pasajero_reserva_demo(
+                pasajeros[1][0],
+                pasajeros[1][2],
+            ),
+            _pasajero_reserva_demo(
+                None,
+                "Milagros Acosta",
+            ),
+        ],
+        [
+            _encuentro_reserva_demo(
+                0,
+                "Terminal de Ómnibus de Villa María",
+                salida_trigo,
+                datos.coords["villa_maria"],
+                20,
+            ),
+            _encuentro_reserva_demo(
+                1,
+                "Plaza Centenario, Villa María",
+                salida_trigo,
+                datos.coords["villa_maria"],
+                10,
+            ),
+        ],
+    )
+
+    # 2. Segunda solicitud pendiente para el mismo viaje.
+    # Sirve para comprobar que se agrupen varias solicitudes.
+    solicitud_id = guardar_reserva_demo(
+        con,
+        "demo-reserva-mateo-pendiente-trigo-sofia",
+        datos.viaje_evento_ida,
+        datos.pasajero_dos["google_id"],
+        conductor_id,
+        1,
+        "pendiente",
+    )
+
+    _guardar_detalles_reserva_demo(
+        con,
+        solicitud_id,
+        [
+            _pasajero_reserva_demo(
+                datos.pasajero_dos["google_id"],
+                datos.pasajero_dos["nombre"],
+            ),
+        ],
+        [
+            _encuentro_reserva_demo(
+                0,
+                "Terminal de Ómnibus de Villa María",
+                salida_trigo,
+                datos.coords["villa_maria"],
+            ),
+        ],
+    )
+
+    # 3. Otra solicitud pendiente en un viaje diferente.
+    salida_leones = timedelta(days=1, hours=9)
+
+    solicitud_id = guardar_reserva_demo(
+        con,
+        "demo-reserva-mateo-pendiente-leones",
+        "demo-viaje-leones-cordoba",
+        pasajeros[0][0],
+        conductor_id,
+        1,
+        "pendiente",
+    )
+
+    _guardar_detalles_reserva_demo(
+        con,
+        solicitud_id,
+        [
+            _pasajero_reserva_demo(
+                pasajeros[0][0],
+                pasajeros[0][2],
+            ),
+        ],
+        [
+            _encuentro_reserva_demo(
+                0,
+                "Terminal de Ómnibus de Leones",
+                salida_leones,
+                datos.coords["leones"],
+            ),
+        ],
+    )
+
+    # 4. Reserva aceptada con acompañante.
+    salida_villa_maria = timedelta(days=3, hours=5)
+
+    solicitud_id = guardar_reserva_demo(
+        con,
+        "demo-reserva-mateo-aceptada-bruno",
+        "demo-viaje-villa-maria-leones",
+        pasajeros[3][0],
+        conductor_id,
+        2,
+        "aceptada",
+    )
+
+    _guardar_detalles_reserva_demo(
+        con,
+        solicitud_id,
+        [
+            _pasajero_reserva_demo(
+                pasajeros[3][0],
+                pasajeros[3][2],
+            ),
+            _pasajero_reserva_demo(
+                None,
+                "Micaela Torres",
+            ),
+        ],
+        [
+            _encuentro_reserva_demo(
+                0,
+                "Terminal de Ómnibus de Villa María",
+                salida_villa_maria,
+                datos.coords["villa_maria"],
+                20,
+            ),
+            _encuentro_reserva_demo(
+                1,
+                "YPF Ruta 9, Villa María",
+                salida_villa_maria,
+                datos.coords["villa_maria"],
+                10,
+            ),
+        ],
+    )
     # Datos específicos de accesibilidad familiar y preferencias de mascotas.
     con.execute(
         """UPDATE solicitudes_reserva SET viaja_con_mascota = 1,

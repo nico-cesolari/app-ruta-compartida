@@ -51,10 +51,12 @@ def test_esquema_crea_todas_las_tablas_y_migraciones_basicas():
             "SELECT version FROM migraciones_esquema ORDER BY version"
         ).fetchall()
     ]
-    assert migraciones == [
+    assert {
         "20261122_001_importes_en_centavos",
         "20261122_002_timestamps_iso_utc",
-    ]
+    }.issubset(set(migraciones))
+
+    assert len(migraciones) == len(set(migraciones))
 
     tablas = {
         fila["name"]

@@ -55,17 +55,22 @@ describe('AccesoBusquedaInicio', () => {
   });
 
   it('usa los tokens semánticos para mantener contraste en ambos temas', () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <IdiomaProvider>
         <AccesoBusquedaInicio onPress={jest.fn()} />
       </IdiomaProvider>,
     );
 
     const etiquetaAccion = getByText('Buscar viaje');
-    const contenedorAccion = etiquetaAccion.parent;
+    const contenedorAccion = getByTestId('accion-buscar-viaje');
 
-    expect(StyleSheet.flatten(contenedorAccion?.props.style).backgroundColor).toBe(colors.primaryAction);
-    expect(StyleSheet.flatten(etiquetaAccion.props.style).color).toBe(colors.onPrimary);
+    expect(
+      StyleSheet.flatten(contenedorAccion.props.style).backgroundColor,
+    ).toBe(colors.primaryAction);
+
+    expect(
+      StyleSheet.flatten(etiquetaAccion.props.style).color,
+    ).toBe(colors.onPrimary);
   });
 });
 

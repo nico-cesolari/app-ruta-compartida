@@ -12,13 +12,17 @@ import { Ionicons } from '@expo/vector-icons';
 interface Props {
   onPress: () => void;
   accessibilityLabel?: string;
+  colorIcono?: string;
+  tamanoIcono?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Renderiza el botón volver del diseño de recuperación. */
+/** Renderiza el botón volver con dimensiones adaptables a cada encabezado. */
 export function BotonVolver({
   onPress,
   accessibilityLabel = 'Volver',
+  colorIcono = '#B45309',
+  tamanoIcono = 20,
   style,
 }: Props) {
   return (
@@ -33,7 +37,11 @@ export function BotonVolver({
         pressed && styles.presionado,
       ]}
     >
-      <Ionicons name="arrow-back" size={20} color="#B45309" />
+      <Ionicons
+        name="arrow-back"
+        size={tamanoIcono}
+        color={colorIcono}
+      />
     </Pressable>
   );
 }

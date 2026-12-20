@@ -249,7 +249,7 @@ class ActualizarVehiculoConductorBody(PerfilConductorBody):
 class RolesBody(BaseModel):
     """Roles que la cuenta desea mantener habilitados."""
 
-    roles: list[Literal["conductor", "pasajero"]] = Field(min_length=1)
+    roles: list[Literal["conductor", "pasajero"]] = Field(min_length=0)
 
 
 

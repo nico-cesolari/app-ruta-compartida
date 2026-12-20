@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-
+from modulos.identidad.persistencia.roles import asegurar_pasajero
 from compartido.persistencia import conexion
 from modulos.identidad.api import bloquear_cuenta_activa
 from modulos.identidad.api import (
@@ -16,6 +16,17 @@ from modulos.viajes.persistencia import roles_viaje as repositorio
 
 class ErrorCambioRoles(Exception):
     """Error de negocio al intentar modificar roles de una cuenta."""
+
+    def __init__(
+        self,
+        mensaje: str,
+        *,
+        codigo: str | None = None,
+        cantidad: int | None = None,
+    ):
+        super().__init__(mensaje)
+        self.codigo = codigo
+        self.cantidad = cantidad
 
 
 class GestorRolesViaje:
@@ -38,10 +49,18 @@ class GestorRolesViaje:
         self._repositorio = dependencias.get("repositorio_roles") or repositorio
 
     def listar(self, usuario: dict[str, Any]) -> dict[str, list[str]]:
-        return {"roles": self._obtener_roles(usuario["google_id"])}
+        """Garantiza Pasajero y devuelve los roles de la cuenta."""
+        usuario_id = usuario["google_id"]
+
+        # Recupera el rol para cuentas antiguas que pudieron haberlo desactivado.
+        with self._abrir_conexion() as con:
+            asegurar_pasajero(con, usuario_id)
+
+        roles = self._obtener_roles(usuario_id)
+        return {"roles": sorted(set(roles) | {"pasajero"})}
 
     def actualizar(self, body: RolesBody, usuario: dict[str, Any]) -> dict[str, list[str]]:
-        roles = sorted(set(body.roles))
+        roles = sorted(set(body.roles) | {"pasajero"})
         if not roles:
             raise ErrorCambioRoles(
                 "Tu cuenta debe mantener al menos un rol habilitado."
@@ -79,16 +98,27 @@ class GestorRolesViaje:
             self._reemplazar_roles(con, usuario_id, roles)
 
     def _validar_dependencias_activas(self, con, roles, usuario_id):
-        # El rol habilita la gestión de la flota; el vehículo se exige recién
-        # al publicar/operar como conductor mediante la política de autorización.
-        if "conductor" not in roles and self._repositorio.tiene_viajes_registrados(con, usuario_id):
-            raise ErrorCambioRoles(
-                "No podés quitar el rol conductor mientras tengas viajes registrados."
+        # Solo se bloquea la desactivación de Conductor por viajes asociados.
+        if "conductor" not in roles:
+            contador = getattr(
+                self._repositorio,
+                "contar_viajes_registrados",
+                None,
             )
-        if "pasajero" not in roles and self._repositorio.tiene_reservas_activas(con, usuario_id):
-            raise ErrorCambioRoles(
-                "No podés quitar el rol pasajero mientras tengas reservas activas."
-            )
+
+            if callable(contador):
+                cantidad_viajes = int(contador(con, usuario_id))
+            else:
+                cantidad_viajes = int(
+                    bool(self._repositorio.tiene_viajes_registrados(con, usuario_id))
+                )
+
+            if cantidad_viajes > 0:
+                raise ErrorCambioRoles(
+                    "No podés quitar el rol conductor mientras tengas viajes registrados.",
+                    codigo="viajes_asociados",
+                    cantidad=cantidad_viajes,
+                )
 
 
 def listar_roles(usuario: dict[str, Any]) -> dict[str, list[str]]:

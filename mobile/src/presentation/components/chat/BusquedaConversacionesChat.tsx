@@ -8,35 +8,50 @@ import { styles } from '../../styles/PantallaMensajes.styles';
 interface Props {
   valor: string;
   onCambiar: (valor: string) => void;
+  placeholder?: string;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  accessibilityClearLabel?: string;
+  onLimpiar?: () => void;
+  coloresPersonalizados?: { surface: string; searchBorder: string; textPrimary: string; textSecondary: string };
 }
 
-/** Campo de búsqueda de conversaciones con acción accesible para limpiar. */
-export function BusquedaConversacionesChat({ valor, onCambiar }: Props) {
+/** Campo de búsqueda compartido por Mensajes y Solicitudes. */
+export function BusquedaConversacionesChat({
+  valor,
+  onCambiar,
+  placeholder = 'Buscar por nombre, recorrido o mensaje',
+  accessibilityLabel = 'Buscar conversaciones',
+  accessibilityHint = 'Buscá por nombre, localidad, correo o contenido del último mensaje. Máximo 100 caracteres.',
+  accessibilityClearLabel = 'Limpiar búsqueda de conversaciones',
+  onLimpiar,
+  coloresPersonalizados,
+}: Props) {
   return (
-    <View style={styles.busquedaConversaciones}>
-      <Icono nombre="search" tamano={18} color={colors.textMuted} />
+    <View style={[styles.busquedaConversaciones, coloresPersonalizados ? { backgroundColor: coloresPersonalizados.surface, borderWidth: 1, borderColor: coloresPersonalizados.searchBorder } : null]}>
+      <Icono nombre="search" tamano={18} color={coloresPersonalizados?.textSecondary ?? colors.textMuted} />
       <TextInput
         value={valor}
         onChangeText={onCambiar}
-        placeholder="Buscar por nombre, recorrido o mensaje"
-        placeholderTextColor={colors.textMuted}
+        placeholder={placeholder}
+        placeholderTextColor={coloresPersonalizados?.textSecondary ?? colors.textMuted}
         returnKeyType="search"
         maxLength={100}
         autoCapitalize="none"
         autoCorrect={false}
-        accessibilityLabel="Buscar conversaciones"
-        accessibilityHint="Buscá por nombre, localidad, correo o contenido del último mensaje. Máximo 100 caracteres."
-        style={styles.inputBusquedaConversaciones}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        style={[styles.inputBusquedaConversaciones, coloresPersonalizados ? { color: coloresPersonalizados.textPrimary } : null]}
       />
       {valor ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Limpiar búsqueda de conversaciones"
-          onPress={() => onCambiar('')}
+          accessibilityLabel={accessibilityClearLabel}
+          onPress={() => onLimpiar ? onLimpiar() : onCambiar('')}
           hitSlop={8}
           style={styles.limpiarBusquedaConversaciones}
         >
-          <Icono nombre="x" tamano={17} color={colors.textMuted} />
+          <Icono nombre="x" tamano={17} color={coloresPersonalizados?.textSecondary ?? colors.textMuted} />
         </Pressable>
       ) : null}
     </View>

@@ -201,10 +201,97 @@ class DecisionMasivaBody(BaseModel):
     solicitud_ids: list[str] = Field(min_length=1, max_length=100)
     accion: Literal["aceptar", "rechazar"]
 
+# Archivo: backend/modulos/viajes/modelos.py
+
+class EncuentroPasajeroBody(BaseModel):
+    """Punto y horario de encuentro de un pasajero de una reserva."""
+
+    pasajero_indice: int = Field(ge=0, lt=60)
+    punto_encuentro: str = Field(min_length=2, max_length=240)
+    hora_encuentro: str = Field(
+        pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$"
+    )
+    latitud: float | None = Field(default=None, ge=-90, le=90)
+    longitud: float | None = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def validar_coordenadas(self) -> "EncuentroPasajeroBody":
+        if (self.latitud is None) != (self.longitud is None):
+            raise ValueError(
+                "Las coordenadas del punto de encuentro deben enviarse juntas."
+            )
+        return self
+
+
+class EncuentrosPasajerosBody(BaseModel):
+    """Colección de encuentros individuales pertenecientes a una reserva."""
+
+    encuentros: list[EncuentroPasajeroBody] = Field(
+        default_factory=list,
+        max_length=60,
+    )
+
+    @model_validator(mode="after")
+    def validar_indices_unicos(self) -> "EncuentrosPasajerosBody":
+        indices = [item.pasajero_indice for item in self.encuentros]
+        if len(indices) != len(set(indices)):
+            raise ValueError(
+                "No puede haber más de un encuentro para el mismo pasajero."
+            )
+        return self
+
+
+class DecisionSolicitudConductorBody(BaseModel):
+    """Decisión individual del conductor sobre una solicitud recibida."""
+
+    accion: Literal["aceptar", "rechazar"]
+    motivo: str = Field(default="", max_length=240)
+    encuentros: list[EncuentroPasajeroBody] = Field(
+        default_factory=list,
+        max_length=60,
+    )
+
+    @model_validator(mode="after")
+    def validar_decision(self) -> "DecisionSolicitudConductorBody":
+        indices = [item.pasajero_indice for item in self.encuentros]
+        if len(indices) != len(set(indices)):
+            raise ValueError(
+                "No puede haber más de un encuentro para el mismo pasajero."
+            )
+        return self
+
+
+class PropuestaParcialSolicitudBody(BaseModel):
+    """Cantidad de asientos que el conductor está dispuesto a ofrecer."""
+
+    cantidad_asientos: int = Field(ge=1, le=60)
+
+
+class RespuestaPropuestaParcialBody(BaseModel):
+    """Respuesta del organizador a una propuesta de reserva parcial."""
+
+    accion: Literal["aceptar", "rechazar"]
+    pasajeros_indices: list[int] = Field(default_factory=list, max_length=60)
+
+    @model_validator(mode="after")
+    def validar_respuesta(self) -> "RespuestaPropuestaParcialBody":
+        if len(self.pasajeros_indices) != len(set(self.pasajeros_indices)):
+            raise ValueError("No selecciones dos veces al mismo pasajero.")
+        if any(indice < 0 for indice in self.pasajeros_indices):
+            raise ValueError("Los índices de pasajeros no son válidos.")
+        if self.accion == "aceptar" and not self.pasajeros_indices:
+            raise ValueError("Seleccioná quiénes viajarán.")
+        if self.accion == "rechazar" and self.pasajeros_indices:
+            raise ValueError("No hace falta seleccionar pasajeros para rechazar.")
+        return self
+
+
+class CancelacionSolicitudConductorBody(BaseModel):
+    """Motivo opcional de cancelación de una reserva por el conductor."""
+
+    motivo: str = Field(default="", max_length=240)
 
 class CalificacionBody(BaseModel):
     destinatario_id: str = Field(min_length=1, max_length=120)
     puntaje: int = Field(ge=1, le=5)
     comentario: str = Field(default="", max_length=500)
-
-

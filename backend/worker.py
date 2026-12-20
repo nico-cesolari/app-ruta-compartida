@@ -12,6 +12,10 @@ from modulos.identidad.trabajador_licencias import (
     detener_expiracion_licencias,
     iniciar_expiracion_licencias,
 )
+from modulos.viajes.trabajador_propuestas_parciales import (
+    detener_expiracion_propuestas,
+    iniciar_expiracion_propuestas,
+)
 from modulos.identidad.trabajador_storage import (
     detener_worker_storage,
     iniciar_worker_storage,
@@ -45,42 +49,41 @@ def _configurar_presupuesto_persistencia() -> None:
 
 
 def ejecutar() -> None:
-    """Ejecuta workers sobre el esquema que la API ya inicializó.
-
-    La API inicializa y valida el esquema antes de iniciar el worker. Así existe
-    un único proceso responsable del bootstrap y se evita ejecutar DDL o
-    migraciones concurrentemente desde los procesos auxiliares.
-    """
+    """Ejecuta workers sobre el esquema que la API ya inicializó."""
     _configurar_presupuesto_persistencia()
     _detener.clear()
     signal.signal(signal.SIGTERM, _solicitar_detencion)
     signal.signal(signal.SIGINT, _solicitar_detencion)
+
     try:
-        # La limpieza también cubre fallos parciales: un worker anterior puede
-        # haber iniciado su hilo antes de que falle la inicialización siguiente.
         iniciar_limpieza_ubicaciones()
         iniciar_expiracion_licencias()
+        iniciar_expiracion_propuestas()
         iniciar_worker_storage()
         iniciar_worker_outbox()
+
         _LOG.info("Proceso de workers iniciado.")
         _detener.wait()
     finally:
-        # Cada cierre es independiente; un error no debe impedir liberar la DB
-        # ni detener los demás trabajadores que sí llegaron a iniciarse.
+        # Cada cierre es independiente: un error no debe impedir
+        # detener los demás trabajadores ni liberar la conexión.
         try:
             detener_worker_outbox()
         finally:
             try:
-                detener_expiracion_licencias()
+                detener_expiracion_propuestas()
             finally:
                 try:
-                    detener_worker_storage()
+                    detener_expiracion_licencias()
                 finally:
                     try:
-                        detener_limpieza_ubicaciones()
+                        detener_worker_storage()
                     finally:
-                        cerrar()
-                        _LOG.info("Proceso de workers detenido.")
+                        try:
+                            detener_limpieza_ubicaciones()
+                        finally:
+                            cerrar()
+                            _LOG.info("Proceso de workers detenido.")
 
 
 if __name__ == "__main__":

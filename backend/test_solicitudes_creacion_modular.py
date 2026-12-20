@@ -21,11 +21,15 @@ CREATE TABLE viajes (
     id TEXT, conductor_id TEXT, estado TEXT, fecha_salida TEXT,
     acepta_mascotas INTEGER, acepta_bebes INTEGER, metodos_pago TEXT,
     layout_asientos TEXT, origen TEXT, destino TEXT,
-    origen_latitud REAL, origen_longitud REAL, destino_latitud REAL, destino_longitud REAL
+    origen_latitud REAL, origen_longitud REAL, destino_latitud REAL,
+    destino_longitud REAL, asientos_disponibles INTEGER NOT NULL DEFAULT 1
 );
 CREATE TABLE solicitudes_reserva (
     id TEXT, viaje_id TEXT, pasajero_id TEXT, cantidad_asientos INTEGER,
-    motivo_viaje TEXT NOT NULL DEFAULT 'otro', detalle_motivo_viaje TEXT NOT NULL DEFAULT '', asientos_ids TEXT, metodo_pago TEXT, pasajeros_json TEXT,
+    motivo_viaje TEXT NOT NULL DEFAULT 'otro', detalle_motivo_viaje TEXT NOT NULL DEFAULT '',
+    asientos_ids TEXT, propuesta_cantidad_asientos INTEGER,
+    propuesta_asientos_ids TEXT, propuesta_vencimiento TEXT,
+    metodo_pago TEXT, pasajeros_json TEXT,
     viaja_con_mascota INTEGER, cantidad_mascotas INTEGER, detalle_mascotas TEXT,
     viaja_con_bebe INTEGER, cantidad_bebes INTEGER, detalle_bebes TEXT,
     confirmo_condiciones_bebe INTEGER, estado TEXT, creado TEXT, actualizado TEXT
@@ -42,10 +46,15 @@ CREATE TABLE solicitudes_identidades_activas (
 CREATE INDEX idx_solicitudes_identidad_hash
     ON solicitudes_identidades_activas (identidad_hash, solicitud_id);
 CREATE TABLE usuarios (google_id TEXT, nombre TEXT);
+CREATE TABLE usuarios_bloqueados (
+    bloqueador_id TEXT NOT NULL,
+    bloqueado_id TEXT NOT NULL,
+    PRIMARY KEY (bloqueador_id, bloqueado_id)
+);
 INSERT INTO viajes VALUES (
     'viaje-1', 'conductor-1', 'publicado', '2099-01-01T10:00:00+00:00',
     0, 0, '["efectivo"]', '[]', 'Bell Ville', 'Villa María',
-    NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, 1
 );
 INSERT INTO usuarios VALUES ('pasajero-1', 'Ana Pérez');
 """
@@ -444,17 +453,35 @@ def test_migracion_identidades_reserva_backfill_hmac_y_es_idempotente() -> None:
     from modulos.viajes.politicas_solapamiento import hash_identidad_reserva
 
     con = _conexion()
-    con.execute(
+    con.executemany(
         """INSERT INTO solicitudes_reserva
            (id, viaje_id, pasajero_id, cantidad_asientos, asientos_ids,
             estado, creado, actualizado, pasajeros_json)
-           VALUES
-           ('reserva-activa', 'viaje-1', 'pasajero-1', 2, '[]',
-            'pendiente', 'hoy', 'hoy',
-            '[{"usuario_id":"amigo-1","nombre_completo":"Amigo Uno"},'
-            '{"nombre_completo":"María Pérez","fecha_nacimiento":"1990-01-01"}]'),
-           ('reserva-cerrada', 'viaje-1', 'pasajero-1', 1, '[]',
-            'cancelada', 'ayer', 'ayer', '[{"usuario_id":"amigo-2"}]')"""
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        [
+            (
+                "reserva-activa", "viaje-1", "pasajero-1", 2, "[]",
+                "pendiente", "hoy", "hoy",
+                json.dumps(
+                    [
+                        {
+                            "usuario_id": "amigo-1",
+                            "nombre_completo": "Amigo Uno",
+                        },
+                        {
+                            "nombre_completo": "María Pérez",
+                            "fecha_nacimiento": "1990-01-01",
+                        },
+                    ],
+                    ensure_ascii=False,
+                ),
+            ),
+            (
+                "reserva-cerrada", "viaje-1", "pasajero-1", 1, "[]",
+                "cancelada", "ayer", "ayer",
+                json.dumps([{"usuario_id": "amigo-2"}]),
+            ),
+        ],
     )
 
     _migrar_identidades_reservas_activas(con)
@@ -867,3 +894,35 @@ def test_modificacion_rechaza_solapamiento_y_restablece_indices_anteriores(monke
     assert hashes_actuales == set(hashes_anteriores)
     assert eventos == []
     con.close()
+
+def test_decision_conductor_no_puede_resolver_propuesta_parcial():
+    fila = {
+        "id": "solicitud-1",
+        "conductor_id": "conductor-1",
+        "estado": "pendiente",
+        "propuesta_cantidad_asientos": 2,
+    }
+
+    resultado = servicio_edicion._validar_decision(
+        fila, "solicitud-1", "aceptar", "conductor-1",
+    )
+
+    assert resultado is not None
+    assert resultado["ok"] is False
+    assert "propuesta parcial" in resultado["motivo"]
+
+
+def test_edicion_pasajero_no_puede_modificar_con_propuesta_parcial():
+    import pytest
+
+    fila = {
+        "id": "solicitud-1",
+        "pasajero_id": "pasajero-1",
+        "estado": "pendiente",
+        "propuesta_cantidad_asientos": 1,
+    }
+
+    with pytest.raises(servicio_edicion.ErrorSolicitud) as error:
+        servicio_edicion._validar_edicion(fila, "pasajero-1")
+
+    assert "propuesta parcial pendiente" in error.value.mensaje

@@ -11,10 +11,14 @@ interface Props {
   /** Admite texto o fragmentos Text anidados para resaltar partes del subtítulo. */
   subtitulo?: React.ReactNode;
   onVolver?: () => void;
+  colorTitulo?: string;
+  colorSubtitulo?: string;
+  colorFondoVolver?: string;
+  colorIconoVolver?: string;
 }
 
 /** Presenta el título, el subtítulo enriquecido y la acción de volver. */
-export function Encabezado({ titulo, subtitulo, onVolver }: Props) {
+export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubtitulo, colorFondoVolver, colorIconoVolver }: Props) {
   const { t } = useIdioma();
 
   return (
@@ -23,17 +27,18 @@ export function Encabezado({ titulo, subtitulo, onVolver }: Props) {
         <BotonVolver
           onPress={onVolver}
           accessibilityLabel={t('common.back')}
-          style={styles.volver}
+          style={[styles.volver, colorFondoVolver ? { backgroundColor: colorFondoVolver } : null]}
+        colorIcono={colorIconoVolver}
         />
       ) : null}
 
       <View style={styles.textos}>
-        <Text style={styles.titulo} accessibilityRole="header" numberOfLines={2}>
+        <Text style={[styles.titulo, colorTitulo ? { color: colorTitulo } : null]} accessibilityRole="header" numberOfLines={2}>
           {titulo}
         </Text>
 
         {subtitulo ? (
-          <Text style={styles.subtitulo}>{subtitulo}</Text>
+          <Text style={[styles.subtitulo, colorSubtitulo ? { color: colorSubtitulo } : null]}>{subtitulo}</Text>
         ) : null}
       </View>
     </View>

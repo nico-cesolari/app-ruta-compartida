@@ -252,7 +252,21 @@ def estados_asientos_lote(con: sqlite3.Connection, viajes: list[dict]) -> dict[s
 
     marcadores = ", ".join("?" for _ in ids)
     filas = con.execute(
-        f"""SELECT id, viaje_id, cantidad_asientos, estado, asientos_ids, creado
+        f"""SELECT id, viaje_id,
+                   CASE
+                       WHEN estado = 'pendiente'
+                            AND propuesta_cantidad_asientos IS NOT NULL
+                       THEN propuesta_cantidad_asientos
+                       ELSE cantidad_asientos
+                   END AS cantidad_asientos,
+                   estado,
+                   CASE
+                       WHEN estado = 'pendiente'
+                            AND propuesta_cantidad_asientos IS NOT NULL
+                       THEN propuesta_asientos_ids
+                       ELSE asientos_ids
+                   END AS asientos_ids,
+                   creado
             FROM solicitudes_reserva
             WHERE viaje_id IN ({marcadores})
               AND estado IN ('pendiente', 'aceptada')

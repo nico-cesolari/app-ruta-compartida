@@ -775,10 +775,6 @@ export function HomeScreen({
           && Date.parse(resumenConductor.proximoViaje.fechaSalida) >= Date.now()))
     );
     return ({
-    'pagar-qr': {
-      habilitado: reservasProximas.length > 0,
-      motivo: 'No tenés una reserva próxima confirmada para pagar. Cuando tengas una salida pendiente, vas a poder continuar con el pago.',
-    },
     'cobrar-qr': {
       habilitado: viajeConCobroDisponible,
       motivo: errorResumenConductor

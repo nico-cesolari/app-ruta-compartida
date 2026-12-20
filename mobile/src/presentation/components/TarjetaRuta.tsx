@@ -26,13 +26,13 @@ export function TarjetaRuta({ children, rechazada = false }: Props) {
 const styles = StyleSheet.create({
   tarjeta: {
     overflow: 'visible',
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
     ...shadow.card,
   },
   tarjetaRechazada: {

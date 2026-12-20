@@ -7,7 +7,6 @@ import { colors, fontSize, radius, shadow, spacing } from '../../core/theme/them
 import { formatearPrecio } from '../../core/utils/formato';
 import { Icono } from '../components/Icono';
 import { QrRevealScan } from '../components/QrRevealScan';
-import { IconoQrBanco } from '../components/IconoQrBanco';
 import { HojaInferior } from '../components/HojaInferior';
 import { BotonAccion } from '../components/BotonAccion';
 
@@ -93,9 +92,6 @@ export function CobroSheet({
                 ? <QrRevealScan matriz={matrizActiva} size={232} jugar={visible && (hojaLista || reducirMovimiento)} reducirMovimiento={reducirMovimiento} />
                 : (
                   <View style={estilos.qrVacio}>
-                    {qr?.tipo_cobro === 'mercadopago_qr_dinamico'
-                      ? <IconoQrBanco size={42} color={colors.primaryDark} />
-                      : <Icono nombre="credit-card" tamano={28} color={colors.textMuted} />}
                     <Text style={estilos.qrVacioTexto}>
                       {qr?.tipo_cobro === 'mercadopago_qr_dinamico'
                         ? 'Elegí un pasajero y generá su QR individual para cobrar.'
@@ -222,12 +218,6 @@ export function CobroSheet({
                           if (pagoQr?.estado === 'pendiente') onMostrarQrPasajero(pasajero.id);
                           else if (!qrTerminal) onGenerarQrPasajero(pasajero.id);
                         }}
-                        leadingIcon={
-                          <IconoQrBanco
-                            size={17}
-                            color={pagoQr?.estado === 'pendiente' ? colors.primaryDark : colors.onPrimary}
-                          />
-                        }
                         style={estilos.accionPasajero}
                         labelStyle={pagoQr?.estado === 'pendiente' ? estilos.accionReenviarTexto : estilos.accionTexto}
                       />

@@ -65,6 +65,7 @@ export function ReservaSolicitadaCard({
   onEditar,
   onAbrirPerfilPublico,
   onCompartirPdf,
+  onResponderPropuesta,
   animarContenidoEntrada = false,
   iniciarCascadaEntrada = false,
   reducirMovimiento = false,
@@ -76,6 +77,7 @@ export function ReservaSolicitadaCard({
   onEditar?: () => void;
   onAbrirPerfilPublico?: (usuarioId: string) => void;
   onCompartirPdf?: () => void;
+  onResponderPropuesta?: (body: import('../../../modules/reservas/data/dto/ReservasDtos').RespuestaPropuestaParcialBodyDto) => Promise<void>;
   animarContenidoEntrada?: boolean;
   iniciarCascadaEntrada?: boolean;
   reducirMovimiento?: boolean;
@@ -221,8 +223,9 @@ export function ReservaSolicitadaCard({
         onAbrirPerfilPublico={onAbrirPerfilPublico}
         onCompartirPdf={onCompartirPdf}
         onEnviarMensaje={onEnviarMensaje}
-        onEditar={estado === 'pendiente' ? onEditar : undefined}
-        onCancelar={sePuedeCancelar ? onCancelar : undefined}
+        onResponderPropuesta={onResponderPropuesta}
+        onEditar={estado === 'pendiente' && solicitud.propuesta_cantidad_asientos == null ? onEditar : undefined}
+        onCancelar={sePuedeCancelar && !(estado === 'pendiente' && solicitud.propuesta_cantidad_asientos != null) ? onCancelar : undefined}
       />
     </View>
   );

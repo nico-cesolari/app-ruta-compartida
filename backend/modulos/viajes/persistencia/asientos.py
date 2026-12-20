@@ -13,7 +13,21 @@ FROM viajes v
 WHERE v.id = ?
 """
 SQL_RESERVAS_ACTIVAS = """
-SELECT id, cantidad_asientos, estado, asientos_ids, creado
+SELECT id,
+       CASE
+           WHEN estado = 'pendiente'
+                AND propuesta_cantidad_asientos IS NOT NULL
+           THEN propuesta_cantidad_asientos
+           ELSE cantidad_asientos
+       END AS cantidad_asientos,
+       estado,
+       CASE
+           WHEN estado = 'pendiente'
+                AND propuesta_cantidad_asientos IS NOT NULL
+           THEN propuesta_asientos_ids
+           ELSE asientos_ids
+       END AS asientos_ids,
+       creado
 FROM solicitudes_reserva
 WHERE viaje_id = ? AND estado IN ('pendiente', 'aceptada')
 ORDER BY CASE WHEN estado = 'aceptada' THEN 0 ELSE 1 END, creado, id
@@ -44,15 +58,32 @@ def guardar_asientos_reserva(
     La tabla de plazas debe reflejar siempre el mismo conjunto que el JSON.
     """
     reserva = con.execute(
-        "SELECT viaje_id, estado FROM solicitudes_reserva WHERE id = ?",
+        """SELECT viaje_id, estado, propuesta_cantidad_asientos
+           FROM solicitudes_reserva WHERE id = ?""",
         (reserva_id,),
     ).fetchone()
+
+    if reserva is None:
+        con.execute(
+            "UPDATE solicitudes_reserva SET asientos_ids = ? WHERE id = ?",
+            (asientos_json, reserva_id),
+        )
+        return
+
+    # Una reparación durante una oferta parcial debe modificar la oferta,
+    # nunca la selección original que todavía espera confirmación.
+    columna_asientos = (
+        "propuesta_asientos_ids"
+        if (
+            reserva["estado"] == "pendiente"
+            and reserva["propuesta_cantidad_asientos"] is not None
+        )
+        else "asientos_ids"
+    )
     con.execute(
-        "UPDATE solicitudes_reserva SET asientos_ids = ? WHERE id = ?",
+        f"UPDATE solicitudes_reserva SET {columna_asientos} = ? WHERE id = ?",
         (asientos_json, reserva_id),
     )
-    if reserva is None:
-        return
 
     con.execute(
         "DELETE FROM solicitudes_asientos_activos WHERE solicitud_id = ?",

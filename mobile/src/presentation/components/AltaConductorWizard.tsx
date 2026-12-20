@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/components/AltaConductorWizard.tsx
 /**
- * Compone el trámite de habilitación del conductor.
- * Solo solicita y valida la licencia; la gestión de vehículos es independiente.
+ * Compone el trámite de presentación y validación de la licencia.
+ * La activación del rol Conductor se gestiona desde Habilitación de conductor.
  */
 import React from 'react';
 import { Text, View } from 'react-native';
@@ -23,11 +23,9 @@ interface Props {
   consentimientoAnalisisIA: boolean;
   onCambiarConsentimiento: (aceptado: boolean) => void;
   validando: boolean;
-  guardando: boolean;
   licenciaDeshabilitada: boolean;
   onElegirLicencia: () => void;
   onContinuarLicencia: () => void;
-  onConfirmar: () => void;
   onVolver: () => void;
   onCancelar: () => void;
 }
@@ -40,11 +38,9 @@ export function AltaConductorWizard({
   consentimientoAnalisisIA,
   onCambiarConsentimiento,
   validando,
-  guardando,
   licenciaDeshabilitada,
   onElegirLicencia,
   onContinuarLicencia,
-  onConfirmar,
   onVolver,
   onCancelar,
 }: Props) {
@@ -54,10 +50,12 @@ export function AltaConductorWizard({
         <View style={styles.altaIcono}>
           <Icono nombre="shield" tamano={22} color={colors.primaryDark} />
         </View>
+
         <View style={styles.altaEncabezadoTexto}>
-          <Text style={styles.altaTitulo}>Habilitación de conductor</Text>
+          <Text style={styles.altaTitulo}>Licencia de conducir</Text>
           <Text style={styles.altaDetalle}>
-            Verificamos tu licencia. No necesitás asociar un vehículo para completar este trámite.
+            Presentá una imagen para verificar los datos de tu licencia.
+            La activación del rol se gestiona por separado.
           </Text>
         </View>
       </View>
@@ -88,7 +86,7 @@ export function AltaConductorWizard({
           <BotonAccion
             label={licenciaVigente(licencia) ? 'Atrás' : 'Cambiar documento'}
             variante="texto"
-            disabled={validando || guardando}
+            disabled={validando}
             onPress={onVolver}
             style={styles.botonAtras}
           />
@@ -96,34 +94,26 @@ export function AltaConductorWizard({
           <BotonAccion
             label="Cancelar"
             variante="texto"
-            disabled={validando || guardando}
+            disabled={validando}
             onPress={onCancelar}
             style={styles.botonAtras}
           />
         )}
+
         {paso === 1 ? (
           <BotonAccion
             label={validando ? 'Enviando…' : 'Enviar documento'}
             variante="principal"
             cargando={validando}
-            disabled={licenciaDeshabilitada || guardando}
+            disabled={licenciaDeshabilitada}
             onPress={onContinuarLicencia}
-            style={styles.botonContinuar}
-          />
-        ) : licenciaVigente(licencia) ? (
-          <BotonAccion
-            label={validando ? 'Habilitando…' : 'Confirmar habilitación'}
-            variante="principal"
-            cargando={validando || guardando}
-            disabled={validando || guardando}
-            onPress={onConfirmar}
             style={styles.botonContinuar}
           />
         ) : (
           <BotonAccion
             label="Cerrar"
             variante="principal"
-            disabled={validando || guardando}
+            disabled={validando}
             onPress={onCancelar}
             style={styles.botonContinuar}
           />
