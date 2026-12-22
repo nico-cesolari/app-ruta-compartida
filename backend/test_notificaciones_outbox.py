@@ -139,8 +139,8 @@ def test_marcar_enviada_cierra_el_evento():
     assert tuple(fila) == ("enviada", "2026-11-07T10:00:00+00:00", None)
 
 def test_rollback_revierte_bandeja_y_outbox_en_conjunto():
-    from compartido.esquemas.notificaciones import crear_tablas_notificaciones
-    from modulos.notificaciones.servicio import notificar
+    from modulos.notificaciones.persistencia.esquema import crear_tablas_notificaciones
+    from modulos.notificaciones.casos_uso.notificar import notificar
 
     con = _conexion()
     con.execute("CREATE TABLE usuarios (google_id TEXT PRIMARY KEY)")

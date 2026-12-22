@@ -106,3 +106,25 @@ jest.mock('@expo/vector-icons/Feather', () => ({
 
 // Inicializa la implementación de Reanimated para las pruebas Jest.
 require('react-native-reanimated').setUpTests();
+// Un componente probado de forma aislada usa el tema claro si no hay TemaProvider.
+jest.mock('./src/presentation/context/TemaContext', () => {
+  const real = jest.requireActual('./src/presentation/context/TemaContext');
+  const { PALETA_CLARA } = jest.requireActual('./src/core/theme/paletas');
+  const porDefecto = {
+    modoColor: 'claro',
+    oscuro: false,
+    palette: PALETA_CLARA,
+    cambiarModoColor: async () => {},
+    aplicarModoColor: () => {},
+  };
+  return {
+    ...real,
+    useTema: () => {
+      try {
+        return real.useTema();
+      } catch {
+        return porDefecto;
+      }
+    },
+  };
+});

@@ -1,12 +1,10 @@
 # Archivo: backend/test_social_casos_uso_compatibilidad.py
 """Verifica que los servicios históricos de Social deleguen en casos de uso."""
 
-from modulos.social import (
-    servicio_amistades as compatibilidad_amistades,
-    servicio_bloqueos as compatibilidad_bloqueos,
-    servicio_conversaciones_amigos as compatibilidad_conversaciones,
-    servicio_perfiles_publicos as compatibilidad_perfiles,
-)
+import modulos.social.casos_uso.amistades as compatibilidad_amistades
+import modulos.social.casos_uso.bloqueos as compatibilidad_bloqueos
+import modulos.social.casos_uso.conversaciones_amigos as compatibilidad_conversaciones
+import modulos.social.casos_uso.perfiles_publicos as compatibilidad_perfiles
 from modulos.social.casos_uso import (
     amistades,
     bloqueos,

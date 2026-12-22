@@ -9,6 +9,8 @@ import { FormularioRutaInicio } from './FormularioRutaInicio';
 import { BusquedasRecientesInicio } from './BusquedasRecientesInicio';
 import { ResultadosViajesInicio } from './ResultadosViajesInicio';
 import { AccesoBusquedaInicio } from './AccesoBusquedaInicio';
+import { IconoFiltros } from './IconoFiltros';
+import { busqueda } from '../../styles/BusquedaPasajero.styles';
 import { useIdioma } from '../../context/IdiomaContext';
 import { AccionBusquedaViajes } from '../../../modules/viajes/presentation/AccionBusquedaViajes';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';
@@ -72,7 +74,7 @@ export function ContenidoPasajeroInicio({
           entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}
           style={styles.contenedorBuscador}
         >
-          <View style={styles.filaMasFiltros}>
+          <View style={[styles.filaMasFiltros, busqueda.filaFiltros]}>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: filtros.masFiltros }}
@@ -88,14 +90,16 @@ export function ContenidoPasajeroInicio({
               onPress={filtros.onAlternar}
               style={({ pressed }) => [
                 styles.masFiltrosBoton,
+                busqueda.botonFiltros,
                 filtros.masFiltros && styles.masFiltrosBotonActivo,
                 pressed && styles.masFiltrosBotonPresionado,
               ]}
             >
-              <Icono nombre="sliders" tamano={17} color={colors.primaryDark} />
+              <IconoFiltros />
 
               <Text style={[
                 styles.masFiltrosTexto,
+                busqueda.textoFiltros,
                 filtros.masFiltros && styles.masFiltrosTextoActivo,
               ]}>
                 Filtros
@@ -112,7 +116,7 @@ export function ContenidoPasajeroInicio({
               <Icono
                 nombre={filtros.masFiltros ? 'chevron-up' : 'chevron-down'}
                 tamano={16}
-                color={colors.primaryDark}
+                color={colors.ink}
               />
             </Pressable>
 
@@ -126,11 +130,11 @@ export function ContenidoPasajeroInicio({
               onPress={filtros.onLimpiar}
               style={({ pressed }) => [
                 styles.limpiarFiltrosBoton,
-                !filtros.hayFiltrosParaBorrar && styles.limpiarFiltrosDeshabilitado,
+                busqueda.botonLimpiar,
                 pressed && filtros.hayFiltrosParaBorrar && styles.limpiarFiltrosBotonPresionado,
               ]}
             >
-              <Text style={styles.limpiarFiltrosTexto}>
+              <Text style={[styles.limpiarFiltrosTexto, busqueda.textoLimpiar]}>
                 {t('home.clear')}
               </Text>
             </Pressable>

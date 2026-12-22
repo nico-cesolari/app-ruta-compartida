@@ -2,7 +2,7 @@
 """Pruebas del contrato del módulo de notificaciones."""
 from __future__ import annotations
 
-from modulos.notificaciones import servicio
+import modulos.notificaciones.casos_uso.notificar as servicio
 from modulos.notificaciones.persistencia import bandeja
 
 

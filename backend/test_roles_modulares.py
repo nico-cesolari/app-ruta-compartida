@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from modulos.identidad.repositorio_roles import (
+from modulos.identidad.persistencia.roles import (
     listar_roles,
     quitar_conductor,
     reemplazar_roles,
     revocar_conductores_sin_licencia,
 )
-from modulos.viajes import repositorio_roles_viaje
+import modulos.viajes.persistencia.roles_viaje as repositorio_roles_viaje
 
 
 def _conexion_roles() -> sqlite3.Connection:

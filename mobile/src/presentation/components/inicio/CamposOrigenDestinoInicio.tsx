@@ -12,6 +12,7 @@ import { Icono } from '../Icono';
 import { AnimacionRutaConectores } from './AnimacionRutaConectores';
 import { styles } from '../../styles/PantallaInicio.styles';
 import { useIdioma } from '../../context/IdiomaContext';
+import { busqueda } from '../../styles/BusquedaPasajero.styles';
 
 interface Props {
   origen: LocalidadArgentina | null;
@@ -35,6 +36,7 @@ interface Props {
   animacionIntercambio: Animated.Value;
   usandoUbicacion: boolean;
   mostrarUbicacionRapida?: boolean;
+  disenoBusqueda?: boolean;
   onUsarUbicacionActual: () => void;
   onEditarOrigen: () => void;
   onEditarDestino: () => void;
@@ -63,12 +65,14 @@ export function CamposOrigenDestinoInicio({
   animacionIntercambio,
   usandoUbicacion,
   mostrarUbicacionRapida = true,
+  disenoBusqueda = false,
   onUsarUbicacionActual,
   onEditarOrigen,
   onEditarDestino,
   onIntercambiar,
 }: Props) {
   const { t } = useIdioma();
+  const d = disenoBusqueda ? busqueda : undefined;
   const medidas = useRef({
     origen: { fila: 0, contenido: 0, etiqueta: 18 },
     destino: { fila: 0, contenido: 0, valorContenedor: 0, valor: 18 },
@@ -94,6 +98,23 @@ export function CamposOrigenDestinoInicio({
     });
   };
 
+  const botonIntercambiar = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('home.swapRoute')}
+      accessibilityHint={t('home.swapRouteHint')}
+      hitSlop={4}
+      onPress={onIntercambiar}
+      style={({ pressed }) => [styles.botonIntercambiarFlotante, d?.intercambiar, pressed && styles.botonIntercambiarPresionado]}
+    >
+      <View style={[styles.botonIntercambiarCirculo, d?.circuloIntercambiar]}>
+        <Animated.View style={{ transform: [{ rotate: animacionIntercambio.interpolate({ inputRange: [0, 180], outputRange: ['0deg', '180deg'] }) }] }}>
+          <ArrowUpDown size={disenoBusqueda ? 19 : 18} color={colors.primaryDark} strokeWidth={2} />
+        </Animated.View>
+      </View>
+    </Pressable>
+  );
+
   return (
     <View style={styles.rutaFilas}>
                             <AnimacionRutaConectores
@@ -110,18 +131,19 @@ export function CamposOrigenDestinoInicio({
                               progresoAlturaRuta={progresoAlturaRuta}
                               alturaFlujoRuta={alturaFlujoRuta}
                               setAlturaFlujoRuta={setAlturaFlujoRuta}
+                              disenoBusqueda={disenoBusqueda}
                             />
                             <View style={styles.camposRuta}>
                               <Animated.View
                                 onLayout={evento => actualizarMedida('origen', 'fila', evento.nativeEvent.layout.y)}
-                                style={[styles.filaRuta, styles.filaRutaOrigen, rechazada && styles.filaRutaRechazada, { transform: [{ translateX: animacionOrigen }] }]}
+                                style={[styles.filaRuta, styles.filaRutaOrigen, d?.filaOrigen, rechazada && styles.filaRutaRechazada, { transform: [{ translateX: animacionOrigen }] }]}
                               >
                                 <Pressable
                                   accessibilityRole="button"
                                   accessibilityLabel={origen ? t('home.changeOrigin').replace('{name}', origen.etiqueta) : t('home.chooseOrigin')}
                                   onPress={onEditarOrigen}
                                   onLayout={evento => actualizarMedida('origen', 'contenido', evento.nativeEvent.layout.y)}
-                                  style={[styles.contenidoCampoRuta, styles.contenidoCampoOrigen]}
+                                  style={[styles.contenidoCampoRuta, styles.contenidoCampoOrigen, d?.contenido, !origen && mostrarUbicacionRapida && d?.contenidoConUbicacion]}
                                 >
                                   <Text
                                     onLayout={evento => actualizarMedida('origen', 'etiqueta', evento.nativeEvent.layout.y + evento.nativeEvent.layout.height / 2)}
@@ -129,6 +151,7 @@ export function CamposOrigenDestinoInicio({
                                       styles.labelCampoRuta,
                                       styles.labelCampoRutaOrigen,
                                       origen && styles.labelCampoRutaCompleto,
+                                      d?.etiqueta,
                                       rechazada && styles.textoRutaRechazado,
                                     ]}
                                   >
@@ -141,7 +164,9 @@ export function CamposOrigenDestinoInicio({
                                       style={[
                                         styles.textoCampoRuta,
                                         styles.textoOrigenTexto,
+                                        d?.valor,
                                         !origen && styles.textoCampoRutaPlaceholder,
+                                        !origen && d?.placeholder,
                                         rechazada && styles.textoRutaRechazado,
                                         origen && origenConfirmado && {
                                           opacity: progresoConfirmacionOrigen,
@@ -164,6 +189,7 @@ export function CamposOrigenDestinoInicio({
                                     hitSlop={6}
                                     style={({ pressed }) => [
                                       styles.ubicacionRapida,
+                                      d?.ubicacion,
                                       usandoUbicacion && styles.botonDeshabilitado,
                                       pressed && !usandoUbicacion && styles.ubicacionRapidaPresionada,
                                     ]}
@@ -175,28 +201,16 @@ export function CamposOrigenDestinoInicio({
                                 ) : null}
                               </Animated.View>
           
-                              <View style={styles.divisorRuta}>
+                              <View style={[styles.divisorRuta, d?.divisor]}>
                                 <View style={styles.lineaDivisorRuta} />
-                                <Pressable
-                                  accessibilityRole="button"
-                                  accessibilityLabel={t('home.swapRoute')}
-                                  accessibilityHint={t('home.swapRouteHint')}
-                                  hitSlop={4}
-                                  onPress={onIntercambiar}
-                                  style={({ pressed }) => [styles.botonIntercambiarFlotante, pressed && styles.botonIntercambiarPresionado]}
-                                >
-                                  <View style={styles.botonIntercambiarCirculo}>
-                                    <Animated.View style={{ transform: [{ rotate: animacionIntercambio.interpolate({ inputRange: [0, 180], outputRange: ['0deg', '180deg'] }) }] }}>
-                                      <ArrowUpDown size={18} color={colors.primaryDark} strokeWidth={2} />
-                                    </Animated.View>
-                                  </View>
-                                </Pressable>
+                                {disenoBusqueda ? null : botonIntercambiar}
                               </View>
           
                               <Animated.View
                                 onLayout={evento => actualizarMedida('destino', 'fila', evento.nativeEvent.layout.y)}
                                 style={[
                                   styles.filaRuta,
+                                  d?.filaDestino,
                                   rechazada && styles.filaRutaRechazada,
                                   { transform: [{ translateX: animacionDestino }] },
                                 ]}
@@ -211,7 +225,7 @@ export function CamposOrigenDestinoInicio({
                                 />
                                 <View
                                   onLayout={evento => actualizarMedida('destino', 'contenido', evento.nativeEvent.layout.y)}
-                                  style={styles.contenidoCampoRuta}
+                                  style={[styles.contenidoCampoRuta, d?.contenido]}
                                 >
                                   <Pressable
                                     accessibilityRole="button"
@@ -224,6 +238,7 @@ export function CamposOrigenDestinoInicio({
                                       style={[
                                         styles.labelCampoRuta,
                                         styles.labelCampoRutaDestino,
+                                        d?.etiqueta,
                                         rechazada && styles.textoRutaRechazado,
                                       ]}
                                     >
@@ -237,7 +252,9 @@ export function CamposOrigenDestinoInicio({
                                         onLayout={evento => actualizarMedida('destino', 'valor', evento.nativeEvent.layout.y + evento.nativeEvent.layout.height / 2)}
                                         style={[
                                           styles.textoCampoRuta,
+                                          d?.valor,
                                           !destino && styles.textoCampoRutaPlaceholder,
+                                          !destino && d?.placeholder,
                                           rechazada && styles.textoRutaRechazado,
                                           destino && destinoConfirmado && {
                                             opacity: progresoConfirmacionDestino,
@@ -253,6 +270,7 @@ export function CamposOrigenDestinoInicio({
                                 </View>
                               </Animated.View>
                             </View>
+      {disenoBusqueda ? botonIntercambiar : null}
     </View>
   );
 }

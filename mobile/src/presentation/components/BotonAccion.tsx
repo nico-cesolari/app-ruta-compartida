@@ -30,6 +30,8 @@ interface BotonAccionProps {
   onPress?: () => void;
   variante?: VarianteBotonAccion;
   disabled?: boolean;
+  /** Bloquea la acción sin cambiar sus colores. */
+  conservarAparienciaDeshabilitado?: boolean;
   cargando?: boolean;
   compacto?: boolean;
   anchoCompleto?: boolean;
@@ -52,6 +54,7 @@ export const BotonAccion = React.forwardRef<PressableInstance, BotonAccionProps>
   onPress,
   variante = 'principal',
   disabled = false,
+  conservarAparienciaDeshabilitado = false,
   cargando = false,
   compacto = false,
   anchoCompleto = false,
@@ -68,6 +71,7 @@ export const BotonAccion = React.forwardRef<PressableInstance, BotonAccionProps>
 }, ref) {
   const accionDisponible = typeof onPress === 'function';
   const bloqueado = disabled || cargando || !accionDisponible;
+  const atenuado = bloqueado && !conservarAparienciaDeshabilitado;
 
   useEffect(() => {
     if (__DEV__ && !disabled && !cargando && !accionDisponible) {
@@ -77,7 +81,7 @@ export const BotonAccion = React.forwardRef<PressableInstance, BotonAccionProps>
     }
   }, [accionDisponible, accessibilityLabel, cargando, disabled, label]);
 
-  const colorIndicador = bloqueado
+  const colorIndicador = atenuado
     ? colors.disabledText
     : variante === 'secundario' || variante === 'contorno' || variante === 'texto'
       ? colors.primaryAction
@@ -107,10 +111,10 @@ export const BotonAccion = React.forwardRef<PressableInstance, BotonAccionProps>
         variante === 'texto' && styles.textoPlano,
         style,
         pressed && !bloqueado && styles.presionado,
-        bloqueado && (variante === 'texto' ? styles.deshabilitadoTexto : styles.deshabilitado),
+        atenuado && (variante === 'texto' ? styles.deshabilitadoTexto : styles.deshabilitado),
       ]}
     >
-      {cargando ? <ActivityIndicator size="small" color={colorIndicador} /> : leadingIcon ? <View style={[styles.iconoSolo, bloqueado && styles.iconoSoloDeshabilitado]}>{leadingIcon}</View> : null}
+      {cargando ? <ActivityIndicator size="small" color={colorIndicador} /> : leadingIcon ? <View style={[styles.iconoSolo, atenuado && styles.iconoSoloDeshabilitado]}>{leadingIcon}</View> : null}
       {label ? <View style={[styles.contenido, alinearContenidoIzquierda && styles.contenidoIzquierda]}>
         <Text
           style={[
@@ -119,7 +123,7 @@ export const BotonAccion = React.forwardRef<PressableInstance, BotonAccionProps>
             variante === 'peligro' && styles.etiquetaPeligro,
             variante === 'texto' && styles.etiquetaTexto,
             labelStyle,
-            bloqueado && styles.etiquetaDeshabilitada,
+            atenuado && styles.etiquetaDeshabilitada,
           ]}
         >
           {label}

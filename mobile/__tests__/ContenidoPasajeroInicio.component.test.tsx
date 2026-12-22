@@ -42,6 +42,7 @@ jest.mock('../src/presentation/components/Icono', () => ({
 
 jest.mock('../src/presentation/components/inicio/FormularioRutaInicio', () => ({
   FormularioRutaInicio: ({ filtros }: { filtros: { masFiltros: boolean } }) => {
+    const React = require('react');
     const { Text } = require('react-native');
     return React.createElement(Text, { testID: 'formulario-ruta' },
       filtros.masFiltros ? 'Filtros completos' : 'Filtros básicos');

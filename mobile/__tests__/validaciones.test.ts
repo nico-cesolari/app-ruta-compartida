@@ -6,7 +6,7 @@
  * @ruta-compartida-doc:v1:start
  * @ruta-compartida-doc:v1:end
  */
-import { analizarTarjeta, formatearNumeroTarjeta } from '../src/domain/validation/pago';
+import { analizarTarjeta, formatearNumeroTarjeta } from '../src/modules/pagos/domain/validarTarjeta';
 import { parsearPeso, validarPaquete } from '../src/domain/validation/paquete';
 import { formatearPrecio } from '../src/core/utils/formato';
 

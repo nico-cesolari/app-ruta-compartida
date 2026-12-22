@@ -7,7 +7,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from modulos.social.servicio_amistades import ErrorSocial
+from modulos.social.casos_uso.amistades import ErrorSocial
 
 
 def ejecutar(operacion: Callable[..., Any], *argumentos: Any) -> Any:

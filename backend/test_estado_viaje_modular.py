@@ -6,8 +6,8 @@ import pytest
 import sqlite3
 from contextlib import nullcontext
 
-from modulos.viajes import repositorio_estado_viaje as compatibilidad_repositorio
-from modulos.viajes import repositorio_solicitudes as compatibilidad_solicitudes
+import modulos.viajes.persistencia.estado_viaje as compatibilidad_repositorio
+import modulos.viajes.persistencia.solicitudes as compatibilidad_solicitudes
 from modulos.viajes.persistencia import estado_viaje as repositorio
 from modulos.viajes.router_estado_viaje import crear_router
 

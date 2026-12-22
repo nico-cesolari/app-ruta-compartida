@@ -11,7 +11,7 @@ from modulos.viajes.casos_uso.publicacion import (
     _datos_capacidad,
 )
 
-from modulos.viajes import repositorio_publicacion as compatibilidad_repositorio
+import modulos.viajes.persistencia.publicacion as compatibilidad_repositorio
 from modulos.viajes.persistencia import publicacion as repositorio
 
 ESQUEMA = """

@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { colors, spacing } from '../../../core/theme/theme';
 import { BotonAccion } from '../../../presentation/components/BotonAccion';
 import { Icono } from '../../../presentation/components/Icono';
+import { busqueda } from '../../../presentation/styles/BusquedaPasajero.styles';
 
 interface Props {
   etiqueta: string;
@@ -81,6 +82,7 @@ export function AccionBusquedaViajes({
       pointerEvents="box-none"
       style={[
         estilos.contenedor,
+        busqueda.contenedorAccion,
         { transform: [{ scaleY: escala }] },
       ]}
     >
@@ -95,15 +97,12 @@ export function AccionBusquedaViajes({
         onPress={buscar}
         cargando={cargando}
         disabled={deshabilitado}
+        conservarAparienciaDeshabilitado
         leadingIcon={
-          <Icono nombre="search" tamano={20} color={colors.onPrimary} />
+          <Icono nombre="search" tamano={19} color={colors.onPrimary} />
         }
-        style={estilos.accion}
-        labelStyle={{
-          fontSize: 17,
-          lineHeight: 22,
-          fontWeight: '600',
-        }}
+        style={[estilos.accion, busqueda.accion]}
+        labelStyle={busqueda.textoAccion}
       />
     </Animated.View>
   );
@@ -113,18 +112,10 @@ const estilos = StyleSheet.create({
   contenedor: {
     width: '100%',
     marginHorizontal: 0,
-    marginTop: 10,
     marginBottom: spacing.xs,
-    borderWidth: 1,
-    borderColor: 'blue',
   },
 
   accion: {
     width: '100%',
-    height: 52,
-    minHeight: 52,
-    borderRadius: 26,
-    borderWidth: 1, 
-    borderColor: 'lime',
   },
 });

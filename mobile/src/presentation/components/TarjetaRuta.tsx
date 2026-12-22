@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/components/TarjetaRuta.tsx
 /** Presenta el origen, destino y datos principales de un recorrido. */
 import React, { type ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { colors, radius, spacing, shadow } from '../../core/theme/design-system';
 
@@ -9,6 +9,7 @@ interface Props {
   children: ReactNode;
   rechazada?: boolean;
   sinMargenInferior?: boolean;
+  estilo?: StyleProp<ViewStyle>;
 }
 
 /** Agrupa los campos de ruta en una superficie limpia con entrada suave. */
@@ -16,6 +17,7 @@ export function TarjetaRuta({
   children,
   rechazada = false,
   sinMargenInferior = false,
+  estilo,
 }: Props) {
   return (
     <Animated.View
@@ -24,6 +26,7 @@ export function TarjetaRuta({
       style={[
         styles.tarjeta,
         sinMargenInferior && styles.sinMargenInferior,
+        estilo,
         rechazada && styles.tarjetaRechazada,
       ]}
     >

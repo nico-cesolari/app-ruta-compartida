@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from modulos.viajes import repositorio_seguimiento as repositorio
+import modulos.viajes.persistencia.seguimiento as repositorio
 from modulos.viajes import servicio_seguimiento as servicio
 from modulos.viajes.modelos import PosicionGPSBody
 from modulos.viajes.proveedor_rutas import calcular_distancia_m, calcular_ruta_restante

@@ -12,13 +12,14 @@ jest.mock('../hooks/useServiciosCentroOperaciones', () => ({
 jest.mock('./Icono', () => ({ Icono: () => null }));
 jest.mock('./ChipEstado', () => ({ ChipEstado: () => null }));
 jest.mock('./BotonAccion', () => {
+  const React = require('react');
   const ReactNative = require('react-native');
   return {
     BotonAccion: ({ label, onPress, disabled }: {
       label: string;
       onPress?: () => void;
       disabled?: boolean;
-    }) => ReactNative.createElement(
+    }) => React.createElement(
       ReactNative.Pressable,
       {
         accessibilityRole: 'button',
@@ -26,7 +27,7 @@ jest.mock('./BotonAccion', () => {
         onPress,
         disabled,
       },
-      ReactNative.createElement(ReactNative.Text, null, label),
+      React.createElement(ReactNative.Text, null, label),
     ),
   };
 });

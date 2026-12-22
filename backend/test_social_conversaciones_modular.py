@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from modulos.social.servicio_conversaciones_amigos import (
-    obtener_o_crear_chat_amigos,
-    son_amigos,
-)
+from modulos.social.casos_uso.conversaciones_amigos import obtener_o_crear_chat_amigos, son_amigos
 
 
 def _conexion() -> sqlite3.Connection:

@@ -344,7 +344,7 @@ export function CalendarPicker({
             <View style={styles.campoTarjetaIcono}>
               <Icono
                 nombre="calendar"
-                tamano={22}
+                tamano={17}
                 color={colors.primaryDark}
               />
             </View>
@@ -373,7 +373,7 @@ export function CalendarPicker({
               <View style={styles.campoTarjetaChevron}>
                 <Icono
                   nombre="chevron-right"
-                  tamano={16}
+                  tamano={20}
                   color={colors.textMuted}
                 />
               </View>
@@ -874,24 +874,26 @@ const styles = StyleSheet.create({
   // Tarjeta independiente de fecha para Buscar viajes.
   campoTarjetaCompacta: {
     width: '100%',
-    height: 60,
-    minHeight: 60,
+    height: 63,
+    minHeight: 63,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    paddingHorizontal: 12,
+    paddingLeft: 15,
+    paddingRight: 15,
     marginBottom: 0,
     borderWidth: 0,
-    borderRadius: 20,
+    borderRadius: 15,
     backgroundColor: colors.surface,
     ...shadow.card,
   },
 
   campoTarjetaIcono: {
-    width: 22,
-    height: 22,
+    width: 20,
+    height: 20,
     flexShrink: 0,
     marginRight: 8,
+    marginBottom: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -906,9 +908,9 @@ const styles = StyleSheet.create({
 
   campoTarjetaEtiqueta: {
     color: colors.textMuted,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '500',
+    fontSize: 11.5,
+    lineHeight: 16,
+    fontWeight: '600',
     letterSpacing: -0.1,
   },
 
@@ -919,15 +921,16 @@ const styles = StyleSheet.create({
 
   campoTarjetaValor: {
     color: colors.ink,
-    fontSize: 16,
-    lineHeight: 21,
+    fontSize: 13.5,
+    lineHeight: 20,
+    marginTop: 2,
     fontWeight: '500',
     letterSpacing: -0.2,
   },
 
   campoTarjetaChevron: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     flexShrink: 0,
     marginLeft: 6,
     alignItems: 'center',

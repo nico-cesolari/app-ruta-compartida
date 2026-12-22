@@ -11,7 +11,7 @@ from modulos.viajes import servicio_solicitudes_creacion as servicio
 from modulos.viajes.casos_uso import solicitudes as servicio_edicion
 from modulos.viajes import repositorio_solicitudes_creacion as compatibilidad_repositorio
 from modulos.viajes.persistencia import solicitudes_creacion as repositorio
-from modulos.viajes import repositorio_solicitudes as compatibilidad_decisiones
+import modulos.viajes.persistencia.solicitudes as compatibilidad_decisiones
 from modulos.viajes.persistencia import solicitudes as repositorio_decisiones
 from modulos.viajes.modelos import PasajeroBody, SolicitudBody
 from modulos.viajes.router_solicitudes_creacion import crear_router

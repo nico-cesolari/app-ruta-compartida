@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from modulos.mensajeria.validacion_archivos import _validar_texto
-from modulos.soporte.repositorio_calificaciones import _filtro_busqueda
+from modulos.soporte.persistencia.calificaciones import _filtro_busqueda
 
 
 def test_texto_rechaza_byte_nulo_real():

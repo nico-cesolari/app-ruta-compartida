@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from modulos.viajes import repositorio_pasajeros_guardados as repositorio
+import modulos.viajes.persistencia.pasajeros_guardados as repositorio
 
 
 def _conexion() -> sqlite3.Connection:

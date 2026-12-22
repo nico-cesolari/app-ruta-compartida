@@ -9,9 +9,10 @@ jest.mock('../src/presentation/components/Icono', () => ({
 }));
 
 jest.mock('../src/presentation/components/MapaViajesPreview', () => {
+  const React = require('react');
   const ReactNative = require('react-native');
   return {
-    MapaViajesPreview: () => ReactNative.createElement(
+    MapaViajesPreview: () => React.createElement(
       ReactNative.Text,
       { testID: 'mapa-resultados' },
       'Mapa de resultados',

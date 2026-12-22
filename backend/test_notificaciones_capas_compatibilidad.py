@@ -4,9 +4,9 @@
 from modulos.notificaciones import (
     api,
     router as compatibilidad_router,
-    servicio as compatibilidad_publicacion,
     servicio_bandeja as compatibilidad_bandeja,
 )
+import modulos.notificaciones.casos_uso.notificar as compatibilidad_publicacion
 from modulos.notificaciones.casos_uso import bandeja, notificar
 from modulos.notificaciones.rutas import router
 

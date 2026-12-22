@@ -7,7 +7,7 @@ import pytest
 
 from compartido.moneda import registrar_adaptador
 
-from modulos.viajes import repositorio_busqueda_viajes as compatibilidad_repositorio
+import modulos.viajes.persistencia.busqueda_viajes as compatibilidad_repositorio
 from modulos.viajes.persistencia import busqueda_viajes as repositorio
 
 ESQUEMA_BUSQUEDA = """

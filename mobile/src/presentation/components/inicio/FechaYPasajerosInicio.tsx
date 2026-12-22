@@ -43,7 +43,7 @@ const estilosBusqueda = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: 8,
+    gap: 6,
     marginTop: 8,
     marginBottom: 0,
   },
@@ -58,70 +58,51 @@ const estilosBusqueda = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
-    height: 60,
-    minHeight: 60,
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    borderRadius: 20,
+    height: 63,
+    minHeight: 63,
+    paddingTop: 9,
+    borderRadius: 15,
     backgroundColor: colors.surface,
     ...shadow.card,
   },
   cabeceraPasajeros: {
-    height: 20,
+    height: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+    paddingLeft: 18,
   },
   etiquetaPasajeros: {
     color: colors.textMuted,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '500',
+    fontSize: 11.5,
+    lineHeight: 16,
+    fontWeight: '600',
   },
   controlesPasajeros: {
     width: '100%',
-    height: 32,
+    height: 28,
+    marginTop: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
+    paddingLeft: 34,
+    paddingRight: 24,
   },
   botonSimbolo: {
     width: 32,
-    height: 32,
-    minWidth: 32,
-    minHeight: 32,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 0,
-    borderWidth: 0,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
   },
   botonSimboloDeshabilitado: {
-    opacity: 0.35,
-  },
-  simboloMenos: {
-    color: colors.textMuted,
-    fontSize: 23,
-    lineHeight: 28,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  simboloMas: {
-    color: colors.primaryDark,
-    fontSize: 25,
-    lineHeight: 30,
-    fontWeight: '500',
-    textAlign: 'center',
+    opacity: 0.8,
   },
   numeroPasajeros: {
-    width: 24,
     minWidth: 24,
     textAlign: 'center',
     color: colors.ink,
-    fontSize: 22,
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
@@ -269,7 +250,7 @@ export function FechaYPasajerosInicio({
           <View style={estilosBusqueda.cabeceraPasajeros}>
             <Icono
               nombre="users"
-              tamano={20}
+              tamano={15}
               color={colors.textMuted}
             />
             <Text style={estilosBusqueda.etiquetaPasajeros}>
@@ -292,7 +273,7 @@ export function FechaYPasajerosInicio({
                 pressed && cantidad > 1 && styles.botonStepperPresionado,
               ]}
             >
-              <Text style={estilosBusqueda.simboloMenos}>−</Text>
+              <Icono nombre="minus" tamano={20} color={colors.textMuted} />
             </Pressable>
 
             <Text
@@ -325,7 +306,7 @@ export function FechaYPasajerosInicio({
                   styles.botonStepperPresionado,
               ]}
             >
-              <Text style={estilosBusqueda.simboloMas}>+</Text>
+              <Icono nombre="plus" tamano={20} color={colors.primaryDark} />
             </Pressable>
           </View>
         </View>

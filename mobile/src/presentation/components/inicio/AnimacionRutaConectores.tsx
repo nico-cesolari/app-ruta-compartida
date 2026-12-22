@@ -5,6 +5,7 @@ import { colors } from '../../../core/theme/theme';
 import { useTema } from '../../context/TemaContext';
 import type { LocalidadArgentina } from '../LocalidadAutocomplete';
 import { styles } from '../../styles/PantallaInicio.styles';
+import { busqueda } from '../../styles/BusquedaPasajero.styles';
 
 interface Props {
   origenSeleccionado: LocalidadArgentina | null;
@@ -20,6 +21,7 @@ interface Props {
   progresoAlturaRuta: Animated.Value;
   alturaFlujoRuta: number;
   setAlturaFlujoRuta: (altura: number) => void;
+  disenoBusqueda?: boolean;
 }
 
 /** Alinea cada marcador con el centro medido de su etiqueta y anima el conector. */
@@ -37,7 +39,9 @@ export function AnimacionRutaConectores({
   progresoAlturaRuta,
   alturaFlujoRuta,
   setAlturaFlujoRuta,
+  disenoBusqueda = false,
 }: Props) {
+  const d = disenoBusqueda ? busqueda : undefined;
   const { oscuro } = useTema();
   const alturaLinea = Math.max(0, centroDestino - centroOrigen);
   // react-native-svg necesita colores planos; DynamicColorIOS devuelve un objeto.
@@ -46,11 +50,12 @@ export function AnimacionRutaConectores({
   return (
     <View pointerEvents="none" style={styles.rutaConectores}>
       <View style={[styles.marcadorContenedor, { top: Math.max(0, centroOrigen - 9) }]}>
-        <View style={[styles.marcadorOrigenRuta, rutaRechazada && styles.marcadorRechazado]} />
+        <View style={[styles.marcadorOrigenRuta, d?.anillo, rutaRechazada && styles.marcadorRechazado]} />
         {origenSeleccionado && !rutaRechazada ? (
           <Animated.View
             style={[
               styles.marcadorOrigenConfirmado,
+              d?.anillo,
               {
                 opacity: progresoContornoOrigen,
                 transform: [{
@@ -66,6 +71,7 @@ export function AnimacionRutaConectores({
             <Animated.View
               style={[
                 styles.marcadorRellenoCircular,
+                d?.punto,
                 {
                   opacity: progresoRellenoOrigen,
                   transform: [{
@@ -108,10 +114,11 @@ export function AnimacionRutaConectores({
           if (altura > 0 && Math.abs(altura - alturaFlujoRuta) > 1) setAlturaFlujoRuta(altura);
         }}
       >
-        <View style={[styles.lineaRutaBase, rutaRechazada && styles.lineaRutaRechazada]} />
+        <View style={[styles.lineaRutaBase, d?.lineaPunteada, rutaRechazada && styles.lineaRutaRechazada]} />
         <Animated.View
           style={[
             styles.lineaRutaLiquida,
+            d?.lineaSolida,
             rutaRechazada && styles.lineaRutaRechazada,
             {
               height: progresoAlturaRuta.interpolate({
@@ -167,11 +174,12 @@ export function AnimacionRutaConectores({
       </View>
 
       <View style={[styles.marcadorContenedor, { top: Math.max(0, centroDestino - 9) }]}>
-        <View style={[styles.marcadorDestinoRuta, rutaRechazada && styles.marcadorRechazado]} />
+        <View style={[styles.marcadorDestinoRuta, d?.rombo, rutaRechazada && styles.marcadorRechazado]} />
         {destinoSeleccionado && !rutaRechazada ? (
           <Animated.View
             style={[
               styles.marcadorDestinoConfirmado,
+              d?.rombo,
               {
                 opacity: progresoContornoDestino,
                 transform: [

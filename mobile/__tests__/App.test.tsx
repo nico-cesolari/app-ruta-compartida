@@ -35,9 +35,9 @@ jest.mock('react-native-safe-area-context', () => {
   const ReactNative = jest.requireActual('react');
   return {
     SafeAreaProvider: ({ children }: { children: React.ReactNode }) =>
-      ReactNative.createElement(ReactNative.Fragment, null, children),
+      React.createElement(ReactNative.Fragment, null, children),
     SafeAreaView: ({ children }: { children: React.ReactNode }) =>
-      ReactNative.createElement(ReactNative.Fragment, null, children),
+      React.createElement(ReactNative.Fragment, null, children),
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   };
 });

@@ -8,6 +8,7 @@ import { TarjetaRuta } from '../TarjetaRuta';
 import { CamposOrigenDestinoInicio } from './CamposOrigenDestinoInicio';
 import { FechaYPasajerosInicio } from './FechaYPasajerosInicio';
 import { styles } from '../../styles/PantallaInicio.styles';
+import { busqueda } from '../../styles/BusquedaPasajero.styles';
 
 export interface PropsFormularioRutaCompartido {
   ruta: {
@@ -131,13 +132,13 @@ export function FormularioRutaCompartido({
     <Animated.View
       style={{
         width: '100%',
-        marginTop: varianteFechaPasajeros === 'busqueda' ? -2 : 0,
         transform: [{ translateX: desplazamientoRechazoRuta }],
       }}
     >
       <TarjetaRuta
         rechazada={rutaRechazada}
         sinMargenInferior={varianteFechaPasajeros === 'busqueda'}
+        estilo={varianteFechaPasajeros === 'busqueda' ? busqueda.tarjetaRuta : undefined}
       >
         {origenConfirmadoAnimado && origenSeleccionado && !destinoSeleccionado ? (
           <Text accessibilityLiveRegion="polite" style={styles.anuncioOrigen}>
@@ -171,6 +172,7 @@ export function FormularioRutaCompartido({
           onEditarDestino={onEditarDestino}
           onIntercambiar={onIntercambiar}
           mostrarUbicacionRapida={mostrarUbicacionRapida}
+          disenoBusqueda={varianteFechaPasajeros === 'busqueda'}
         />
 
         {varianteFechaPasajeros !== 'busqueda'

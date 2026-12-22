@@ -24,8 +24,6 @@ export const styles = StyleSheet.create({
     paddingTop: 8,
     paddingHorizontal: 0,
     marginHorizontal: 0,
-    borderWidth: 1, 
-    borderColor: 'red' 
   },
 
   filaMasFiltros: {
