@@ -29,8 +29,8 @@ interface Props {
 const stylesCompacto = StyleSheet.create({
   footer: { paddingTop: spacing.xs, marginTop: 0 },
   resumen: { minHeight: 42, paddingHorizontal: spacing.sm, paddingVertical: 4, marginBottom: spacing.xs },
-  etiqueta: { fontSize: 11 }, ayuda: { fontSize: 10, lineHeight: 12 },
-  total: { fontSize: 16, lineHeight: 19 }, boton: { minHeight: 46 },
+  etiqueta: { fontSize: 11 }, ayuda: { fontSize: 11, lineHeight: 15 },
+  total: { fontSize: 16, lineHeight: 21 }, boton: { minHeight: 46 },
 });
 
 export function AccionesSolicitudReservaInicio({

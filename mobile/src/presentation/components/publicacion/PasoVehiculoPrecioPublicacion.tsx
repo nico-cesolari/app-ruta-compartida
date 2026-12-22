@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: 3,
   },
-  tipoEtiqueta: { color: colors.textMuted, fontSize: 10, fontWeight: '700' },
+  tipoEtiqueta: { color: colors.textMuted, fontSize: 11, fontWeight: '700' },
   tipoNombre: { color: colors.ink, fontSize: 14, fontWeight: '800' },
-  tipoAyuda: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
+  tipoAyuda: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
 });

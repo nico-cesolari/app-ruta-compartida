@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   cargando: { marginVertical: spacing.md },
   etiquetaGrupoRoles: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 14,
     fontWeight: '900',
     letterSpacing: 1,
@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
   estadoRolPill: { flexShrink: 0, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   estadoRolPillActivo: { backgroundColor: colors.successSoftBg, borderColor: colors.successSoftBorder },
   estadoRolPillInactivo: { backgroundColor: colors.background, borderColor: colors.border },
-  estadoRolPillTexto: { fontSize: 9, lineHeight: 12, fontWeight: '900', letterSpacing: 0.45 },
+  estadoRolPillTexto: { fontSize: 11, lineHeight: 15, fontWeight: '900', letterSpacing: 0.45 },
   estadoRolPillTextoActivo: { color: colors.success },
   estadoRolPillTextoInactivo: { color: colors.textMuted },
   ayudaRolPasajero: {

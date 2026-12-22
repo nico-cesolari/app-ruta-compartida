@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   nombre: { flex: 1, color: colors.ink, fontSize: 12, fontWeight: '800' },
   nombreActivo: { color: colors.primaryDark },
   patente: { color: colors.ink, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  meta: { color: colors.textMuted, fontSize: 10 },
-  principal: { color: colors.primaryDark, fontSize: 9, fontWeight: '700' },
-  patentePendiente: { color: colors.warning, fontSize: 9, lineHeight: 13, fontWeight: '700', marginTop: 3 },
+  meta: { color: colors.textMuted, fontSize: 11 },
+  principal: { color: colors.primaryDark, fontSize: 11, fontWeight: '700' },
+  patentePendiente: { color: colors.warning, fontSize: 11, lineHeight: 15, fontWeight: '700', marginTop: 3 },
 });

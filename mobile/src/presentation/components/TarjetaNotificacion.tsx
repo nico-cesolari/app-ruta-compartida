@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   descripcion: { marginTop: 6, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   etiquetaCategoria: { alignSelf: 'flex-start', minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8, paddingHorizontal: 8, borderRadius: 8 },
-  etiquetaCategoriaTexto: { fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.25 },
+  etiquetaCategoriaTexto: { fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 0.25 },
   contenedorAccion: { position: 'relative', marginTop: 8, minHeight: 42 },
   capaAccion: { position: 'absolute', left: 0, right: 0, top: 0 },
   botonPrimario: {

@@ -80,7 +80,7 @@ export function SelectorFuentePasajero({
               <Text numberOfLines={1} style={{
                 flexShrink: 1,
                 color: seleccionado ? colors.primaryDark : colors.text,
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: seleccionado ? '800' : '700',
               }}>
                 {opcion.etiqueta}

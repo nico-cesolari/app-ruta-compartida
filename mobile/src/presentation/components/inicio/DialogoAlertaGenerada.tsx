@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   detalle: { alignSelf: 'stretch', marginTop: spacing.lg, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
   fila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 38 },
   ruta: { flex: 1, minWidth: 0, gap: 2 },
-  etiqueta: { fontSize: 10, fontWeight: '800', letterSpacing: 0.7, color: colors.textMuted },
+  etiqueta: { fontSize: 11, fontWeight: '800', letterSpacing: 0.7, color: colors.textMuted },
   valor: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
   separador: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 27 },
   aviso: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoft },

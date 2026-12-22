@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   contadorChatsTexto: {
     color: colors.onPrimary,
     fontSize: 12,
-    lineHeight: 14,
+    lineHeight: 16,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: '100%',
     fontSize: 11,
-    lineHeight: 13,
+    lineHeight: 15,
     color: colors.textMuted,
     fontWeight: '500',
     textAlign: 'center',

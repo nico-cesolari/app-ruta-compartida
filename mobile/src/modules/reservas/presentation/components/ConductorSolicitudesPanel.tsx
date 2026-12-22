@@ -1520,13 +1520,13 @@ function crearEstilosPanelSolicitudes(C: ColoresPanelSolicitudes) {
   },
   pasajeroTipo: {
     color: C.secundario,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   label: {
     color: C.secundario,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
     marginTop: 3,

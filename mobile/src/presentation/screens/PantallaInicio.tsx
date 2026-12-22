@@ -1572,7 +1572,7 @@ export function HomeScreen({
                 </View>
                 <Text style={{
                   color: colors.textMuted,
-                  fontSize: 10,
+                  fontSize: 11,
                   lineHeight: 14,
                   textAlign: 'center',
                 }}>

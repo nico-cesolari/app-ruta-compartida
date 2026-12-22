@@ -69,7 +69,7 @@ export function IndicadorPasosPublicacion({ paso }: { paso: PasoPublicacion }) {
 const styles = StyleSheet.create({
   contenedor: { marginBottom: spacing.lg, paddingHorizontal: 2 },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
-  etiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 1 },
+  etiqueta: { color: colors.textMuted, fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 1 },
   contador: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },
   progreso: { flexDirection: 'row', gap: 6, marginBottom: spacing.sm },
   tramo: { flex: 1, height: 5, borderRadius: radius.pill, backgroundColor: colors.border },
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
   titulo: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
   detalle: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
   estadoPaso: { flexShrink: 0, minHeight: 24, justifyContent: 'center', paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
-  estadoPasoTexto: { color: colors.primaryDark, fontSize: 9, lineHeight: 12, fontWeight: '800', letterSpacing: 0.55 },
+  estadoPasoTexto: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.55 },
 });

@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   chipFiltroTextoActivo: { color: colors.onPrimary },
   contadorFiltro: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, backgroundColor: colors.primarySoft },
   contadorFiltroActivo: { backgroundColor: 'rgba(255,255,255,0.2)' },
-  contadorFiltroTexto: { color: colors.primaryDark, fontSize: 10, lineHeight: 13, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  contadorFiltroTexto: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
   contadorFiltroTextoActivo: { color: colors.onPrimary },
   resultadoFiltro: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: spacing.xs, marginBottom: spacing.md },
   lista: { gap: spacing.lg, marginTop: spacing.xs, marginBottom: spacing.lg },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   etiquetaTipo: {
     alignSelf: 'flex-start', overflow: 'hidden', color: colors.primaryDark,
     backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 9,
-    paddingVertical: 3, fontSize: 10, lineHeight: 13, fontWeight: '800',
+    paddingVertical: 3, fontSize: 11, lineHeight: 15, fontWeight: '800',
     letterSpacing: 0.25,
   },
   etiquetaCancelacion: { color: colors.danger, backgroundColor: colors.dangerBg },

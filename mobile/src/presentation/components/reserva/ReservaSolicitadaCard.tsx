@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   resumenEstadoTextos: { flex: 1, minWidth: 0, justifyContent: 'center' },
   resumenEstadoLinea: { color: c.ink, fontSize: 11, lineHeight: 14 },
    resumenEstadoTitulo: { color: c.ink, fontWeight: '700' },
-  resumenEstadoDetalle: { color: c.muted, fontSize: 11, lineHeight: 13 },
+  resumenEstadoDetalle: { color: c.muted, fontSize: 11, lineHeight: 15 },
   horaReserva: { color: c.ink, fontSize: 18, lineHeight: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
   fechaRelativaReserva: { color: c.brand, fontSize: 11, fontWeight: '800' },
   rutaReserva: { color: c.ink, fontSize: 13, lineHeight: 18, fontWeight: '700', marginTop: 2 },

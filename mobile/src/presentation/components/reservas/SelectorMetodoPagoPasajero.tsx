@@ -31,7 +31,7 @@ export function SelectorMetodoPagoPasajero({
         {mismoMetodoPagoParaTodos ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icono nombre="users" tamano={12} color={colors.primaryDark} />
-            <Text style={{ color: colors.primaryDark, fontSize: 10, fontWeight: '700' }}>Para todos</Text>
+            <Text style={{ color: colors.primaryDark, fontSize: 11, fontWeight: '700' }}>Para todos</Text>
           </View>
         ) : null}
       </View>

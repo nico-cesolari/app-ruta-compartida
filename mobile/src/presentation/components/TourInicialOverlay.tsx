@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   etiquetaPasoTexto: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
   },

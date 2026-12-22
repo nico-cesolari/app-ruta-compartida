@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   quitarParada: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.background },
   agregar: { minWidth: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
   deshabilitado: { opacity: 0.5 },
-  contadorDescripcion: { color: colors.textMuted, fontSize: 10, lineHeight: 14, textAlign: 'right', marginTop: -spacing.sm, marginBottom: spacing.sm },
+  contadorDescripcion: { color: colors.textMuted, fontSize: 11, lineHeight: 14, textAlign: 'right', marginTop: -spacing.sm, marginBottom: spacing.sm },
   pieParadas: { gap: 3, alignItems: 'flex-end' },
   contador: { color: colors.textMuted, fontSize: 11, textAlign: 'right' },
   avisoDuplicada: { color: colors.warning, fontSize: 11, lineHeight: 15, textAlign: 'right', fontWeight: '600' },

@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   selectorHoraError: { borderColor: colors.danger },
   horaIcono: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   horaTextos: { flex: 1, minWidth: 0, gap: 2 },
-  horaEtiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 13, fontWeight: '800', letterSpacing: 0.5 },
+  horaEtiqueta: { color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.5 },
   hora: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: '800' },
   error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: spacing.xs },
 });

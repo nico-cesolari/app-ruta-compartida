@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   cabeceraTexto: { flex: 1, minWidth: 0, gap: 4 },
   eyebrow: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 14,
     fontWeight: '800',
     letterSpacing: 1.05,

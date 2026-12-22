@@ -102,7 +102,7 @@ export function ResumenFinalSolicitudReserva({
           </View>
           <View style={{ flex: 1, gap: spacing.sm }}>
             <View style={{ gap: 2 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 }}>
+              <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
                 ORIGEN
               </Text>
               <Text style={{ color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>
@@ -110,7 +110,7 @@ export function ResumenFinalSolicitudReserva({
               </Text>
             </View>
             <View style={{ gap: 2 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 }}>
+              <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
                 DESTINO
               </Text>
               <Text style={{ color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>

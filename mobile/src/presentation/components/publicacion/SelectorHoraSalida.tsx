@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   resumenHora: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, marginBottom: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
   resumenHoraIcono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   resumenHoraTextos: { flex: 1, minWidth: 0, gap: 2 },
-  resumenHoraEtiqueta: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.55 },
+  resumenHoraEtiqueta: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.55 },
   resumenHoraValor: { color: colors.primaryDark, fontSize: 18, lineHeight: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   etiqueta: { color: colors.ink, fontWeight: '800', fontSize: 13, marginBottom: spacing.xs, marginTop: spacing.xs },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },

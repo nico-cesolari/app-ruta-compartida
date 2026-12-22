@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.md,
   },
-  resumenEtiqueta: { color: colors.primaryDark, fontSize: 10, fontWeight: '800', letterSpacing: 0.8, marginBottom: 3 },
+  resumenEtiqueta: { color: colors.primaryDark, fontSize: 11, fontWeight: '800', letterSpacing: 0.8, marginBottom: 3 },
   resumenRuta: { fontSize: fontSize.md, lineHeight: 21, fontWeight: '800', color: colors.ink },
   resumenDetalle: { fontSize: fontSize.sm, lineHeight: 18, color: colors.textMuted, marginTop: spacing.xs },
   ayudaPeso: { color: colors.textMuted, fontSize: fontSize.xs, lineHeight: 17, marginTop: -spacing.sm, marginBottom: spacing.md, paddingHorizontal: spacing.xs },

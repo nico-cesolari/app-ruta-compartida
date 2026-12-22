@@ -138,6 +138,6 @@ const styles = StyleSheet.create({
   opcion: { flex: 1, minWidth: 0, minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 4, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   opcionActiva: { borderColor: colors.primaryAction, backgroundColor: colors.primarySoft },
   opcionPresionada: { opacity: 0.76 },
-  opcionTexto: { flexShrink: 1, color: colors.textMuted, fontSize: 10, lineHeight: 13, fontWeight: '700' },
+  opcionTexto: { flexShrink: 1, color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: '700' },
   opcionTextoActiva: { color: colors.primaryDark, fontWeight: '800' },
 });

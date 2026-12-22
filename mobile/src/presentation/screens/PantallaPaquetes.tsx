@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.background,
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 19,
     fontWeight: '800',
     textAlign: 'center',

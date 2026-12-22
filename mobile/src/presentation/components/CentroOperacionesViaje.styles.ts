@@ -61,7 +61,7 @@ export const styles = StyleSheet.create({
   pestañaTextoActiva: { color: colors.primaryDark },
   pestañaContador: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.warningBg },
   pestañaContadorActivo: { backgroundColor: colors.primaryAction },
-  pestañaContadorTexto: { color: colors.warning, fontSize: 10, lineHeight: 13, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  pestañaContadorTexto: { color: colors.warning, fontSize: 11, lineHeight: 15, fontWeight: '900', fontVariant: ['tabular-nums'] },
   pestañaContadorTextoActivo: { color: colors.onPrimary },
   seccion: { gap: spacing.sm },
   seccionTitulo: { color: colors.ink, fontSize: 14, fontWeight: '800' },

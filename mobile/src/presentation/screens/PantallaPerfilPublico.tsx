@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primarySoftBorder,
   },
   vehiculoInfoPrincipal: { flex: 1, minWidth: 0, gap: 4 },
-  vehiculoEyebrow: { color: colors.primaryDark, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.65 },
+  vehiculoEyebrow: { color: colors.primaryDark, fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 0.65 },
   vehiculoNombre: { color: colors.ink, fontSize: fontSize.md, lineHeight: 22, fontWeight: '800' },
   vehiculoDetalles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.md },
   vehiculoDato: {
