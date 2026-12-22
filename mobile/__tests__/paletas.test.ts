@@ -17,9 +17,9 @@ function contraste(colorA: string, colorB: string): number {
 describe('paletas de Ruta Compartida', () => {
   it('mantiene la identidad naranja y azul marino en el tema claro', () => {
     expect(PALETA_CLARA.primaryContrast).toBe('#0F1B3D');
-    expect(PALETA_CLARA.ink).toBe('#0F1B3D');
+    expect(PALETA_CLARA.ink).toBe('#14213D');
     expect(PALETA_CLARA.primaryTint).toContain('242, 140, 40');
-    expect(PALETA_CLARA.background).toBe('#F5F7FB');
+    expect(PALETA_CLARA.background).toBe('#F6F4F0');
   });
 
   it('mantiene texto legible sobre superficies claras', () => {

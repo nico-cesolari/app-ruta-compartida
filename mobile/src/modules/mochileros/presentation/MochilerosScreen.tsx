@@ -29,15 +29,15 @@ interface Props {
 
 /** Tonos locales de esta pantalla: la paleta global del tema no se modifica. */
 const PALETA = {
-  fondo: '#F7F4EF',
-  tarjeta: '#FFFFFF',
-  marron: '#9C5E31',
-  texto: '#2A2019',
-  secundario: '#6B5E52',
-  verde: '#4A6B35',
-  fondoVerde: '#E8EEDF',
-  switchApagado: '#C8BFB5',
-  divisor: '#E0DDD6',
+  fondo: colors.background,
+  tarjeta: colors.surface,
+  marron: colors.primaryAction,
+  texto: colors.text,
+  secundario: colors.textMuted,
+  verde: colors.success,
+  fondoVerde: colors.successBg,
+  switchApagado: colors.handle,
+  divisor: colors.border,
   blanco: '#FFFFFF',
 };
 
@@ -142,7 +142,7 @@ export function MochilerosScreen({
             style={styles.botonVolver}
           />
           <View style={styles.cabeceraTextos}>
-            <Text accessibilityRole="header" style={styles.titulo}>Estilo de viaje</Text>
+            <Text accessibilityRole="header" style={styles.titulo}>Modo mochilero</Text>
             <Text style={styles.subtitulo}>Opcional. Podés cambiarlo cuando quieras.</Text>
           </View>
         </View>
@@ -226,7 +226,7 @@ export function MochilerosScreen({
             { opacity: switchDependienteDeshabilitado ? 0.42 : 0.68 },
           ]}>
             <View style={styles.textosFila}>
-              <Text style={styles.tituloFila}>Mis próximos destinos</Text>
+              <Text style={styles.tituloFila}>Mis próximos destinos (próximamente)</Text>
               <Text style={styles.descripcionFila}>Para que te encuentren quienes van al mismo lugar.</Text>
             </View>
             <Switch
@@ -269,7 +269,7 @@ export function MochilerosScreen({
         ]}>
           <View style={styles.filaPreferencia}>
             <View style={styles.textosFila}>
-              <Text style={styles.tituloFila}>Aparecer en Compañeros de ruta</Text>
+              <Text style={styles.tituloFila}>Aparecer en Compañeros de ruta (próximamente)</Text>
               <Text style={styles.descripcionFila}>Otros viajeros pueden verte y conectar con vos.</Text>
             </View>
             <Switch

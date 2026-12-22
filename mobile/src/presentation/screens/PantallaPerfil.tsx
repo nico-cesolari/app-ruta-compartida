@@ -3,6 +3,7 @@
  * para que sirve? Presenta la cuenta, los accesos y las preferencias personales.
  * que hace? Resume la identidad, muestra el rol activo y agrupa las acciones por contexto.
  */
+import Constants from 'expo-constants';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
@@ -338,7 +339,7 @@ export function ProfileScreen({
               </Svg>
             }
             titulo="Modo mochilero"
-            subtitulo="Tu recorrido, destinos y medallas"
+            subtitulo="Elegí qué compartir como viajero"
             onPress={onMochileros}
             ultima
           />
@@ -385,7 +386,7 @@ export function ProfileScreen({
           <Icono nombre="chevron-right" tamano={19} color={reservationColors.danger} />
         </Pressable>
 
-        <Text style={styles.version}>Ruta Compartida · Versión 1.0.0</Text>
+        <Text style={styles.version}>Ruta Compartida · Versión {Constants.expoConfig?.version ?? '—'}</Text>
       </ScrollView>
 
       <Modal

@@ -63,6 +63,43 @@ export function PasoRutaPublicacion({
   const fechaMinima = `${parte('year')}-${parte('month')}-${parte('day')}`;
   return (
     <View>
+      <CampoExtremoPublicacion
+        extremo="origen"
+        tipo={origenTipo}
+        evento={origenEvento}
+        localidad={origenLocalidad}
+        error={errorOrigen}
+        onCambiarTipo={onCambiarTipo}
+        onSeleccionarLocalidad={onSeleccionarLocalidad}
+        onAbrirEventos={onAbrirEventos}
+      />
+      <View style={styles.intercambiarFila}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Intercambiar origen y destino"
+          accessibilityHint="Invierte los dos extremos del recorrido."
+          onPress={onIntercambiar}
+          disabled={!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)}
+          style={({ pressed }) => [
+            styles.intercambiar,
+            (!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)) && styles.intercambiarDeshabilitado,
+            pressed && styles.intercambiarPresionado,
+          ]}
+        >
+          <Icono nombre="repeat" tamano={15} color={colors.primaryDark} />
+          <Text style={styles.intercambiarTexto}>Invertir origen y destino</Text>
+        </Pressable>
+      </View>
+      <CampoExtremoPublicacion
+        extremo="destino"
+        tipo={destinoTipo}
+        evento={destinoEvento}
+        localidad={destinoLocalidad}
+        error={errorDestino}
+        onCambiarTipo={onCambiarTipo}
+        onSeleccionarLocalidad={onSeleccionarLocalidad}
+        onAbrirEventos={onAbrirEventos}
+      />
       <View style={styles.programacion}>
         <View style={styles.programacionCabecera}>
           <View style={styles.programacionIcono}>
@@ -101,44 +138,6 @@ export function PasoRutaPublicacion({
         </Pressable>
         {errorHora ? <ErrorCampo>{errorHora}</ErrorCampo> : null}
       </View>
-
-      <CampoExtremoPublicacion
-        extremo="origen"
-        tipo={origenTipo}
-        evento={origenEvento}
-        localidad={origenLocalidad}
-        error={errorOrigen}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
-      />
-      <View style={styles.intercambiarFila}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Intercambiar origen y destino"
-          accessibilityHint="Invierte los dos extremos del recorrido."
-          onPress={onIntercambiar}
-          disabled={!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)}
-          style={({ pressed }) => [
-            styles.intercambiar,
-            (!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)) && styles.intercambiarDeshabilitado,
-            pressed && styles.intercambiarPresionado,
-          ]}
-        >
-          <Icono nombre="repeat" tamano={15} color={colors.primaryDark} />
-          <Text style={styles.intercambiarTexto}>Invertir origen y destino</Text>
-        </Pressable>
-      </View>
-      <CampoExtremoPublicacion
-        extremo="destino"
-        tipo={destinoTipo}
-        evento={destinoEvento}
-        localidad={destinoLocalidad}
-        error={errorDestino}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
-      />
     </View>
   );
 }
@@ -153,7 +152,7 @@ const styles = StyleSheet.create({
   intercambiarDeshabilitado: { opacity: 0.4 },
   intercambiarPresionado: { opacity: 0.7 },
   intercambiarTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '800' },
-  programacion: { padding: spacing.md, marginBottom: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  programacion: { padding: spacing.md, marginTop: spacing.md, marginBottom: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   programacionCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   programacionIcono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   programacionTextos: { flex: 1, minWidth: 0, gap: 2 },

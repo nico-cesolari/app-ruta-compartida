@@ -47,13 +47,6 @@ const FILTROS_ALERTAS: { valor: FiltroAlertas; etiqueta: string }[] = [
   { valor: 'con-evento', etiqueta: 'Con evento' },
 ];
 
-// Cada opción representa una hora concreta que se envía al backend.
-const HORARIOS_PREDEFINIDOS = [
-  { etiqueta: 'Mañana', hora: '09:00' },
-  { etiqueta: 'Tarde', hora: '15:00' },
-  { etiqueta: 'Noche', hora: '20:00' },
-] as const;
-
 interface AlertaRuta {
   id: string;
   origen: string;
@@ -473,55 +466,30 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   const contenidoHorario = (
     <View style={estilosAlerta.bloqueOpcional}>
       <Text style={estilosAlerta.etiqueta}>HORARIO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text></Text>
-      <View style={estilosAlerta.chipsFila}>
-        {HORARIOS_PREDEFINIDOS.map(opcion => {
-          const activo = hora === opcion.hora;
-          return (
-            <Pressable
-              key={opcion.hora}
-              accessibilityRole="button"
-              accessibilityLabel={`${opcion.etiqueta}, ${opcion.hora}`}
-              accessibilityState={{ selected: activo }}
-              onPress={() => {
-                setHora(opcion.hora);
-                setHoraTemporal(fechaParaSelectorHora(opcion.hora));
-                setMostrarSelectorHoraExacta(false);
-                setError(null);
-              }}
-              style={[estilosAlerta.chip, activo && estilosAlerta.chipActivo]}
-            >
-              <Text style={[estilosAlerta.chipTexto, activo && estilosAlerta.chipTextoActivo]}>{opcion.etiqueta}</Text>
-              <Text style={[estilosAlerta.chipSubtexto, activo && estilosAlerta.chipTextoActivo]}>{opcion.hora}</Text>
-            </Pressable>
-          );
-        })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={hora ? `Hora exacta: ${hora}. Cambiar` : 'Elegir hora exacta'}
+        onPress={() => {
+          setHoraTemporal(fechaParaSelectorHora(hora));
+          setMostrarSelectorHoraExacta(true);
+        }}
+        style={estilosAlerta.campoHorario}
+      >
+        <View style={estilosAlerta.iconoHorario}>
+          <Icono nombre="clock" tamano={18} color={colors.primaryDark} />
+        </View>
+        <Text style={estilosAlerta.horaElegidaTexto}>{hora ? `${hora} hs` : 'Elegir hora exacta'}</Text>
+      </Pressable>
+      {hora ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Elegir hora exacta"
-          accessibilityState={{ selected: mostrarSelectorHoraExacta }}
-          onPress={() => {
-            setHoraTemporal(fechaParaSelectorHora(hora));
-            setMostrarSelectorHoraExacta(true);
-          }}
-          style={[estilosAlerta.chip, mostrarSelectorHoraExacta && estilosAlerta.chipActivo]}
+          accessibilityLabel="Quitar horario"
+          onPress={() => { setHora(''); setHoraTemporal(fechaParaSelectorHora('')); setMostrarSelectorHoraExacta(false); setError(null); }}
+          style={estilosAlerta.quitarHora}
         >
-          <Icono nombre="clock" tamano={15} color={mostrarSelectorHoraExacta ? colors.primaryDark : colors.textMuted} />
-          <Text style={[estilosAlerta.chipTexto, mostrarSelectorHoraExacta && estilosAlerta.chipTextoActivo]}>Hora exacta</Text>
+          <Icono nombre="x" tamano={16} color={colors.textMuted} />
+          <Text style={estilosAlerta.quitarHoraTexto}>Quitar</Text>
         </Pressable>
-      </View>
-      {hora ? (
-        <View style={estilosAlerta.horaElegidaFila}>
-          <Text style={estilosAlerta.horaElegidaTexto}>Horario elegido: {hora}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Quitar horario"
-            onPress={() => { setHora(''); setHoraTemporal(fechaParaSelectorHora('')); setMostrarSelectorHoraExacta(false); setError(null); }}
-            style={estilosAlerta.quitarHora}
-          >
-            <Icono nombre="x" tamano={16} color={colors.textMuted} />
-            <Text style={estilosAlerta.quitarHoraTexto}>Quitar</Text>
-          </Pressable>
-        </View>
       ) : (
         <Text style={estilosAlerta.ayuda}>Podés dejarlo vacío y definir solo el día.</Text>
       )}

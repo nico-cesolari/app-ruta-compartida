@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   contenedor: {
     width: '100%',
     alignSelf: 'stretch',
-    minHeight: 222,
+    minHeight: 184,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: '#E8DCCB',
-    backgroundColor: colors.primarySoftSurface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     overflow: 'hidden',
     shadowColor: colors.shadowColor,
     shadowOpacity: 0.035,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
 
   contenedorCompacto: {
-    minHeight: 196,
+    minHeight: 172,
     paddingLeft: spacing.md,
     gap: 0,
   },
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   },
 
   etiquetaSuperior: {
-    color: '#D9822B',
+    color: colors.primarySoftText,
     fontFamily: 'Montserrat_800ExtraBold',
     fontSize: 11,
     lineHeight: 15,
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#F39A0B',
+    backgroundColor: colors.primary,
   },
 
   titulo: {
@@ -200,8 +200,8 @@ const styles = StyleSheet.create({
   },
 
   vehiculoFondo: {
-    width: '48%',
-    height: 204,
+    width: '40%',
+    height: 160,
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -209,8 +209,8 @@ const styles = StyleSheet.create({
   },
 
   vehiculoFondoCompacto: {
-    width: '45%',
-    height: 178,
+    width: '38%',
+    height: 144,
   },
 
   sol: {
@@ -231,8 +231,8 @@ const styles = StyleSheet.create({
 
   // Mantiene una caja de renderizado idéntica al entrar y volver de una pantalla.
   vehiculoMarco: {
-    width: 162,
-    height: 135,
+    width: 134,
+    height: 112,
     position: 'absolute',
     bottom: 8,
     right: 3,
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
   },
 
   vehiculoImagen: {
-    width: 162,
-    height: 135,
+    width: 134,
+    height: 112,
     flexShrink: 0,
   },
 

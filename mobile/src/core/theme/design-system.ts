@@ -49,80 +49,43 @@ export const tokensSistema = {
 
 export type TonoEtiquetaSistema = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
-/** Paleta semántica exclusiva de Solicitudes del conductor. */
+/** Nombres semánticos de Solicitudes, resueltos con el tema central. */
 export const solicitudesColors = {
-  light: {
-    background: '#F8F4EF',
-    surface: '#FFFFFF',
-    textPrimary: '#2B2118',
-    textSecondary: '#6E5E50',
-    accent: '#A65A25',
-    accentDark: '#8A4A1A',
-    accentOn: '#FFFFFF',
-    seatsOccupied: '#7A3E12',
-    seatsAvailable: '#E9D6C2',
-    seatsFull: '#4F7A3A',
-    travelPendingBackground: '#FCE9D6',
-    travelPendingBorder: '#E3B88F',
-    travelIdleBackground: '#F1ECE6',
-    travelIdleBorder: '#E2DAD1',
-    divider: '#EADFD3',
-    searchBorder: '#E8DED4',
-    pendingChipBackground: '#A65A25',
-    pendingChipText: '#FFFFFF',
-    idleChipBackground: '#E6DED5',
-    idleChipText: '#6E5E50',
-    avatarBackground: '#F3DCC6',
-    avatarText: '#7A3E12',
-    acceptBackground: '#A65A25',
-    acceptText: '#FFFFFF',
-    rejectBackground: '#F5E9DF',
-    rejectText: '#A3281C',
-    shadowColor: '#503214',
-    shadowOpacity: 0.08,
-    overlay: 'rgba(43,33,24,0.42)',
-    successSoft: '#F1ECE6',
-  },
-  dark: {
-    background: '#17120E',
-    surface: '#221A14',
-    textPrimary: '#F3E9DF',
-    textSecondary: '#BFAE9E',
-    accent: '#E08A4E',
-    accentDark: '#E08A4E',
-    accentOn: '#1B120B',
-    seatsOccupied: '#E0A070',
-    seatsAvailable: '#4A3A2E',
-    seatsFull: '#E0A070',
-    travelPendingBackground: '#3A2616',
-    travelPendingBorder: '#5A3C25',
-    travelIdleBackground: '#2A221B',
-    travelIdleBorder: '#3A3028',
-    divider: '#3A3028',
-    searchBorder: '#3A3028',
-    pendingChipBackground: '#E08A4E',
-    pendingChipText: '#1B120B',
-    idleChipBackground: '#3A3028',
-    idleChipText: '#BFAE9E',
-    avatarBackground: '#503522',
-    avatarText: '#E0A070',
-    acceptBackground: '#E08A4E',
-    acceptText: '#1B120B',
-    rejectBackground: '#3A2616',
-    rejectText: '#E0A070',
-    shadowColor: '#000000',
-    shadowOpacity: 0.24,
-    overlay: 'rgba(0,0,0,0.58)',
-    successSoft: '#2A221B',
-  },
-} as const;
-
-export type ColoresSolicitudes = {
-  [K in keyof typeof solicitudesColors.light]: typeof solicitudesColors.light[K] extends number ? number : string;
+  background: colors.background,
+  surface: colors.surface,
+  textPrimary: colors.ink,
+  textSecondary: colors.textMuted,
+  accent: colors.primaryAction,
+  accentDark: colors.primarySoftText,
+  accentOn: colors.onPrimary,
+  seatsOccupied: colors.primaryAction,
+  seatsAvailable: colors.border,
+  seatsFull: colors.success,
+  travelPendingBackground: colors.primarySoft,
+  travelPendingBorder: colors.primarySoftBorder,
+  travelIdleBackground: colors.neutralSoftBg,
+  travelIdleBorder: colors.border,
+  divider: colors.border,
+  searchBorder: colors.border,
+  pendingChipBackground: colors.primaryAction,
+  pendingChipText: colors.onPrimary,
+  idleChipBackground: colors.neutralSoftBg,
+  idleChipText: colors.textMuted,
+  avatarBackground: colors.primarySoft,
+  avatarText: colors.primarySoftText,
+  acceptBackground: colors.primaryAction,
+  acceptText: colors.onPrimary,
+  rejectBackground: colors.dangerBg,
+  rejectText: colors.danger,
+  shadowColor: colors.shadowColor,
+  overlay: colors.overlay,
+  successSoft: colors.successBg,
+  shadowOpacity: 0.08,
 };
 
-/** Devuelve los tokens según el modo activo de TemaContext. */
-export function obtenerColoresSolicitudes(oscuro: boolean): ColoresSolicitudes {
-  return oscuro ? solicitudesColors.dark : solicitudesColors.light;
-}
+export type ColoresSolicitudes = typeof solicitudesColors;
 
+/** El modo claro/oscuro ya lo resuelven los tokens nativos de `colors`. */
+export function obtenerColoresSolicitudes(_oscuro: boolean): ColoresSolicitudes {
+  return solicitudesColors;
+}

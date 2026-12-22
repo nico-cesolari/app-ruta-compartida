@@ -269,13 +269,17 @@ export function ActividadesScreen({ onVolver }: Props) {
         ) : null}
 
         {actividades.length > 0 ? (
-          <PrimaryButton
-            titulo={limpiando ? 'Limpiando…' : 'Limpiar mi actividad'}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: limpiando || cargando, busy: limpiando }}
+            disabled={limpiando || cargando}
             onPress={limpiar}
-            cargando={limpiando}
-            deshabilitado={limpiando || cargando}
-            peligro
-          />
+            style={({ pressed }) => [{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }, (pressed || limpiando || cargando) && { opacity: 0.5 }]}
+          >
+            <Text style={{ color: colors.danger, fontSize: fontSize.sm, fontWeight: '700' }}>
+              {limpiando ? 'Limpiando…' : 'Limpiar mi actividad'}
+            </Text>
+          </Pressable>
         ) : null}
       </ScrollView>
       {renderDialogo}

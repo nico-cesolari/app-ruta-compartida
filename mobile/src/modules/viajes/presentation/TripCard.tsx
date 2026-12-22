@@ -312,6 +312,19 @@ export const TripCard = React.memo(function TripCard({
               <Text style={styles.estadoViajeDetallePropio}>Gestioná las solicitudes desde Mis viajes</Text>
             </View>
           ) : null}
+            <View style={styles.cabeceraSalida}>
+              {/* En modo lista el resumen ya muestra la hora. */}
+              {!compacta ? <Text style={styles.horaSalida}>{horaSalidaCompacta}</Text> : <View />}
+              <View
+                style={styles.precioResumen}
+                accessibilityLabel={precioSinInformar
+                  ? 'Precio de tu publicación: a confirmar'
+                  : `${etiquetaPrecio}: ${precioVisible}`}
+              >
+                <Text style={styles.precioEtiqueta}>{etiquetaPrecio}</Text>
+                <Text style={styles.precioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{precioVisible}</Text>
+              </View>
+            </View>
           <View style={styles.filaRuta}>
             <View style={styles.rutaTexto}>
               <View pointerEvents="none" style={styles.lineaRutaVertical} />
@@ -346,8 +359,8 @@ export const TripCard = React.memo(function TripCard({
 
           <View style={styles.filaMetadata}>
             <View style={styles.chipMetadata} accessible accessibilityLabel={fecha}>
-              <View accessible={false}><Icono nombre="clock" tamano={14} color={TRIP_CARD_COLORS.grisTexto} /></View>
-              <Text style={styles.chipMetadataTexto} numberOfLines={1} ellipsizeMode="tail">{fecha}</Text>
+              <View accessible={false}><Icono nombre="calendar" tamano={14} color={TRIP_CARD_COLORS.grisTexto} /></View>
+              <Text style={styles.chipMetadataTexto} numberOfLines={1} ellipsizeMode="tail">{fechaSalidaCompacta}</Text>
             </View>
             {typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0 ? (
               <View style={styles.chipDuracion} accessible accessibilityLabel={`Duración estimada del viaje: aproximadamente ${duracionLegible(viaje.duracionMinutos)}`}>
@@ -412,15 +425,6 @@ export const TripCard = React.memo(function TripCard({
                   </View>
                 ) : null}
               </View>
-            </View>
-            <View
-              style={styles.precioResumen}
-              accessibilityLabel={precioSinInformar
-                ? 'Precio de tu publicación: a confirmar'
-                : `${etiquetaPrecio}: ${precioVisible}`}
-            >
-              <Text style={styles.precioEtiqueta}>{etiquetaPrecio}</Text>
-              <Text style={styles.precioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{precioVisible}</Text>
             </View>
           </View>
 

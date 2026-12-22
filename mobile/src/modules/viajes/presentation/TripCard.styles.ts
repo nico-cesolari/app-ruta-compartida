@@ -192,6 +192,8 @@ export const styles = StyleSheet.create({
   politicaItemNoAceptada: { backgroundColor: colors.neutralSoftBg },
   politicaTextoNoAceptada: { color: colors.textMuted },
   politicasDetalle: { color: colors.textMuted, fontSize: 12, lineHeight: 15, marginTop: 4 },
+  cabeceraSalida: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.xs },
+  horaSalida: { color: colors.ink, fontSize: 28, lineHeight: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
   resumenViaje: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginTop: spacing.md, minHeight: 62, minWidth: 0, paddingHorizontal: 0, paddingVertical: spacing.xs, borderRadius: 0, backgroundColor: 'transparent' },
   disponibilidad: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 },
   disponibilidadIcono: { width: 24, height: 24, borderRadius: 0, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
