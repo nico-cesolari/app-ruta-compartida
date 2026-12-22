@@ -101,7 +101,9 @@ export function TarjetaViajeConductor({
                 </Text>
                 <Text style={styles.resumenCompactoSeparador}>·</Text>
                 <Text style={styles.resumenCompactoPrecio} numberOfLines={1}>
-                  {formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)} / plaza
+                  {Number(viaje.precio_por_asiento) > 0
+                    ? `${formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)} / asiento`
+                    : 'Sin costo'}
                 </Text>
               </View>
             ) : null}

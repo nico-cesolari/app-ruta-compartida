@@ -276,8 +276,8 @@ export function ConductorSolicitudesPanel({
         const aTienePendientes = a.solicitudes.some(solicitud => solicitud.estado === 'pendiente');
         const bTienePendientes = b.solicitudes.some(solicitud => solicitud.estado === 'pendiente');
         if (aTienePendientes !== bTienePendientes) return aTienePendientes ? -1 : 1;
-        const aFecha = new Date(a.viaje?.fecha_salida_local || a.viaje?.fecha_salida || 0).getTime();
-        const bFecha = new Date(b.viaje?.fecha_salida_local || b.viaje?.fecha_salida || 0).getTime();
+        const aFecha = new Date(a.viaje?.fecha_salida || a.viaje?.fecha_salida_local || 0).getTime();
+        const bFecha = new Date(b.viaje?.fecha_salida || b.viaje?.fecha_salida_local || 0).getTime();
         return aFecha - bFecha;
       });
   }, [solicitudes, viajes, viajesPorId]);
@@ -310,7 +310,7 @@ export function ConductorSolicitudesPanel({
   const cantidadesPorDia = useMemo(() => {
     const cantidades = new Map<string, number>();
     gruposVisibles.forEach(grupo => {
-      const fecha = grupo.viaje?.fecha_salida_local || grupo.viaje?.fecha_salida;
+      const fecha = grupo.viaje?.fecha_salida || grupo.viaje?.fecha_salida_local;
       const clave = claveDiaViaje(fecha);
       cantidades.set(clave, (cantidades.get(clave) ?? 0) + 1);
     });
@@ -930,11 +930,11 @@ export function ConductorSolicitudesPanel({
 
         {gruposVisibles.map((grupo, indiceGrupo) => {
           const viaje = grupo.viaje!;
-          const fechaSalida = viaje.fecha_salida_local || viaje.fecha_salida;
+          const fechaSalida = viaje.fecha_salida || viaje.fecha_salida_local;
           const claveDia = claveDiaViaje(fechaSalida);
           const cantidadDelDia = cantidadesPorDia.get(claveDia) ?? 1;
           const fechaAnterior = indiceGrupo > 0
-            ? claveDiaViaje(gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida_local || gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida)
+            ? claveDiaViaje(gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida || gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida_local)
             : null;
           const mostrarEncabezadoDia = cantidadDelDia > 1 && fechaAnterior !== claveDia;
           const rutaBusqueda = `${viaje.origen} ${viaje.destino} ${grupo.solicitudes[0]?.viajeResumen ?? ''}`;

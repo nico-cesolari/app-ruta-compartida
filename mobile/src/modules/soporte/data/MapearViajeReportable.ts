@@ -9,7 +9,7 @@ export function filaDesdeViaje(viaje: ViajeSoporteFuente): ViajeReportable {
   return {
     id: viaje.id,
     titulo: `${viaje.origen} → ${viaje.destino}`,
-    fecha: viaje.fecha_salida_local || viaje.fecha_salida,
+    fecha: viaje.fecha_salida || viaje.fecha_salida_local,
     estado: viaje.estado || 'sin estado',
     rol: 'Conductor',
   };

@@ -101,6 +101,7 @@ export function TarjetaViajePublicado({
                   {fecha?.toLocaleTimeString('es-AR', {
                     hour: '2-digit',
                     minute: '2-digit',
+                    hour12: false,
                   })} hs
                 </Detalle>
                 <Detalle icono="users">{asientos} asientos disponibles</Detalle>

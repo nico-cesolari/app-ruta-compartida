@@ -576,7 +576,7 @@ export function CalendarPicker({
                 {mes.toLocaleDateString(idioma, {
                   month: 'long',
                   year: 'numeric',
-                })}
+                }).replace(/^./, letra => letra.toUpperCase())}
               </Text>
 
               <Pressable
@@ -1035,7 +1035,6 @@ const styles = StyleSheet.create({
   },
 
   mesTitulo: {
-    textTransform: 'capitalize',
     color: colors.ink,
     fontSize: fontSize.md,
     fontWeight: '700',

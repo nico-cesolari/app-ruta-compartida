@@ -1,5 +1,6 @@
 // Archivo: mobile/src/presentation/screens/PantallaSolicitudesViaje.tsx
 /** Publicación y seguimiento de alertas de ruta para pasajeros y conductores. */
+import { localidadVisible } from '../../core/utils/localidad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -385,7 +386,7 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   const cancelarAlerta = useCallback((alerta: AlertaRuta) => {
     Alert.alert(
       'Cancelar alerta',
-      `¿Querés cancelar la alerta ${alerta.origen} → ${alerta.destino}? Los conductores dejarán de verla.`,
+      `¿Querés cancelar la alerta ${localidadVisible(alerta.origen)} → ${localidadVisible(alerta.destino)}? Los conductores dejarán de verla.`,
       [
         { text: 'Volver', style: 'cancel' },
         {
@@ -500,6 +501,7 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
             mode="time"
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
             is24Hour
+            locale="en_GB" // iOS: rueda en 24 h
             onChange={(_evento, seleccion) => {
               if (Platform.OS === 'ios') {
                 if (seleccion) setHoraTemporal(seleccion);
@@ -619,7 +621,7 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
         <View style={estilosAlerta.cabeceraAlerta}>
           <View style={estilosAlerta.iconoRuta}><Icono nombre="map-pin" tamano={17} color={colors.primaryDark} /></View>
           <View style={estilosAlerta.titulosAlerta}>
-            <Text style={estilosAlerta.rutaAlerta}>{alerta.origen} → {alerta.destino}</Text>
+            <Text style={estilosAlerta.rutaAlerta}>{localidadVisible(alerta.origen)} → {localidadVisible(alerta.destino)}</Text>
             <Text style={estilosAlerta.metaAlerta}>
               {fechaDeAlerta(alerta.fecha_salida)}{alerta.hora_salida ? ` · ${alerta.hora_salida}` : ''}
             </Text>

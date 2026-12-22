@@ -102,7 +102,7 @@ export function AyudaSoporteScreen({ onVolver }: Props) {
                 <Icono nombre="help-circle" tamano={24} color={colors.primaryDark} />
               </View>
               <Text style={styles.tituloTarjeta}>¿En qué te ayudamos?</Text>
-              <Text style={styles.textoSecundario}>Elegí una opción para encontrar una respuesta o preparar un reporte con los datos del viaje.</Text>
+              <Text style={[styles.textoSecundario, { marginHorizontal: 16 }]}>Elegí una opción para encontrar una respuesta o preparar un reporte con los datos del viaje.</Text>
               <FilaAccionAyuda icono="book-open" titulo="Centro de ayuda" descripcion="Preguntas frecuentes por tema" onPress={() => setPreguntaAbierta(preguntaAbierta ? null : 'lista')} />
               {preguntaAbierta === 'lista' ? (
                 <View style={styles.listaPreguntas}>

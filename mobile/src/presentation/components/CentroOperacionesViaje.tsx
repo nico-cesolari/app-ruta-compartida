@@ -160,7 +160,7 @@ export function CentroOperacionesViaje({
   const etapa = resolverEtapaOperativa(
     viaje.estado,
     Boolean(seguimiento?.activo),
-    viaje.fecha_salida_local || viaje.fecha_salida,
+    viaje.fecha_salida || viaje.fecha_salida_local,
   );
   const resumen = useMemo(
     () => resumirCentroOperaciones(solicitudes, envios),
@@ -539,7 +539,7 @@ export function CentroOperacionesViaje({
         : etapa === 'finalizado'
           ? 'finalizado'
           : 'cancelado';
-  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida_local || viaje.fecha_salida);
+  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida || viaje.fecha_salida_local);
   const operacionesCerradas = etapa === 'finalizado' || etapa === 'cancelado';
   const etiquetaAccionOperativa = etapa === 'finalizado'
     ? 'Ver resumen'

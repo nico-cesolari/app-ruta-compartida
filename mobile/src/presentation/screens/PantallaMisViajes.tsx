@@ -41,6 +41,15 @@ interface Props {
   solicitudRestablecerFiltros?: number;
 }
 
+/** Margen para viajes que ya salieron pero pueden seguir en curso. */
+const MARGEN_EN_CURSO_MS = 12 * 60 * 60 * 1000;
+
+function esVigente(viaje: { estado: string; fecha_salida: string; fecha_salida_local?: string | null }) {
+  if (viaje.estado !== 'publicado' && viaje.estado !== 'completo') return false;
+  const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local).getTime();
+  return !Number.isFinite(salida) || salida >= Date.now() - MARGEN_EN_CURSO_MS;
+}
+
 export function MisViajesScreen({
   onAbrirSeguimiento,
   onPublicarViaje,
@@ -143,9 +152,7 @@ export function MisViajesScreen({
   const viajesFiltradosPorEstado = useMemo(
     () => viajesOrdenados.filter(viaje =>
       filtroViajes === 'todos'
-      || (filtroViajes === 'activos'
-        ? viaje.estado === 'publicado' || viaje.estado === 'completo'
-        : viaje.estado === 'finalizado' || viaje.estado === 'cancelado'),
+      || (filtroViajes === 'activos' ? esVigente(viaje) : !esVigente(viaje)),
     ),
     [filtroViajes, viajesOrdenados],
   );
@@ -182,7 +189,7 @@ export function MisViajesScreen({
     const ahora = Date.now();
     return viajesOrdenados.find(viaje => {
       const activo = viaje.estado === 'publicado' || viaje.estado === 'completo';
-      const salida = new Date(viaje.fecha_salida_local || viaje.fecha_salida).getTime();
+      const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local).getTime();
       return activo && Number.isFinite(salida) && salida >= ahora;
     }) ?? null;
   }, [viajesOrdenados]);
@@ -254,12 +261,8 @@ export function MisViajesScreen({
     setAltoAficheCaptura(0);
   };
 
-  const cantidadActivos = viajes.filter(viaje =>
-    viaje.estado === 'publicado' || viaje.estado === 'completo',
-  ).length;
-  const cantidadCerrados = viajes.filter(viaje =>
-    viaje.estado === 'finalizado' || viaje.estado === 'cancelado',
-  ).length;
+  const cantidadActivos = viajes.filter(esVigente).length;
+  const cantidadCerrados = viajes.length - cantidadActivos;
   const filtros = [
     { id: 'todos' as const, titulo: 'Todos', cantidad: viajes.length },
     { id: 'activos' as const, titulo: 'Activos', cantidad: cantidadActivos },

@@ -109,7 +109,7 @@ export function ReservaSolicitadaCard({
     transform: [{ translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
   });
   if (!solicitud || typeof solicitud !== 'object' || typeof solicitud.estado !== 'string') return null;
-  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida_local ?? viaje?.fecha_salida;
+  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida ?? viaje?.fecha_salida_local;
   const fechaSalida = fechaValida(fecha);
   const puntoEncuentro = solicitud.punto_encuentro?.trim() || '';
   const estado = solicitud.estado;

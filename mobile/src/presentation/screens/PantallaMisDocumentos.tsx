@@ -478,7 +478,7 @@ export function MisDocumentosScreen({ onVolver }: Props) {
 
             <TarjetaDocumento
               titulo="DNI"
-              subtitulo="Documento nacional de identidad"
+              subtitulo="Identidad"
               estado="PRÓXIMAMENTE"
               tono="neutral"
               icono="credit-card"

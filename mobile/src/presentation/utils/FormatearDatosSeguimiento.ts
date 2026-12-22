@@ -2,7 +2,7 @@
 import type { ViajeDto } from '../../data/datasources/ViajesApi';
 
 export function horaSalida(viaje: Pick<ViajeDto, 'fecha_salida' | 'fecha_salida_local'>): string {
-  const fechaLocal = viaje.fecha_salida_local ? new Date(viaje.fecha_salida_local) : null;
+  const fechaLocal = !viaje.fecha_salida && viaje.fecha_salida_local ? new Date(viaje.fecha_salida_local) : null;
   const fechaUtc = new Date(viaje.fecha_salida);
   const salida = fechaLocal && Number.isFinite(fechaLocal.getTime())
     ? fechaLocal

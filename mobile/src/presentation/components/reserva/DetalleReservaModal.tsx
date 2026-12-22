@@ -74,7 +74,7 @@ export function DetalleReservaModal({
   const [pasajerosSeleccionados, setPasajerosSeleccionados] = useState<number[]>([]);
   const [procesandoRespuesta, setProcesandoRespuesta] = useState(false);
   const [errorPropuesta, setErrorPropuesta] = useState<string | null>(null);
-  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida_local ?? viaje?.fecha_salida;
+  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida ?? viaje?.fecha_salida_local;
   const origenCompleto = solicitud.origen || viaje?.origen || '';
   const destinoCompleto = solicitud.destino || viaje?.destino || '';
   const origenDetalle = separarUbicacion(origenCompleto);

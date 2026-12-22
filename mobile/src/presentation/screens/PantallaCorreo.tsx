@@ -742,7 +742,7 @@ export function CorreoScreen({
                   accessibilityLabel="Registrate para crear una cuenta"
                   style={styles.botonRegistro}
                 >
-                  <Text style={styles.registroEnlace}>Crear una</Text>
+                  <Text style={styles.registroEnlace}>Creá una</Text>
                 </Pressable>
               </View>
             ) : null}

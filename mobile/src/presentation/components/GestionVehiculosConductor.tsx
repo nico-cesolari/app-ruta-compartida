@@ -603,7 +603,7 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
       {activos.length > 0 ? (
         <Text style={styles.resumenConteo} accessibilityLiveRegion="polite" accessibilityRole="text">
           {vehiculosFiltrados.length} {vehiculosFiltrados.length === 1 ? 'vehículo' : 'vehículos'}
-          {consultaFlota ? ' encontrados' : ' activos'}
+          {consultaFlota ? ' encontrados' : activos.length === 1 ? ' activo' : ' activos'}
         </Text>
       ) : null}
 
