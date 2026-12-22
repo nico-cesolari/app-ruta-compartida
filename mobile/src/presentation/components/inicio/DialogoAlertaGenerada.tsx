@@ -98,7 +98,7 @@ export function DialogoAlertaGenerada({
             <Text style={styles.avisoTexto}>
               {conductoresNotificados > 0
                 ? 'Los conductores notificados pueden revisar tu pedido en “Alertas de pasajeros”.'
-                : 'La alerta se mantiene disponible para los conductores que coincidan por localidad o sede del evento.'} Podés publicar hasta 3 alertas por día.
+                : 'La alerta se mantiene disponible para los conductores que coincidan por localidad o sede del evento.'}
             </Text>
           </View>
           <Pressable

@@ -31,7 +31,10 @@ import { AyudaSoporteScreen } from '../screens/PantallaAyudaSoporte';
 import { ReservaConfirmadaScreen } from '../screens/PantallaReservaConfirmada';
 import { PerfilPublicoScreen } from '../screens/PantallaPerfilPublico';
 import { MisDocumentosScreen } from '../screens/PantallaMisDocumentos';
-
+import {
+  MochilerosScreen,
+  type MochilerosRepository,
+} from '../../modules/mochileros';
 interface Props {
   sub: Subpantalla;
   activa: TabId;
@@ -48,6 +51,7 @@ interface Props {
   roles: RolViajes[];
   rolesCargando: boolean;
   onVerMisViajes: () => void;
+  serviciosMochileros: MochilerosRepository;
 }
 
 /** Renderiza una subpantalla y coordina sus transiciones sin cargar el navegador raíz de detalles. */
@@ -63,6 +67,7 @@ export function SubpantallaActiva({
   setEntradaReserva,
   serviciosAmigos,
   serviciosReservas,
+  serviciosMochileros,
   onRolesActualizados,
   roles,
   rolesCargando,
@@ -77,6 +82,7 @@ export function SubpantallaActiva({
           onConfiguracion={() => onCambiarSub({ tipo: 'configuracion' })}
           onNotificaciones={() => onCambiarSub({ tipo: 'preferenciasNotificaciones' })}
           onAyuda={() => onCambiarSub({ tipo: 'ayudaSoporte' })}
+          onMochileros={() => onCambiarSub({ tipo: 'mochileros' })}
         />
       );
     case 'editarPerfil':
@@ -110,6 +116,14 @@ export function SubpantallaActiva({
             onCambiarSub(null);
             seleccionarPestana(esConductor ? 'mis-viajes' : 'home');
           }}
+        />
+      );
+    case 'mochileros':
+      return (
+        <MochilerosScreen
+          servicios={serviciosMochileros}
+          onVolver={onCerrar}
+          onAbrirAmigos={() => onCambiarSub({ tipo: 'amigos' })}
         />
       );
     case 'reservas':

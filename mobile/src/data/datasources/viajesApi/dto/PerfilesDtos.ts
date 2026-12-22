@@ -56,6 +56,10 @@ export interface PerfilPublicoDto {
   valoracion_promedio?: number | null;
   cantidad_calificaciones: number;
   resenas: ResenaPublicaDto[];
+  mochilero?: {
+    insignia_visible: boolean;
+    destinos_visitados: { id: string; nombre: string; localidad: string; provincia: string }[];
+  } | null;
   vehiculo?: {
     marca_modelo: string;
     version?: string | null;

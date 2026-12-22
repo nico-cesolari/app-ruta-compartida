@@ -18,6 +18,11 @@ jest.mock('../src/presentation/components/ScreenContainer', () => {
       ReactMock.createElement(NativeView, null, children),
   };
 });
+jest.mock('../src/presentation/components/auth/Entrada', () => ({
+  useEntradaSplash: () => ({
+    reiniciarAnimacionesEntrada: jest.fn(),
+  }),
+}));
 jest.mock('../src/presentation/components/Avatar', () => ({ Avatar: () => null }));
 jest.mock('../src/presentation/components/Icono', () => ({ Icono: () => null }));
 jest.mock('../src/presentation/components/DialogoAplicacion', () => ({ DialogoAplicacion: () => null }));
@@ -51,6 +56,7 @@ function prepararPerfil() {
       onConfiguracion={jest.fn()}
       onNotificaciones={onNotificaciones}
       onAyuda={jest.fn()}
+      onMochileros={jest.fn()}
     />,
   );
 }
@@ -65,7 +71,7 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Nombre')).toBeTruthy();
     expect(screen.getByText('Teléfono')).toBeTruthy();
-    expect(screen.getByText('Descripción')).toBeTruthy();
+    expect(screen.getByText('Sobre mí')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Editar Teléfono. Estado: pendiente' }));
     expect(onEditar).toHaveBeenCalledTimes(1);
 

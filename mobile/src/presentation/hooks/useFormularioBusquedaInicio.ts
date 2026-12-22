@@ -71,7 +71,7 @@ export function useFormularioBusquedaInicio() {
     soloVerificados,
   ]);
 
-  // Solo cuenta los filtros secundarios del desplegable «Más filtros».
+  // Solo cuenta los filtros secundarios del desplegable «Filtros».
   const cantidadFiltrosSecundariosActivos = Number(Boolean(evento.trim() || eventoElegido))
     + Number(Boolean(precioMaximo.trim()))
     + Number(Boolean(franjaHorario))

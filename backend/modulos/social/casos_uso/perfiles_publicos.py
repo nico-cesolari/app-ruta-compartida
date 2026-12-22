@@ -9,6 +9,7 @@ from compartido.persistencia import conexion
 from modulos.social.persistencia import perfiles_publicos as repositorio
 from modulos.viajes.api import ahora_iso
 from modulos.identidad.api import presentar_foto_id
+from modulos.mochileros.catalogo import buscar_destino
 
 
 class ErrorPerfilPublico(Exception):
@@ -43,6 +44,7 @@ class GestorPerfilesPublicos:
             datos = _datos_conductor(
                 con, objetivo, self._repositorio, self._fecha_actual,
             )
+            datos["mochilero"] = _datos_mochilero(con, actual, objetivo)
         return _presentar_perfil(objetivo, persona, datos, self._presentar_foto)
 
 
@@ -85,6 +87,69 @@ def _exigir_visibilidad(con, actual: str, objetivo: str, origen, ahora) -> None:
         "Solo podés ver perfiles de personas con quienes compartís un viaje, "
         "una reserva o un chat, o que tengan viajes publicados.",
     )
+
+
+def _datos_mochilero(con, actual: str, objetivo: str) -> dict[str, Any] | None:
+    """Devuelve solo datos viajeros publicados voluntariamente por su titular."""
+    try:
+        perfil = con.execute(
+            """SELECT activo, mostrar_insignia, mostrar_destinos_visitados, visibilidad
+               FROM mochileros_perfiles WHERE usuario_id = ?""",
+            (objetivo,),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        # Una base previa a la migración no debe romper la consulta del perfil público.
+        return None
+    if not perfil or not bool(perfil["activo"]):
+        return None
+
+    if actual != objetivo:
+        visibilidad = str(perfil["visibilidad"] or "privado")
+        if visibilidad == "privado":
+            return None
+        if visibilidad == "amigos":
+            primero, segundo = sorted((actual, objetivo))
+            try:
+                amistad = con.execute(
+                    """SELECT 1 FROM amistades
+                       WHERE usuario_1_id = ? AND usuario_2_id = ?
+                         AND estado = 'aceptada' LIMIT 1""",
+                    (primero, segundo),
+                ).fetchone()
+            except sqlite3.OperationalError:
+                return None
+            if not amistad:
+                return None
+
+    destinos: list[dict[str, Any]] = []
+    if bool(perfil["mostrar_destinos_visitados"]):
+        try:
+            visitas = con.execute(
+                """SELECT destino_id, confirmado_en
+                   FROM mochileros_destinos_visitados
+                   WHERE usuario_id = ? ORDER BY confirmado_en DESC""",
+                (objetivo,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            visitas = []
+        for visita in visitas:
+            destino = buscar_destino(str(visita["destino_id"]))
+            if not destino:
+                continue
+            destinos.append({
+                "id": str(destino["id"]),
+                "nombre": str(destino["nombre"]),
+                "localidad": str(destino["localidad"]),
+                "provincia": str(destino["provincia"]),
+            })
+
+    insignia_visible = bool(perfil["mostrar_insignia"])
+    if not insignia_visible and not destinos:
+        return None
+    return {
+        "insignia_visible": insignia_visible,
+        "destinos_visitados": destinos,
+    }
 
 
 def _datos_conductor(
@@ -158,4 +223,5 @@ def _presentar_perfil(
         "valoracion_promedio": promedio, "cantidad_calificaciones": cantidad,
         "resenas": _presentar_resenas(datos.get("resenas", [])),
         "vehiculo": _presentar_vehiculo(datos.get("vehiculo"), foto),
+        "mochilero": datos.get("mochilero"),
     }

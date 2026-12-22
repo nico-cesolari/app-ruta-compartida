@@ -1,0 +1,95 @@
+# Archivo: backend/tests/test_mochileros_visitas.py
+"""Pruebas del flujo de permanencia y acreditación de destinos."""
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+import sqlite3
+
+import pytest
+
+from modulos.mochileros.casos_uso.gestor import ErrorMochileros, GestorMochileros
+from modulos.mochileros.persistencia.esquema import crear_tablas_mochileros
+
+
+class RelojControlado:
+    def __init__(self):
+        self.instante = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+
+    def ahora(self):
+        return self.instante
+
+    def avanzar(self, segundos: int):
+        self.instante += timedelta(seconds=segundos)
+
+
+@pytest.fixture
+
+def entorno():
+    conexion = sqlite3.connect(":memory:")
+    conexion.row_factory = sqlite3.Row
+    conexion.execute("CREATE TABLE usuarios (google_id TEXT PRIMARY KEY)")
+    conexion.execute("INSERT INTO usuarios (google_id) VALUES ('usuario-1')")
+    crear_tablas_mochileros(conexion)
+    conexion.commit()
+
+    @contextmanager
+    def abrir_conexion():
+        try:
+            yield conexion
+            conexion.commit()
+        except Exception:
+            conexion.rollback()
+            raise
+
+    reloj = RelojControlado()
+    gestor = GestorMochileros(
+        abrir_conexion=abrir_conexion,
+        reloj=reloj.ahora,
+        bloquear=lambda _con, _clave: None,
+    )
+    usuario = {"google_id": "usuario-1"}
+    ubicacion = {
+        "latitud": -31.4167,
+        "longitud": -64.1833,
+        "precision_m": 8,
+    }
+    yield gestor, reloj, usuario, ubicacion
+    conexion.close()
+
+
+def test_acredita_destino_despues_de_cinco_minutos_con_pulsos_activos(entorno):
+    gestor, reloj, usuario, ubicacion = entorno
+    inicio = gestor.iniciar_visita("cordoba_capital", ubicacion, usuario)
+    assert inicio["estado"] == "en_progreso"
+
+    respuesta = None
+    for _ in range(10):
+        reloj.avanzar(30)
+        respuesta = gestor.registrar_pulso("cordoba_capital", ubicacion, usuario)
+
+    assert respuesta is not None
+    assert respuesta["estado"] == "visitado"
+    estado = gestor.obtener_estado(usuario)
+    assert estado["destinos_visitados"] == 1
+    assert next(d for d in estado["destinos"] if d["id"] == "cordoba_capital")["visitado"] is True
+
+
+def test_no_acredita_con_precision_mayor_a_veinte_metros(entorno):
+    gestor, _reloj, usuario, ubicacion = entorno
+    ubicacion_imprecisa = {**ubicacion, "precision_m": 21}
+
+    with pytest.raises(ErrorMochileros) as error:
+        gestor.iniciar_visita("cordoba_capital", ubicacion_imprecisa, usuario)
+
+    assert error.value.codigo == "precision_insuficiente"
+
+
+def test_interrupcion_de_pulsos_expira_sesion(entorno):
+    gestor, reloj, usuario, ubicacion = entorno
+    gestor.iniciar_visita("cordoba_capital", ubicacion, usuario)
+    reloj.avanzar(60)
+
+    with pytest.raises(ErrorMochileros) as error:
+        gestor.registrar_pulso("cordoba_capital", ubicacion, usuario)
+
+    assert error.value.codigo == "seguimiento_interrumpido"
+    assert gestor.obtener_estado(usuario)["destinos_visitados"] == 0

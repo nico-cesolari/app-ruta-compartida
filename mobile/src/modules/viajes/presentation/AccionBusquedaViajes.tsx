@@ -34,14 +34,21 @@ export function AccionBusquedaViajes({
       anteriorDeshabilitado.current = true;
       return;
     }
+
     if (reducirMovimiento !== false) {
       escala.setValue(1);
       anteriorDeshabilitado.current = false;
       return;
     }
+
     if (!anteriorDeshabilitado.current) return;
+
     anteriorDeshabilitado.current = false;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+      () => undefined,
+    );
+
     Animated.sequence([
       Animated.timing(escala, {
         toValue: 1.012,
@@ -61,34 +68,63 @@ export function AccionBusquedaViajes({
   /** Ejecuta la búsqueda con una respuesta háptica ligera. */
   const buscar = () => {
     if (deshabilitado || cargando) return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+      () => undefined,
+    );
+
     onBuscar();
   };
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.contenedor, { transform: [{ scale: escala }] }]}>
+    <Animated.View
+      pointerEvents="box-none"
+      style={[
+        estilos.contenedor,
+        { transform: [{ scaleY: escala }] },
+      ]}
+    >
       <BotonAccion
         label={etiqueta || 'Buscar viajes'}
-        accessibilityLabel={deshabilitado ? 'Buscar viajes. Elegí un destino para continuar.' : 'Buscar viajes'}
+        accessibilityLabel={
+          deshabilitado
+            ? 'Buscar viajes. Elegí un destino para continuar.'
+            : 'Buscar viajes'
+        }
         accessibilityHint="Consulta los viajes que coinciden con el recorrido y los filtros seleccionados."
         onPress={buscar}
         cargando={cargando}
         disabled={deshabilitado}
-        leadingIcon={<Icono nombre="search" tamano={19} color={colors.onPrimary} />}
-        style={styles.accion}
+        leadingIcon={
+          <Icono nombre="search" tamano={20} color={colors.onPrimary} />
+        }
+        style={estilos.accion}
+        labelStyle={{
+          fontSize: 17,
+          lineHeight: 22,
+          fontWeight: '600',
+        }}
       />
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   contenedor: {
-    marginHorizontal: spacing.md,
-    marginTop: 0,
+    width: '100%',
+    marginHorizontal: 0,
+    marginTop: 10,
     marginBottom: spacing.xs,
+    borderWidth: 1,
+    borderColor: 'blue',
   },
+
   accion: {
     width: '100%',
+    height: 52,
     minHeight: 52,
+    borderRadius: 26,
+    borderWidth: 1, 
+    borderColor: 'lime',
   },
 });

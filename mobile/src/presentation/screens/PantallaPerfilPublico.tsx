@@ -185,6 +185,12 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
                     <Text style={styles.insigniaTexto}>Verificado</Text>
                   </View>
                 ) : null}
+                {perfil.mochilero?.insignia_visible ? (
+                  <View style={styles.insignia}>
+                    <Icono nombre="map-pin" tamano={14} color={colors.primaryDark} />
+                    <Text style={styles.insigniaTexto}>Mochilero/a</Text>
+                  </View>
+                ) : null}
               </View>
               {perfil.ciudad?.trim() ? (
                 <View style={styles.ciudadFila}>
@@ -301,6 +307,21 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
                     La patente y los identificadores del vehículo permanecen privados.
                   </Text>
                 </View>
+              </View>
+            ) : null}
+
+            {perfil.mochilero?.destinos_visitados?.length ? (
+              <View style={styles.seccionTarjeta}>
+                <View style={styles.seccionTituloFila}>
+                  <View style={styles.iconoSeccion}><Icono nombre="map-pin" tamano={18} color={colors.primaryDark} /></View>
+                  <Text style={styles.seccionTitulo}>Destinos que visitó</Text>
+                </View>
+                {perfil.mochilero.destinos_visitados.map(destino => (
+                  <View key={destino.id} style={styles.resena}>
+                    <Text style={styles.resenaAutor}>{destino.nombre}</Text>
+                    <Text style={styles.textoSecundario}>{destino.localidad}, {destino.provincia}</Text>
+                  </View>
+                ))}
               </View>
             ) : null}
 

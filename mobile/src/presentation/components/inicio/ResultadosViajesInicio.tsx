@@ -169,7 +169,7 @@ export function ResultadosViajesInicio({
                 </View>
               </View>
               <Text style={stylesAlerta.descripcion}>
-                Tu pedido se compartirá con conductores que tengan registrada la localidad del recorrido o la sede del evento seleccionado.
+                Tu alerta se compartirá con conductores que tengan registrada la localidad del recorrido o la sede del evento seleccionado.
               </Text>
               <BotonAccion
                 label={generandoAlerta ? 'Enviando alerta…' : 'Crear alerta'}
@@ -182,7 +182,7 @@ export function ResultadosViajesInicio({
               />
               <View style={stylesAlerta.pie}>
                 <Icono nombre="shield" tamano={14} color={colors.textMuted} />
-                <Text style={stylesAlerta.pieTexto}>Podés crear hasta 3 alertas por día. No se reserva ningún asiento.</Text>
+                <Text style={stylesAlerta.pieTexto}>No se reserva ningún asiento.</Text>
               </View>
             </View>
           </ReanimatedAnimated.View>

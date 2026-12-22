@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+import secrets
 import unicodedata
 import uuid
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timezone
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -26,29 +27,49 @@ class ErrorSolicitudViaje(Exception):
 
 
 def _normalizar_fecha_salida(
-    valor: str, ahora: datetime | None = None,
+    valor: str,
+    ahora: datetime | None = None,
+    hora_salida: str | None = None,
 ) -> datetime:
-    """Interpreta fechas sin zona como hora de Córdoba y devuelve UTC.
+    """Interpreta una fecha local con hora opcional y devuelve UTC.
 
-    La API puede ejecutarse en servidores configurados en cualquier zona
-    horaria; la zona local del host nunca debe alterar una fecha ingresada
-    por el usuario.
+    Sin hora, la alerta se mantiene disponible hasta el final del día local.
     """
     try:
-        fecha_utc = fecha_hora_usuario_a_utc(valor, zona_naive=ZONA_HORARIA_LOCAL)
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", valor):
+            fecha = datetime.strptime(valor, "%Y-%m-%d").date()
+            hora = time.fromisoformat(hora_salida) if hora_salida else time(23, 59, 59)
+            fecha_local = datetime.combine(fecha, hora).replace(tzinfo=ZONA_HORARIA_LOCAL)
+            fecha_utc = fecha_local.astimezone(timezone.utc)
+        else:
+            fecha_utc = fecha_hora_usuario_a_utc(valor, zona_naive=ZONA_HORARIA_LOCAL)
     except (TypeError, ValueError) as error:
         raise ErrorSolicitudViaje(
-            "La fecha y hora no tienen un formato válido."
+            "La fecha o la hora no tienen un formato válido."
         ) from error
 
     instante_actual = ahora or datetime.now(timezone.utc)
     if instante_actual.tzinfo is None:
         raise ValueError("El instante actual de comparación debe incluir zona horaria.")
     instante_actual = instante_actual.astimezone(timezone.utc)
-
     if fecha_utc <= instante_actual:
-        raise ErrorSolicitudViaje("La fecha y hora del viaje deben ser futuras.")
+        raise ErrorSolicitudViaje("La fecha de salida debe ser futura.")
     return fecha_utc
+
+
+def _codigo_compartir_unico(con) -> str:
+    """Genera un código corto, opaco y único para el enlace de una alerta."""
+    caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    for _ in range(12):
+        codigo = "".join(secrets.choice(caracteres) for _ in range(8))
+        bloquear_recurso(con, f"alerta-codigo-compartir:{codigo}")
+        existe = con.execute(
+            "SELECT 1 FROM solicitudes_viaje WHERE codigo_compartir = ?",
+            (codigo,),
+        ).fetchone()
+        if existe is None:
+            return codigo
+    raise RuntimeError("No se pudo generar un código único para la alerta.")
 
 
 def _normalizar_fragmento_ubicacion(valor: str) -> str:
@@ -119,37 +140,24 @@ class GestorSolicitudesViaje:
         if origen.casefold() == destino.casefold():
             raise ErrorSolicitudViaje("El origen y el destino deben ser diferentes.")
 
-        fecha_utc = _normalizar_fecha_salida(body.fecha_salida)
+        fecha_utc = _normalizar_fecha_salida(
+            body.fecha_salida, hora_salida=body.hora_salida,
+        )
         fecha_local = fecha_utc.astimezone(ZONA_HORARIA_LOCAL)
+        hora_salida = body.hora_salida
+        if hora_salida is None and len(body.fecha_salida.strip()) > 10:
+            hora_salida = fecha_local.strftime("%H:%M")
 
         solicitud_id = uuid.uuid4().hex
         pasajero_id = usuario["google_id"]
         creado = self._reloj()
         with self._abrir_conexion() as con:
-            # Serializa el cupo diario por pasajero en ambos motores:
-            # advisory lock transaccional en PostgreSQL y BEGIN IMMEDIATE en SQLite.
-            bloquear_recurso(con, f"solicitudes-viaje:{pasajero_id}")
-            instante_creacion = datetime.fromisoformat(creado.replace('Z', '+00:00'))
-            if instante_creacion.tzinfo is None:
-                instante_creacion = instante_creacion.replace(tzinfo=timezone.utc)
-            dia_creacion = instante_creacion.astimezone(ZONA_HORARIA_LOCAL).date()
-            inicio_dia = datetime.combine(dia_creacion, time.min, ZONA_HORARIA_LOCAL)
-            fin_dia = datetime.combine(dia_creacion + timedelta(days=1), time.min, ZONA_HORARIA_LOCAL)
-            cantidad_hoy = con.execute(
-                "SELECT COUNT(*) FROM solicitudes_viaje WHERE pasajero_id = ? AND creado >= ? AND creado < ?",
-                (pasajero_id, datetime_a_iso_utc(inicio_dia), datetime_a_iso_utc(fin_dia)),
-            ).fetchone()[0]
-            if cantidad_hoy >= 3:
-                raise ErrorSolicitudViaje(
-                    "Alcanzaste el máximo de 3 alertas por día. Podés crear otra mañana.",
-                    codigo=429,
-                )
             tiene_rol = con.execute(
                 "SELECT 1 FROM roles_usuario WHERE usuario_id = ? AND rol = 'pasajero'",
                 (pasajero_id,),
             ).fetchone()
             if not tiene_rol:
-                raise ErrorSolicitudViaje("Necesitás tener habilitado el rol pasajero para publicar un pedido.")
+                raise ErrorSolicitudViaje("Necesitás tener habilitado el rol pasajero para publicar una alerta.")
             evento = None
             if body.evento_id:
                 evento = con.execute(
@@ -163,18 +171,19 @@ class GestorSolicitudesViaje:
             evento_id = str(evento["id"]) if evento else None
             evento_nombre = str(evento["nombre"]) if evento else None
             evento_ubicacion = str(evento["ubicacion"]) if evento else None
+            codigo_compartir = _codigo_compartir_unico(con)
             con.execute(
                 """INSERT INTO solicitudes_viaje
-                   (id, pasajero_id, origen, destino, fecha_salida, creado,
-                    origen_latitud, origen_longitud, destino_latitud, destino_longitud,
-                    evento_id, evento_nombre, evento_ubicacion)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (id, pasajero_id, origen, destino, fecha_salida, hora_salida,
+                    cantidad_pasajeros, codigo_compartir, creado, origen_latitud, origen_longitud,
+                    destino_latitud, destino_longitud, evento_id, evento_nombre, evento_ubicacion)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     solicitud_id, pasajero_id, origen, destino,
-                    datetime_a_iso_utc(fecha_utc), creado,
-                    body.origen_latitud, body.origen_longitud,
-                    body.destino_latitud, body.destino_longitud,
-                    evento_id, evento_nombre, evento_ubicacion,
+                    datetime_a_iso_utc(fecha_utc), hora_salida, body.cantidad_pasajeros,
+                    codigo_compartir, creado, body.origen_latitud, body.origen_longitud,
+                    body.destino_latitud, body.destino_longitud, evento_id, evento_nombre,
+                    evento_ubicacion,
                 ),
             )
             conductores = con.execute(
@@ -196,27 +205,50 @@ class GestorSolicitudesViaje:
                 )
             ]
             referencia_evento = f" · {evento_nombre}" if evento_nombre else ""
+            horario = f" · {hora_salida}" if hora_salida else ""
             detalle_alerta = (
-                f"{origen} → {destino} · {fecha_local.strftime('%d/%m/%Y %H:%M')}"
+                f"{origen} → {destino} · {fecha_local.strftime('%d/%m/%Y')}{horario}"
                 f"{referencia_evento}"
             )
             for conductor_id in destinatarios:
                 notificar(
                     con, conductor_id, "solicitud_viaje",
-                    "Nuevo pedido cerca de tu localidad",
+                    "Nueva alerta de ruta cerca de tu localidad",
                     detalle_alerta,
                     "solicitud_viaje", solicitud_id, enviar_push=True, creado=creado,
                 )
         return {
             "id": solicitud_id, "origen": origen, "destino": destino,
             "fecha_salida": datetime_a_iso_utc(fecha_utc), "estado": "activa", "creado": creado,
+            "hora_salida": hora_salida, "cantidad_pasajeros": body.cantidad_pasajeros,
+            "codigo_compartir": codigo_compartir,
             "evento_id": evento_id, "evento_nombre": evento_nombre,
             "evento_ubicacion": evento_ubicacion,
             "conductores_notificados": len(destinatarios),
         }
 
+    def cancelar(self, alerta_id: str, usuario: dict[str, Any]) -> dict[str, Any]:
+        """Cancela una alerta propia y conserva su registro histórico."""
+        pasajero_id = str(usuario["google_id"])
+        with self._abrir_conexion() as con:
+            alerta = con.execute(
+                "SELECT id, estado FROM solicitudes_viaje WHERE id = ? AND pasajero_id = ?",
+                (alerta_id, pasajero_id),
+            ).fetchone()
+            if alerta is None:
+                raise ErrorSolicitudViaje("No encontramos esa alerta.", 404)
+            if alerta["estado"] == "cancelada":
+                return {"ok": True, "estado": "cancelada"}
+            if alerta["estado"] != "activa":
+                raise ErrorSolicitudViaje("Esta alerta ya no se puede cancelar.", 409)
+            con.execute(
+                "UPDATE solicitudes_viaje SET estado = 'cancelada' WHERE id = ? AND pasajero_id = ?",
+                (alerta_id, pasajero_id),
+            )
+        return {"ok": True, "estado": "cancelada"}
+
     def retirar_todas(self, usuario: dict[str, Any]) -> dict[str, Any]:
-        """Retira las alertas propias sin borrar el historial ni liberar el cupo diario."""
+        """Retira las alertas propias sin borrar el historial."""
         pasajero_id = str(usuario["google_id"])
         with self._abrir_conexion() as con:
             tiene_rol = con.execute(
@@ -228,9 +260,6 @@ class GestorSolicitudesViaje:
                     "Necesitás tener habilitado el rol pasajero para limpiar tus alertas.",
                     codigo=403,
                 )
-            # Comparte el mismo bloqueo que la creación para que retirar y publicar
-            # no compitan por el límite diario ni dejen estados intermedios.
-            bloquear_recurso(con, f"solicitudes-viaje:{pasajero_id}")
             cursor = con.execute(
                 """UPDATE solicitudes_viaje
                    SET estado = 'cancelada'
@@ -269,9 +298,10 @@ class GestorSolicitudesViaje:
                 ).fetchone()
                 ciudad = perfil["ciudad"] if perfil else None
                 if not ciudad or not str(ciudad).strip():
-                    return {"solicitudes": [], "alertas_publicadas_hoy": 0}
+                    return {"solicitudes": []}
                 candidatas = con.execute(
-                    """SELECT s.id, s.origen, s.destino, s.fecha_salida, s.estado, s.creado,
+                    """SELECT s.id, s.origen, s.destino, s.fecha_salida, s.hora_salida,
+                              s.cantidad_pasajeros, s.estado, s.creado,
                               s.evento_id, s.evento_nombre, s.evento_ubicacion,
                               u.nombre AS pasajero_nombre
                        FROM solicitudes_viaje s
@@ -288,36 +318,34 @@ class GestorSolicitudesViaje:
                 ][:200]
             else:
                 filas = con.execute(
-                    """SELECT id, origen, destino, fecha_salida, estado, creado,
+                    """SELECT id, origen, destino, fecha_salida, hora_salida,
+                              cantidad_pasajeros, codigo_compartir, estado, creado,
                               evento_id, evento_nombre, evento_ubicacion,
                               NULL AS pasajero_nombre
                        FROM solicitudes_viaje
-                       WHERE pasajero_id = ? AND estado = 'activa'
-                       ORDER BY creado DESC, id DESC LIMIT 100""",
+                       WHERE pasajero_id = ? AND estado IN ('activa', 'cancelada', 'cerrada')
+                       ORDER BY creado DESC, id DESC""",
                     (usuario_id,),
                 ).fetchall()
-                instante_actual = datetime.fromisoformat(
-                    self._reloj().replace("Z", "+00:00")
-                )
-                if instante_actual.tzinfo is None:
-                    instante_actual = instante_actual.replace(tzinfo=timezone.utc)
-                dia_local = instante_actual.astimezone(ZONA_HORARIA_LOCAL).date()
-                inicio_dia = datetime.combine(dia_local, time.min, ZONA_HORARIA_LOCAL)
-                fin_dia = datetime.combine(dia_local + timedelta(days=1), time.min, ZONA_HORARIA_LOCAL)
-                alertas_publicadas_hoy = int(con.execute(
-                    """SELECT COUNT(*) FROM solicitudes_viaje
-                       WHERE pasajero_id = ? AND creado >= ? AND creado < ?""",
-                    (
-                        usuario_id,
-                        datetime_a_iso_utc(inicio_dia),
-                        datetime_a_iso_utc(fin_dia),
-                    ),
-                ).fetchone()[0])
-        if es_conductor:
-            alertas_publicadas_hoy = 0
+            instante_actual = datetime_a_iso_utc(datetime.now(timezone.utc))
+            alertas = []
+            for fila in filas:
+                item = dict(fila)
+                if not es_conductor:
+                    if item["estado"] == "activa" and item["fecha_salida"] < instante_actual:
+                        # Estado derivado: no se escribe «vencida» porque el CHECK histórico
+                        # de SQLite conserva el conjunto de estados original.
+                        item["estado"] = "vencida"
+                    if not item.get("codigo_compartir"):
+                        codigo = _codigo_compartir_unico(con)
+                        con.execute(
+                            "UPDATE solicitudes_viaje SET codigo_compartir = ? WHERE id = ?",
+                            (codigo, item["id"]),
+                        )
+                        item["codigo_compartir"] = codigo
+                alertas.append(item)
         return {
-            "solicitudes": [dict(fila) for fila in filas],
-            "alertas_publicadas_hoy": alertas_publicadas_hoy,
+            "solicitudes": alertas,
         }
 
 

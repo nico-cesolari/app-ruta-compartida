@@ -1,6 +1,6 @@
 // Archivo: mobile/src/presentation/styles/PantallaInicio.styles.ts
 import { StyleSheet } from 'react-native';
-import { colors, dimensions, fontSize, radius, spacing } from '../../core/theme/theme';
+import { colors, dimensions, fontSize, radius, shadow, spacing } from '../../core/theme/theme';
 
 export const styles = StyleSheet.create({
   flex: { flex: 1, minHeight: 0 },
@@ -17,6 +17,197 @@ export const styles = StyleSheet.create({
   anuncioOrigen: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   lista: { flexGrow: 1, paddingBottom: spacing.xl },
 
+  // Contenedor único de los bloques del buscador.
+  // Contenedor único de los bloques del buscador.
+  contenedorBuscador: {
+    width: '100%',
+    paddingTop: 8,
+    paddingHorizontal: 0,
+    marginHorizontal: 0,
+    borderWidth: 1, 
+    borderColor: 'red' 
+  },
+
+  filaMasFiltros: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    minHeight: 44,
+    marginTop: 0,
+    marginBottom: 12,
+  },
+
+  // Tarjeta unificada de fecha y pasajeros.
+  tarjetaFechaPasajerosBusqueda: {
+    width: '100%',
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+
+  divisorFechaPasajerosBusqueda: {
+    width: '100%',
+    height: 1,
+    backgroundColor: '#E0DDD6',
+  },
+
+  filaPasajerosBusqueda: {
+    width: '100%',
+    height: 56,
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  etiquetaPasajerosBusqueda: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 12,
+    color: colors.ink,
+    fontSize: 16,
+    lineHeight: 21,
+    fontWeight: '600',
+  },
+
+  stepperPasajerosFilaBusqueda: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+
+  botonStepperFilaBusqueda: {
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 0,
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+  },
+
+  botonStepperFilaBusquedaDeshabilitado: {
+    opacity: 0.35,
+  },
+
+  simboloStepperFilaBusqueda: {
+    color: colors.primaryDark,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+
+  numeroStepperFilaBusqueda: {
+    width: 24,
+    minWidth: 24,
+    textAlign: 'center',
+    color: colors.ink,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+
+  // Fecha y pasajeros: proporción 60/40, con separación fija.
+  filaFechaPasajeros: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'stretch',
+    columnGap: 12,
+    marginTop: 12,
+    marginBottom: 0,
+  },
+
+  bloqueFecha: {
+    flex: 1.5,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+
+  calendarioEnFila: {
+    width: '100%',
+    flex: 1,
+    minWidth: 0,
+  },
+
+  chipPasajeros: {
+    flex: 1,
+    minWidth: 0,
+    height: 76,
+    minHeight: 76,
+    flexShrink: 1,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: 2,
+    paddingHorizontal: 14,
+    paddingVertical: 0,
+    borderWidth: 0,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+
+  etiquetaControl: {
+    minHeight: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 2,
+  },
+
+  chipPasajerosTitulo: {
+    flexShrink: 1,
+    color: colors.textMuted,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+
+  stepperPasajerosCompacto: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+  },
+
+  botonStepperSimbolo: {
+    width: 14,
+    height: 44,
+    minWidth: 14,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 0,
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+  },
+
+  botonStepperSimboloDeshabilitado: {
+    opacity: 0.35,
+  },
+
+  valorStepperCompacto: {
+    width: 22,
+    minWidth: 22,
+    textAlign: 'center',
+    color: colors.ink,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+
   eventosVacioEstado: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
   eventosVacios: { color: colors.textMuted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
   eventosVacioIcono: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.primarySoft, marginBottom: spacing.xs },
@@ -26,32 +217,103 @@ export const styles = StyleSheet.create({
   campoConIcono: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: spacing.md, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface },
   inputIcono: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.sm, paddingVertical: spacing.sm },
   etiquetaCampo: { color: colors.ink, fontSize: fontSize.sm, fontWeight: '700', marginBottom: spacing.xs },
-  filaFechaPasajeros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', columnGap: spacing.xs, rowGap: spacing.xs, marginTop: spacing.sm, marginBottom: spacing.xs },
-  bloqueFecha: { flex: 1, minWidth: 112, justifyContent: 'center', gap: spacing.xs },
-  etiquetaControl: { minHeight: 16, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   etiquetaControlTexto: { color: colors.textMuted, fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.7 },
   etiquetaFechaTexto: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '700', letterSpacing: 0.1 },
-  calendarioEnFila: { flexGrow: 1, flexBasis: 112, minWidth: 112, maxWidth: '100%' },
-  chipPasajeros: { width: 132, minWidth: 132, minHeight: 72, flexShrink: 0, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.background },
-  chipPasajerosTitulo: { color: colors.textMuted, fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.4 },
-  stepperPasajerosCompacto: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  botonStepperMenos: {
+    width: 40,
+    height: 40,
+    minWidth: 40,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 0,
+    borderRadius: radius.pill,
+    backgroundColor: 'transparent',
+  },
+  botonStepperMas: {
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.primaryDark,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
   botonStepperCompacto: { width: 44, height: 44, minWidth: 44, minHeight: 44, paddingHorizontal: 0, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   botonStepperDeshabilitado: { borderColor: colors.border, backgroundColor: colors.background, opacity: 1 },
   botonStepperPresionado: { transform: [{ scale: 0.94 }], opacity: 0.8 },
-  valorStepperCompacto: { minWidth: 24, textAlign: 'center', color: colors.ink, fontSize: 18, lineHeight: 23, fontWeight: '800', fontVariant: ['tabular-nums'] },
 
   chipFechaTextoActivo: { color: colors.onPrimary },
-  filaMasFiltros: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: dimensions.touchTarget, marginTop: 0, marginBottom: spacing.xs },
-  masFiltrosBoton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  masFiltrosBotonActivo: { borderColor: colors.primarySoftBorder, backgroundColor: colors.primarySoft },
-  masFiltrosBotonPresionado: { opacity: 0.78, transform: [{ scale: 0.985 }] },
-  masFiltrosTexto: { color: colors.text, fontWeight: '700', fontSize: 13 },
-  masFiltrosTextoActivo: { color: colors.primaryDark, fontWeight: '800' },
+
+  masFiltrosBoton: {
+    height: 44,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 0,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+
+  masFiltrosBotonActivo: {
+    backgroundColor: colors.surface,
+  },
+
+  masFiltrosBotonPresionado: {
+    opacity: 0.78,
+    transform: [{ scale: 0.985 }],
+  },
+
+  masFiltrosTexto: {
+    color: colors.ink,
+    fontWeight: '600',
+    fontSize: 15,
+    lineHeight: 20,
+  },
+
+  masFiltrosTextoActivo: {
+    color: colors.primaryDark,
+    fontWeight: '700',
+  },
+
+  limpiarFiltrosBoton: {
+    height: 44,
+    minHeight: 44,
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 0,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+
+  limpiarFiltrosDeshabilitado: {
+    opacity: 0.42,
+  },
+
+  limpiarFiltrosBotonPresionado: {
+    opacity: 0.75,
+  },
+
+  limpiarFiltrosTexto: {
+    color: colors.textMuted,
+    fontWeight: '600',
+    fontSize: 15,
+    lineHeight: 20,
+  },
+
   masFiltrosContador: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryAction },
   masFiltrosContadorTexto: { color: colors.onPrimary, fontSize: 12, lineHeight: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  limpiarFiltrosBoton: { minHeight: 40, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
-  limpiarFiltrosBotonPresionado: { opacity: 0.75 },
-  limpiarFiltrosTexto: { color: colors.textMuted, fontWeight: '700', fontSize: 13 },
   filtrosExtra: { paddingTop: spacing.md, paddingHorizontal: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.xs },
   eventosPopulares: { marginBottom: spacing.md, paddingVertical: spacing.xs },
   eventosPopularesTitulo: { color: colors.textMuted, fontSize: 14, fontWeight: '700', marginBottom: spacing.xs, textTransform: 'uppercase', letterSpacing: 0.5 },
@@ -74,7 +336,20 @@ export const styles = StyleSheet.create({
   recienteTexto: { color: colors.ink, fontSize: 14, fontWeight: '700', flexShrink: 1 },
   recienteDetalle: { color: colors.textMuted, fontSize: 14, lineHeight: 18, fontWeight: '500', flexShrink: 1 },
   botonDeshabilitado: { opacity: 0.45 },
-  filtros: { marginTop: 0, marginBottom: 0, padding: 0, paddingTop: 0, borderRadius: 0, backgroundColor: 'transparent', borderWidth: 0 },
+
+  // El wrapper de filtros no añade un segundo padding horizontal.
+  filtros: {
+    width: '100%',
+    marginTop: 0,
+    marginBottom: 0,
+    padding: 0,
+    paddingTop: 0,
+    paddingHorizontal: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+  },
+
   rutaFilas: { flexDirection: 'row', alignItems: 'stretch', position: 'relative' },
   rutaConectores: { width: 18, alignSelf: 'stretch', position: 'relative' },
   lineaRutaFlexible: { position: 'absolute', left: 8, width: 2, borderRadius: 2, overflow: 'visible' },
@@ -112,20 +387,31 @@ export const styles = StyleSheet.create({
   labelCampoRutaCompleto: { color: colors.primaryAction },
   textoCampoRuta: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.25 },
   textoCampoRutaPlaceholder: { color: colors.textMuted, fontWeight: '500' },
-  divisorRuta: { height: 24, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs, marginRight: spacing.xs, overflow: 'visible' },
+  divisorRuta: {
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingLeft: 0,
+    paddingRight: 16,
+    marginRight: 0,
+    overflow: 'visible',
+  },
+
   lineaDivisorRuta: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   botonIntercambiarFlotante: {
-    width: dimensions.touchTarget,
-    height: dimensions.touchTarget,
+    width: 44,
+    height: 44,
+    minWidth: 44,
     flexShrink: 0,
-    marginVertical: -10,
+    marginVertical: 0,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   botonIntercambiarCirculo: {
-    width: dimensions.iconSurface,
-    height: dimensions.iconSurface,
+    width: 44,
+    height: 44,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

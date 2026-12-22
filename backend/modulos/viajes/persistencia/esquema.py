@@ -484,7 +484,7 @@ def crear_tablas_solicitudes_viaje(con) -> None:
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_estado_fecha "
         "ON solicitudes_viaje (estado, fecha_salida)"
     )
-    # Acelera el límite diario por pasajero sin recorrer el historial completo.
+    # Acelera la consulta del historial de alertas de cada pasajero.
     con.execute(
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_pasajero_creado "
         "ON solicitudes_viaje (pasajero_id, creado)"
@@ -500,9 +500,17 @@ def crear_tablas_solicitudes_viaje(con) -> None:
         ("evento_id", "TEXT"),
         ("evento_nombre", "TEXT"),
         ("evento_ubicacion", "TEXT"),
+        ("hora_salida", "TEXT"),
+        ("cantidad_pasajeros", "INTEGER NOT NULL DEFAULT 1"),
+        ("codigo_compartir", "TEXT"),
     ):
         if columna not in columnas:
             con.execute(f"ALTER TABLE solicitudes_viaje ADD COLUMN {columna} {tipo}")
+            columnas.add(columna)
+    con.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_solicitudes_viaje_codigo_compartir "
+        "ON solicitudes_viaje (codigo_compartir) WHERE codigo_compartir IS NOT NULL"
+    )
     con.execute(
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_evento "
         "ON solicitudes_viaje (evento_id, estado, fecha_salida)"

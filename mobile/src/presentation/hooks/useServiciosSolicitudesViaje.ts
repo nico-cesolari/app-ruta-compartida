@@ -2,13 +2,16 @@
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 
-/** Adaptador estable de las operaciones HTTP usadas por la pantalla de pedidos. */
+/** Operaciones explícitas que necesita la pantalla de Alertas de ruta. */
 export function useServiciosSolicitudesViaje() {
   return useMemo(() => ({
-    obtenerSolicitudes: (modo: 'pasajero' | 'conductor') => container.viajesApi.obtenerSolicitudesViaje(modo),
-    crearSolicitud: (
+    obtenerAlertas: (modo: 'pasajero' | 'conductor') =>
+      container.viajesApi.obtenerSolicitudesViaje(modo),
+    crearAlerta: (
       datos: Parameters<typeof container.viajesApi.crearSolicitudViaje>[0],
     ) => container.viajesApi.crearSolicitudViaje(datos),
-    limpiarAlertasPropias: () => container.viajesApi.limpiarSolicitudesViaje(),
+    cancelarAlerta: (alertaId: string) =>
+      container.viajesApi.cancelarSolicitudViaje(alertaId),
+    listarEventos: () => container.eventos.listar.ejecutar(),
   }), []);
 }

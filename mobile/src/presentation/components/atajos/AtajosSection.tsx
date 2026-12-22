@@ -7,6 +7,7 @@ import { colors, spacing } from '../../../core/theme/theme';
 import { AtajoCard } from './AtajoCard';
 import {
   ATAJOS_POR_MODO,
+  CATALOGO_EXTRA_POR_MODO,
   migrarAtajosGuardados,
   CATALOGO_ATAJOS,
   MAXIMO_ATAJOS,
@@ -87,7 +88,7 @@ function AtajosSectionComponent({
           : migrarAtajosGuardados(validados, modo);
         const configuracionFinal = migrados.length > 0 ? migrados : ATAJOS_POR_MODO[modo];
         setIds(configuracionFinal);
-        if (!valorActual && valor) {
+        if (!valorActual || JSON.stringify(configuracionFinal) !== valorActual) {
           void AsyncStorage.setItem(claveStorage, JSON.stringify(configuracionFinal)).catch(() => undefined);
         }
       })
@@ -107,7 +108,7 @@ function AtajosSectionComponent({
 
   const idsParaMostrar = useMemo(() => {
     let orden = idsVisibles;
-    if (atajoEnCurso && !orden.includes(atajoEnCurso)) {
+    if (atajoEnCurso && CATALOGO_EXTRA_POR_MODO[modo].includes(atajoEnCurso) && !orden.includes(atajoEnCurso)) {
       orden = [atajoEnCurso, ...orden.slice(0, MAXIMO_ATAJOS - 1)];
     }
     const prioridad = destacarAtajo ?? atajoEnCurso;

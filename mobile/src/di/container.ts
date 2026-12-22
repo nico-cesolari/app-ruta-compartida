@@ -50,6 +50,10 @@ import {
   ObtenerConversacionesChatUseCase,
 } from '../modules/mensajeria';
 import {
+  MochilerosRepositoryHttp,
+  type MochilerosRepository,
+} from '../modules/mochileros';
+import {
   AddPaymentMethodUseCase,
   GetPaymentMethodsUseCase,
   PaymentRepositoryImpl,
@@ -105,6 +109,7 @@ export interface Container {
   registerWithEmail: RegisterWithEmailUseCase;
   signOut: SignOutUseCase;
   requestPasswordRecovery: RequestPasswordRecoveryUseCase;
+  mochileros: MochilerosRepository;
   resetPassword: ResetPasswordUseCase;
   restoreSession: RestoreSessionUseCase;
   getAvailableRides: GetAvailableRidesUseCase;
@@ -180,6 +185,7 @@ function crearContainer(): Container {
     AppConfig.tokenStorageKey,
     AppConfig.refreshTokenStorageKey,
   );
+  const mochileros = new MochilerosRepositoryHttp(api);
   const viajesApi = new ViajesApi(api);
   const configuracionMoneda = new ConfiguracionMonedaApi(http);
   const reservasEndpoints = crearReservasEndpoints(api);
@@ -248,6 +254,7 @@ function crearContainer(): Container {
     permisos,
     biometria,
     storage,
+    mochileros,
     viajesApi,
     configuracionMoneda,
     serviciosReservas: {

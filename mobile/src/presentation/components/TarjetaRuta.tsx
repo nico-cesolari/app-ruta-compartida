@@ -8,15 +8,24 @@ import { colors, radius, spacing, shadow } from '../../core/theme/design-system'
 interface Props {
   children: ReactNode;
   rechazada?: boolean;
+  sinMargenInferior?: boolean;
 }
 
 /** Agrupa los campos de ruta en una superficie limpia con entrada suave. */
-export function TarjetaRuta({ children, rechazada = false }: Props) {
+export function TarjetaRuta({
+  children,
+  rechazada = false,
+  sinMargenInferior = false,
+}: Props) {
   return (
     <Animated.View
       entering={FadeInDown.duration(420).springify().damping(18)}
       layout={LinearTransition.duration(180)}
-      style={[styles.tarjeta, rechazada && styles.tarjetaRechazada]}
+      style={[
+        styles.tarjeta,
+        sinMargenInferior && styles.sinMargenInferior,
+        rechazada && styles.tarjetaRechazada,
+      ]}
     >
       {children}
     </Animated.View>
@@ -25,6 +34,8 @@ export function TarjetaRuta({ children, rechazada = false }: Props) {
 
 const styles = StyleSheet.create({
   tarjeta: {
+    width: '100%',
+    marginHorizontal: 0,
     overflow: 'visible',
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
@@ -35,7 +46,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     ...shadow.card,
   },
+
   tarjetaRechazada: {
     backgroundColor: colors.dangerBg,
+  },
+
+  sinMargenInferior: {
+    marginBottom: 0,
   },
 });

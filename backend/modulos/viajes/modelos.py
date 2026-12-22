@@ -12,7 +12,10 @@ from compartido.moneda import obtener_adaptador
 class SolicitudViajeBody(BaseModel):
     origen: str = Field(min_length=2, max_length=240)
     destino: str = Field(min_length=2, max_length=240)
-    fecha_salida: str = Field(min_length=16, max_length=40)
+    # Acepta AAAA-MM-DD cuando no se especifica hora y el ISO datetime legado.
+    fecha_salida: str = Field(min_length=10, max_length=40)
+    hora_salida: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+    cantidad_pasajeros: int = Field(default=1, ge=1, le=4)
     origen_latitud: float | None = Field(default=None, ge=-90, le=90)
     origen_longitud: float | None = Field(default=None, ge=-180, le=180)
     destino_latitud: float | None = Field(default=None, ge=-90, le=90)

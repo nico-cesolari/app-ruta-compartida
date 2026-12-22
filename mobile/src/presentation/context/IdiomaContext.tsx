@@ -318,7 +318,7 @@ const traducciones = {
     'home.passengerCount': 'Cantidad de pasajeros: {count}',
     'home.oneLessPassenger': 'Un pasajero menos',
     'home.oneMorePassenger': 'Un pasajero más',
-    'home.moreFilters': 'Más filtros',
+    'home.moreFilters': 'Filtros',
     'home.hideMoreFilters': 'Ocultar filtros adicionales',
     'home.showMoreFilters': 'Mostrar filtros adicionales',
     'home.moreFiltersActive': 'Mostrar filtros adicionales, {count} activos',

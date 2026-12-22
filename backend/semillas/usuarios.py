@@ -24,12 +24,13 @@ def guardar_usuario_demo(con: sqlite3.Connection, usuario: dict, roles: list[str
     correo_cifrado, correo_hash = preparar_correo(usuario["email"])
     con.execute(
         """INSERT INTO usuarios
-           (google_id, email, email_hash, nombre, foto, fecha_nacimiento, nombre_confirmado)
-           VALUES (:google_id, :email, :email_hash, :nombre, :foto, :fecha_nacimiento, 1)
+           (google_id, email, email_hash, nombre, foto, fecha_nacimiento, nombre_confirmado, ciudad)
+           VALUES (:google_id, :email, :email_hash, :nombre, :foto, :fecha_nacimiento, 1, :ciudad)
            ON CONFLICT(google_id) DO UPDATE SET
              email = excluded.email, email_hash = excluded.email_hash,
              nombre = excluded.nombre, foto = excluded.foto,
              fecha_nacimiento = COALESCE(usuarios.fecha_nacimiento, excluded.fecha_nacimiento),
+             ciudad = COALESCE(excluded.ciudad, usuarios.ciudad),
              nombre_confirmado = 1""",
         {
             **usuario,
@@ -38,6 +39,7 @@ def guardar_usuario_demo(con: sqlite3.Connection, usuario: dict, roles: list[str
             # Los usuarios auxiliares de escenarios también necesitan completar
             # el dato exigido por el endpoint de login.
             "fecha_nacimiento": usuario.get("fecha_nacimiento") or FECHA_NACIMIENTO_DEMO,
+            "ciudad": usuario.get("ciudad"),
         },
     )
     salt, hash_password = crear_hash_demo(usuario["google_id"])

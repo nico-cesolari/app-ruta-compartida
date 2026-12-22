@@ -6,6 +6,7 @@ import { colors, spacing } from '../../../core/theme/theme';
 import type { RolViajes } from '../../../data/datasources/ViajesApi';
 import { SelectorModoViaje } from '../../../modules/viajes';
 import { useIdioma } from '../../context/IdiomaContext';
+import { BotonVolver } from '../BotonVolver';
 
 interface Props {
   rolesHabilitados: RolViajes[];
@@ -15,6 +16,8 @@ interface Props {
   primerNombre: string;
   esPasajero: boolean;
   notificacionesNuevas: number;
+  busquedaAbierta?: boolean;
+  onVolverBuscador?: () => void;
   onAbrirNotificaciones: () => void;
 }
 
@@ -27,6 +30,8 @@ export function CabeceraInicio({
   primerNombre,
   esPasajero,
   notificacionesNuevas,
+  busquedaAbierta = false,
+  onVolverBuscador,
   onAbrirNotificaciones,
 }: Props) {
   const { t } = useIdioma();
@@ -42,23 +47,26 @@ export function CabeceraInicio({
         onCambiar={onCambiarModo}
       />
       <View testID="saludo-fila-inicio" style={styles.saludoFila}>
+        {busquedaAbierta && onVolverBuscador ? (
+          <BotonVolver
+            onPress={onVolverBuscador}
+            accessibilityLabel="Volver a los atajos"
+          />
+        ) : null}
         <View style={styles.saludoTextos}>
-          <Text
-            style={styles.saludo}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.82}
-          >
-            {t('home.greetingPrefix')} {primerNombre}
+          <Text style={styles.saludo}>
+            {busquedaAbierta 
+              ? 'Buscá tu viaje'
+              : `${t('home.greetingPrefix')} ${primerNombre}`}
           </Text>
-          <Text
-            style={styles.subtitulo}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-          >
-            {esPasajero ? t('home.passengerSearchSubtitle') : t('home.driverHeadline')}
-          </Text>
+
+          {!busquedaAbierta && (
+            <Text style={styles.subtitulo}>
+              {esPasajero
+                ? t('home.passengerSearchSubtitle')
+                : t('home.driverHeadline')}
+            </Text>
+          )}
         </View>
         <View style={styles.acciones}>
           <Pressable

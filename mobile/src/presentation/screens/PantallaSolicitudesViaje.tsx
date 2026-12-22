@@ -1,972 +1,1052 @@
 // Archivo: mobile/src/presentation/screens/PantallaSolicitudesViaje.tsx
-/** Permite publicar solicitudes de viaje y consultar las solicitudes activas. */
+/** Publicación y seguimiento de alertas de ruta para pasajeros y conductores. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Animated,
+  Modal,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing, radius } from '../../core/theme/theme';
+import Constants from 'expo-constants';
+import * as Haptics from 'expo-haptics';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { colors, dimensions, radius, spacing, typography } from '../../core/theme/theme';
+import type { LocalidadArgentina } from '../../modules/localidades';
+import type { Evento } from '../../modules/eventos';
 import { BotonAccion } from '../components/BotonAccion';
-import { ErrorBanner } from '../components/errors/BannerError';
 import { EstadoVacio } from '../components/EstadoVacio';
-import { TarjetaSolicitudViaje } from '../components/TarjetaSolicitudViaje';
-import { agruparSolicitudesPorRuta, coincideBusquedaSolicitud } from '../utils/SolicitudesViaje.utils';
-import { obtenerElementosDePagina } from '../utils/Paginacion';
-import { styles as estilosSolicitudes } from '../styles/SolicitudesViaje.styles';
-import { useServiciosSolicitudesViaje } from '../hooks/useServiciosSolicitudesViaje';
+import { ErrorBanner } from '../components/errors/BannerError';
 import { Icono } from '../components/Icono';
+import { Encabezado } from '../components/Encabezado';
+import type { SeleccionFechas } from '../components/CalendarPicker';
+import { HojaInferior } from '../components/HojaInferior';
 import { SelectorLocalidad } from '../components/LocalidadAutocomplete';
-import type { LocalidadArgentina } from '../../domain/entities/LocalidadArgentina';
+import { FormularioRutaCompartido } from '../components/inicio/FormularioRutaCompartido';
+import { useServiciosSolicitudesViaje } from '../hooks/useServiciosSolicitudesViaje';
+import { useLocalidadesRecientes } from '../hooks/useLocalidadesRecientes';
+import { sameRoute } from '../../core/utils/localidad';
+import { buildWhatsAppMessage } from '../../core/utils/MensajeAlertaRutaWhatsapp';
+import { crearUrlCortaViajeCompartido } from '../../core/utils/enlacesViajesCompartidos';
+import { abrirCompositorWhatsapp } from '../utils/AbrirCompositorWhatsapp';
 
-type Solicitud = {
+type EstadoAlerta = 'activa' | 'cancelada' | 'vencida' | 'cerrada';
+type FiltroAlertas = 'todas' | 'con-horario' | 'con-evento';
+
+const FILTROS_ALERTAS: { valor: FiltroAlertas; etiqueta: string }[] = [
+  { valor: 'todas', etiqueta: 'Todas' },
+  { valor: 'con-horario', etiqueta: 'Con horario' },
+  { valor: 'con-evento', etiqueta: 'Con evento' },
+];
+
+// Cada opción representa una hora concreta que se envía al backend.
+const HORARIOS_PREDEFINIDOS = [
+  { etiqueta: 'Mañana', hora: '09:00' },
+  { etiqueta: 'Tarde', hora: '15:00' },
+  { etiqueta: 'Noche', hora: '20:00' },
+] as const;
+
+interface AlertaRuta {
   id: string;
   origen: string;
   destino: string;
   fecha_salida: string;
-  estado: string;
+  hora_salida?: string | null;
+  cantidad_pasajeros?: number;
+  estado: EstadoAlerta | string;
   creado?: string;
   pasajero_nombre?: string | null;
   evento_id?: string | null;
   evento_nombre?: string | null;
   evento_ubicacion?: string | null;
-};
+  codigo_compartir?: string | null;
+}
 
 interface Props {
   onVolver: () => void;
   esConductor: boolean;
 }
 
-const ELEMENTOS_POR_PAGINA = 10;
-
-const fechaLocalISO = (fecha: Date) => {
-  const local = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-};
-const fechaHoy = () => fechaLocalISO(new Date());
-/** Propone el siguiente cuarto de hora para evitar iniciar con una hora que ya pasó. */
-const proximaHoraDisponible = () => {
-  const ahora = new Date();
-  ahora.setSeconds(0, 0);
-  ahora.setMinutes(Math.ceil((ahora.getMinutes() + 1) / 15) * 15);
-  return { fecha: fechaLocalISO(ahora), hora: ahora.toTimeString().slice(0, 5) };
-};
-const claveDiaArgentina = (fecha: Date) => {
+function partesFechaCordoba(valor: string): { year: string; month: string; day: string } {
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return { year: '', month: '', day: '' };
   const partes = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Argentina/Cordoba',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
+    year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(fecha);
-  const parte = (tipo: string) => partes.find(item => item.type === tipo)?.value ?? '';
-  return `${parte('year')}-${parte('month')}-${parte('day')}`;
-};
-const nombreMes = (fecha: Date) => fecha.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-const fechaVisible = (valor: string) => {
-  if (!valor) return 'Elegir fecha';
-  const [anio, mes, dia] = valor.split('-').map(Number);
-  return new Date(anio, mes - 1, dia).toLocaleDateString('es-AR', {
-    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
-  });
-};
+  return {
+    year: partes.find(parte => parte.type === 'year')?.value ?? '',
+    month: partes.find(parte => parte.type === 'month')?.value ?? '',
+    day: partes.find(parte => parte.type === 'day')?.value ?? '',
+  };
+}
+
+function fechaActualCordoba(): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Argentina/Cordoba',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const anio = partes.find(parte => parte.type === 'year')?.value ?? '';
+  const mes = partes.find(parte => parte.type === 'month')?.value ?? '';
+  const dia = partes.find(parte => parte.type === 'day')?.value ?? '';
+  return anio && mes && dia ? `${anio}-${mes}-${dia}` : '';
+}
+
+function fechaDeAlerta(valor: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(valor)) {
+    const [anio, mes, dia] = valor.split('-').map(Number);
+    return new Date(anio, mes - 1, dia).toLocaleDateString('es-AR', {
+      weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric',
+    }).replace(/\./g, '');
+  }
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return 'Fecha a confirmar';
+  return fecha.toLocaleDateString('es-AR', {
+    timeZone: 'America/Argentina/Cordoba',
+    weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric',
+  }).replace(/\./g, '');
+}
+
+function fechaSoloDia(valor: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(valor)) return valor;
+  const partes = partesFechaCordoba(valor);
+  return partes.year && partes.month && partes.day
+    ? `${partes.year}-${partes.month}-${partes.day}`
+    : '';
+}
+
+function localidadParaRepetir(valor: string): LocalidadArgentina {
+  const partes = valor.split(',').map(parte => parte.trim()).filter(Boolean);
+  const nombre = partes[0] ?? valor;
+  return {
+    id: `alerta-repetida-${valor}`,
+    nombre,
+    provincia: partes.slice(1).join(', '),
+    etiqueta: valor,
+  };
+}
+
+/** TODO: conectar /v/{codigo} con el resolver público y el deep link de alertas. */
+function enlaceAlerta(codigo: string | null | undefined): string {
+  const config = Constants.expoConfig?.extra?.appLinks as { domain?: string } | undefined;
+  const dominio = config?.domain?.trim() || 'ruta-compartida.onrender.com';
+  const identificador = codigo?.trim() || 'CODIGO_PENDIENTE';
+  return crearUrlCortaViajeCompartido(dominio, identificador)
+    ?? `https://ruta-compartida.onrender.com/v/${encodeURIComponent(identificador)}?ref=wa`;
+}
+
+function etiquetaEstado(estado: string, vencida: boolean): string {
+  if (estado === 'cancelada') return 'Cancelada';
+  if (estado === 'vencida' || estado === 'cerrada' || vencida) return 'Vencida';
+  return 'Buscando conductor';
+}
+
+function estadoVisual(estado: string, vencida: boolean): 'activa' | 'cancelada' | 'vencida' {
+  if (estado === 'cancelada') return 'cancelada';
+  if (estado === 'vencida' || estado === 'cerrada' || vencida) return 'vencida';
+  return 'activa';
+}
+
+function fechaParaSelectorHora(hora: string): Date {
+  const valor = new Date();
+  const [horas, minutos] = hora.split(':').map(Number);
+  if (Number.isInteger(horas) && Number.isInteger(minutos)) valor.setHours(horas, minutos, 0, 0);
+  return valor;
+}
 
 export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   const servicios = useServiciosSolicitudesViaje();
-  const consultaVersionRef = useRef(0);
-  const listaAlertasRef = useRef<FlatList<Solicitud> | null>(null);
-  const [paginaActual, setPaginaActual] = useState(1);
+  const { localidades: localidadesRecientes, registrar: registrarLocalidad } = useLocalidadesRecientes();
   const montadaRef = useRef(true);
+  const publicandoRef = useRef(false);
+  const [alertas, setAlertas] = useState<AlertaRuta[]>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [publicando, setPublicando] = useState(false);
+  const [cancelandoId, setCancelandoId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroAlertas, setFiltroAlertas] = useState<FiltroAlertas>('todas');
+  const [formularioAbierto, setFormularioAbierto] = useState(!esConductor);
+  const [mensajeConfirmacion, setMensajeConfirmacion] = useState<AlertaRuta | null>(null);
+  const [compartiendo, setCompartiendo] = useState(false);
+  const [localidadEditando, setLocalidadEditando] = useState<'origen' | 'destino' | null>(null);
+
+  // El formulario arranca vacío: ni la fecha ni la hora se precargan.
   const [origen, setOrigen] = useState<LocalidadArgentina | null>(null);
   const [destino, setDestino] = useState<LocalidadArgentina | null>(null);
-  const salidaInicial = useMemo(() => proximaHoraDisponible(), []);
-  const [fecha, setFecha] = useState(salidaInicial.fecha);
-  const [hora, setHora] = useState(salidaInicial.hora);
-  const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
-  const [busqueda, setBusqueda] = useState('');
-  const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
-  const [limpiandoAlertas, setLimpiandoAlertas] = useState(false);
-  const [alertasPublicadasHoy, setAlertasPublicadasHoy] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
-  const [formularioAlertaAbierto, setFormularioAlertaAbierto] = useState(false);
-  const [calendarioVisible, setCalendarioVisible] = useState(false);
-  const [selectorHoraVisible, setSelectorHoraVisible] = useState(false);
-  const [mesVisible, setMesVisible] = useState(() => {
-    const ahora = new Date();
-    return new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-  });
-  const [horaTemporal, setHoraTemporal] = useState(salidaInicial.hora);
-  const publicandoRef = useRef(false);
-  const formularioAlertaInicializadoRef = useRef(false);
+  const [fecha, setFecha] = useState('');
+  const [pasajeros, setPasajeros] = useState('1');
+  const [hora, setHora] = useState('');
+  const [mostrarSelectorHoraExacta, setMostrarSelectorHoraExacta] = useState(false);
+  const [horaTemporal, setHoraTemporal] = useState(new Date());
+  const [eventoElegido, setEventoElegido] = useState<Evento | null>(null);
+  const [busquedaEvento, setBusquedaEvento] = useState('');
+  const [mostrarEventos, setMostrarEventos] = useState(false);
+  const [faltantes, setFaltantes] = useState<string[]>([]);
+
+  // Valores de animación compartidos con el formulario de Buscar viajes.
+  const [alturaFlujoRuta, setAlturaFlujoRuta] = useState(84);
+  const desplazamientoRechazoRuta = useRef(new Animated.Value(0)).current;
+  const animacionOrigenRuta = useRef(new Animated.Value(0)).current;
+  const animacionDestinoRuta = useRef(new Animated.Value(0)).current;
+  const progresoContornoOrigen = useRef(new Animated.Value(0)).current;
+  const progresoRellenoOrigen = useRef(new Animated.Value(0)).current;
+  const progresoFlujoRuta = useRef(new Animated.Value(0)).current;
+  const progresoContornoDestino = useRef(new Animated.Value(0)).current;
+  const progresoRellenoDestino = useRef(new Animated.Value(0)).current;
+  const progresoAlturaRuta = useRef(new Animated.Value(0)).current;
+  const progresoDestinoActivado = useRef(new Animated.Value(0)).current;
+  const progresoConfirmacionOrigen = useRef(new Animated.Value(0)).current;
+  const progresoConfirmacionDestino = useRef(new Animated.Value(0)).current;
+  const intercambio = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     montadaRef.current = true;
-    return () => {
-      montadaRef.current = false;
-      consultaVersionRef.current += 1;
-    };
+    return () => { montadaRef.current = false; };
   }, []);
 
-  /** Descarta respuestas antiguas y evita actualizar el estado después de desmontar. */
-  const cargar = useCallback(async () => {
-    if (!montadaRef.current) return;
-    const versionConsulta = ++consultaVersionRef.current;
-    setCargando(true);
-    setError(null);
+  useEffect(() => {
+    progresoContornoOrigen.setValue(origen ? 1 : 0);
+    progresoRellenoOrigen.setValue(origen ? 1 : 0);
+    progresoConfirmacionOrigen.setValue(origen ? 1 : 0);
+    progresoContornoDestino.setValue(destino ? 1 : 0);
+    progresoRellenoDestino.setValue(destino ? 1 : 0);
+    progresoConfirmacionDestino.setValue(destino ? 1 : 0);
+    progresoDestinoActivado.setValue(destino ? 1 : 0);
+    progresoAlturaRuta.setValue(origen && destino ? 1 : origen ? 0.5 : 0);
+  }, [
+    origen, destino, progresoContornoOrigen, progresoRellenoOrigen,
+    progresoConfirmacionOrigen, progresoContornoDestino, progresoRellenoDestino,
+    progresoConfirmacionDestino, progresoDestinoActivado, progresoAlturaRuta,
+  ]);
 
+  const cargar = useCallback(async (tipo: 'inicial' | 'refresco' = 'inicial') => {
+    if (!montadaRef.current) return;
+    if (tipo === 'refresco') setRefrescando(true);
+    else setCargando(true);
+    setError(null);
     try {
-      const respuesta = await servicios.obtenerSolicitudes(esConductor ? 'conductor' : 'pasajero');
-      if (!montadaRef.current || versionConsulta !== consultaVersionRef.current) return;
-      setSolicitudes(respuesta.solicitudes);
-      if (!esConductor) {
-        const conteoInformado = Number(respuesta.alertas_publicadas_hoy);
-        if (Number.isFinite(conteoInformado)) {
-          setAlertasPublicadasHoy(Math.max(0, Math.floor(conteoInformado)));
-        } else {
-          const hoy = claveDiaArgentina(new Date());
-          setAlertasPublicadasHoy(respuesta.solicitudes.filter(solicitud => {
-            if (!solicitud.creado) return false;
-            const fechaCreacion = new Date(solicitud.creado);
-            return Number.isFinite(fechaCreacion.getTime())
-              && claveDiaArgentina(fechaCreacion) === hoy;
-          }).length);
-        }
-      }
-      if (!esConductor && !formularioAlertaInicializadoRef.current) {
-        formularioAlertaInicializadoRef.current = true;
-        setFormularioAlertaAbierto(respuesta.solicitudes.length === 0);
-      }
-    } catch (e) {
-      if (montadaRef.current && versionConsulta === consultaVersionRef.current) {
-        setError(e instanceof Error ? e.message : 'No se pudieron cargar las solicitudes.');
+      const respuesta = await servicios.obtenerAlertas(esConductor ? 'conductor' : 'pasajero');
+      if (!montadaRef.current) return;
+      const items = respuesta.solicitudes as AlertaRuta[];
+      setAlertas(items);
+    } catch (causa) {
+      if (montadaRef.current) {
+        setError(causa instanceof Error ? causa.message : 'No pudimos cargar las alertas.');
       }
     } finally {
-      if (montadaRef.current && versionConsulta === consultaVersionRef.current) {
+      if (montadaRef.current) {
         setCargando(false);
+        setRefrescando(false);
       }
     }
   }, [esConductor, servicios]);
 
-  /** Unifica el botón, el gesto pull-to-refresh y el reintento. */
-  const recargarSolicitudes = useCallback(() => {
-    setPaginaActual(1);
-    void cargar();
-  }, [cargar]);
+  useEffect(() => {
+    void cargar('inicial');
+    if (esConductor) return;
+    let vigente = true;
+    void servicios.listarEventos()
+      .then(items => { if (vigente) setEventos(items); })
+      .catch(() => { if (vigente) setEventos([]); });
+    return () => { vigente = false; };
+  }, [cargar, esConductor, servicios]);
 
-  useEffect(() => { void cargar(); }, [cargar]);
+  const eventosFiltrados = useMemo(() => {
+    const consulta = busquedaEvento.trim().toLocaleLowerCase('es-AR');
+    if (!consulta) return eventos.slice(0, 8);
+    return eventos.filter(evento =>
+      `${evento.nombre} ${evento.ubicacion}`.toLocaleLowerCase('es-AR').includes(consulta),
+    ).slice(0, 8);
+  }, [busquedaEvento, eventos]);
 
-  const diasCalendario = useMemo(() => {
-    const primerDia = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), 1);
-    const cantidad = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 0).getDate();
-    const desplazamiento = (primerDia.getDay() + 6) % 7;
-    return [...Array(desplazamiento).fill(null), ...Array.from({ length: cantidad }, (_, i) => i + 1)];
-  }, [mesVisible]);
+  const alertasVisibles = useMemo(() => {
+    if (!esConductor) return [];
+    const consulta = busqueda.trim().toLocaleLowerCase('es-AR');
+    return alertas.filter(alerta => {
+      const coincideBusqueda = !consulta ||
+        `${alerta.origen} ${alerta.destino} ${alerta.evento_nombre ?? ''} ${alerta.evento_ubicacion ?? ''}`
+          .toLocaleLowerCase('es-AR').includes(consulta);
+      const coincideFiltro = filtroAlertas === 'todas'
+        || (filtroAlertas === 'con-horario' && Boolean(alerta.hora_salida))
+        || (filtroAlertas === 'con-evento' && Boolean(alerta.evento_id || alerta.evento_nombre));
+      return coincideBusqueda && coincideFiltro;
+    });
+  }, [alertas, busqueda, esConductor, filtroAlertas]);
 
-  const cambiarMes = (cantidad: number) => {
-    setMesVisible(actual => new Date(actual.getFullYear(), actual.getMonth() + cantidad, 1));
-  };
+  const faltantesFormulario = useCallback((): string[] => {
+    const faltan: string[] = [];
+    if (!origen) faltan.push('origen');
+    if (!destino) faltan.push('destino');
+    if (!fecha) faltan.push('fecha de salida');
+    if (origen && destino && origen.id === destino.id) faltan.push('un destino distinto del origen');
+    return faltan;
+  }, [origen, destino, fecha]);
 
-  const elegirFecha = (dia: number) => {
-    const elegida = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), dia);
-    if (fechaLocalISO(elegida) < fechaHoy()) return;
-    setFecha(fechaLocalISO(elegida));
-    setCalendarioVisible(false);
-    setError(null);
-  };
-
-  const intercambiarRuta = () => {
-    setOrigen(destino);
-    setDestino(origen);
-    setError(null);
-    setMensaje(null);
-  };
-
-  const salidaSeleccionada = useMemo(() => {
-    const salida = new Date(`${fecha}T${hora}:00`);
+  const horaEsValida = useCallback(() => {
+    if (hora && !/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(hora)) return false;
+    if (!fecha) return true;
+    if (fecha < fechaActualCordoba()) return false;
+    if (!hora) return true;
+    // Córdoba utiliza UTC-03:00; así la validación no depende de la zona del dispositivo.
+    const salida = new Date(`${fecha}T${hora}:00-03:00`);
     return !Number.isNaN(salida.getTime()) && salida.getTime() > Date.now();
   }, [fecha, hora]);
-  const rutaCompleta = Boolean(origen && destino);
 
-  const publicar = async () => {
-    if (publicandoRef.current || guardando) return;
-    if (!origen || !destino) {
-      setError('Seleccioná una localidad de origen y otra de destino de la lista.');
+  const formularioCompleto = Boolean(origen && destino && fecha)
+    && !(origen && destino && sameRoute(origen.etiqueta, destino.etiqueta))
+    && horaEsValida();
+
+  const limpiarFormulario = useCallback(() => {
+    setOrigen(null);
+    setDestino(null);
+    setFecha('');
+    setPasajeros('1');
+    setHora('');
+    setMostrarSelectorHoraExacta(false);
+    setHoraTemporal(fechaParaSelectorHora(''));
+    setEventoElegido(null);
+    setBusquedaEvento('');
+    setMostrarEventos(false);
+    setFaltantes([]);
+  }, []);
+
+  const publicar = useCallback(async () => {
+    if (publicandoRef.current) return;
+    const faltan = faltantesFormulario();
+    if (faltan.length > 0) {
+      setFaltantes(faltan);
+      setError(`Completá ${faltan.join(', ')} para publicar la alerta.`);
       return;
     }
-    if (origen.id === destino.id || (origen.nombre === destino.nombre && origen.provincia === destino.provincia)) {
-      setError('El origen y el destino deben ser diferentes.');
+    if (!horaEsValida()) {
+      setError('Ingresá una hora válida y futura o dejá el horario vacío.');
       return;
     }
-    const salida = new Date(`${fecha}T${hora}:00`);
-    if (Number.isNaN(salida.getTime()) || salida.getTime() <= Date.now()) {
-      setError('Elegí una fecha y hora futuras.');
-      return;
-    }
+    if (!origen || !destino || !fecha) return;
+
     publicandoRef.current = true;
-    setGuardando(true);
+    setPublicando(true);
     setError(null);
-    setMensaje(null);
+    setFaltantes([]);
     try {
-      await servicios.crearSolicitud({
+      const creada = await servicios.crearAlerta({
         origen: origen.etiqueta,
         destino: destino.etiqueta,
-        fecha_salida: salida.toISOString(),
-      });
-      setMensaje('Tu alerta quedó publicada. Los conductores con coincidencias en la zona o el recorrido pueden verla.');
-      setFormularioAlertaAbierto(false);
-      setPaginaActual(1);
-      setOrigen(null);
-      setDestino(null);
-      const siguienteSalida = proximaHoraDisponible();
-      setFecha(siguienteSalida.fecha);
-      setHora(siguienteSalida.hora);
-      await cargar();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo publicar la solicitud.');
+        fecha_salida: fecha,
+        hora_salida: hora || null,
+        cantidad_pasajeros: Number(pasajeros),
+        origen_latitud: origen.latitud ?? null,
+        origen_longitud: origen.longitud ?? null,
+        destino_latitud: destino.latitud ?? null,
+        destino_longitud: destino.longitud ?? null,
+        evento_id: eventoElegido?.id ?? null,
+      }) as AlertaRuta;
+      if (!montadaRef.current) return;
+      setMensajeConfirmacion(creada);
+      setFormularioAbierto(false);
+      limpiarFormulario();
+      await cargar('refresco');
+    } catch (causa) {
+      if (montadaRef.current) {
+        setError(causa instanceof Error ? causa.message : 'No pudimos publicar la alerta.');
+      }
     } finally {
       publicandoRef.current = false;
-      setGuardando(false);
+      if (montadaRef.current) setPublicando(false);
     }
-  };
+  }, [
+    faltantesFormulario, horaEsValida, origen, destino, fecha, hora, pasajeros,
+    servicios, eventoElegido, limpiarFormulario, cargar,
+  ]);
 
-  const solicitudesFiltradas = useMemo(() => {
-    if (!esConductor || !busqueda.trim()) return solicitudes;
-    const consulta = busqueda.trim().toLocaleLowerCase('es-AR');
-    return solicitudes.filter(solicitud =>
-      coincideBusquedaSolicitud(solicitud.origen, solicitud.destino, busqueda)
-      || [solicitud.evento_nombre, solicitud.evento_ubicacion]
-        .filter(Boolean)
-        .some(valor => String(valor).toLocaleLowerCase('es-AR').includes(consulta)),
-    );
-  }, [busqueda, esConductor, solicitudes]);
-  const rutasAgrupadas = useMemo(
-    () => agruparSolicitudesPorRuta(solicitudesFiltradas),
-    [solicitudesFiltradas],
-  );
-  const cantidadPaginas = Math.max(1, Math.ceil(solicitudesFiltradas.length / ELEMENTOS_POR_PAGINA));
-  const paginaActualSegura = Math.min(paginaActual, cantidadPaginas);
-  const solicitudesPaginadas = useMemo(
-    () => obtenerElementosDePagina(solicitudesFiltradas, paginaActualSegura, ELEMENTOS_POR_PAGINA),
-    [paginaActualSegura, solicitudesFiltradas],
-  );
-  const indicePrimeroVisible = solicitudesFiltradas.length === 0
-    ? 0
-    : (paginaActualSegura - 1) * ELEMENTOS_POR_PAGINA + 1;
-  const indiceUltimoVisible = Math.min(
-    paginaActualSegura * ELEMENTOS_POR_PAGINA,
-    solicitudesFiltradas.length,
-  );
-  const paginasVisibles = useMemo(() => {
-    const maximo = 5;
-    const mitad = Math.floor(maximo / 2);
-    let inicio = Math.max(1, paginaActualSegura - mitad);
-    const fin = Math.min(cantidadPaginas, inicio + maximo - 1);
-    inicio = Math.max(1, fin - maximo + 1);
-    return Array.from({ length: fin - inicio + 1 }, (_, indice) => inicio + indice);
-  }, [cantidadPaginas, paginaActualSegura]);
+  const repetirAlerta = useCallback((alerta: AlertaRuta) => {
+    setOrigen(localidadParaRepetir(alerta.origen));
+    setDestino(localidadParaRepetir(alerta.destino));
+    setFecha(fechaSoloDia(alerta.fecha_salida));
+    setHora(alerta.hora_salida ?? '');
+    setPasajeros(String(Math.max(1, Math.min(4, alerta.cantidad_pasajeros ?? 1))));
+    const evento = eventos.find(item => item.id === alerta.evento_id)
+      ?? (alerta.evento_id && alerta.evento_nombre ? {
+        id: alerta.evento_id,
+        nombre: alerta.evento_nombre,
+        ubicacion: alerta.evento_ubicacion ?? '',
+        descripcion: '',
+      } : null);
+    setEventoElegido(evento);
+    setFormularioAbierto(true);
+    setError(null);
+    setFaltantes([]);
+  }, [eventos]);
 
-  const cambiarPagina = useCallback((pagina: number) => {
-    const siguiente = Math.max(1, Math.min(cantidadPaginas, pagina));
-    setPaginaActual(siguiente);
-    listaAlertasRef.current?.scrollToOffset({ offset: 0, animated: true });
-  }, [cantidadPaginas]);
-  const limiteDiarioAlcanzado = !esConductor && !cargando && alertasPublicadasHoy >= 3;
-  const tieneBusqueda = Boolean(esConductor && busqueda.trim());
-
-  const renderSolicitud = useCallback(({ item: solicitud }: { item: Solicitud }) => (
-    <TarjetaSolicitudViaje
-      origen={solicitud.origen}
-      destino={solicitud.destino}
-      fechaSalida={solicitud.fecha_salida}
-      pasajeroNombre={solicitud.pasajero_nombre}
-      eventoNombre={solicitud.evento_nombre}
-      eventoUbicacion={solicitud.evento_ubicacion}
-      mostrarPasajero={esConductor}
-    />
-  ), [esConductor]);
-
-  /** Retira todas las alertas propias: dejan de estar disponibles para conductores. */
-  const confirmarLimpiarAlertas = useCallback(() => {
-    if (esConductor || !solicitudes.length || limpiandoAlertas || cargando) return;
+  const cancelarAlerta = useCallback((alerta: AlertaRuta) => {
     Alert.alert(
-      'Limpiar alertas de ruta',
-      `Se van a retirar tus ${solicitudes.length} ${solicitudes.length === 1 ? 'alerta activa' : 'alertas activas'}. Los conductores dejarán de ver estos recorridos. El registro se conserva y el límite diario no se reinicia.`,
+      'Cancelar alerta',
+      `¿Querés cancelar la alerta ${alerta.origen} → ${alerta.destino}? Los conductores dejarán de verla.`,
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Volver', style: 'cancel' },
         {
-          text: 'Limpiar alertas',
+          text: 'Cancelar alerta',
           style: 'destructive',
           onPress: () => {
-            setLimpiandoAlertas(true);
+            setCancelandoId(alerta.id);
             setError(null);
-            void servicios.limpiarAlertasPropias()
-              .then(resultado => {
-                if (!montadaRef.current) return;
-                setPaginaActual(1);
-                setBusqueda('');
-                setMensaje(
-                  resultado.retiradas === 1
-                    ? 'Retiraste tu alerta de ruta. Ya no está disponible para los conductores.'
-                    : `Retiraste ${resultado.retiradas} alertas de ruta. Ya no están disponibles para los conductores.`,
-                );
-                void cargar();
-              })
-              .catch(e => {
-                if (montadaRef.current) {
-                  setError(e instanceof Error ? e.message : 'No se pudieron limpiar tus alertas.');
-                }
-              })
-              .finally(() => {
-                if (montadaRef.current) setLimpiandoAlertas(false);
-              });
+            void servicios.cancelarAlerta(alerta.id)
+              .then(() => cargar('refresco'))
+              .catch(causa => setError(causa instanceof Error ? causa.message : 'No pudimos cancelar la alerta.'))
+              .finally(() => { if (montadaRef.current) setCancelandoId(null); });
           },
         },
       ],
     );
-  }, [cargando, esConductor, limpiandoAlertas, solicitudes.length, servicios, cargar, montadaRef]);
+  }, [servicios, cargar]);
 
-  const campoSeleccion = {
-    minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
-    paddingHorizontal: spacing.md, backgroundColor: colors.background, justifyContent: 'center' as const,
+  const compartirAlerta = useCallback(async (alerta: AlertaRuta) => {
+    setCompartiendo(true);
+    try {
+      await abrirCompositorWhatsapp(buildWhatsAppMessage({
+        origin: alerta.origen,
+        destination: alerta.destino,
+        event: alerta.evento_nombre,
+        date: fechaSoloDia(alerta.fecha_salida),
+        time: alerta.hora_salida,
+        seats: alerta.cantidad_pasajeros ?? 1,
+        link: enlaceAlerta(alerta.codigo_compartir),
+      }), 'Busco viaje · Ruta Compartida');
+    } catch (causa) {
+      setError(causa instanceof Error ? causa.message : 'No pudimos abrir WhatsApp.');
+    } finally {
+      setCompartiendo(false);
+    }
+  }, []);
+
+
+  const intercambiarRuta = useCallback(() => {
+    setOrigen(destino);
+    setDestino(origen);
+    setError(null);
+    setFaltantes([]);
+  }, [origen, destino]);
+
+  const onChangeFecha = useCallback((seleccion: SeleccionFechas) => {
+    setFecha(seleccion.fecha || seleccion.desde || '');
+    setError(null);
+    setFaltantes(actual => actual.filter(item => item !== 'fecha de salida'));
+  }, []);
+
+  const seleccionarLocalidadAlerta = useCallback((
+    localidad: LocalidadArgentina | null,
+    objetivo: 'origen' | 'destino',
+  ) => {
+    setError(null);
+    if (!localidad) {
+      if (objetivo === 'origen') setOrigen(null);
+      else setDestino(null);
+      setFaltantes([]);
+      return;
+    }
+
+    const localidadContraria = objetivo === 'origen' ? destino : origen;
+    if (localidadContraria && sameRoute(localidad.etiqueta, localidadContraria.etiqueta)) {
+      setError('Elegí localidades distintas para el origen y el destino.');
+      return;
+    }
+
+    if (objetivo === 'origen') setOrigen(localidad);
+    else setDestino(localidad);
+    void Haptics.selectionAsync().catch(() => undefined);
+    void registrarLocalidad(localidad).catch(() => undefined);
+    setFaltantes([]);
+    setLocalidadEditando(objetivo === 'origen' && !destino ? 'destino' : null);
+  }, [destino, origen, registrarLocalidad]);
+
+  const contenidoHorario = (
+    <View style={estilosAlerta.bloqueOpcional}>
+      <Text style={estilosAlerta.etiqueta}>HORARIO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text></Text>
+      <View style={estilosAlerta.chipsFila}>
+        {HORARIOS_PREDEFINIDOS.map(opcion => {
+          const activo = hora === opcion.hora;
+          return (
+            <Pressable
+              key={opcion.hora}
+              accessibilityRole="button"
+              accessibilityLabel={`${opcion.etiqueta}, ${opcion.hora}`}
+              accessibilityState={{ selected: activo }}
+              onPress={() => {
+                setHora(opcion.hora);
+                setHoraTemporal(fechaParaSelectorHora(opcion.hora));
+                setMostrarSelectorHoraExacta(false);
+                setError(null);
+              }}
+              style={[estilosAlerta.chip, activo && estilosAlerta.chipActivo]}
+            >
+              <Text style={[estilosAlerta.chipTexto, activo && estilosAlerta.chipTextoActivo]}>{opcion.etiqueta}</Text>
+              <Text style={[estilosAlerta.chipSubtexto, activo && estilosAlerta.chipTextoActivo]}>{opcion.hora}</Text>
+            </Pressable>
+          );
+        })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Elegir hora exacta"
+          accessibilityState={{ selected: mostrarSelectorHoraExacta }}
+          onPress={() => {
+            setHoraTemporal(fechaParaSelectorHora(hora));
+            setMostrarSelectorHoraExacta(true);
+          }}
+          style={[estilosAlerta.chip, mostrarSelectorHoraExacta && estilosAlerta.chipActivo]}
+        >
+          <Icono nombre="clock" tamano={15} color={mostrarSelectorHoraExacta ? colors.primaryDark : colors.textMuted} />
+          <Text style={[estilosAlerta.chipTexto, mostrarSelectorHoraExacta && estilosAlerta.chipTextoActivo]}>Hora exacta</Text>
+        </Pressable>
+      </View>
+      {hora ? (
+        <View style={estilosAlerta.horaElegidaFila}>
+          <Text style={estilosAlerta.horaElegidaTexto}>Horario elegido: {hora}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Quitar horario"
+            onPress={() => { setHora(''); setHoraTemporal(fechaParaSelectorHora('')); setMostrarSelectorHoraExacta(false); setError(null); }}
+            style={estilosAlerta.quitarHora}
+          >
+            <Icono nombre="x" tamano={16} color={colors.textMuted} />
+            <Text style={estilosAlerta.quitarHoraTexto}>Quitar</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Text style={estilosAlerta.ayuda}>Podés dejarlo vacío y definir solo el día.</Text>
+      )}
+      {mostrarSelectorHoraExacta ? (
+        <View style={estilosAlerta.selectorHoraNativo}>
+          <DateTimePicker
+            value={horaTemporal}
+            mode="time"
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            is24Hour
+            onChange={(_evento, seleccion) => {
+              if (Platform.OS === 'ios') {
+                if (seleccion) setHoraTemporal(seleccion);
+                return;
+              }
+              setMostrarSelectorHoraExacta(false);
+              if (!seleccion) return;
+              const hh = String(seleccion.getHours()).padStart(2, '0');
+              const mm = String(seleccion.getMinutes()).padStart(2, '0');
+              setHora(`${hh}:${mm}`);
+              setHoraTemporal(seleccion);
+              setError(null);
+            }}
+          />
+          {Platform.OS === 'ios' ? (
+            <View style={estilosAlerta.accionesAlerta}>
+              <BotonAccion label="Cancelar" onPress={() => setMostrarSelectorHoraExacta(false)} variante="secundario" />
+              <BotonAccion
+                label="Confirmar"
+                onPress={() => {
+                  const hh = String(horaTemporal.getHours()).padStart(2, '0');
+                  const mm = String(horaTemporal.getMinutes()).padStart(2, '0');
+                  setHora(`${hh}:${mm}`);
+                  setMostrarSelectorHoraExacta(false);
+                  setError(null);
+                }}
+                variante="principal"
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      {fecha && hora && !horaEsValida() ? (
+        <Text style={estilosAlerta.errorHorario}>Elegí una hora futura o quitá el horario.</Text>
+      ) : null}
+    </View>
+  );
+
+  const contenidoEvento = (
+    <View style={estilosAlerta.bloqueOpcional}>
+      <Text style={estilosAlerta.etiqueta}>EVENTO EN DESTINO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text></Text>
+      {eventoElegido ? (
+        <View style={estilosAlerta.eventoSeleccionado}>
+          <View style={estilosAlerta.eventoTexto}>
+            <Text numberOfLines={1} style={estilosAlerta.eventoNombre}>{eventoElegido.nombre}</Text>
+            <Text numberOfLines={1} style={estilosAlerta.eventoUbicacion}>{eventoElegido.ubicacion}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Quitar evento" onPress={() => setEventoElegido(null)} style={estilosAlerta.botonIcono}>
+            <Icono nombre="x" tamano={17} color={colors.textMuted} />
+          </Pressable>
+        </View>
+      ) : (
+        <View style={estilosAlerta.campoEvento}>
+          <Icono nombre="ticket" tamano={17} color={colors.primaryDark} />
+          <TextInput
+            value={busquedaEvento}
+            onChangeText={valor => { setBusquedaEvento(valor); setMostrarEventos(true); }}
+            onFocus={() => setMostrarEventos(true)}
+            placeholder="Buscá un evento en destino"
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel="Buscar evento en destino"
+            style={estilosAlerta.inputEvento}
+          />
+          {busquedaEvento ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Limpiar búsqueda de evento" onPress={() => setBusquedaEvento('')} style={estilosAlerta.botonIcono}>
+              <Icono nombre="x" tamano={16} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      )}
+      {mostrarEventos && !eventoElegido && eventosFiltrados.length > 0 ? (
+        <View style={estilosAlerta.listaEventos}>
+          {eventosFiltrados.map(evento => (
+            <Pressable
+              key={evento.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Asociar evento ${evento.nombre}`}
+              onPress={() => { setEventoElegido(evento); setBusquedaEvento(''); setMostrarEventos(false); }}
+              style={estilosAlerta.filaEvento}
+            >
+              <View style={estilosAlerta.iconoEvento}><Icono nombre="ticket" tamano={15} color={colors.primaryDark} /></View>
+              <View style={estilosAlerta.eventoTexto}>
+                <Text numberOfLines={1} style={estilosAlerta.eventoNombre}>{evento.nombre}</Text>
+                <Text numberOfLines={1} style={estilosAlerta.eventoUbicacion}>{evento.ubicacion}</Text>
+              </View>
+              <Icono nombre="plus" tamano={16} color={colors.primaryDark} />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {mostrarEventos && !eventoElegido && eventosFiltrados.length === 0 && busquedaEvento.trim() ? (
+        <Text style={estilosAlerta.ayuda}>No encontramos ese evento. Podés publicar la alerta sin asociarlo.</Text>
+      ) : null}
+    </View>
+  );
+
+  const vistaPrevia = buildWhatsAppMessage({
+    origin: origen?.etiqueta ?? 'Origen',
+    destination: destino?.etiqueta ?? 'Destino',
+    event: eventoElegido?.nombre,
+    date: fecha || '',
+    time: hora,
+    seats: Number(pasajeros),
+    link: enlaceAlerta('CODIGO_PENDIENTE'),
+  });
+
+  const renderAlerta = (alerta: AlertaRuta) => {
+    const vencida = estadoVisual(alerta.estado, new Date(alerta.fecha_salida).getTime() < Date.now()) === 'vencida';
+    const estado = estadoVisual(alerta.estado, vencida);
+    const estiloBadge = estado === 'activa' ? estilosAlerta.badge_activa
+      : estado === 'cancelada' ? estilosAlerta.badge_cancelada : estilosAlerta.badge_vencida;
+    const estiloTextoBadge = estado === 'activa' ? estilosAlerta.badgeTexto_activa
+      : estado === 'cancelada' ? estilosAlerta.badgeTexto_cancelada : estilosAlerta.badgeTexto_vencida;
+    const puedeCancelar = estado === 'activa';
+    return (
+      <View key={alerta.id} style={estilosAlerta.tarjetaAlerta}>
+        <View style={estilosAlerta.cabeceraAlerta}>
+          <View style={estilosAlerta.iconoRuta}><Icono nombre="map-pin" tamano={17} color={colors.primaryDark} /></View>
+          <View style={estilosAlerta.titulosAlerta}>
+            <Text style={estilosAlerta.rutaAlerta}>{alerta.origen} → {alerta.destino}</Text>
+            <Text style={estilosAlerta.metaAlerta}>
+              {fechaDeAlerta(alerta.fecha_salida)}{alerta.hora_salida ? ` · ${alerta.hora_salida}` : ''}
+            </Text>
+          </View>
+          <View style={[estilosAlerta.badgeEstado, estiloBadge]}>
+            <Text style={[estilosAlerta.badgeEstadoTexto, estiloTextoBadge]}>
+              {etiquetaEstado(alerta.estado, vencida)}
+            </Text>
+          </View>
+        </View>
+        {alerta.evento_nombre ? (
+          <View style={estilosAlerta.datoAlerta}>
+            <Icono nombre="ticket" tamano={15} color={colors.textMuted} />
+            <Text numberOfLines={2} style={estilosAlerta.datoAlertaTexto}>{alerta.evento_nombre}</Text>
+          </View>
+        ) : null}
+        <View style={estilosAlerta.datoAlerta}>
+          <Icono nombre="users" tamano={15} color={colors.textMuted} />
+          <Text style={estilosAlerta.datoAlertaTexto}>
+            {alerta.cantidad_pasajeros ?? 1} {(alerta.cantidad_pasajeros ?? 1) === 1 ? 'lugar' : 'lugares'}
+          </Text>
+          {esConductor && alerta.pasajero_nombre ? <Text style={estilosAlerta.pasajeroAlerta}>· {alerta.pasajero_nombre}</Text> : null}
+        </View>
+        {!esConductor ? (
+          <View style={estilosAlerta.accionesAlerta}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Compartir alerta por WhatsApp" onPress={() => { void compartirAlerta(alerta); }} style={estilosAlerta.accionAlerta}>
+              <Icono nombre="share-2" tamano={16} color={colors.primaryDark} />
+              <Text style={estilosAlerta.accionAlertaTexto}>Compartir</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Repetir alerta" onPress={() => repetirAlerta(alerta)} style={estilosAlerta.accionAlerta}>
+              <Icono nombre="repeat" tamano={16} color={colors.primaryDark} />
+              <Text style={estilosAlerta.accionAlertaTexto}>Repetir</Text>
+            </Pressable>
+            {puedeCancelar ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar alerta"
+                accessibilityState={{ disabled: cancelandoId === alerta.id }}
+                disabled={cancelandoId === alerta.id}
+                onPress={() => cancelarAlerta(alerta)}
+                style={estilosAlerta.accionAlerta}
+              >
+                {cancelandoId === alerta.id
+                  ? <ActivityIndicator size="small" color={colors.danger} />
+                  : <Icono nombre="x-circle" tamano={16} color={colors.danger} />}
+                <Text style={[estilosAlerta.accionAlertaTexto, { color: colors.danger }]}>Cancelar</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
+  const ruta = {
+    origenSeleccionado: origen,
+    destinoSeleccionado: destino,
+    rutaRechazada: false,
+    origenConfirmadoAnimado: Boolean(origen),
+    destinoConfirmadoAnimado: Boolean(destino),
+    desplazamientoRechazoRuta,
+    animacionOrigenRuta,
+    animacionDestinoRuta,
+  };
+  const animacion = {
+    progresoContornoOrigen,
+    progresoRellenoOrigen,
+    progresoFlujoRuta,
+    progresoContornoDestino,
+    progresoRellenoDestino,
+    progresoAlturaRuta,
+    alturaFlujoRuta,
+    setAlturaFlujoRuta,
+    progresoDestinoActivado,
+    progresoConfirmacionOrigen,
+    progresoConfirmacionDestino,
+    intercambio,
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'left', 'right']}>
-      <View style={{ flex: 1, paddingHorizontal: spacing.lg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, gap: spacing.sm }}>
-          <Pressable
-            onPress={onVolver}
-            accessibilityRole="button"
-            accessibilityLabel="Volver"
-            style={({ pressed }) => ({
-              width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-              backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Icono nombre="arrow-left" tamano={20} color={colors.ink} />
-          </Pressable>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={{ color: colors.ink, fontSize: 22, lineHeight: 28, fontWeight: '800', letterSpacing: -0.5 }}>
-              Alertas de ruta
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 17 }}>
-              {esConductor
-                ? 'Consultá cuántas solicitudes hay entre ciudades de tu zona'
-                : 'Tus recorridos enviados y su estado de publicación'}
-            </Text>
-          </View>
-          <Pressable
-            onPress={recargarSolicitudes}
-            accessibilityRole="button"
-            accessibilityLabel="Actualizar solicitudes"
-            style={({ pressed }) => ({
-              width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-              backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Icono nombre="refresh-cw" tamano={18} color={colors.primaryDark} />
-          </Pressable>
-        </View>
-
-        <FlatList<Solicitud>
-          ref={listaAlertasRef}
-          data={solicitudesPaginadas}
-          keyExtractor={solicitud => solicitud.id}
-          renderItem={renderSolicitud}
-          ListHeaderComponent={
-            <>
-          {!esConductor ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={{ color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '800' }}>
-                  {formularioAlertaAbierto ? 'Nueva alerta de ruta' : '¿Necesitás publicar otro recorrido?'}
-                </Text>
-                <Text style={{ color: colors.textMuted, fontSize: 11, lineHeight: 15 }}>
-                  {formularioAlertaAbierto ? 'Completá los datos del viaje que buscás.' : 'Creá otra alerta cuando necesites viajar.'}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: formularioAlertaAbierto }}
-                accessibilityLabel={formularioAlertaAbierto ? 'Ocultar formulario de alerta' : 'Crear una nueva alerta'}
-                onPress={() => {
-                  setFormularioAlertaAbierto(actual => !actual);
-                  setError(null);
-                  if (!formularioAlertaAbierto) setMensaje(null);
-                }}
-                style={({ pressed }) => ({
-                  minHeight: 38,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 5,
-                  paddingHorizontal: spacing.sm,
-                  borderRadius: radius.md,
-                  backgroundColor: colors.primaryAction,
-                  opacity: pressed ? 0.82 : 1,
-                })}
-              >
-                <Icono nombre={formularioAlertaAbierto ? 'minus' : 'plus'} tamano={15} color={colors.onPrimary} />
-                <Text style={{ color: colors.onPrimary, fontSize: 11, fontWeight: '800' }}>
-                  {formularioAlertaAbierto ? 'Ocultar' : 'Nueva alerta'}
-                </Text>
-              </Pressable>
-            </View>
-          ) : null}
-          {!esConductor && formularioAlertaAbierto ? (
-            <View style={{ padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.sm }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs }}>
-                <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icono nombre="map-pin" tamano={19} color={colors.primaryDark} />
-                </View>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 22, fontWeight: '800' }}>Crear una alerta de ruta</Text>
-                  <Text style={{ color: colors.textMuted, fontSize: 11, lineHeight: 16 }}>Compartí tu recorrido y horario para encontrar un conductor.</Text>
-                </View>
-              </View>
-
-              <View style={{ padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, gap: spacing.sm }}>
-                <Text style={etiqueta}>ORIGEN</Text>
-              <SelectorLocalidad
-                placeholder="¿Desde dónde salís?"
-                target="origen"
-                value={origen}
-                onSeleccionar={(localidad) => { setOrigen(localidad); setError(null); }}
-                localidadesExcluir={destino ? [destino.etiqueta] : []}
-                mostrarIcono={false}
-              />
-              <Text style={etiqueta}>DESTINO</Text>
-              <View style={{ alignItems: 'flex-end', marginVertical: -spacing.xs }}>
-                <Pressable
-                  onPress={intercambiarRuta}
-                  disabled={!origen || !destino}
-                  accessibilityRole="button"
-                  accessibilityLabel="Intercambiar origen y destino"
-                  accessibilityHint="Invierte las localidades seleccionadas."
-                  style={({ pressed }) => ({
-                    minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6,
-                    paddingHorizontal: spacing.sm, borderRadius: radius.pill,
-                    backgroundColor: origen && destino ? colors.primarySoft : colors.background,
-                    opacity: !origen || !destino ? 0.45 : pressed ? 0.7 : 1,
-                  })}
-                >
-                  <Icono nombre="repeat" tamano={15} color={colors.primaryDark} />
-                  <Text style={{ color: colors.primaryDark, fontSize: 11, fontWeight: '800' }}>Invertir recorrido</Text>
-                </Pressable>
-              </View>
-              <SelectorLocalidad
-                placeholder="¿A dónde querés ir?"
-                target="destino"
-                value={destino}
-                onSeleccionar={(localidad) => { setDestino(localidad); setError(null); }}
-                localidadesExcluir={origen ? [origen.etiqueta] : []}
-                mostrarIcono={false}
-              />
-
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
-                  <Text style={etiqueta}>FECHA</Text>
-                  <Pressable
-                    onPress={() => { setMesVisible(new Date(Number(fecha.slice(0, 4)), Number(fecha.slice(5, 7)) - 1, 1)); setCalendarioVisible(true); }}
-                    style={[campoSeleccion, { paddingHorizontal: spacing.sm, minHeight: 58 }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={'Elegir fecha de salida: ' + fechaVisible(fecha)}
-                  >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                      <Icono nombre="calendar" tamano={17} color={colors.primaryDark} />
-                      <Text numberOfLines={2} style={{ flex: 1, color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '700', textTransform: 'capitalize' }}>{fechaVisible(fecha)}</Text>
-                    </View>
-                  </Pressable>
-                </View>
-                <View style={{ width: 112, gap: spacing.xs }}>
-                  <Text style={etiqueta}>HORA</Text>
-                  <Pressable
-                    onPress={() => { setHoraTemporal(hora); setSelectorHoraVisible(true); }}
-                    style={[campoSeleccion, { paddingHorizontal: spacing.sm, minHeight: 58 }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={'Elegir hora de salida: ' + hora}
-                  >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                      <Icono nombre="clock" tamano={17} color={colors.primaryDark} />
-                      <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{hora}</Text>
-                    </View>
-                  </Pressable>
-                </View>
-              </View>
-
-              {!esConductor ? (
-                <View
-                  accessibilityLiveRegion="polite"
-                  accessibilityLabel={cargando
-                    ? 'Consultando alertas publicadas hoy'
-                    : `${alertasPublicadasHoy} de 3 alertas utilizadas hoy`}
-                  style={{
-                    paddingHorizontal: spacing.xs,
-                    paddingVertical: spacing.xs,
-                    gap: spacing.xs,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
-                    <Text style={{ color: limiteDiarioAlcanzado ? colors.warning : colors.textMuted, fontSize: 12, lineHeight: 18, fontWeight: '600', flex: 1 }}>
-                      {limiteDiarioAlcanzado
-                        ? 'Ya usaste tus 3 alertas de hoy. Podés publicar nuevamente mañana.'
-                        : cargando
-                          ? 'Consultando tus alertas de hoy…'
-                          : 'Alertas disponibles hoy'}
-                    </Text>
-                    <Text style={{ color: limiteDiarioAlcanzado ? colors.warning : colors.primaryDark, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
-                      {alertasPublicadasHoy}/3
-                    </Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', gap: 5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                    {[0, 1, 2].map(indice => (
-                      <View
-                        key={indice}
-                        style={{
-                          flex: 1,
-                          height: 5,
-                          borderRadius: 99,
-                          backgroundColor: indice < alertasPublicadasHoy ? colors.primaryAction : colors.border,
-                          opacity: cargando ? 0.55 : 1,
-                        }}
-                      />
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-              {!salidaSeleccionada && fecha && hora ? (
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs, paddingHorizontal: spacing.xs }}>
-                  <Icono nombre="clock" tamano={15} color={colors.warning} />
-                  <Text style={{ flex: 1, color: colors.warning, fontSize: 11, lineHeight: 16, fontWeight: '600' }}>
-                    La fecha y hora elegidas ya pasaron. Seleccioná un horario futuro para publicar.
-                  </Text>
-                </View>
-              ) : null}
-              <BotonAccion
-                label={guardando ? 'Publicando…' : limiteDiarioAlcanzado ? 'Límite diario alcanzado' : 'Publicar solicitud'}
-                onPress={() => { void publicar(); }}
-                cargando={guardando}
-                disabled={guardando || limiteDiarioAlcanzado || !rutaCompleta || !salidaSeleccionada}
-              />
-              {mensaje ? (
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.successSoftBorder }}>
-                  <Icono nombre="check-circle" tamano={17} color={colors.success} />
-                  <Text style={{ flex: 1, color: colors.success, fontSize: 12, lineHeight: 18, fontWeight: '700' }}>{mensaje}</Text>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
-          {!esConductor && mensaje && !formularioAlertaAbierto ? (
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.successSoftBorder }}>
-              <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
-                <Icono nombre="check-circle" tamano={18} color={colors.success} />
-              </View>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={{ color: colors.success, fontSize: 13, fontWeight: '800' }}>Alerta enviada correctamente</Text>
-                <Text style={{ color: colors.success, fontSize: 11, lineHeight: 16 }}>{mensaje}</Text>
-              </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar confirmación de alerta" onPress={() => setMensaje(null)} hitSlop={8}>
-                <Icono nombre="x" tamano={16} color={colors.success} />
-              </Pressable>
-            </View>
-          ) : null}
-
-          <View style={{ gap: spacing.md }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 22, fontWeight: '800' }}>
-                  {esConductor ? 'Alertas disponibles' : 'Tus alertas enviadas'}
-                </Text>
-                {!esConductor ? (
-                  <Text style={{ color: colors.textMuted, fontSize: 11, lineHeight: 16 }}>
-                    Recorridos que compartiste para encontrar un conductor.
-                  </Text>
-                ) : null}
-              </View>
-              {solicitudes.length > 0 ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                  <View style={{ minWidth: 30, height: 30, borderRadius: 10, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder }}>
-                    <Text style={{ color: colors.primaryDark, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{solicitudesFiltradas.length}</Text>
-                  </View>
-                  {!esConductor ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={limpiandoAlertas ? 'Limpiando alertas' : 'Limpiar todas mis alertas de ruta'}
-                      accessibilityHint="Retira tus alertas activas y deja de mostrarlas a los conductores."
-                      accessibilityState={{ disabled: limpiandoAlertas || cargando }}
-                      disabled={limpiandoAlertas || cargando}
-                      onPress={confirmarLimpiarAlertas}
-                      style={({ pressed }) => ({
-                        minHeight: 36,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 5,
-                        paddingHorizontal: spacing.sm,
-                        borderRadius: radius.md,
-                        backgroundColor: colors.dangerBg,
-                        opacity: limpiandoAlertas || cargando ? 0.5 : pressed ? 0.78 : 1,
-                      })}
-                    >
-                      {limpiandoAlertas
-                        ? <ActivityIndicator size="small" color={colors.danger} />
-                        : <Icono nombre="x-circle" tamano={15} color={colors.danger} />}
-                      <Text style={{ color: colors.danger, fontSize: 11, fontWeight: '800' }}>
-                        {limpiandoAlertas ? 'Limpiando' : 'Limpiar'}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-
-            {!cargando && !error && esConductor ? (
-              <View
-                accessibilityLabel={`${solicitudesFiltradas.length} alertas agrupadas en ${rutasAgrupadas.length} recorridos`}
-                style={{
-                  padding: spacing.md,
-                  borderRadius: radius.lg,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  backgroundColor: colors.surface,
-                  gap: spacing.sm,
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
-                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <Text style={{ color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' }}>
-                      {esConductor ? 'Cantidad de alertas por recorrido' : 'Resumen de tus alertas'}
-                    </Text>
-                    <Text style={{ color: colors.textMuted, fontSize: 11, lineHeight: 16 }}>
-                      {solicitudesFiltradas.length} {solicitudesFiltradas.length === 1 ? 'alerta' : 'alertas'} · {rutasAgrupadas.length} {rutasAgrupadas.length === 1 ? 'recorrido' : 'recorridos'}
-                    </Text>
-                  </View>
-                  <Icono nombre="map-pin" tamano={18} color={colors.primaryDark} />
-                </View>
-                {rutasAgrupadas.length === 0 ? (
-                  <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 18 }}>
-                    Todavía no hay alertas para mostrar en este momento.
-                  </Text>
-                ) : null}
-                {rutasAgrupadas.map(ruta => (
-                  <View
-                    key={`${ruta.origen.toLocaleLowerCase('es-AR')}→${ruta.destino.toLocaleLowerCase('es-AR')}`}
-                    style={{
-                      minHeight: 54,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: spacing.sm,
-                      paddingTop: spacing.sm,
-                      borderTopWidth: StyleSheet.hairlineWidth,
-                      borderTopColor: colors.border,
-                    }}
-                  >
-                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                      <Text numberOfLines={1} style={{ color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '800' }}>
-                        {ruta.origen}
-                      </Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                        <View style={{ width: 15, height: 1, backgroundColor: colors.primaryAction }} />
-                        <Text numberOfLines={1} style={{ color: colors.textMuted, fontSize: 12, lineHeight: 17 }}>
-                          {ruta.destino}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={{
-                      minWidth: 54,
-                      paddingHorizontal: spacing.sm,
-                      paddingVertical: 6,
-                      borderRadius: radius.md,
-                      alignItems: 'center',
-                      backgroundColor: colors.primarySoft,
-                    }}>
-                      <Text style={{ color: colors.primaryDark, fontSize: 16, lineHeight: 19, fontWeight: '900', fontVariant: ['tabular-nums'] }}>
-                        {ruta.cantidad}
-                      </Text>
-                      <Text style={{ color: colors.primaryDark, fontSize: 9, lineHeight: 12, fontWeight: '700' }}>
-                        {ruta.cantidad === 1 ? 'ALERTA' : 'ALERTAS'}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {esConductor && solicitudes.length > 0 ? (
-              <>
-                <View style={estilosSolicitudes.busqueda}>
-                  <Icono nombre="search" tamano={18} color={colors.textMuted} />
-                  <TextInput
-                    accessibilityLabel="Buscar pedidos por origen o destino"
-                    accessibilityHint="Escribí una localidad para encontrar recorridos publicados por pasajeros."
-                    value={busqueda}
-                    onChangeText={valor => { setBusqueda(valor); setPaginaActual(1); }}
-                    placeholder="Buscar por origen o destino..."
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    returnKeyType="search"
-                    style={estilosSolicitudes.busquedaInput}
-                  />
-                  {busqueda.length > 0 ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Limpiar búsqueda"
-                      hitSlop={8}
-                      onPress={() => { setBusqueda(''); setPaginaActual(1); }}
-                      style={({ pressed }) => [
-                        estilosSolicitudes.busquedaLimpiar,
-                        pressed && estilosSolicitudes.busquedaLimpiarPresionada,
-                      ]}
-                    >
-                      <Icono nombre="x-circle" tamano={19} color={colors.textMuted} />
-                    </Pressable>
-                  ) : null}
-                </View>
-                {tieneBusqueda ? (
-                  <Text style={estilosSolicitudes.resumenResultados} accessibilityLiveRegion="polite">
-                    {solicitudesFiltradas.length} de {solicitudes.length} pedidos
-                  </Text>
-                ) : null}
-              </>
-            ) : null}
-
-          </View>
-            </>
-          }
-          ListEmptyComponent={
-            cargando && solicitudes.length === 0 ? (
-              <View style={{ minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
-                <ActivityIndicator color={colors.primary} />
-                <Text style={{ color: colors.textMuted, fontSize: 12 }}>Cargando solicitudes...</Text>
-              </View>
-            ) : !cargando && !error && solicitudes.length === 0 ? (
-              <EstadoVacio
-                icono="map-pin"
-                titulo="Todavía no hay solicitudes"
-                detalle={esConductor
-                  ? 'Cuando un pasajero publique un pedido, aparecerá acá para que puedas revisar su recorrido.'
-                  : 'Tus recorridos publicados y sus novedades aparecerán acá.'}
-              />
-            ) : !cargando && !error && solicitudesFiltradas.length === 0 ? (
-              <EstadoVacio
-                icono="search"
-                titulo="No encontramos recorridos"
-                detalle={`No hay pedidos que coincidan con "${busqueda.trim()}". Probá con otra localidad.`}
-                accionTitulo="Limpiar búsqueda"
-                onAccion={() => setBusqueda('')}
-              />
-            ) : undefined
-          }
-          ListFooterComponent={
-            <>
-              {error ? (
-                <ErrorBanner
-                  mensaje={error}
-                  accionTitulo={esConductor ? 'Reintentar' : undefined}
-                  onAccion={esConductor ? recargarSolicitudes : undefined}
-                />
-              ) : null}
-              {!cargando && !error && cantidadPaginas > 1 ? (
-                <View style={{
-                  marginTop: spacing.md,
-                  padding: spacing.sm,
-                  borderRadius: radius.lg,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  backgroundColor: colors.surface,
-                  gap: spacing.sm,
-                }}>
-                  <Text style={{
-                    color: colors.textMuted,
-                    fontSize: 11,
-                    lineHeight: 16,
-                    fontWeight: '600',
-                    textAlign: 'center',
-                  }}>
-                    Mostrando {indicePrimeroVisible}–{indiceUltimoVisible} de {solicitudesFiltradas.length} alertas
-                  </Text>
-                  <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: spacing.xs,
-                    flexWrap: 'wrap',
-                  }}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Ir a la página anterior"
-                      accessibilityState={{ disabled: paginaActualSegura === 1 }}
-                      disabled={paginaActualSegura === 1}
-                      onPress={() => cambiarPagina(paginaActualSegura - 1)}
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: radius.md,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: paginaActualSegura === 1 ? colors.background : colors.primarySoft,
-                        opacity: paginaActualSegura === 1 ? 0.45 : 1,
-                      }}
-                    >
-                      <Icono nombre="chevron-left" tamano={17} color={colors.primaryDark} />
-                    </Pressable>
-                    {paginasVisibles.map(pagina => {
-                      const seleccionada = pagina === paginaActualSegura;
-                      return (
-                        <Pressable
-                          key={pagina}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Ir a la página ${pagina}`}
-                          accessibilityState={{ selected: seleccionada }}
-                          onPress={() => cambiarPagina(pagina)}
-                          style={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: radius.md,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: seleccionada ? colors.primaryAction : colors.background,
-                            borderWidth: 1,
-                            borderColor: seleccionada ? colors.primaryAction : colors.border,
-                          }}
-                        >
-                          <Text style={{
-                            color: seleccionada ? colors.onPrimary : colors.ink,
-                            fontSize: 12,
-                            fontWeight: '800',
-                            fontVariant: ['tabular-nums'],
-                          }}>
-                            {pagina}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Ir a la página siguiente"
-                      accessibilityState={{ disabled: paginaActualSegura === cantidadPaginas }}
-                      disabled={paginaActualSegura === cantidadPaginas}
-                      onPress={() => cambiarPagina(paginaActualSegura + 1)}
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: radius.md,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: paginaActualSegura === cantidadPaginas ? colors.background : colors.primarySoft,
-                        opacity: paginaActualSegura === cantidadPaginas ? 0.45 : 1,
-                      }}
-                    >
-                      <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
-                    </Pressable>
-                  </View>
-                  <Text style={{
-                    color: colors.textMuted,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    textAlign: 'center',
-                  }}>
-                    Página {paginaActualSegura} de {cantidadPaginas}
-                  </Text>
-                </View>
-              ) : null}
-            </>
-          }
+    <SafeAreaView style={estilosAlerta.pantalla} edges={['top', 'left', 'right', 'bottom']}>
+      <View style={estilosAlerta.contenedor}>
+        <ScrollView
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator
-          nestedScrollEnabled
-          refreshControl={<RefreshControl refreshing={cargando} onRefresh={recargarSolicitudes} tintColor={colors.primary} />}
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xl, gap: spacing.md }}
-          initialNumToRender={6}
-          maxToRenderPerBatch={5}
-          updateCellsBatchingPeriod={50}
-          windowSize={7}
-          removeClippedSubviews={Platform.OS === 'android'}
-        />
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refrescando || (cargando && alertas.length > 0)} onRefresh={() => { void cargar('refresco'); }} tintColor={colors.primary} />}
+          contentContainerStyle={estilosAlerta.contenidoScroll}
+        >
+          <Encabezado
+            titulo="Alertas de ruta"
+            subtitulo={esConductor
+              ? 'Recorridos solicitados por pasajeros cerca de tu zona.'
+              : 'Completá tu recorrido y publicá la alerta'}
+            onVolver={onVolver}
+          />
+
+          {error ? <ErrorBanner mensaje={error} accionTitulo="Reintentar" onAccion={() => { void cargar('refresco'); }} /> : null}
+
+          {!esConductor && formularioAbierto ? (
+            <>
+              <FormularioRutaCompartido
+                ruta={ruta}
+                animacion={animacion}
+                fecha={{
+                  fecha,
+                  fechaManual: Boolean(fecha),
+                  desde: '',
+                  hasta: '',
+                  calendarResetKey: 0,
+                  solicitudAbrirCalendario: 0,
+                  onChange: onChangeFecha,
+                }}
+                pasajeros={{ cantidad: pasajeros, onChange: setPasajeros }}
+                usandoUbicacion={false}
+                onUsarUbicacionActual={() => undefined}
+                onEditarOrigen={() => setLocalidadEditando('origen')}
+                onEditarDestino={() => setLocalidadEditando('destino')}
+                onIntercambiar={intercambiarRuta}
+                mostrarUbicacionRapida={false}
+                permitirRangoFecha={false}
+                varianteFechaPasajeros="alerta"
+                mostrarHorario
+                mostrarEvento
+                contenidoHorario={contenidoHorario}
+                contenidoEvento={contenidoEvento}
+              />
+              {faltantes.length > 0 ? (
+                <View accessibilityRole="alert" style={estilosAlerta.avisoFaltantes}>
+                  <Icono nombre="alert-circle" tamano={16} color={colors.danger} />
+                  <Text style={estilosAlerta.avisoFaltantesTexto}>Falta completar: {faltantes.join(', ')}.</Text>
+                </View>
+              ) : null}
+            </>
+          ) : null}
+
+          {!esConductor && mensajeConfirmacion ? (
+            <View style={estilosAlerta.confirmacion}>
+              <View style={estilosAlerta.confirmacionCabecera}>
+                <View style={estilosAlerta.confirmacionIcono}><Icono nombre="check" tamano={19} color={colors.success} /></View>
+                <View style={estilosAlerta.textosFormulario}>
+                  <Text style={estilosAlerta.confirmacionTitulo}>¡Alerta publicada!</Text>
+                  <Text style={estilosAlerta.subtituloFormulario}>¿Querés compartirla?</Text>
+                  <Text numberOfLines={2} style={estilosAlerta.confirmacionRuta}>{mensajeConfirmacion.origen} → {mensajeConfirmacion.destino}</Text>
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel="Cerrar confirmación" onPress={() => setMensajeConfirmacion(null)} style={estilosAlerta.botonIcono}>
+                  <Icono nombre="x" tamano={18} color={colors.textMuted} />
+                </Pressable>
+              </View>
+              <View style={estilosAlerta.accionesAlerta}>
+                <BotonAccion label="Compartir por WhatsApp" onPress={() => { void compartirAlerta(mensajeConfirmacion); }} cargando={compartiendo} disabled={compartiendo} variante="secundario" anchoCompleto />
+              </View>
+            </View>
+          ) : null}
+
+          {!esConductor && !formularioAbierto && !mensajeConfirmacion ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Crear una nueva alerta"
+              onPress={() => setFormularioAbierto(true)}
+              style={({ pressed }) => [estilosAlerta.botonNuevaAlerta, pressed && estilosAlerta.presionado]}
+            >
+              <Icono nombre="plus" tamano={17} color={colors.onPrimary} />
+              <Text style={estilosAlerta.botonNuevaAlertaTexto}>Crear alerta</Text>
+            </Pressable>
+          ) : null}
+
+          {esConductor ? (
+            <>
+              <View style={estilosAlerta.busquedaConductor}>
+                <Icono nombre="search" tamano={17} color={colors.textMuted} />
+                <TextInput
+                  value={busqueda}
+                  onChangeText={setBusqueda}
+                  placeholder="Buscar por localidad o evento"
+                  placeholderTextColor={colors.textMuted}
+                  accessibilityLabel="Buscar alertas por localidad o evento"
+                  style={estilosAlerta.inputBusqueda}
+                />
+              </View>
+              <View style={estilosAlerta.filtrosConductor} accessibilityRole="radiogroup" accessibilityLabel="Filtrar alertas">
+                {FILTROS_ALERTAS.map(filtro => {
+                  const activo = filtroAlertas === filtro.valor;
+                  return (
+                    <Pressable
+                      key={filtro.valor}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: activo }}
+                      onPress={() => setFiltroAlertas(filtro.valor)}
+                      style={[estilosAlerta.filtroConductor, activo && estilosAlerta.filtroConductorActivo]}
+                    >
+                      <Text style={[estilosAlerta.textoFiltroConductor, activo && estilosAlerta.textoFiltroConductorActivo]}>{filtro.etiqueta}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={estilosAlerta.seccionTitulo}>Alertas disponibles</Text>
+              {cargando && alertas.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
+              {!cargando && alertasVisibles.length === 0 ? (
+                <EstadoVacio icono="map-pin" titulo="Todavía no hay alertas" detalle="Cuando un pasajero publique un recorrido que coincida con tu zona, va a aparecer acá." />
+              ) : alertasVisibles.map(renderAlerta)}
+            </>
+          ) : (
+            <>
+              {alertas.length > 0 && !formularioAbierto ? (
+                <>
+                  <Text style={estilosAlerta.seccionTitulo}>Tus alertas</Text>
+                  {alertas.map(renderAlerta)}
+                </>
+              ) : null}
+              {cargando && alertas.length === 0 && !formularioAbierto ? (
+                <View style={estilosAlerta.cargando}><ActivityIndicator color={colors.primary} /><Text style={estilosAlerta.ayuda}>Cargando tus alertas…</Text></View>
+              ) : null}
+              {!cargando && alertas.length === 0 && !formularioAbierto ? (
+                <EstadoVacio icono="map-pin" titulo="Todavía no tenés alertas" detalle="Publicá un recorrido para que los conductores puedan verlo." />
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+        {!esConductor && formularioAbierto ? (
+          <View style={estilosAlerta.footerPublicar}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Publicar alerta"
+              accessibilityHint={formularioCompleto ? 'Publica el recorrido que completaste.' : 'Elegí origen, destino y fecha.'}
+              accessibilityState={{ disabled: !formularioCompleto || publicando, busy: publicando }}
+              disabled={!formularioCompleto || publicando}
+              onPress={() => { void publicar(); }}
+              style={({ pressed }) => [
+                estilosAlerta.botonPublicar,
+                (!formularioCompleto || publicando) && estilosAlerta.botonPublicarInactivo,
+                pressed && formularioCompleto && estilosAlerta.presionado,
+              ]}
+            >
+              {publicando
+                ? <ActivityIndicator color={colors.onPrimary} />
+                : <Text style={estilosAlerta.botonPublicarTexto}>Publicar alerta</Text>}
+            </Pressable>
+            {!formularioCompleto ? (
+              <Text style={estilosAlerta.ayudaPublicar}>
+                {!origen || !destino || !fecha
+                  ? 'Elegí origen, destino y fecha'
+                  : origen && destino && sameRoute(origen.etiqueta, destino.etiqueta)
+                    ? 'Elegí un destino distinto al origen'
+                    : 'Elegí una hora futura o quitá el horario'}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
-      <Modal visible={calendarioVisible} transparent animationType="fade" onRequestClose={() => setCalendarioVisible(false)}>
-        <View style={modalFondo}>
-          <View style={modalTarjeta}>
-            <View style={modalEncabezado}>
-              <Text style={modalTitulo}>Elegir fecha</Text>
-              <Pressable onPress={() => setCalendarioVisible(false)}><Icono nombre="x" tamano={21} color={colors.ink} /></Pressable>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md }}>
-              <Pressable onPress={() => cambiarMes(-1)} disabled={mesVisible.getFullYear() === new Date().getFullYear() && mesVisible.getMonth() === new Date().getMonth()} style={botonMes}>
-                <Icono nombre="chevron-left" tamano={20} color={colors.ink} />
+      <Modal visible={localidadEditando !== null} transparent animationType="none" onRequestClose={() => setLocalidadEditando(null)}>
+
+        <View style={estilosAlerta.fondoModal}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cerrar selector de localidad" onPress={() => setLocalidadEditando(null)} style={StyleSheet.absoluteFill} />
+          <HojaInferior visible={localidadEditando !== null} onCerrar={() => setLocalidadEditando(null)} style={estilosAlerta.hojaLocalidad}>
+            <View style={estilosAlerta.modalTituloFila}>
+              <Text style={estilosAlerta.modalTitulo}>{localidadEditando === 'origen' ? 'Elegí el origen' : 'Elegí el destino'}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar selector" onPress={() => setLocalidadEditando(null)} style={estilosAlerta.botonIcono}>
+                <Icono nombre="x" tamano={20} color={colors.textMuted} />
               </Pressable>
-              <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '800', textTransform: 'capitalize' }}>{nombreMes(mesVisible)}</Text>
-              <Pressable onPress={() => cambiarMes(1)} style={botonMes}><Icono nombre="chevron-right" tamano={20} color={colors.ink} /></Pressable>
             </View>
-            <View style={rejilla}>
-              {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(dia => <Text key={dia} style={diaSemana}>{dia}</Text>)}
-              {diasCalendario.map((dia, indice) => {
-                if (!dia) return <View key={`vacio-${indice}`} style={celdaDia} />;
-                const valor = fechaLocalISO(new Date(mesVisible.getFullYear(), mesVisible.getMonth(), dia));
-                const deshabilitado = valor < fechaHoy();
-                const seleccionado = valor === fecha;
-                return (
-                  <Pressable key={valor} disabled={deshabilitado} onPress={() => elegirFecha(dia)} style={[celdaDia, seleccionado && diaSeleccionado, deshabilitado && { opacity: 0.25 }]}>
-                    <Text style={{ color: seleccionado ? colors.onPrimary : colors.ink, fontWeight: seleccionado ? '800' : '500' }}>{dia}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Pressable onPress={() => setCalendarioVisible(false)} style={botonListo}><Text style={{ color: colors.onPrimary, fontWeight: '800' }}>Confirmar fecha</Text></Pressable>
-          </View>
+            <SelectorLocalidad
+              key={localidadEditando ?? 'origen'}
+              placeholder={localidadEditando === 'origen' ? '¿Desde dónde salís?' : '¿A dónde querés ir?'}
+              target={localidadEditando ?? 'origen'}
+              value={localidadEditando === 'origen' ? origen : destino}
+              onSeleccionar={seleccionarLocalidadAlerta}
+              localidadesExcluir={localidadEditando === 'origen' ? (destino ? [destino.etiqueta] : []) : (origen ? [origen.etiqueta] : [])}
+              mostrarIcono
+              enfocarAlAbrir
+              sugerenciasIniciales={localidadesRecientes}
+              onSiguiente={() => {
+                if (localidadEditando === 'origen' && origen) setLocalidadEditando('destino');
+                else if (localidadEditando === 'destino' && destino) setLocalidadEditando(null);
+              }}
+            />
+          </HojaInferior>
         </View>
       </Modal>
 
-      <Modal visible={selectorHoraVisible} transparent animationType="fade" onRequestClose={() => setSelectorHoraVisible(false)}>
-        <View style={modalFondo}>
-          <View style={modalTarjeta}>
-            <View style={modalEncabezado}>
-              <Text style={modalTitulo}>Elegir hora de salida</Text>
-              <Pressable onPress={() => setSelectorHoraVisible(false)}><Icono nombre="x" tamano={21} color={colors.ink} /></Pressable>
-            </View>
-            <View style={{ flexDirection: 'row', gap: spacing.lg, justifyContent: 'center', marginVertical: spacing.lg }}>
-              <View style={{ flex: 1, gap: spacing.xs }}>
-                <Text style={[etiqueta, { textAlign: 'center' }]}>HORA</Text>
-                <ScrollView style={{ height: 190 }} showsVerticalScrollIndicator={false}>
-                  {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(valor => (
-                    <Pressable key={valor} onPress={() => setHoraTemporal(`${valor}:${horaTemporal.slice(3, 5)}`)} style={[opcionHora, horaTemporal.slice(0, 2) === valor && opcionHoraActiva]}>
-                      <Text style={{ color: horaTemporal.slice(0, 2) === valor ? colors.primary : colors.ink, fontWeight: '700', textAlign: 'center' }}>{valor}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-              <View style={{ flex: 1, gap: spacing.xs }}>
-                <Text style={[etiqueta, { textAlign: 'center' }]}>MINUTOS</Text>
-                {['00', '15', '30', '45'].map(valor => (
-                  <Pressable key={valor} onPress={() => setHoraTemporal(`${horaTemporal.slice(0, 2)}:${valor}`)} style={[opcionHora, horaTemporal.slice(3, 5) === valor && opcionHoraActiva]}>
-                    <Text style={{ color: horaTemporal.slice(3, 5) === valor ? colors.primary : colors.ink, fontWeight: '700', textAlign: 'center' }}>{valor}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-            <Pressable onPress={() => { setHora(horaTemporal); setSelectorHoraVisible(false); }} style={botonListo}><Text style={{ color: colors.onPrimary, fontWeight: '800' }}>Confirmar hora · {horaTemporal}</Text></Pressable>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
 
-const etiqueta = { color: colors.textMuted, fontSize: 11, fontWeight: '800' as const, letterSpacing: 0.6, marginTop: spacing.xs };
-const modalFondo = { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center' as const, padding: spacing.lg };
-const modalTarjeta = { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg };
-const modalEncabezado = { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, marginBottom: spacing.lg };
-const modalTitulo = { color: colors.ink, fontSize: 18, fontWeight: '800' as const };
-const botonMes = { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.background, alignItems: 'center' as const, justifyContent: 'center' as const };
-const rejilla = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'flex-start' as const };
-const diaSemana = { width: '14.2857%' as const, textAlign: 'center' as const, color: colors.textMuted, fontWeight: '800' as const, paddingVertical: spacing.sm };
-const celdaDia = { width: '14.2857%' as const, height: 42, alignItems: 'center' as const, justifyContent: 'center' as const };
-const diaSeleccionado = { backgroundColor: colors.primaryAction, borderRadius: radius.pill };
-const botonListo = { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.primaryAction, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: spacing.md };
-const opcionHora = { minHeight: 40, borderRadius: radius.md, justifyContent: 'center' as const, backgroundColor: colors.background };
-const opcionHoraActiva = { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary };
+const estilosAlerta = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: colors.background },
+  contenedor: { flex: 1, paddingHorizontal: spacing.lg },
+  encabezado: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  botonVolver: { width: dimensions.touchTarget, height: dimensions.touchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  encabezadoTexto: { flex: 1, minWidth: 0, gap: 2 },
+  titulo: { ...typography.title, color: colors.ink },
+  subtitulo: { ...typography.caption, color: colors.textMuted },
+  contenidoScroll: { flexGrow: 1, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.md },
+  tarjetaFormulario: { padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  tituloFormulario: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  iconoFormulario: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+  textosFormulario: { flex: 1, minWidth: 0, gap: 2 },
+  tituloFormularioTexto: { ...typography.heading, color: colors.ink },
+  subtituloFormulario: { ...typography.caption, color: colors.textMuted },
+  botonIcono: { width: dimensions.touchTarget, height: dimensions.touchTarget, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  bloqueOpcional: { marginTop: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  etiqueta: { color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.7 },
+  opcional: { color: colors.textMuted, fontWeight: '500', letterSpacing: 0.2 },
+  campoHorario: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  iconoHorario: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: colors.primarySoft },
+  contenidoCampoHorario: { flex: 1, minWidth: 0, gap: 2 },
+  inputHorario: { minHeight: 32, color: colors.ink, fontSize: 18, fontWeight: '800', letterSpacing: 1.1, paddingVertical: 0 },
+  etiquetaOpcionalHorario: { color: colors.textMuted, fontSize: 11, fontWeight: '700' },
+  limpiarHorario: { width: dimensions.touchTarget, height: dimensions.touchTarget, alignItems: 'center', justifyContent: 'center' },
+  chipsFila: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chip: { minHeight: 48, minWidth: 72, flexGrow: 1, flexBasis: 72, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chipSubtexto: { color: colors.textMuted, fontSize: 10, lineHeight: 13, fontWeight: '600' },
+  horaElegidaFila: { minHeight: dimensions.touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  horaElegidaTexto: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  selectorHoraNativo: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xs },
+  chipActivo: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoftBorder },
+  chipTexto: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  chipTextoActivo: { color: colors.primaryDark },
+  quitarHora: { minHeight: dimensions.touchTarget, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm },
+  quitarHoraTexto: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  eventoSeleccionado: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
+  eventoTexto: { flex: 1, minWidth: 0, gap: 2 },
+  eventoNombre: { color: colors.ink, fontSize: 14, fontWeight: '800' },
+  eventoUbicacion: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  campoEvento: { minHeight: dimensions.controlHeight, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  inputEvento: { flex: 1, color: colors.ink, minHeight: dimensions.controlHeight, fontSize: 14 },
+  listaEventos: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: 'hidden' },
+  filaEvento: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  iconoEvento: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: colors.primarySoft },
+  ayuda: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  avisoFaltantes: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.dangerBg },
+  avisoFaltantesTexto: { flex: 1, color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  errorHorario: { color: colors.danger, fontSize: 12, lineHeight: 17 },
+  previsualizacion: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, gap: spacing.sm },
+  previsualizacionTitulo: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  previsualizacionEtiqueta: { color: colors.primaryDark, fontSize: 11, fontWeight: '800', letterSpacing: 0.65 },
+  previsualizacionTexto: { color: colors.ink, fontSize: 13, lineHeight: 20 },
+  avisoPublicacion: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoft },
+  avisoPublicacionTexto: { flex: 1, color: colors.primarySoftText, fontSize: 12, lineHeight: 18, fontWeight: '700' },
+  botonPublicar: { minHeight: dimensions.buttonHeight, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primaryAction },
+  botonPublicarInactivo: { opacity: 0.45 },
+  footerPublicar: { paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
+  ayudaPublicar: { color: colors.textMuted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
+  botonPublicarTexto: { color: colors.onPrimary, fontSize: 15, fontWeight: '800' },
+  botonCompartir: { minHeight: dimensions.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primarySoftBorder, backgroundColor: colors.primarySoft },
+  botonCompartirTexto: { color: colors.primaryDark, fontSize: 14, fontWeight: '800' },
+  presionado: { opacity: 0.78, transform: [{ scale: 0.99 }] },
+  confirmacion: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.successSoftBorder, gap: spacing.md },
+  confirmacionCabecera: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  confirmacionIcono: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  confirmacionTitulo: { color: colors.success, fontSize: 16, fontWeight: '800' },
+  confirmacionRuta: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  accionesAlerta: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
+  filtrosConductor: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  filtroConductor: { minHeight: dimensions.touchTarget, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  filtroConductorActivo: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoftBorder },
+  textoFiltroConductor: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
+  textoFiltroConductorActivo: { color: colors.primaryDark },
+  seccionTitulo: { color: colors.ink, fontSize: 17, lineHeight: 23, fontWeight: '800', marginTop: spacing.sm },
+  tarjetaAlerta: { padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.sm },
+  cabeceraAlerta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  iconoRuta: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: colors.primarySoft },
+  titulosAlerta: { flex: 1, minWidth: 0, gap: 2 },
+  rutaAlerta: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
+  metaAlerta: { color: colors.textMuted, fontSize: 12, lineHeight: 17, textTransform: 'capitalize' },
+  badgeEstado: { minHeight: 28, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.pill, borderWidth: 1 },
+  badge_activa: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoftBorder },
+  badge_cancelada: { backgroundColor: colors.dangerBg, borderColor: colors.dangerBorder },
+  badge_vencida: { backgroundColor: colors.neutralSoftBg, borderColor: colors.border },
+  badgeEstadoTexto: { fontSize: 10, lineHeight: 14, fontWeight: '800' },
+  badgeTexto_activa: { color: colors.primaryDark },
+  badgeTexto_cancelada: { color: colors.danger },
+  badgeTexto_vencida: { color: colors.textMuted },
+  datoAlerta: { minHeight: 25, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  datoAlertaTexto: { color: colors.textMuted, fontSize: 12, lineHeight: 17, flexShrink: 1 },
+  pasajeroAlerta: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  accionAlerta: { minHeight: dimensions.touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: colors.background },
+  accionAlertaTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
+  botonNuevaAlerta: { minHeight: dimensions.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm, marginBottom: spacing.sm, borderRadius: radius.md, backgroundColor: colors.primaryAction },
+  botonNuevaAlertaTexto: { color: colors.onPrimary, fontSize: 15, fontWeight: '800' },
+  busquedaConductor: { minHeight: dimensions.controlHeight, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  inputBusqueda: { flex: 1, minHeight: dimensions.controlHeight, color: colors.ink, fontSize: 14 },
+  cargando: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  fondoModal: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlayDialog },
+  hojaLocalidad: { maxHeight: '82%', minHeight: 360, paddingHorizontal: spacing.md, backgroundColor: colors.sheetBackground },
+  modalTituloFila: { minHeight: dimensions.touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
+  modalTitulo: { color: colors.ink, fontSize: 18, fontWeight: '800' },
+  fondoModalCentro: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.overlayDialog },
+  modalHora: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.sheetBackground, gap: spacing.md },
+  columnasHora: { flexDirection: 'row', justifyContent: 'center', gap: spacing.lg },
+  columnaHora: { flex: 1, alignItems: 'stretch', gap: spacing.xs },
+  listaHoras: { height: 190 },
+  opcionHora: { minHeight: dimensions.touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.background },
+  opcionHoraActiva: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
+  opcionHoraTexto: { color: colors.ink, fontWeight: '700' },
+  opcionHoraTextoActivo: { color: colors.primaryDark },
+});

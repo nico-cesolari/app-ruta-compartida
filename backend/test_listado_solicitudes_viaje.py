@@ -18,7 +18,9 @@ def _crear_base(tmp_path):
             fecha_salida TEXT, estado TEXT, creado TEXT,
             origen_latitud REAL, origen_longitud REAL,
             destino_latitud REAL, destino_longitud REAL,
-            evento_id TEXT, evento_nombre TEXT, evento_ubicacion TEXT
+            evento_id TEXT, evento_nombre TEXT, evento_ubicacion TEXT,
+            hora_salida TEXT, cantidad_pasajeros INTEGER DEFAULT 1,
+            codigo_compartir TEXT
         );
         INSERT INTO usuarios VALUES ('pasajero', 'Pasajero', NULL, NULL), ('conductor', 'Conductor', 'A', NULL);
         INSERT INTO roles_usuario VALUES ('conductor', 'conductor');

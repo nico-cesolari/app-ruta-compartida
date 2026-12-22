@@ -59,7 +59,7 @@ export function PanelBusquedaPasajeroInicio({
             <Text style={[
               styles.masFiltrosTexto,
               (filtros.masFiltros || filtros.cantidadActivos > 0) && styles.masFiltrosTextoActivo,
-            ]}>Más filtros</Text>
+            ]}>Filtros</Text>
             {filtros.cantidadActivos > 0 ? (
               <View style={styles.masFiltrosContador}>
                 <Text style={styles.masFiltrosContadorTexto}>{filtros.cantidadActivos}</Text>

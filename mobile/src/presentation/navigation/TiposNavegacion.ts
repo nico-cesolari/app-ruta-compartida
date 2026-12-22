@@ -26,6 +26,7 @@ export type Subpantalla =
   | { tipo: 'roles' }
   | { tipo: 'habilitacionConductor' }
   | { tipo: 'vehiculos' }
+  | { tipo: 'mochileros' }
   | { tipo: 'amigos'; codigoInicial?: string }
   | { tipo: 'eventos'; eventoInicial?: Evento }
   | { tipo: 'perfilPublico'; usuarioId: string }

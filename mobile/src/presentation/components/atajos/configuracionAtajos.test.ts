@@ -14,7 +14,7 @@ describe('catálogo de atajos', () => {
       'alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial',
     ]);
     expect(ATAJOS_POR_MODO.conductor).toEqual([
-      'solicitudes', 'alertas-ruta', 'cobrar-qr', 'seguimiento',
+      'solicitudes', 'alertas-ruta',
       'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
     ]);
     expect(new Set(ATAJOS_POR_MODO.pasajero).size).toBe(ATAJOS_POR_MODO.pasajero.length);
@@ -57,6 +57,8 @@ describe('catálogo de atajos', () => {
     expect(migrados).toContain('historial');
     expect(migrados).not.toContain('publicar-viaje');
     expect(migrados).not.toContain('asientos');
+    expect(migrados).not.toContain('cobrar-qr');
+    expect(migrados).not.toContain('seguimiento');
     expect(migrados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
   });
 
@@ -71,6 +73,26 @@ describe('catálogo de atajos', () => {
     expect(ATAJOS_POR_MODO.pasajero).toContain('historial');
     expect(CATALOGO_ATAJOS.historial.etiqueta).toBe('Mi actividad');
   });
+
+  it('no recupera Seguimiento ni Cobrar con QR desde preferencias antiguas', () => {
+    const normalizados = normalizarAtajos([
+      'solicitudes',
+      'alertas-ruta',
+      'cobrar-qr',
+      'seguimiento',
+      'mis-vehiculos',
+    ], 'conductor');
+
+    expect(normalizados).toEqual([
+      'solicitudes',
+      'alertas-ruta',
+      'mis-vehiculos',
+    ]);
+
+    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('cobrar-qr');
+    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('seguimiento');
+  });
+
 
   it('abre la habilitación de conductor en una pantalla independiente de Roles y permisos', () => {
     expect(CATALOGO_ATAJOS['mis-vehiculos'].destino).toBe('vehiculos');

@@ -22,7 +22,7 @@ export function ContenidoPrincipalInicio({
 }: Props) {
   return (
     <>
-      <CabeceraInicio {...cabecera} />
+      <CabeceraInicio {...cabecera} busquedaAbierta={pasajero.busquedaAbierta} onVolverBuscador={pasajero.onCerrarBusqueda}/>
       {esPasajero ? (
         <ContenidoPasajeroInicio {...pasajero} atajos={atajos} />
       ) : conductor.esConductor && pasajero.busquedaAbierta ? (

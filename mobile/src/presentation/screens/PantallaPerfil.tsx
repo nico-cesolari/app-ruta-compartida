@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { DialogoAplicacion } from '../components/DialogoAplicacion';
 import { colors, dimensions, fontSize, radius, reservationColors, shadow, spacing } from '../../core/theme/theme';
 import { Avatar } from '../components/Avatar';
@@ -30,10 +31,12 @@ interface Props {
   onNotificaciones: () => void;
   onAyuda: () => void;
   solicitudVolverArriba?: number;
+  onMochileros: () => void;
 }
 
 interface PropsFila {
   icono: NombreIcono;
+  iconoPersonalizado?: React.ReactNode;
   titulo: string;
   subtitulo: string;
   onPress?: () => void;
@@ -47,6 +50,7 @@ interface PropsFila {
 /** Presenta una opción con objetivo táctil amplio y jerarquía de dos niveles. */
 function Fila({
   icono,
+  iconoPersonalizado,
   titulo,
   subtitulo,
   onPress,
@@ -59,7 +63,13 @@ function Fila({
   const contenido = (
     <>
       <View style={[styles.filaIcono, advertencia && styles.filaIconoPeligro]}>
-        <Icono nombre={icono} tamano={19} color={advertencia ? colors.danger : colors.primaryDark} />
+        {iconoPersonalizado ?? (
+          <Icono
+            nombre={icono}
+            tamano={19}
+            color={advertencia ? colors.danger : colors.primaryDark}
+          />
+        )}
       </View>
       <View style={styles.filaTextos}>
         <Text style={[styles.filaTitulo, advertencia && styles.filaTituloPeligro]} numberOfLines={2}>
@@ -108,6 +118,7 @@ export function ProfileScreen({
   onConfiguracion,
   onNotificaciones,
   onAyuda,
+  onMochileros,
   solicitudVolverArriba = 0,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -284,7 +295,53 @@ export function ProfileScreen({
 
         <Text accessibilityRole="header" style={styles.seccion}>{t('profile.account')}</Text>
         <View style={styles.grupo}>
-          <Fila icono="edit-2" titulo={t("profile.edit")} subtitulo={t("profile.editSubtitle")} onPress={onEditar} ultima />
+          <Fila icono="edit-2" titulo={t("profile.edit")} subtitulo={t("profile.editSubtitle")} onPress={onEditar} />
+          <Fila
+            icono="map-pin"
+            iconoPersonalizado={
+              <Svg width={27} height={27} viewBox="0 0 24 24" fill="none">
+                {/* Asa superior */}
+                <Path
+                  d="M9 7V5.2a3 3 0 0 1 6 0V7"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Cuerpo de la mochila */}
+                <Path
+                  d="M8.5 7h7A3.5 3.5 0 0 1 19 10.5v7a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 17.5v-7A3.5 3.5 0 0 1 8.5 7Z"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Bolsillo frontal */}
+                <Path
+                  d="M8 12.5h8v4a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 16.5v-4Z"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Cierre del bolsillo */}
+                <Path
+                  d="M10 12.5v1.2h4v-1.2"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            }
+            titulo="Modo mochilero"
+            subtitulo="Tu recorrido, destinos y medallas"
+            onPress={onMochileros}
+            ultima
+          />
         </View>
 
         <Text accessibilityRole="header" style={styles.seccion}>{t("profile.preferences")}</Text>
@@ -305,7 +362,6 @@ export function ProfileScreen({
             onPress={onConfiguracion}
             ultima
           />
-
         </View>
 
         <Text accessibilityRole="header" style={styles.seccion}>{t("profile.support")}</Text>

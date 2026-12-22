@@ -32,7 +32,7 @@ def test_fecha_con_zona_se_normaliza_a_utc() -> None:
 def test_fecha_pasada_se_rechaza_independientemente_de_la_zona_del_host() -> None:
     ahora = datetime(2026, 11, 23, 13, 0, tzinfo=timezone.utc)
 
-    with pytest.raises(ErrorSolicitudViaje, match="deben ser futuras"):
+    with pytest.raises(ErrorSolicitudViaje, match="debe ser futura"):
         _normalizar_fecha_salida("2026-11-23T10:00:00", ahora)
 
 

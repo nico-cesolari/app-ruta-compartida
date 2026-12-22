@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-
+from modulos.mochileros.persistencia.esquema import crear_tablas_mochileros
 # Este archivo es la raíz de composición del bootstrap, no el propietario del DDL.
 from modulos.identidad.persistencia.esquema import crear_tablas_base, crear_tablas_conductor
 from modulos.pagos.persistencia.esquema import crear_tablas_pagos
@@ -35,5 +35,6 @@ def inicializar_esquema(conexion_factory: Callable):
         crear_tablas_notificaciones(con)
         crear_tablas_push(con)
         crear_tablas_calificaciones(con)
+        crear_tablas_mochileros(con)
         # Las transformaciones de datos son versionadas y quedan registradas.
         aplicar_migraciones(con)

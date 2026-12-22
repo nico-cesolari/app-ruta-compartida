@@ -49,9 +49,28 @@ def _crear_almacen():
             evento_id TEXT,
             evento_nombre TEXT,
             evento_ubicacion TEXT
+            hora_salida TEXT,
+            cantidad_pasajeros INTEGER NOT NULL DEFAULT 1,
+            codigo_compartir TEXT
         );
         """
     )
+
+    # Mantiene el esquema del fixture alineado con las columnas actuales.
+    columnas = {
+        fila["name"]
+        for fila in con.execute("PRAGMA table_info(solicitudes_viaje)").fetchall()
+    }
+
+    for columna, tipo in (
+        ("hora_salida", "TEXT"),
+        ("cantidad_pasajeros", "INTEGER NOT NULL DEFAULT 1"),
+        ("codigo_compartir", "TEXT"),
+    ):
+        if columna not in columnas:
+            con.execute(
+                f"ALTER TABLE solicitudes_viaje ADD COLUMN {columna} {tipo}"
+            )
 
     @contextmanager
     def abrir_conexion():
@@ -272,7 +291,26 @@ def test_pasajero_puede_limpiar_sus_alertas_sin_afectar_otros_usuarios(monkeypat
     resultado = gestor.retirar_todas({"google_id": "pasajero"})
 
     assert resultado == {"ok": True, "retiradas": 2}
-    assert gestor.listar({"google_id": "pasajero"}, modo="pasajero")["solicitudes"] == []
+    alertas_propias = gestor.listar(
+        {"google_id": "pasajero"},
+        modo="pasajero",
+    )["solicitudes"]
+
+    assert {
+        alerta["id"]: alerta["estado"]
+        for alerta in alertas_propias
+    } == {
+        "propia-1": "cancelada",
+        "propia-2": "cancelada",
+    }
+
+    alertas_ajenas = gestor.listar(
+        {"google_id": "otro-pasajero"},
+        modo="pasajero",
+    )["solicitudes"]
+
+    assert [alerta["id"] for alerta in alertas_ajenas] == ["ajena-1"]
+    assert alertas_ajenas[0]["estado"] == "activa"
     alertas_conductor = gestor.listar({"google_id": "conductor"}, modo="conductor")["solicitudes"]
     assert [alerta["id"] for alerta in alertas_conductor] == ["ajena-1"]
     estados = {
@@ -287,13 +325,15 @@ def test_pasajero_puede_limpiar_sus_alertas_sin_afectar_otros_usuarios(monkeypat
     con.close()
 
 
-def test_alertas_retiradas_siguen_contando_para_el_limite_diario(monkeypatch):
+def test_listado_pasajero_conserva_alertas_canceladas_sin_limite_diario(monkeypatch):
     con, abrir = _crear_almacen()
     monkeypatch.setattr(casos_solicitudes, "bloquear_recurso", lambda *_args: None)
     _agregar_usuario(con, "pasajero", "Villa María", "pasajero")
+
     ahora = datetime.now(timezone.utc).replace(microsecond=0)
     salida = (ahora + timedelta(days=2)).isoformat()
     creado = ahora.isoformat()
+
     con.executemany(
         """INSERT INTO solicitudes_viaje
            (id, pasajero_id, origen, destino, fecha_salida, estado, creado)
@@ -306,12 +346,23 @@ def test_alertas_retiradas_siguen_contando_para_el_limite_diario(monkeypatch):
     )
     con.commit()
 
-    respuesta = _crear_gestor(abrir).listar({"google_id": "pasajero"}, modo="pasajero")
+    respuesta = _crear_gestor(abrir).listar(
+        {"google_id": "pasajero"},
+        modo="pasajero",
+    )
 
-    assert [alerta["id"] for alerta in respuesta["solicitudes"]] == ["activa"]
-    assert respuesta["alertas_publicadas_hoy"] == 3
+    alertas_por_id = {
+        alerta["id"]: alerta
+        for alerta in respuesta["solicitudes"]
+    }
+
+    assert set(alertas_por_id) == {"activa", "cancelada-1", "cancelada-2"}
+    assert alertas_por_id["activa"]["estado"] == "activa"
+    assert alertas_por_id["cancelada-1"]["estado"] == "cancelada"
+    assert alertas_por_id["cancelada-2"]["estado"] == "cancelada"
+    assert "alertas_publicadas_hoy" not in respuesta
+
     con.close()
-
 
 def test_limpiar_alertas_repetidamente_es_seguro(monkeypatch):
     con, abrir = _crear_almacen()

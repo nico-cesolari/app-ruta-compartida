@@ -950,6 +950,7 @@ function AppNavigatorContenido({
       onRolesActualizados={manejarRolesActualizados}
       roles={rolesActuales}
       rolesCargando={rolesCargando}
+      serviciosMochileros={container.mochileros}
       onVerMisViajes={() => {
         setSolicitudRestablecerFiltrosMisViajes(actual => actual + 1);
         setSub(null);
@@ -975,6 +976,7 @@ function AppNavigatorContenido({
       onRolesActualizados={manejarRolesActualizados}
       roles={rolesActuales}
       rolesCargando={rolesCargando}
+      serviciosMochileros={container.mochileros}
       onVerMisViajes={() => {
         setSolicitudRestablecerFiltrosMisViajes(actual => actual + 1);
         setSub(null);
@@ -1102,6 +1104,7 @@ function AppNavigatorContenido({
               onEditar={() => setSub({ tipo: 'editarPerfil' })}
               onConfiguracion={() => setSub({ tipo: 'configuracion' })}
               onAyuda={() => setSub({ tipo: 'ayudaSoporte' })}
+              onMochileros={() => setSub({ tipo: 'mochileros' })}
             />
           </View>
         ) : null}

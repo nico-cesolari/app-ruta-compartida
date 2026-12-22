@@ -21,9 +21,9 @@ jest.mock('../src/presentation/context/IdiomaContext', () => ({
   useIdioma: () => ({
     t: (key: string) => ({
       'home.hideMoreFilters': 'Ocultar filtros',
-      'home.moreFiltersActive': 'Más filtros, {count} activos',
-      'home.showMoreFilters': 'Mostrar más filtros',
-      'home.moreFilters': 'Más filtros',
+      'home.moreFiltersActive': 'Filtros, {count} activos',
+      'home.showMoreFilters': 'Mostrar Filtros',
+      'home.moreFilters': 'Filtros',
       'home.clearFilters': 'Limpiar filtros',
       'home.clear': 'Limpiar',
       'home.sameLocalityError': 'Localidades iguales',

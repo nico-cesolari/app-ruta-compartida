@@ -34,6 +34,7 @@ interface Props {
   progresoConfirmacionDestino: Animated.Value;
   animacionIntercambio: Animated.Value;
   usandoUbicacion: boolean;
+  mostrarUbicacionRapida?: boolean;
   onUsarUbicacionActual: () => void;
   onEditarOrigen: () => void;
   onEditarDestino: () => void;
@@ -61,6 +62,7 @@ export function CamposOrigenDestinoInicio({
   progresoConfirmacionDestino,
   animacionIntercambio,
   usandoUbicacion,
+  mostrarUbicacionRapida = true,
   onUsarUbicacionActual,
   onEditarOrigen,
   onEditarDestino,
@@ -151,7 +153,7 @@ export function CamposOrigenDestinoInicio({
                                     </Animated.Text>
                                   </View>
                                 </Pressable>
-                                {!origen ? (
+                                {!origen && mostrarUbicacionRapida ? (
                                   <Pressable
                                     accessibilityRole="button"
                                     accessibilityLabel={t('home.useCurrentLocation')}

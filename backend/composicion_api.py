@@ -7,7 +7,7 @@ No contiene reglas de negocio ni crea aplicaciones/procesos por dominio.
 from __future__ import annotations
 
 from fastapi import APIRouter, FastAPI
-
+from modulos.mochileros.rutas.router import crear_router as crear_router_mochileros
 from modulos.identidad.api import obtener_usuario_actual
 from modulos.identidad.rutas.autenticacion import crear_router as crear_router_autenticacion
 from modulos.identidad.rutas.perfil import crear_router as crear_router_perfil
@@ -50,6 +50,7 @@ def crear_router_api(usuario_actual=None) -> APIRouter:
     router.include_router(crear_router_cobro_viaje(dependencia_usuario))
     router.include_router(crear_router_mercadopago_qr(dependencia_usuario))
     router.include_router(crear_router_health())
+    router.include_router(crear_router_mochileros(dependencia_usuario))
     return router
 
 
