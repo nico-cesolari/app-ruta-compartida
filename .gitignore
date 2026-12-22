@@ -98,3 +98,6 @@ backend/data/chat-media/
 **/xcuserdata/
 **/build/
 
+
+# Credenciales de Firebase (push Android)
+google-services.json

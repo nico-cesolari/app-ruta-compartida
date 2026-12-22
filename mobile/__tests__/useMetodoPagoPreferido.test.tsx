@@ -9,7 +9,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('useMetodoPagoPreferido', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined);
+  });
 
   it('hidrata una preferencia válida del almacenamiento', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue('transferencia');

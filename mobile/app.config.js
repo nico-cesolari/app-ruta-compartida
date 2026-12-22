@@ -83,6 +83,10 @@ module.exports = ({ config }) => {
     },
     android: {
       ...config.android,
+      // FCM: archivo secreto provisto por EAS (variable GOOGLE_SERVICES_JSON).
+      ...(process.env.GOOGLE_SERVICES_JSON
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+        : {}),
       intentFilters,
     },
     extra: {

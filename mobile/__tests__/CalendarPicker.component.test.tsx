@@ -1,6 +1,6 @@
 // Archivo: mobile/__tests__/CalendarPicker.component.test.tsx
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render as renderBase, screen } from '@testing-library/react-native';
 import { CalendarPicker, type SeleccionFechas } from '../src/presentation/components/CalendarPicker';
 
 jest.mock('../src/presentation/components/HojaInferior', () => {
@@ -11,6 +11,9 @@ jest.mock('../src/presentation/components/HojaInferior', () => {
       ReactActual.createElement(Native.View, null, children),
   };
 });
+import { IdiomaProvider } from '../src/presentation/context/IdiomaContext';
+
+const render = (ui: React.ReactElement) => renderBase(ui, { wrapper: IdiomaProvider });
 
 describe('CalendarPicker (componente)', () => {
   it('abre desde la acción de generar alerta y permite elegir una fecha de salida', async () => {

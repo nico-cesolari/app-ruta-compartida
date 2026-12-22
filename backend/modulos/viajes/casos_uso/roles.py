@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from modulos.identidad.persistencia.roles import asegurar_pasajero
+from modulos.identidad.api import asegurar_pasajero
 from compartido.persistencia import conexion
 from modulos.identidad.api import bloquear_cuenta_activa
 from modulos.identidad.api import (

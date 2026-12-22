@@ -4,7 +4,7 @@
 Las consultas de solicitudes pertenecen a Viajes. La creación y recuperación
 material de conversaciones se delega al repositorio propietario de Mensajería.
 """
-from modulos.mensajeria.persistencia.conversaciones import (
+from modulos.mensajeria.api import (
     insertar_conversacion_viaje as insertar_conversacion,
     obtener_conversacion_viaje as obtener_conversacion,
 )

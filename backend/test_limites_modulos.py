@@ -5,14 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).parent / "modulos"
 
 # Deuda existente. Esta lista solo puede achicarse.
-PERMITIDAS: set[tuple[str, str]] = {
-    ("viajes/casos_uso/publicacion.py", "modulos.identidad.persistencia.vehiculos"),
-    ("viajes/casos_uso/roles.py", "modulos.identidad.persistencia.roles"),
-    (
-        "viajes/repositorio_solicitudes_creacion.py",
-        "modulos.mensajeria.persistencia.conversaciones",
-    ),
-}
+PERMITIDAS: set[tuple[str, str]] = set()
 
 
 def _dependencias_privadas() -> set[tuple[str, str]]:

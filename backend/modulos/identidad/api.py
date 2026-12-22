@@ -15,8 +15,11 @@ from .persistencia.licencias import (
     obtener_roles,
 )
 from .persistencia.perfiles import obtener_perfil_conductor
-from .persistencia.vehiculos import tiene_vehiculo_activo_verificado
-from .persistencia.roles import reemplazar_roles
+from .persistencia.vehiculos import (
+    obtener_vehiculo_activo_para_publicacion,
+    tiene_vehiculo_activo_verificado,
+)
+from .persistencia.roles import asegurar_pasajero, reemplazar_roles
 from .almacenamiento import presentar_imagen_identidad as presentar_foto_id
 from .almacenamiento import presentar_imagenes_identidad as presentar_imagenes_id
 from .persistencia.storage_eliminaciones import encolar_objetos as _encolar_objetos_storage
@@ -120,6 +123,8 @@ __all__ = [
     "obtener_perfil_conductor",
     "tiene_vehiculo_activo_verificado",
     "reemplazar_roles",
+    "asegurar_pasajero",
+    "obtener_vehiculo_activo_para_publicacion",
     "presentar_foto_id",
     "presentar_imagenes_id",
     "exigir_limite_ip",

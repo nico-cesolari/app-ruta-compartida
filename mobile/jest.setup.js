@@ -82,9 +82,6 @@ jest.mock('expo-web-browser', () => ({
   maybeCompleteAuthSession: jest.fn(),
   openAuthSessionAsync: jest.fn(async () => ({ type: 'cancel' })),
 }));
-jest.mock('expo-auth-session', () => ({
-  makeRedirectUri: jest.fn(() => 'rutacompartida://auth'),
-}));
 jest.mock('react-native-view-shot', () => {
   const React = require('react');
   const { View } = require('react-native');

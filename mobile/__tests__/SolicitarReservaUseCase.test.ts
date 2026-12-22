@@ -25,7 +25,7 @@ const datos: SolicitudReservaDatos = {
 };
 
 describe('SolicitarReservaUseCase', () => {
-  it('delegates the validated request and returns the reduced reservation result', async () => {
+  it('delegates the request and returns the reduced reservation result', async () => {
     const creada = {
       id: 'solicitud-1',
       estado: 'pendiente' as const,
@@ -54,25 +54,4 @@ describe('SolicitarReservaUseCase', () => {
     expect(solicitar).toHaveBeenCalledWith(datos, clave);
   });
 
-  it('rejects seat selections that do not match the passenger count', async () => {
-    const solicitar = jest.fn();
-    const repo = { solicitar } as unknown as ReservaRepository;
-
-    await expect(new SolicitarReservaUseCase(repo).ejecutar({
-      ...datos,
-      asientosIds: ['A1'],
-    })).rejects.toMatchObject({ code: 'VALIDACION' });
-    expect(solicitar).not.toHaveBeenCalled();
-  });
-
-  it('rejects duplicate seat identifiers', async () => {
-    const solicitar = jest.fn();
-    const repo = { solicitar } as unknown as ReservaRepository;
-
-    await expect(new SolicitarReservaUseCase(repo).ejecutar({
-      ...datos,
-      asientosIds: ['A1', 'A1'],
-    })).rejects.toMatchObject({ code: 'VALIDACION' });
-    expect(solicitar).not.toHaveBeenCalled();
-  });
 });

@@ -22,7 +22,7 @@ from modulos.viajes.asientos import (
 from modulos.viajes.estados_viaje import EstadoViaje
 from modulos.viajes.modelos import ViajeBody
 from modulos.viajes.persistencia import publicacion as repositorio
-from modulos.identidad.persistencia.vehiculos import obtener_vehiculo_activo_para_publicacion
+from modulos.identidad.api import obtener_vehiculo_activo_para_publicacion
 
 
 class ErrorPublicacion(ValueError):

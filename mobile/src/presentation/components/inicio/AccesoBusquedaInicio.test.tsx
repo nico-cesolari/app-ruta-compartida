@@ -31,7 +31,6 @@ jest.mock('../../hooks/usePreferenciaMovimientoReducido', () => ({
 }));
 
 jest.mock('../Icono', () => ({ Icono: () => null }));
-jest.mock('./Auto3DInicio', () => ({ Auto3DInicio: () => null }));
 
 describe('AccesoBusquedaInicio', () => {
   it('muestra un único acceso a consultar viajes y abre el formulario', () => {

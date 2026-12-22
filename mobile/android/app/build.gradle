@@ -159,3 +159,16 @@ if (esBuildRelease && !easBuildConfig.exists()
         "Falta configurar la firma Android release. Usá credenciales EAS o MYAPP_UPLOAD_* en ~/.gradle/gradle.properties."
     )
 }
+
+// Push en Android: requiere el google-services.json de Firebase (FCM), que no se versiona.
+def servicesJson = System.getenv("GOOGLE_SERVICES_JSON")
+if (servicesJson && file(servicesJson).exists()) {
+    copy {
+        from servicesJson
+        into projectDir
+        rename { "google-services.json" }
+    }
+}
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
