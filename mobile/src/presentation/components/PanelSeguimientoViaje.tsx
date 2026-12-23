@@ -87,7 +87,7 @@ export function PanelSeguimientoViaje({
   onQuitarParada,
   onGenerarQr,
 }: Props) {
-  const fechaSalida = new Date(viaje.fecha_salida || viaje.fecha_salida_local);
+  const fechaSalida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '');
   const salidaFutura = Number.isFinite(fechaSalida.getTime()) && fechaSalida.getTime() > ahora;
   const minutosTexto = seguimiento?.eta_segundos != null && Number.isFinite(seguimiento.eta_segundos)
     ? formatoEta(seguimiento.eta_segundos)

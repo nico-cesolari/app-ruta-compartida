@@ -114,9 +114,9 @@ export const TripCard = React.memo(function TripCard({
   const salidaVencida = minutos !== null && minutos < 0;
   const asientosLibres = normalizarAsientosDisponibles(viaje.asientosLibres);
   const sinAsientos = asientosLibres === 0;
-  const etiquetaPlazasCompacta = asientosLibres === 0
-    ? 'Sin plazas libres'
-    : asientosLibres === 1 ? '1 plaza libre' : `${asientosLibres} plazas libres`;
+  const etiquetaLugaresCompacta = asientosLibres === 0
+    ? 'Sin lugares disponibles'
+    : asientosLibres === 1 ? '1 lugar libre' : `${asientosLibres} lugares libres`;
   const asientosTotales = typeof viaje.asientosTotales === 'number'
     && Number.isFinite(viaje.asientosTotales)
     && viaje.asientosTotales > 0
@@ -176,10 +176,10 @@ export const TripCard = React.memo(function TripCard({
     eventoNombre ? `Evento: ${eventoNombre}` : '',
     precioSinInformar
       ? 'Precio de tu publicación a confirmar'
-      : (precioVisible + (esViajePropio ? ' en tu publicación' : ' por asiento')),
+      : (precioVisible + (esViajePropio ? ' en tu publicación' : ' por lugar')),
     resumenAsientos(asientosLibres),
     salidaVencida ? 'La salida de este viaje ya pasó' : '',
-    soloConsulta ? 'Solo consulta: podés ver el detalle del viaje, sin solicitar asientos.' : '',
+    soloConsulta ? 'Solo consulta: podés ver el detalle del viaje, sin pedir lugares.' : '',
     esViajePropio ? 'Este es tu viaje. No podés reservarlo como pasajero.' : '',
     viaje.aceptaMascotas === true ? 'Acepta mascotas' : '',
     viaje.aceptaBebes === true ? 'Acepta bebés' : '',
@@ -231,7 +231,7 @@ export const TripCard = React.memo(function TripCard({
                 </Text>
               </View>
               <View style={styles.compactaPrecio}>
-                <Text style={styles.compactaPrecioEtiqueta}>{esViajePropio ? 'Tu publicación' : 'Por plaza'}</Text>
+                <Text style={styles.compactaPrecioEtiqueta}>{esViajePropio ? 'Tu publicación' : 'Por lugar'}</Text>
                 <View style={styles.compactaPrecioFila}>
                   <Text style={styles.compactaPrecioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
                     {precioVisible}
@@ -248,7 +248,7 @@ export const TripCard = React.memo(function TripCard({
               </View>
               <View style={styles.compactaDato}>
                 <Icono nombre="users" tamano={14} color={colors.textMuted} />
-                <Text style={styles.compactaDatoTexto} numberOfLines={1}>{etiquetaPlazasCompacta}</Text>
+                <Text style={styles.compactaDatoTexto} numberOfLines={1}>{etiquetaLugaresCompacta}</Text>
               </View>
               {textoEstadoNoDisponible ? (
                 <View style={[
@@ -407,7 +407,7 @@ export const TripCard = React.memo(function TripCard({
               </Text>
             ) : null}
 
-          {/* Jerarquía de decisión: primero disponibilidad real, luego precio por plaza. */}
+          {/* Jerarquía de decisión: primero disponibilidad real, luego precio por lugar. */}
           <View style={styles.resumenViaje}>
             <View style={styles.disponibilidad}>
               <Icono nombre="users" tamano={17} color={TRIP_CARD_COLORS.grisTexto} />

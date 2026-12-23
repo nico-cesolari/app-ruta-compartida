@@ -19,7 +19,7 @@ export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
 
   return (
     <SafeAreaView
-      edges={['top', 'right', 'bottom', 'left']}
+      edges={['top', 'right', 'left']}
       style={styles.areaSegura}
     >
       <View style={styles.pantalla}>

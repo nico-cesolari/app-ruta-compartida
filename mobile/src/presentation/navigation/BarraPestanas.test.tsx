@@ -52,11 +52,11 @@ describe('TabBar', () => {
       nativeEvent: { layout: { x: 0, y: 700, width: 390, height: 82 } },
     });
     fireEvent(getByRole('tab', { name: 'Mensajes' }), 'layout', {
-      nativeEvent: { layout: { x: 195, y: 3, width: 90, height: 70 } },
+      nativeEvent: { layout: { x: 195, y: 3, width: 90, height: 60 } },
     });
 
     expect(onMedirPestanaTour).toHaveBeenLastCalledWith('mensajes', {
-      x: 195, y: 703, width: 90, height: 70,
+      x: 195, y: 703, width: 90, height: 60,
     });
   });
 
@@ -69,12 +69,12 @@ describe('TabBar', () => {
     });
 
     fireEvent(getByRole('tab', { name: 'Viajes' }), 'layout', {
-      nativeEvent: { layout: { x: 12, y: 0, width: 90, height: 70 } },
+      nativeEvent: { layout: { x: 12, y: 0, width: 90, height: 60 } },
     });
 
     const estiloIndicador = StyleSheet.flatten(getByTestId('indicador-pestana').props.style);
     expect(estiloIndicador.width).toBe(72);
-    expect(estiloIndicador.top).toBe(12);
+    expect(estiloIndicador.top).toBe(5);
     expect(estiloIndicador.height).toBe(36);
   });
 
@@ -90,6 +90,19 @@ describe('TabBar', () => {
     expect(burbuja.height).toBe(36);
     expect(etiqueta.minHeight).toBe(22);
     expect(etiqueta.marginTop).toBe(0);
+  });
+
+  it('mantiene la barra como una burbuja translúcida con borde sutil', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'home',
+      esConductor: false,
+      onCambiar: jest.fn(),
+    });
+
+    const estilo = StyleSheet.flatten(getByTestId('barra-pestanas').props.style);
+    expect(estilo.backgroundColor).toContain('rgba(');
+    expect(estilo.borderWidth).toBe(1);
+    expect(estilo.borderColor).toContain('rgba(');
   });
 
   it('presenta cuatro accesos claros para pasajeros', () => {

@@ -23,7 +23,7 @@ function mapearViaje(dto: ViajeDto & { sentido_evento: 'IDA' | 'VUELTA' }): Viaj
     precioPorAsiento: dto.precio_por_asiento,
     origen: dto.origen,
     destino: dto.destino,
-    fechaSalida: dto.fecha_salida || dto.fecha_salida_local,
+    fechaSalida: dto.fecha_salida || dto.fecha_salida_local || '',
     asientosDisponibles: dto.asientos_disponibles,
     conductorNombre: dto.conductor_nombre,
   };

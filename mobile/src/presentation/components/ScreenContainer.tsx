@@ -10,6 +10,7 @@ interface Props {
   children: React.ReactNode;
   edges?: Edge[];
   sinPadding?: boolean;
+  sinPaddingInferior?: boolean;
   fondo?: string;
   degradado?: [string, string];
   alturaDegradado?: number;
@@ -20,6 +21,7 @@ export function ScreenContainer({
   children,
   edges = ['top', 'left', 'right'],
   sinPadding = false,
+  sinPaddingInferior = true,
   fondo,
   degradado,
   alturaDegradado = 260,
@@ -53,6 +55,7 @@ export function ScreenContainer({
             styles.contenido,
             pantallaAmplia && styles.contenidoAmplio,
             sinPadding && styles.contenidoSinPadding,
+            sinPaddingInferior && styles.contenidoSinPaddingInferior,
           ]}
         >
           {children}
@@ -89,5 +92,8 @@ const styles = StyleSheet.create({
   },
   contenidoSinPadding: {
     padding: 0,
+  },
+  contenidoSinPaddingInferior: {
+    paddingBottom: 0,
   },
 });

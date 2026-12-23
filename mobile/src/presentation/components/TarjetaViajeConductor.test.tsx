@@ -53,8 +53,8 @@ describe('TarjetaViajeConductor', () => {
     expect(fila.props.accessibilityState?.expanded).toBe(false);
     expect(screen.getByText('Villa María → Córdoba').props.numberOfLines).toBe(1);
     expect(screen.getByText('3/4 libres')).toBeTruthy();
-    expect(screen.getByText(/\/ plaza$/)).toBeTruthy();
-    expect(screen.queryByText('PLAZAS DISPONIBLES')).toBeNull();
+    expect(screen.getByText(/\/ lugar$/)).toBeTruthy();
+    expect(screen.queryByText('LUGARES DISPONIBLES')).toBeNull();
 
     fireEvent.press(fila);
 
@@ -62,8 +62,8 @@ describe('TarjetaViajeConductor', () => {
     expect(screen.getByText('Villa María → Córdoba').props.numberOfLines).toBe(1);
     expect(screen.getByText('3/4 libres')).toBeTruthy();
     expect(screen.getByText('Publicado')).toBeTruthy();
-    expect(screen.getByText('PLAZAS DISPONIBLES')).toBeTruthy();
-    expect(screen.getByText('PRECIO POR PLAZA')).toBeTruthy();
+    expect(screen.getByText('LUGARES DISPONIBLES')).toBeTruthy();
+    expect(screen.getByText('PRECIO POR LUGAR')).toBeTruthy();
   });
   it('permite seleccionar el viaje para una colección compartida', () => {
     const alternar = jest.fn();

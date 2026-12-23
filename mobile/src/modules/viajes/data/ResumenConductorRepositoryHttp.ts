@@ -20,7 +20,7 @@ export class ResumenConductorRepositoryHttp implements ResumenConductorRepositor
       estado: viaje.estado,
       origen: viaje.origen,
       destino: viaje.destino,
-      fechaSalida: viaje.fecha_salida || viaje.fecha_salida_local,
+      fechaSalida: viaje.fecha_salida || viaje.fecha_salida_local || '',
     }));
   }
 

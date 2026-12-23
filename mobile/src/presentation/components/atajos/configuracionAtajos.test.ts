@@ -14,28 +14,26 @@ describe('catálogo de atajos', () => {
       'alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial',
     ]);
     expect(ATAJOS_POR_MODO.conductor).toEqual([
-      'solicitudes', 'alertas-ruta',
-      'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+      'alertas-ruta', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
     ]);
     expect(new Set(ATAJOS_POR_MODO.pasajero).size).toBe(ATAJOS_POR_MODO.pasajero.length);
     expect(new Set(ATAJOS_POR_MODO.conductor).size).toBe(ATAJOS_POR_MODO.conductor.length);
   });
 
-  it('no ofrece Publicar viaje ni Asientos como atajos del conductor', () => {
-    expect(ATAJOS_POR_MODO.conductor).not.toContain('publicar-viaje');
-    expect(ATAJOS_POR_MODO.conductor).not.toContain('asientos');
-    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('publicar-viaje');
-    expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('asientos');
+  it('deja las acciones principales fuera de los atajos del conductor', () => {
+    for (const id of ['publicar-viaje', 'asientos', 'solicitudes'] as const) {
+      expect(ATAJOS_POR_MODO.conductor).not.toContain(id);
+      expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain(id);
+    }
   });
 
-  it('elimina Publicar viaje y Asientos de preferencias antiguas', () => {
+  it('elimina acciones principales de preferencias antiguas', () => {
     expect(normalizarAtajos([
       'publicar-viaje',
       'solicitudes',
       'asientos',
       'mis-vehiculos',
     ], 'conductor')).toEqual([
-      'solicitudes',
       'mis-vehiculos',
     ]);
   });
@@ -84,7 +82,6 @@ describe('catálogo de atajos', () => {
     ], 'conductor');
 
     expect(normalizados).toEqual([
-      'solicitudes',
       'alertas-ruta',
       'mis-vehiculos',
     ]);
@@ -142,7 +139,7 @@ describe('catálogo de atajos', () => {
     expect(normalizarAtajos([
       'mis-viajes', 'mensajes', 'mis-reservas',
       'solicitudes', 'asientos', 'publicar-viaje',
-    ], 'conductor')).toEqual(['solicitudes']);
+    ], 'conductor')).toEqual([]);
   });
 
   it('nunca devuelve más de diez elementos y conserva los accesos útiles del conductor', () => {

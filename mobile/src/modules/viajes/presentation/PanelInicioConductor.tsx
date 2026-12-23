@@ -18,6 +18,7 @@ export interface PanelInicioConductorProps {
   onReintentar?: () => void;
   onVerSolicitudes?: () => void;
   onVerMisViajes?: () => void;
+  onPublicarViaje?: () => void;
 }
 
 /** Prioriza las tareas operativas: responder solicitudes y preparar la próxima salida. */
@@ -31,6 +32,7 @@ export function PanelInicioConductor({
   onReintentar,
   onVerSolicitudes,
   onVerMisViajes,
+  onPublicarViaje,
 }: PanelInicioConductorProps) {
   const [cuentaRegresiva, setCuentaRegresiva] = useState<string | null>(null);
 
@@ -82,6 +84,24 @@ export function PanelInicioConductor({
           <Text style={styles.subtitulo}>Atendé reservas y prepará tus próximos recorridos.</Text>
         </View>
       </View>
+
+      {onPublicarViaje ? (
+        <Pressable
+          testID="driver-home-publish-trip"
+          accessibilityRole="button"
+          accessibilityLabel="Publicar un viaje"
+          accessibilityHint="Abre el formulario para ofrecer lugares en un nuevo recorrido."
+          onPress={onPublicarViaje}
+          style={({ pressed }) => [
+            styles.accionPublicar,
+            pressed && styles.accionPublicarPresionada,
+          ]}
+        >
+          <Icono nombre="plus-circle" tamano={19} color={colors.onPrimary} />
+          <Text style={styles.accionPublicarTexto}>Publicar un viaje</Text>
+          <Icono nombre="arrow-right" tamano={18} color={colors.onPrimary} />
+        </Pressable>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -210,6 +230,18 @@ export function PanelInicioConductor({
 
 const styles = StyleSheet.create({
   panel: { marginTop: spacing.lg, gap: spacing.md },
+  accionPublicar: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primaryAction,
+  },
+  accionPublicarPresionada: { opacity: 0.82, transform: [{ scale: 0.99 }] },
+  accionPublicarTexto: { color: colors.onPrimary, fontSize: fontSize.sm, fontWeight: '800', flex: 1 },
   encabezado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   iconoCabecera: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoftSurface, alignItems: 'center', justifyContent: 'center' },
   encabezadoTexto: { flex: 1, minWidth: 0, gap: 1 },

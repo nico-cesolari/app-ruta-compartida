@@ -235,7 +235,7 @@ def _elegir_asientos(con, viaje, body: SolicitudBody) -> list[str]:
     capacidad = int(estado["asientos_disponibles"])
     # RN-022: La cantidad solicitada no puede superar los asientos actualmente disponibles.
     if body.cantidad_asientos > capacidad:
-        detalle = f"Quedan {capacidad} asientos disponibles contando asientos ocupados, bloqueados y solicitudes pendientes."
+        detalle = f"Quedan {capacidad} lugares disponibles considerando lugares ocupados, bloqueados y solicitudes pendientes."
         raise ErrorSolicitudCreacion(409, detalle)
     elegidos = body.asientos_ids if body.asientos_ids is not None else [
         seat_id for seat_id in ids if seat_id not in bloqueados

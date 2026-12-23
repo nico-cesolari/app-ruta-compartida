@@ -121,6 +121,35 @@ def test_no_se_puede_cancelar_una_alerta_de_otra_persona():
     con.close()
 
 
+def test_listado_conductor_no_recorta_alertas_coincidentes_a_doscientas():
+    con, gestor = _crear_gestor()
+    con.execute(
+        "INSERT INTO usuarios (google_id, nombre, ciudad) VALUES ('conductor', 'Conductor', 'Villa María')"
+    )
+    con.execute(
+        "INSERT INTO roles_usuario (usuario_id, rol) VALUES ('conductor', 'conductor')"
+    )
+
+    salida = "2099-01-01T12:00:00+00:00"
+    creado = "2026-12-20T08:00:00+00:00"
+    con.executemany(
+        """INSERT INTO solicitudes_viaje
+           (id, pasajero_id, origen, destino, fecha_salida, estado, creado)
+           VALUES (?, 'pasajero', 'Villa María, Córdoba', 'Córdoba, Córdoba',
+                   ?, 'activa', ?)""",
+        [(f"alerta-{indice:03d}", salida, creado) for indice in range(205)],
+    )
+
+    resultado = gestor.listar({"google_id": "conductor"}, modo="conductor")
+    alertas = resultado["solicitudes"]
+
+    assert len(alertas) == 205
+    assert alertas[0]["id"] == "alerta-000"
+    assert alertas[-1]["id"] == "alerta-204"
+    assert all(alerta["pasajero_nombre"] == "Pasajero" for alerta in alertas)
+    con.close()
+
+
 def test_listado_conserva_historial_y_deriva_estado_vencida():
     con, gestor = _crear_gestor()
     con.execute(

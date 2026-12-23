@@ -160,7 +160,7 @@ export function CentroOperacionesViaje({
   const etapa = resolverEtapaOperativa(
     viaje.estado,
     Boolean(seguimiento?.activo),
-    viaje.fecha_salida || viaje.fecha_salida_local,
+    viaje.fecha_salida || viaje.fecha_salida_local || '',
   );
   const resumen = useMemo(
     () => resumirCentroOperaciones(solicitudes, envios),
@@ -539,7 +539,7 @@ export function CentroOperacionesViaje({
         : etapa === 'finalizado'
           ? 'finalizado'
           : 'cancelado';
-  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida || viaje.fecha_salida_local);
+  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida || viaje.fecha_salida_local || '');
   const operacionesCerradas = etapa === 'finalizado' || etapa === 'cancelado';
   const etiquetaAccionOperativa = etapa === 'finalizado'
     ? 'Ver resumen'
@@ -692,7 +692,7 @@ export function CentroOperacionesViaje({
                 <View style={styles.resumenItem}>
                   <View style={styles.resumenEtiquetaFila}>
                     <Icono nombre="layout" tamano={14} color={colors.textMuted} />
-                    <Text style={styles.resumenEtiqueta}>Plazas libres</Text>
+                    <Text style={styles.resumenEtiqueta}>Lugares libres</Text>
                   </View>
                   <Text style={styles.resumenValor}>{Math.max(0, Number(viaje.asientos_disponibles) || 0)}</Text>
                 </View>
@@ -730,7 +730,7 @@ export function CentroOperacionesViaje({
                   <Text style={styles.datoEtiqueta}>Estado de publicación</Text>
                   <Text style={styles.datoValor}>
                     {viaje.estado === 'completo'
-                      ? 'Sin plazas libres'
+                      ? 'Sin lugares disponibles'
                       : viaje.estado === 'publicado'
                         ? 'Publicado'
                         : etiquetaEtapa(etapa)}
@@ -880,7 +880,7 @@ export function CentroOperacionesViaje({
                       </View>
                     </View>
                     <Text style={styles.filaDetalle}>
-                      {solicitud.cantidad_asientos} {solicitud.cantidad_asientos === 1 ? 'plaza' : 'plazas'}
+                      {solicitud.cantidad_asientos} {solicitud.cantidad_asientos === 1 ? 'lugar' : 'lugares'}
                       {' · '}{metodoPagoLegible(solicitud.metodo_pago)}
                     </Text>
                     {nombres.map((nombre, indice) => (

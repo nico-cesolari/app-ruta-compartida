@@ -307,15 +307,17 @@ class GestorSolicitudesViaje:
                        FROM solicitudes_viaje s
                        JOIN usuarios u ON u.google_id = s.pasajero_id
                        WHERE s.estado = 'activa' AND s.fecha_salida >= ?
-                       ORDER BY s.fecha_salida ASC, s.id ASC LIMIT 1000""",
+                       ORDER BY s.fecha_salida ASC, s.id ASC""",
                     (datetime_a_iso_utc(datetime.now(timezone.utc)),),
                 ).fetchall()
+                # El detalle agrupado debe contener todas las solicitudes activas
+                # coincidentes para que el conductor pueda revisar la demanda completa.
                 filas = [
                     fila for fila in candidatas
                     if _coincide_localidad(
                         ciudad, fila["origen"], fila["destino"], fila["evento_ubicacion"],
                     )
-                ][:200]
+                ]
             else:
                 filas = con.execute(
                     """SELECT id, origen, destino, fecha_salida, hora_salida,

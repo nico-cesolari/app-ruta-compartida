@@ -38,15 +38,14 @@ import { sameRoute } from '../../core/utils/localidad';
 import { buildWhatsAppMessage } from '../../core/utils/MensajeAlertaRutaWhatsapp';
 import { crearUrlCortaViajeCompartido } from '../../core/utils/enlacesViajesCompartidos';
 import { abrirCompositorWhatsapp } from '../utils/AbrirCompositorWhatsapp';
+import {
+  agruparAlertasPorDemanda,
+  filtrarAlertasPorBusquedaYFecha,
+  type GrupoAlertasDemanda,
+} from '../utils/SolicitudesViaje.utils';
 
 type EstadoAlerta = 'activa' | 'cancelada' | 'vencida' | 'cerrada';
-type FiltroAlertas = 'todas' | 'con-horario' | 'con-evento';
-
-const FILTROS_ALERTAS: { valor: FiltroAlertas; etiqueta: string }[] = [
-  { valor: 'todas', etiqueta: 'Todas' },
-  { valor: 'con-horario', etiqueta: 'Con horario' },
-  { valor: 'con-evento', etiqueta: 'Con evento' },
-];
+type CampoFechaFiltro = 'desde' | 'hasta';
 
 interface AlertaRuta {
   id: string;
@@ -156,6 +155,43 @@ function fechaParaSelectorHora(hora: string): Date {
   return valor;
 }
 
+function fechaDesdeClave(valor: string): Date {
+  const [anio, mes, dia] = valor.split('-').map(Number);
+  return new Date(anio, mes - 1, dia, 12, 0, 0, 0);
+}
+
+function claveDesdeFecha(valor: Date): string {
+  const anio = valor.getFullYear();
+  const mes = String(valor.getMonth() + 1).padStart(2, '0');
+  const dia = String(valor.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+function etiquetaFechaFiltro(valor: string): string {
+  if (!valor) return 'Cualquier fecha';
+  return fechaDesdeClave(valor).toLocaleDateString('es-AR', {
+    day: '2-digit', month: 'short', year: 'numeric',
+  }).replace(/[.,]/g, '');
+}
+
+function etiquetaDiaDemanda(valor: string): string {
+  return fechaDesdeClave(valor).toLocaleDateString('es-AR', {
+    timeZone: 'America/Argentina/Cordoba',
+    weekday: 'short', day: '2-digit', month: 'short',
+  }).replace(/[.,]/g, '');
+}
+
+function fechaCreacionAlerta(valor?: string | null): string {
+  if (!valor) return 'Fecha de solicitud no disponible';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return 'Fecha de solicitud no disponible';
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: 'America/Argentina/Cordoba',
+    weekday: 'short', day: '2-digit', month: 'short',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(fecha).replace(/[.,]/g, '');
+}
+
 export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   const servicios = useServiciosSolicitudesViaje();
   const { localidades: localidadesRecientes, registrar: registrarLocalidad } = useLocalidadesRecientes();
@@ -169,7 +205,11 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   const [cancelandoId, setCancelandoId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState('');
-  const [filtroAlertas, setFiltroAlertas] = useState<FiltroAlertas>('todas');
+  const [fechaDesdeFiltro, setFechaDesdeFiltro] = useState('');
+  const [fechaHastaFiltro, setFechaHastaFiltro] = useState('');
+  const [campoFechaFiltro, setCampoFechaFiltro] = useState<CampoFechaFiltro | null>(null);
+  const [fechaTemporalFiltro, setFechaTemporalFiltro] = useState(new Date());
+  const [grupoSeleccionado, setGrupoSeleccionado] = useState<GrupoAlertasDemanda<AlertaRuta> | null>(null);
   const [formularioAbierto, setFormularioAbierto] = useState(!esConductor);
   const [mensajeConfirmacion, setMensajeConfirmacion] = useState<AlertaRuta | null>(null);
   const [compartiendo, setCompartiendo] = useState(false);
@@ -264,19 +304,45 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
     ).slice(0, 8);
   }, [busquedaEvento, eventos]);
 
-  const alertasVisibles = useMemo(() => {
+  const alertasFiltradas = useMemo(() => {
     if (!esConductor) return [];
-    const consulta = busqueda.trim().toLocaleLowerCase('es-AR');
-    return alertas.filter(alerta => {
-      const coincideBusqueda = !consulta ||
-        `${alerta.origen} ${alerta.destino} ${alerta.evento_nombre ?? ''} ${alerta.evento_ubicacion ?? ''}`
-          .toLocaleLowerCase('es-AR').includes(consulta);
-      const coincideFiltro = filtroAlertas === 'todas'
-        || (filtroAlertas === 'con-horario' && Boolean(alerta.hora_salida))
-        || (filtroAlertas === 'con-evento' && Boolean(alerta.evento_id || alerta.evento_nombre));
-      return coincideBusqueda && coincideFiltro;
-    });
-  }, [alertas, busqueda, esConductor, filtroAlertas]);
+    return filtrarAlertasPorBusquedaYFecha(
+      alertas,
+      busqueda,
+      fechaDesdeFiltro,
+      fechaHastaFiltro,
+    );
+  }, [alertas, busqueda, esConductor, fechaDesdeFiltro, fechaHastaFiltro]);
+
+  const gruposAlertas = useMemo(
+    () => agruparAlertasPorDemanda(alertasFiltradas),
+    [alertasFiltradas],
+  );
+
+  const abrirSelectorFechaFiltro = (campo: CampoFechaFiltro) => {
+    const actual = campo === 'desde' ? fechaDesdeFiltro : fechaHastaFiltro;
+    setFechaTemporalFiltro(actual ? fechaDesdeClave(actual) : new Date());
+    setCampoFechaFiltro(campo);
+  };
+
+  const confirmarFechaFiltro = () => {
+    if (!campoFechaFiltro) return;
+    const seleccion = claveDesdeFecha(fechaTemporalFiltro);
+    if (campoFechaFiltro === 'desde') {
+      setFechaDesdeFiltro(seleccion);
+      if (fechaHastaFiltro && seleccion > fechaHastaFiltro) setFechaHastaFiltro(seleccion);
+    } else {
+      setFechaHastaFiltro(seleccion);
+      if (fechaDesdeFiltro && seleccion < fechaDesdeFiltro) setFechaDesdeFiltro(seleccion);
+    }
+    setCampoFechaFiltro(null);
+  };
+
+  const limpiarFiltrosAlertas = () => {
+    setBusqueda('');
+    setFechaDesdeFiltro('');
+    setFechaHastaFiltro('');
+  };
 
   const faltantesFormulario = useCallback((): string[] => {
     const faltan: string[] = [];
@@ -702,7 +768,7 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
   };
 
   return (
-    <SafeAreaView style={estilosAlerta.pantalla} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={estilosAlerta.pantalla} edges={['top', 'left', 'right']}>
       <View style={estilosAlerta.contenedor}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -792,37 +858,129 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
           {esConductor ? (
             <>
               <View style={estilosAlerta.busquedaConductor}>
-                <Icono nombre="search" tamano={17} color={colors.textMuted} />
+                <Icono nombre="search" tamano={18} color={colors.textMuted} />
                 <TextInput
                   value={busqueda}
                   onChangeText={setBusqueda}
-                  placeholder="Buscar por localidad o evento"
+                  placeholder="Buscar localidad o evento"
                   placeholderTextColor={colors.textMuted}
                   accessibilityLabel="Buscar alertas por localidad o evento"
                   style={estilosAlerta.inputBusqueda}
                 />
+                {busqueda ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Limpiar búsqueda"
+                    onPress={() => setBusqueda('')}
+                    style={estilosAlerta.botonLimpiarBusqueda}
+                  >
+                    <Icono nombre="x" tamano={16} color={colors.textMuted} />
+                  </Pressable>
+                ) : null}
               </View>
-              <View style={estilosAlerta.filtrosConductor} accessibilityRole="radiogroup" accessibilityLabel="Filtrar alertas">
-                {FILTROS_ALERTAS.map(filtro => {
-                  const activo = filtroAlertas === filtro.valor;
-                  return (
-                    <Pressable
-                      key={filtro.valor}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: activo }}
-                      onPress={() => setFiltroAlertas(filtro.valor)}
-                      style={[estilosAlerta.filtroConductor, activo && estilosAlerta.filtroConductorActivo]}
-                    >
-                      <Text style={[estilosAlerta.textoFiltroConductor, activo && estilosAlerta.textoFiltroConductorActivo]}>{filtro.etiqueta}</Text>
-                    </Pressable>
-                  );
-                })}
+              <View style={estilosAlerta.filtrosFechas}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filtrar salidas desde: ${etiquetaFechaFiltro(fechaDesdeFiltro)}`}
+                  onPress={() => abrirSelectorFechaFiltro('desde')}
+                  style={estilosAlerta.filtroFecha}
+                >
+                  <Text style={estilosAlerta.filtroFechaEtiqueta}>SALIDA DESDE</Text>
+                  <Text numberOfLines={1} style={estilosAlerta.filtroFechaValor}>{etiquetaFechaFiltro(fechaDesdeFiltro)}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filtrar salidas hasta: ${etiquetaFechaFiltro(fechaHastaFiltro)}`}
+                  onPress={() => abrirSelectorFechaFiltro('hasta')}
+                  style={estilosAlerta.filtroFecha}
+                >
+                  <Text style={estilosAlerta.filtroFechaEtiqueta}>HASTA</Text>
+                  <Text numberOfLines={1} style={estilosAlerta.filtroFechaValor}>{etiquetaFechaFiltro(fechaHastaFiltro)}</Text>
+                </Pressable>
               </View>
-              <Text style={estilosAlerta.seccionTitulo}>Alertas disponibles</Text>
+              {(busqueda || fechaDesdeFiltro || fechaHastaFiltro) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Limpiar filtros de alertas"
+                  onPress={limpiarFiltrosAlertas}
+                  style={estilosAlerta.limpiarFiltros}
+                >
+                  <Text style={estilosAlerta.limpiarFiltrosTexto}>Limpiar filtros</Text>
+                </Pressable>
+              ) : null}
+              <View style={estilosAlerta.encabezadoResultados}>
+                <Text style={estilosAlerta.seccionTitulo}>Recorridos más solicitados</Text>
+                <Text style={estilosAlerta.resumenResultados}>
+                  {gruposAlertas.length} {gruposAlertas.length === 1 ? 'recorrido' : 'recorridos'}
+                  {' · '}{alertasFiltradas.length} {alertasFiltradas.length === 1 ? 'alerta' : 'alertas'}
+                </Text>
+              </View>
               {cargando && alertas.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
-              {!cargando && alertasVisibles.length === 0 ? (
-                <EstadoVacio icono="map-pin" titulo="Todavía no hay alertas" detalle="Cuando un pasajero publique un recorrido que coincida con tu zona, va a aparecer acá." />
-              ) : alertasVisibles.map(renderAlerta)}
+              {!cargando && gruposAlertas.length === 0 ? (
+                <EstadoVacio
+                  icono="search"
+                  titulo={busqueda || fechaDesdeFiltro || fechaHastaFiltro ? 'No hay coincidencias' : 'Todavía no hay alertas'}
+                  detalle={busqueda || fechaDesdeFiltro || fechaHastaFiltro
+                    ? 'Probá con otra localidad, evento o rango de fechas.'
+                    : 'Cuando un pasajero publique un recorrido que coincida con tu zona, va a aparecer acá.'}
+                />
+              ) : gruposAlertas.map(grupo => (
+                <Pressable
+                  key={grupo.clave}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${grupo.origen} a ${grupo.destino}, ${grupo.cantidadAlertas} alertas. Ver solicitudes individuales.`}
+                  accessibilityHint="Abre todas las solicitudes de este recorrido, ordenadas de la más reciente a la más antigua."
+                  onPress={() => setGrupoSeleccionado(grupo)}
+                  style={({ pressed }) => [
+                    estilosAlerta.tarjetaGrupo,
+                    pressed && estilosAlerta.tarjetaGrupoPresionada,
+                  ]}
+                >
+                  <View style={estilosAlerta.cabeceraGrupo}>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={estilosAlerta.rutaGrupo}>
+                      {grupo.origen} → {grupo.destino}
+                    </Text>
+                    <View style={estilosAlerta.cantidadGrupo}>
+                      <Text style={estilosAlerta.cantidadGrupoTexto}>
+                        {grupo.cantidadAlertas} {grupo.cantidadAlertas === 1 ? 'alerta' : 'alertas'}
+                      </Text>
+                    </View>
+                  </View>
+                  {grupo.eventoNombre ? (
+                    <View style={estilosAlerta.eventoGrupo}>
+                      <Text numberOfLines={1} style={estilosAlerta.eventoGrupoTexto}>{grupo.eventoNombre}</Text>
+                      {grupo.eventoUbicacion ? (
+                        <Text numberOfLines={1} style={estilosAlerta.ubicacionEventoGrupo}>
+                          {grupo.eventoUbicacion}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  {grupo.diasSolicitados.length > 0 ? (
+                    <View style={estilosAlerta.demandaGrupo}>
+                      <Text style={estilosAlerta.demandaGrupoEtiqueta}>DÍAS Y HORARIOS MÁS PEDIDOS</Text>
+                      {grupo.diasSolicitados.slice(0, 2).map(dia => (
+                        <View key={dia.fecha} style={estilosAlerta.diaDemanda}>
+                          <Text style={estilosAlerta.diaDemandaTitulo}>
+                            {etiquetaDiaDemanda(dia.fecha)} · {dia.cantidad} {dia.cantidad === 1 ? 'alerta' : 'alertas'}
+                          </Text>
+                          <Text numberOfLines={2} style={estilosAlerta.diaDemandaHorarios}>
+                            {dia.horarios.slice(0, 3).map(horario => (
+                              horario.hora === 'Sin horario'
+                                ? 'Sin horario'
+                                : `${horario.hora}${horario.cantidad > 1 ? ` ×${horario.cantidad}` : ''}`
+                            )).join('  ·  ')}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                  <View style={estilosAlerta.pieGrupo}>
+                    <Text style={estilosAlerta.verAlertasGrupo}>Ver todas las alertas</Text>
+                    <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
+                  </View>
+                </Pressable>
+              ))}
             </>
           ) : (
             <>
@@ -903,6 +1061,125 @@ export function SolicitudesViajeScreen({ onVolver, esConductor }: Props) {
         </View>
       </Modal>
 
+      <Modal
+        visible={campoFechaFiltro !== null}
+        transparent
+        animationType="none"
+        onRequestClose={() => setCampoFechaFiltro(null)}
+      >
+        <View style={estilosAlerta.fondoModal}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar selector de fecha"
+            onPress={() => setCampoFechaFiltro(null)}
+            style={StyleSheet.absoluteFill}
+          />
+          <HojaInferior
+            visible={campoFechaFiltro !== null}
+            onCerrar={() => setCampoFechaFiltro(null)}
+            style={estilosAlerta.hojaFiltroFecha}
+          >
+            <Text style={estilosAlerta.tituloModalFecha}>
+              {campoFechaFiltro === 'desde' ? 'Salidas desde' : 'Salidas hasta'}
+            </Text>
+            <DateTimePicker
+              value={fechaTemporalFiltro}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'calendar'}
+              locale="es-AR"
+              minimumDate={campoFechaFiltro === 'hasta' && fechaDesdeFiltro
+                ? fechaDesdeClave(fechaDesdeFiltro)
+                : undefined}
+              maximumDate={campoFechaFiltro === 'desde' && fechaHastaFiltro
+                ? fechaDesdeClave(fechaHastaFiltro)
+                : undefined}
+              onChange={(_evento, seleccion) => {
+                if (seleccion) setFechaTemporalFiltro(seleccion);
+              }}
+            />
+            <View style={estilosAlerta.accionesFiltroFecha}>
+              <BotonAccion label="Cancelar" onPress={() => setCampoFechaFiltro(null)} variante="secundario" />
+              <BotonAccion label="Aplicar" onPress={confirmarFechaFiltro} variante="principal" />
+            </View>
+          </HojaInferior>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={grupoSeleccionado !== null}
+        transparent
+        animationType="none"
+        onRequestClose={() => setGrupoSeleccionado(null)}
+      >
+        <View style={estilosAlerta.fondoModal}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar detalle de alertas"
+            onPress={() => setGrupoSeleccionado(null)}
+            style={StyleSheet.absoluteFill}
+          />
+          <HojaInferior
+            visible={grupoSeleccionado !== null}
+            onCerrar={() => setGrupoSeleccionado(null)}
+            style={estilosAlerta.hojaDetalleAlertas}
+          >
+            {grupoSeleccionado ? (
+              <>
+                <View style={estilosAlerta.cabeceraDetalleAlertas}>
+                  <View style={estilosAlerta.textosDetalleAlertas}>
+                    <Text style={estilosAlerta.tituloDetalleAlertas}>Solicitudes recibidas</Text>
+                    <Text numberOfLines={1} style={estilosAlerta.rutaDetalleAlertas}>
+                      {grupoSeleccionado.origen} → {grupoSeleccionado.destino}
+                    </Text>
+                    {grupoSeleccionado.eventoNombre ? (
+                      <Text numberOfLines={1} style={estilosAlerta.eventoDetalleAlertas}>
+                        {grupoSeleccionado.eventoNombre}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Cerrar detalle"
+                    onPress={() => setGrupoSeleccionado(null)}
+                    style={estilosAlerta.botonIcono}
+                  >
+                    <Icono nombre="x" tamano={19} color={colors.textMuted} />
+                  </Pressable>
+                </View>
+                <Text style={estilosAlerta.totalDetalleAlertas}>
+                  {grupoSeleccionado.cantidadAlertas} {grupoSeleccionado.cantidadAlertas === 1 ? 'alerta' : 'alertas'}
+                </Text>
+                <ScrollView
+                  style={estilosAlerta.listaDetalleAlertas}
+                  contentContainerStyle={estilosAlerta.listaDetalleAlertasContenido}
+                  showsVerticalScrollIndicator={false}
+                >
+                  {grupoSeleccionado.alertas.map(alerta => (
+                    <View key={alerta.id} style={estilosAlerta.filaDetalleAlerta}>
+                      <View style={estilosAlerta.cabeceraFilaDetalle}>
+                        <Text numberOfLines={1} style={estilosAlerta.nombrePasajeroDetalle}>
+                          {alerta.pasajero_nombre?.trim() || 'Pasajero'}
+                        </Text>
+                        <Text style={estilosAlerta.cantidadPasajerosDetalle}>
+                          {alerta.cantidad_pasajeros ?? 1} {(alerta.cantidad_pasajeros ?? 1) === 1 ? 'lugar' : 'lugares'}
+                        </Text>
+                      </View>
+                      <Text style={estilosAlerta.fechaCreacionDetalle}>
+                        Solicitó · {fechaCreacionAlerta(alerta.creado)}
+                      </Text>
+                      <Text style={estilosAlerta.salidaDetalle}>
+                        Salida · {fechaDeAlerta(alerta.fecha_salida)}
+                        {alerta.hora_salida ? ` · ${alerta.hora_salida}` : ' · Horario flexible'}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              </>
+            ) : null}
+          </HojaInferior>
+        </View>
+      </Modal>
+
     </SafeAreaView>
   );
 }
@@ -976,12 +1253,40 @@ const estilosAlerta = StyleSheet.create({
   confirmacionTitulo: { color: colors.success, fontSize: 16, fontWeight: '800' },
   confirmacionRuta: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   accionesAlerta: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
-  filtrosConductor: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  filtroConductor: { minHeight: dimensions.touchTarget, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  filtroConductorActivo: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoftBorder },
-  textoFiltroConductor: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
-  textoFiltroConductorActivo: { color: colors.primaryDark },
-  seccionTitulo: { color: colors.ink, fontSize: 17, lineHeight: 23, fontWeight: '800', marginTop: spacing.sm },
+  filtrosFechas: { flexDirection: 'row', gap: spacing.sm },
+  filtroFecha: {
+    flex: 1, minWidth: 0, minHeight: 56, justifyContent: 'center', gap: 3,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.md,
+    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
+  },
+  filtroFechaEtiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.7 },
+  filtroFechaValor: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  botonLimpiarBusqueda: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  limpiarFiltros: { alignSelf: 'flex-end', paddingVertical: spacing.xs, paddingHorizontal: spacing.xs },
+  limpiarFiltrosTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
+  encabezadoResultados: { gap: 2, marginTop: spacing.xs },
+  seccionTitulo: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800', marginTop: spacing.xs },
+  resumenResultados: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  tarjetaGrupo: {
+    padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: colors.surface, gap: spacing.sm,
+  },
+  tarjetaGrupoPresionada: { opacity: 0.84, transform: [{ scale: 0.995 }] },
+  cabeceraGrupo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rutaGrupo: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, lineHeight: 21, fontWeight: '800' },
+  cantidadGrupo: { flexShrink: 0, minHeight: 29, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  cantidadGrupoTexto: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '800' },
+  eventoGrupo: { gap: 1, paddingTop: 2 },
+  eventoGrupoTexto: { color: colors.primaryDark, fontSize: 12, lineHeight: 17, fontWeight: '800' },
+  ubicacionEventoGrupo: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
+  demandaGrupo: { gap: spacing.xs, paddingTop: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  demandaGrupoEtiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 14, letterSpacing: 0.6, fontWeight: '800' },
+  diaDemanda: { gap: 2 },
+  diaDemandaTitulo: { color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  diaDemandaHorarios: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  pieGrupo: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  verAlertasGrupo: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
+  // Estilos conservados para las alertas individuales del pasajero.
   tarjetaAlerta: { padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.sm },
   cabeceraAlerta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   iconoRuta: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: colors.primarySoft },
@@ -1007,6 +1312,24 @@ const estilosAlerta = StyleSheet.create({
   inputBusqueda: { flex: 1, minHeight: dimensions.controlHeight, color: colors.ink, fontSize: 14 },
   cargando: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   fondoModal: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlayDialog },
+  hojaFiltroFecha: { maxHeight: '72%', paddingHorizontal: spacing.md, paddingBottom: spacing.md, backgroundColor: colors.sheetBackground, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  tituloModalFecha: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800', paddingHorizontal: spacing.sm, paddingBottom: spacing.sm },
+  accionesFiltroFecha: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
+  hojaDetalleAlertas: { maxHeight: '82%', minHeight: 300, paddingHorizontal: spacing.md, paddingBottom: spacing.md, backgroundColor: colors.sheetBackground, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  cabeceraDetalleAlertas: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  textosDetalleAlertas: { flex: 1, minWidth: 0, gap: 2 },
+  tituloDetalleAlertas: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800' },
+  rutaDetalleAlertas: { color: colors.textMuted, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  eventoDetalleAlertas: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  totalDetalleAlertas: { color: colors.textMuted, fontSize: 12, lineHeight: 17, paddingBottom: spacing.xs },
+  listaDetalleAlertas: { maxHeight: 480 },
+  listaDetalleAlertasContenido: { gap: spacing.sm, paddingBottom: spacing.md },
+  filaDetalleAlerta: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 4 },
+  cabeceraFilaDetalle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  nombrePasajeroDetalle: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
+  cantidadPasajerosDetalle: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '800' },
+  fechaCreacionDetalle: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  salidaDetalle: { color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '600' },
   hojaLocalidad: { maxHeight: '82%', minHeight: 360, paddingHorizontal: spacing.md, backgroundColor: colors.sheetBackground },
   modalTituloFila: { minHeight: dimensions.touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   modalTitulo: { color: colors.ink, fontSize: 18, fontWeight: '800' },

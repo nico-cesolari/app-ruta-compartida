@@ -808,7 +808,10 @@ export function MensajesScreen({ onVolver, conversacionInicial, conversacionAmig
   ), [mensajes, mensajeObjetivoDestacadoId, usuario?.googleId, contextoVisualMensaje, accionesMensaje]);
 
   return (
-    <ScreenContainer edges={['top', 'left', 'right', 'bottom']} sinPadding={Boolean(activa)}>
+    <ScreenContainer
+      edges={dentroTab ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
+      sinPadding={Boolean(activa)}
+    >
       <View
         style={[
           styles.flex,

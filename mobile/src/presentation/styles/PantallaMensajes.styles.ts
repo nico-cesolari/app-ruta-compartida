@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
   flex: { flex: 1, minHeight: 0 },
   contenido: { flex: 1, minHeight: 0, overflow: 'hidden', backgroundColor: colors.background },
   error: { color: colors.danger, fontSize: fontSize.sm, marginBottom: spacing.sm },
-  lista: { paddingTop: spacing.xs, paddingBottom: spacing.xl, paddingHorizontal: spacing.xs },
+  lista: { paddingTop: spacing.xs, paddingBottom: spacing.xl + 84, paddingHorizontal: spacing.xs },
   listaVacia: { flexGrow: 1 },
   invitarAmigo: { width: '92%', maxWidth: 340, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.primaryAction, borderRadius: radius.md, paddingHorizontal: spacing.md, alignSelf: 'center', marginTop: spacing.sm, marginBottom: spacing.sm },
   invitarAmigoTexto: { color: colors.onPrimary, fontSize: fontSize.sm, fontWeight: '700' },

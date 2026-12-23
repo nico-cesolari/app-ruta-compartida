@@ -1,10 +1,33 @@
 // Archivo: mobile/src/presentation/navigation/NavegadorAplicacion.tsx
 /** Coordina las vistas principales y las subpantallas autenticadas. */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Linking, Platform, StyleSheet, View, type LayoutRectangle } from 'react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import {
+  BackHandler,
+  Keyboard,
+  Linking,
+  Platform,
+  StyleSheet,
+  View,
+  type LayoutRectangle,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { colors } from '../../core/theme/theme';
+import { BlurTargetView, BlurView } from 'expo-blur';
+import MaskedViewNativo from '@react-native-masked-view/masked-view';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, spacing } from '../../core/theme/theme';
 import { iniciarIntervaloEnPrimerPlano } from '../../core/lifecycle/iniciarIntervaloEnPrimerPlano';
 import type { Ride } from '../../modules/viajes';
 import type { RolViajes } from '../../data/datasources/ViajesApi';
@@ -42,6 +65,12 @@ import { crearPasosTourInicial, CLAVE_TOUR_INICIAL_COMPLETADO } from '../utils/t
 /** Tiempo mínimo que se ve el splash para que la animación se aprecie. */
 const SPLASH_MINIMO_MS = 700;
 
+const MaskedView = MaskedViewNativo as unknown as ComponentType<{
+  style?: StyleProp<ViewStyle>;
+  maskElement: ReactElement;
+  children?: ReactNode;
+  androidRenderingMode?: 'hardware' | 'software';
+}>;
 /** Mantiene el splash por encima de la aplicación hasta completar el fundido. */
 //const MANTENER_SPLASH_VISIBLE = true; //PROBAR PANTALLA DE CARGA
 
@@ -82,6 +111,19 @@ function AppNavigatorContenido({
 }: {
   onPreparado: () => void;
 }) {
+  const insets = useSafeAreaInsets();
+
+  // El destino de desenfoque contiene únicamente las pantallas, nunca la navegación.
+  const blurTargetRef = useRef<React.ComponentRef<typeof View> | null>(null);
+
+  // Debe coincidir con el marginBottom aplicado por TabBar.
+  const margenInferiorBarra = Math.max(insets.bottom - 14, spacing.sm);
+  const alturaFranjaInferior = margenInferiorBarra + 20;
+
+  // expo-blur tiene soporte nativo para iOS y Android en este SDK.
+  const desenfoqueDisponible =
+    Platform.OS === 'ios' || Platform.OS === 'android';
+
   const {
     usuario,
     restaurando,
@@ -100,13 +142,17 @@ function AppNavigatorContenido({
     actualizarUsuario,
     cerrarSesion,
   } = useAuth();
+
   const { conectado, verificando, falloReintento, reintentar } = useConexion();
+
   const reintentarSplash = useCallback(async () => {
     await reintentar();
     await reintentarRestauracion();
   }, [reintentar, reintentarRestauracion]);
+
   const { actualizacion } = useActualizacionAplicacion(conectado, restaurando);
   const { alertar: mostrarAlerta, renderDialogo, renderToast } = useDialogosAplicacion();
+
   const [pestana, setPestana] = useState<TabId>('home');
   const [solicitudVolverArribaHome, setSolicitudVolverArribaHome] = useState(0);
   const [solicitudVolverArribaReservas, setSolicitudVolverArribaReservas] = useState(0);
@@ -114,14 +160,17 @@ function AppNavigatorContenido({
   const [solicitudVolverArribaPerfil, setSolicitudVolverArribaPerfil] = useState(0);
   const [solicitudAbrirAsientosMisViajes, setSolicitudAbrirAsientosMisViajes] = useState(0);
   const [solicitudRestablecerFiltrosMisViajes, setSolicitudRestablecerFiltrosMisViajes] = useState(0);
+
   // Las pestañas se montan al visitarlas y permanecen vivas al cambiar de sección.
   const [pestanasMontadas, setPestanasMontadas] = useState<TabId[]>(['home']);
   const [chatsNoLeidos, setChatsNoLeidos] = useState(0);
   const [reservasPendientes, setReservasPendientes] = useState(0);
   const [chatAbierto, setChatAbierto] = useState(false);
   const [tecladoVisible, setTecladoVisible] = useState(false);
+
   const aperturaChatViajeEnCursoRef = useRef(false);
   const aperturaChatViajeVersionRef = useRef(0);
+
   const {
     roles: rolesActuales,
     cargando: rolesCargando,
@@ -132,40 +181,52 @@ function AppNavigatorContenido({
     usuario?.googleId ?? null,
     Boolean(usuario && conectado),
   );
+
   const [vista, setVista] = useState<VistaAuth>('login');
   const [mantenerRegistroTrasVerificacion, setMantenerRegistroTrasVerificacion] = useState(false);
+
   // La fecha se mantiene solo en memoria hasta completar la autenticación.
   const [datosPersonalesPreAuth, setDatosPersonalesPreAuth] = useState<DatosPersonalesFormulario | null>(null);
   const [editarDatosRegistro, setEditarDatosRegistro] = useState(false);
   const [borradorCorreoRegistro, setBorradorCorreoRegistro] = useState<BorradorRegistroCorreo | null>(null);
+
   const guardarBorradorCorreoRegistro = useCallback((borrador: BorradorRegistroCorreo) => {
     setBorradorCorreoRegistro(borrador);
   }, []);
+
   const [accionEdadPendiente, setAccionEdadPendiente] = useState<'registro' | 'google' | 'apple' | null>(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState<string | null>(null);
   const [sub, setSub] = useState<Subpantalla | null>(null);
   const [subChat, setSubChat] = useState<Subpantalla | null>(null);
+
   // El handler raíz queda debajo de los handlers internos para que modales y
   // controles puedan consumir primero el gesto/botón Atrás de Android.
   const subActualRef = useRef<Subpantalla | null>(sub);
   const subChatActualRef = useRef<Subpantalla | null>(subChat);
+
   subChatActualRef.current = subChat;
   subActualRef.current = sub;
+
   useEffect(() => {
     const suscripcion = BackHandler.addEventListener('hardwareBackPress', () => {
       if (subChatActualRef.current) {
         setSubChat(null);
         return true;
       }
+
       if (!subActualRef.current) return false;
+
       // El editor de perfil confirma por su cuenta si hay cambios sin guardar.
       if (subActualRef.current.tipo === 'editarPerfil') return false;
+
       setSub(null);
       setSubChat(null);
       return true;
     });
+
     return () => suscripcion.remove();
   }, []);
+
   const [entradaReserva, setEntradaReserva] = useState<EntradaReserva | null>(null);
   const limpiarEntradaReserva = useCallback(() => setEntradaReserva(null), []);
   const [codigoInvitacionPendiente, setCodigoInvitacionPendiente] = useState<string | null>(null);
@@ -183,8 +244,8 @@ function AppNavigatorContenido({
   const [estadoTourInicial, setEstadoTourInicial] = useState<'cargando' | 'pendiente' | 'activo' | 'completado'>('cargando');
   const [pasoTourInicial, setPasoTourInicial] = useState(0);
   const [rectanguloTourInicial, setRectanguloTourInicial] = useState<LayoutRectangle | null>(null);
-  const finalizarCuentaCreada = useCallback(() => setCuentaCreadaVisible(false), []);
 
+  const finalizarCuentaCreada = useCallback(() => setCuentaCreadaVisible(false), []);
 
   // Conserva el intento de ingreso hasta que el usuario esté disponible.
   useEffect(() => {
@@ -235,7 +296,6 @@ function AppNavigatorContenido({
     mostrarCortinaIngreso,
   ]);
 
-
   // Completa el arranque una sola vez y evita volver a mostrar SplashView al regresar.
   useEffect(() => {
     if (
@@ -274,6 +334,7 @@ function AppNavigatorContenido({
     setMostrarCortinaIngreso(false);
     setCuentaCreadaVisible(false);
   }, []);
+
   /** Actualiza el perfil sin cerrar el flujo visual del registro. */
   const actualizarDatosPersonalesUsuario = useCallback(async (
     datos: DatosPersonalesFormulario,
@@ -282,6 +343,7 @@ function AppNavigatorContenido({
       nombre: datos.nombre,
       fechaNacimiento: datos.fechaNacimiento,
     });
+
     actualizarUsuario(actualizado);
   }, [actualizarUsuario]);
 
@@ -302,6 +364,7 @@ function AppNavigatorContenido({
     if (datosPersonalesPreAuth) {
       await actualizarDatosPersonalesUsuario(datosPersonalesPreAuth);
     }
+
     setDatosPersonalesPreAuth(null);
     setEditarDatosRegistro(false);
     setBorradorCorreoRegistro(null);
@@ -394,6 +457,7 @@ function AppNavigatorContenido({
 
   useEffect(() => {
     let vigente = true;
+
     void AsyncStorage.getItem(CLAVE_TOUR_INICIAL_COMPLETADO)
       .then(valor => {
         if (vigente) setEstadoTourInicial(valor === 'si' ? 'completado' : 'pendiente');
@@ -401,14 +465,17 @@ function AppNavigatorContenido({
       .catch(() => {
         if (vigente) setEstadoTourInicial('pendiente');
       });
+
     return () => { vigente = false; };
   }, []);
 
   useEffect(() => {
     const eventoMostrar = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const eventoOcultar = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
     const alMostrar = Keyboard.addListener(eventoMostrar, () => setTecladoVisible(true));
     const alOcultar = Keyboard.addListener(eventoOcultar, () => setTecladoVisible(false));
+
     return () => {
       alMostrar.remove();
       alOcultar.remove();
@@ -445,39 +512,52 @@ function AppNavigatorContenido({
     return () => clearTimeout(t);
   }, []);
 
-
   useEffect(() => {
     const procesarUrl = (url: string | null | undefined) => {
       if (!url) return;
+
       const dominio = (
         Constants.expoConfig?.extra?.appLinks as { domain?: string } | undefined
       )?.domain?.trim();
+
       const prefijoRecuperacion = dominio
         ? `https://${dominio}/auth/reset-password/`
         : '';
+
       if (prefijoRecuperacion && url.startsWith(prefijoRecuperacion)) {
         const tokenCodificado = url.slice(prefijoRecuperacion.length).split('/')[0].split('?')[0].split('#')[0];
         const token = decodificarSegmentoDeepLink(tokenCodificado);
+
         if (token) {
           setTokenRecuperacion(token);
           setVista('login');
           setSub(null);
         }
+
         return;
       }
+
       const idsCompartidos = leerIdsDeepLinkViajesCompartidos(url, dominio);
+
       if (idsCompartidos.length > 0) {
         setViajesCompartidosPendientes(idsCompartidos);
         return;
       }
+
       const prefijo = 'rutacompartida://amigos/invitacion/';
+
       if (!url.startsWith(prefijo)) return;
+
       const codigoCodificado = url.slice(prefijo.length).split('/')[0].split('?')[0].split('#')[0];
       const codigo = decodificarSegmentoDeepLink(codigoCodificado);
+
       if (codigo) setCodigoInvitacionPendiente(codigo);
     };
+
     Linking.getInitialURL().then(procesarUrl).catch(() => undefined);
+
     const suscripcion = Linking.addEventListener('url', evento => procesarUrl(evento.url));
+
     return () => suscripcion.remove();
   }, []);
 
@@ -486,6 +566,7 @@ function AppNavigatorContenido({
     // El cambio de usuario invalida la navegación y las respuestas asíncronas anteriores.
     aperturaChatViajeVersionRef.current += 1;
     aperturaChatViajeEnCursoRef.current = false;
+
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVista('login');
     setPestana('home');
@@ -501,6 +582,7 @@ function AppNavigatorContenido({
     setEditarDatosRegistro(false);
     setBorradorCorreoRegistro(null);
     setAccionEdadPendiente(null);
+
     if (!usuario) {
       setDatosPersonalesPreAuth(null);
       cancelarInicioSocialPendiente();
@@ -510,30 +592,36 @@ function AppNavigatorContenido({
   // El badge se consulta independientemente de que la sección Mensajes ya haya sido visitada.
   useEffect(() => {
     if (!usuario?.googleId || !conectado) return;
+
     let vigente = true;
+
     const actualizarContadorChats = async () => {
       if (!vigente) return;
+
       try {
         const [viajes, amigos] = await Promise.all([
           container.viajesApi.obtenerConversaciones(),
           container.viajesApi.obtenerConversacionesAmigos(),
         ]);
+
         if (!vigente) return;
+
         const chatsNuevos = viajes.filter(conversacion => conversacion.no_leidos > 0).length
           + amigos.filter(conversacion => conversacion.no_leidos > 0).length;
+
         setChatsNoLeidos(chatsNuevos);
       } catch {
         // Una caída temporal no cambia el último contador conocido.
       }
     };
+
     const detener = iniciarIntervaloEnPrimerPlano(actualizarContadorChats, 30000);
+
     return () => {
       vigente = false;
       detener();
     };
   }, [usuario?.googleId, conectado]);
-
-
 
   const modoActual = modoActivo ?? (rolesActuales.includes('pasajero') ? 'pasajero' : 'conductor');
   const esConductor = modoActual === 'conductor' && rolesActuales.includes('conductor');
@@ -541,15 +629,18 @@ function AppNavigatorContenido({
   // Sincroniza el badge de la pestaña contextual según el rol activo.
   useEffect(() => {
     if (!usuario?.googleId || !conectado) return;
+
     let vigente = true;
 
     const actualizarSolicitudesPendientes = async () => {
       if (!vigente) return;
+
       try {
         const cantidad = esConductor
           ? (await container.obtenerResumenConductor.ejecutar()).solicitudesPendientes
           : (await container.reservas.obtenerMisSolicitudes())
             .filter(solicitud => solicitud.estado === 'pendiente').length;
+
         if (vigente) setReservasPendientes(cantidad);
       } catch {
         // Un fallo de red conserva el último contador confirmado.
@@ -557,12 +648,12 @@ function AppNavigatorContenido({
     };
 
     const detener = iniciarIntervaloEnPrimerPlano(actualizarSolicitudesPendientes, 45000);
+
     return () => {
       vigente = false;
       detener();
     };
   }, [usuario?.googleId, conectado, esConductor]);
-
 
   const seleccionarPestana = useCallback((id: TabId) => {
     setPestanasMontadas(actuales => actuales.includes(id) ? actuales : [...actuales, id]);
@@ -570,30 +661,39 @@ function AppNavigatorContenido({
   }, []);
 
   const pasosTourInicial = useMemo(() => crearPasosTourInicial(esConductor), [esConductor]);
+
   const completarTourInicial = useCallback(() => {
     setEstadoTourInicial('completado');
     setRectanguloTourInicial(null);
+
     void AsyncStorage.setItem(CLAVE_TOUR_INICIAL_COMPLETADO, 'si').catch(error => {
       if (__DEV__) console.warn('No se pudo guardar el final del recorrido inicial:', error);
     });
   }, []);
+
   const avanzarTourInicial = useCallback(() => {
     const siguiente = pasoTourInicial + 1;
+
     if (siguiente >= pasosTourInicial.length) {
       completarTourInicial();
       return;
     }
+
     setRectanguloTourInicial(null);
     setPasoTourInicial(siguiente);
     seleccionarPestana(pasosTourInicial[siguiente].pestana);
   }, [pasoTourInicial, pasosTourInicial, completarTourInicial, seleccionarPestana]);
+
   const retrocederTourInicial = useCallback(() => {
     if (pasoTourInicial <= 0) return;
+
     const anterior = pasoTourInicial - 1;
+
     setRectanguloTourInicial(null);
     setPasoTourInicial(anterior);
     seleccionarPestana(pasosTourInicial[anterior].pestana);
   }, [pasoTourInicial, pasosTourInicial, seleccionarPestana]);
+
   const medirPestanaTourInicial = useCallback((id: TabId, rectangulo: LayoutRectangle) => {
     if (estadoTourInicial !== 'activo' || pasosTourInicial[pasoTourInicial]?.pestana !== id) return;
     setRectanguloTourInicial(rectangulo);
@@ -616,6 +716,7 @@ function AppNavigatorContenido({
       || chatAbierto
       || tecladoVisible
     ) return;
+
     // El recorrido comienza una sola vez por instalación, después de entrar a la app.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEstadoTourInicial('activo');
@@ -633,9 +734,11 @@ function AppNavigatorContenido({
   const solicitarPaqueteDesdeInicio = useCallback((viaje: Ride) => {
     setSub({ tipo: 'paquete', viaje });
   }, []);
+
   const abrirPerfilPublicoDesdeInicio = useCallback((usuarioId: string) => {
     setSub({ tipo: 'perfilPublico', usuarioId });
   }, []);
+
   const seguirViajeDesdeInicio = useCallback((viajeId: string) => {
     setSub({ tipo: 'seguimiento', viajeId, modo: esConductor ? 'conductor' : 'pasajero' });
   }, [esConductor]);
@@ -643,14 +746,17 @@ function AppNavigatorContenido({
   /** Aplica los roles confirmados y entra automáticamente al modo recién habilitado. */
   const manejarRolesActualizados = useCallback((roles: RolViajes[]) => {
     sincronizarRoles(roles);
+
     if (roles.includes('conductor')) {
       setModoActivo('conductor');
       seleccionarPestana('home');
       setSub(null);
       return;
     }
+
     if (modoActivo === 'conductor') setModoActivo('pasajero');
   }, [modoActivo, seleccionarPestana, sincronizarRoles]);
+
   const irAReservasDesdeInicio = useCallback(() => {
     seleccionarPestana('reservas');
   }, [seleccionarPestana]);
@@ -658,20 +764,25 @@ function AppNavigatorContenido({
   const abrirChatDeViaje = async (viajeId: string, nombreContacto?: string) => {
     // Evita dobles aperturas y descarta resultados de una sesión que ya cambió.
     if (aperturaChatViajeEnCursoRef.current) return;
+
     const versionSolicitud = aperturaChatViajeVersionRef.current;
     aperturaChatViajeEnCursoRef.current = true;
+
     try {
       const conversaciones = await container.viajesApi.obtenerConversaciones();
+
       if (versionSolicitud !== aperturaChatViajeVersionRef.current) return;
 
       const viajeIdNormalizado = String(viajeId).trim();
       const conversacion = conversaciones.find(item =>
         String(item.viaje_id).trim() === viajeIdNormalizado && Boolean(item.id?.trim()),
       );
+
       if (!conversacion) {
         mostrarAlerta('Chat no disponible', 'No encontramos la conversación de este viaje. Volvé a intentarlo desde tus reservas.');
         return;
       }
+
       setSubChat({
         tipo: 'mensajes',
         conversacionId: conversacion.id,
@@ -680,6 +791,7 @@ function AppNavigatorContenido({
       });
     } catch (e) {
       if (versionSolicitud !== aperturaChatViajeVersionRef.current) return;
+
       mostrarAlerta('No se pudo abrir el chat', e instanceof Error ? e.message : 'Revisá tu conexión e intentá nuevamente.');
     } finally {
       if (versionSolicitud === aperturaChatViajeVersionRef.current) {
@@ -693,6 +805,7 @@ function AppNavigatorContenido({
       setSub({ tipo: rol === 'conductor' ? 'habilitacionConductor' : 'roles' });
       return;
     }
+
     setModoActivo(rol);
     seleccionarPestana('home');
     setSub(null);
@@ -705,6 +818,7 @@ function AppNavigatorContenido({
 
   useEffect(() => {
     if (!usuario || !codigoInvitacionPendiente) return;
+
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Consume el deep link recibido para navegar una sola vez.
     setSub({ tipo: 'amigos', codigoInicial: codigoInvitacionPendiente });
     setCodigoInvitacionPendiente(null);
@@ -712,6 +826,7 @@ function AppNavigatorContenido({
 
   const sesionListaParaPush = Boolean(usuario && usuario.nombreConfirmado === true);
   const usuarioIdPush = usuario?.googleId;
+
   const serviciosDestinoPush = useMemo(() => ({
     obtenerConversacionDeMensaje: (mensajeId: string) =>
       container.viajesApi.obtenerConversacionDeMensaje(mensajeId),
@@ -877,6 +992,7 @@ function AppNavigatorContenido({
           onConfirmar={async (correo, codigo) => {
             setMantenerRegistroTrasVerificacion(true);
             omitirCortinaIngresoCorreoRef.current = true;
+
             try {
               // La animación de éxito depende solamente de la respuesta de verificación.
               // El perfil se guarda después, al continuar desde la pantalla de éxito.
@@ -905,6 +1021,7 @@ function AppNavigatorContenido({
         />
       );
     }
+
     if (vista === 'recuperar') {
       return (
         <RecuperarContrasenaScreen
@@ -913,6 +1030,7 @@ function AppNavigatorContenido({
         />
       );
     }
+
     return (
       <LoginScreen
         onIngresarConCorreo={() => setVista('correo')}
@@ -921,6 +1039,7 @@ function AppNavigatorContenido({
       />
     );
   }
+
   // Toda cuenta debe confirmar un nombre antes de acceder al resto de la aplicación.
   if (usuario.nombreConfirmado !== true || !usuario.fechaNacimiento) {
     return (
@@ -933,6 +1052,7 @@ function AppNavigatorContenido({
       />
     );
   }
+
   // Las subpantallas se dibujan por encima sin desmontar las pestañas cacheadas.
   const pantallaSub = sub ? (
     <SubpantallaActiva
@@ -985,9 +1105,10 @@ function AppNavigatorContenido({
       }}
     />
   ) : null;
+
   return (
     <View style={styles.raiz}>
-      <View style={styles.contenido}>
+      <BlurTargetView ref={blurTargetRef} style={styles.contenido}>
         {pestanasMontadas.includes('home') ? (
           <View
             pointerEvents={pestana === 'home' ? 'auto' : 'none'}
@@ -1034,6 +1155,7 @@ function AppNavigatorContenido({
             />
           </View>
         ) : null}
+
         {pestanasMontadas.includes('reservas') ? (
           <View
             pointerEvents={pestana === 'reservas' ? 'auto' : 'none'}
@@ -1055,6 +1177,7 @@ function AppNavigatorContenido({
             />
           </View>
         ) : null}
+
         {pestanasMontadas.includes('mis-viajes') ? (
           <View
             pointerEvents={pestana === 'mis-viajes' ? 'auto' : 'none'}
@@ -1069,6 +1192,7 @@ function AppNavigatorContenido({
             />
           </View>
         ) : null}
+
         {pestanasMontadas.includes('mensajes') ? (
           <View
             pointerEvents={pestana === 'mensajes' ? 'auto' : 'none'}
@@ -1093,6 +1217,7 @@ function AppNavigatorContenido({
             />
           </View>
         ) : null}
+
         {pestanasMontadas.includes('perfil') ? (
           <View
             pointerEvents={pestana === 'perfil' ? 'auto' : 'none'}
@@ -1108,23 +1233,102 @@ function AppNavigatorContenido({
             />
           </View>
         ) : null}
-      </View>
-      {!chatAbierto && !sub && !subChat && !tecladoVisible ? <TabBar activa={pestana} esConductor={esConductor} onCambiar={cambiarPestana} chatsNoLeidos={chatsNoLeidos} reservasPendientes={reservasPendientes} pestanaObjetivoTour={estadoTourInicial === 'activo' ? pasosTourInicial[pasoTourInicial]?.pestana ?? null : null} onMedirPestanaTour={medirPestanaTourInicial} onVolverArriba={id => {
-        if (id === 'home') setSolicitudVolverArribaHome(actual => actual + 1);
-        else if (id === 'reservas') setSolicitudVolverArribaReservas(actual => actual + 1);
-        else if (id === 'mensajes') setSolicitudVolverArribaMensajes(actual => actual + 1);
-        else if (id === 'perfil') setSolicitudVolverArribaPerfil(actual => actual + 1);
-      }} /> : null}
+      </BlurTargetView>
+
+      {/* Franja translúcida inferior: queda sobre el contenido y debajo de TabBar. */}
+      {!chatAbierto && !sub && !subChat && !tecladoVisible ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.franjaDesenfocada,
+            { height: alturaFranjaInferior },
+          ]}
+        >
+          <MaskedView
+            style={StyleSheet.absoluteFill}
+            androidRenderingMode="software"
+            maskElement={
+              <LinearGradient
+                colors={[
+                  'transparent',
+                  'rgba(0,0,0,0.35)',
+                  '#000000',
+                ]}
+                locations={[0, 0.55, 1]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+            }
+          >
+            <View style={StyleSheet.absoluteFill}>
+              <BlurView
+                pointerEvents="none"
+                blurTarget={blurTargetRef}
+                intensity={85}
+                tint="light"
+                blurMethod={
+                  Platform.OS === 'android'
+                    ? 'dimezisBlurView'
+                    : undefined
+                }
+                blurReductionFactor={1}
+                style={StyleSheet.absoluteFill}
+              />
+
+              <View
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    backgroundColor: desenfoqueDisponible
+                      ? 'rgba(255,255,255,0.60)'
+                      : 'rgba(255,255,255,0.97)',
+                  },
+                ]}
+              />
+            </View>
+          </MaskedView>
+        </View>
+      ) : null}
+
+      {!chatAbierto && !sub && !subChat && !tecladoVisible ? (
+        <View pointerEvents="box-none" style={styles.contenedorBarraPestanas}>
+          <TabBar
+            blurTarget={blurTargetRef}
+            activa={pestana}
+            esConductor={esConductor}
+            onCambiar={cambiarPestana}
+            chatsNoLeidos={chatsNoLeidos}
+            reservasPendientes={reservasPendientes}
+            pestanaObjetivoTour={
+              estadoTourInicial === 'activo'
+                ? pasosTourInicial[pasoTourInicial]?.pestana ?? null
+                : null
+            }
+            onMedirPestanaTour={medirPestanaTourInicial}
+            onVolverArriba={id => {
+              if (id === 'home') setSolicitudVolverArribaHome(actual => actual + 1);
+              else if (id === 'reservas') setSolicitudVolverArribaReservas(actual => actual + 1);
+              else if (id === 'mensajes') setSolicitudVolverArribaMensajes(actual => actual + 1);
+              else if (id === 'perfil') setSolicitudVolverArribaPerfil(actual => actual + 1);
+            }}
+          />
+        </View>
+      ) : null}
+
       {pantallaSub ? (
         <View style={styles.capaSubpantalla}>
           {pantallaSub}
         </View>
       ) : null}
+
       {pantallaChat ? (
         <View style={styles.capaChatSuperpuesta}>
           {pantallaChat}
         </View>
       ) : null}
+
       {mostrarCortinaIngreso ? (
         <View style={styles.capaIngreso} pointerEvents="box-none">
           <CortinaDeColor
@@ -1136,6 +1340,7 @@ function AppNavigatorContenido({
           />
         </View>
       ) : null}
+
       {estadoTourInicial === 'activo' && pasosTourInicial[pasoTourInicial] ? (
         <TourInicialOverlay
           paso={pasosTourInicial[pasoTourInicial]}
@@ -1147,6 +1352,7 @@ function AppNavigatorContenido({
           onSiguiente={avanzarTourInicial}
         />
       ) : null}
+
       {renderDialogo}
       {renderToast}
     </View>
@@ -1154,14 +1360,72 @@ function AppNavigatorContenido({
 }
 
 const styles = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colors.background },
-  contenido: { flex: 1 },
+  raiz: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  contenido: {
+    flex: 1,
+  },
+
+  franjaDesenfocada: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 25,
+    elevation: 25,
+  },
+
+  contenedorBarraPestanas: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 30,
+    elevation: 30,
+  },
+
   // Mantener las pestañas inactivas fuera del flujo visual, pero con layout medible.
   // display:none puede dejar FlatList sin recalcular su viewport al primer montaje en iOS.
-  pantallaTabVisible: { flex: 1, zIndex: 1, opacity: 1 },
-  pantallaTabOculta: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, opacity: 0 },
-  capaSubpantalla: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: colors.background },
-  capaIngreso: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, elevation: 100 },
+  pantallaTabVisible: {
+    flex: 1,
+    zIndex: 1,
+    opacity: 1,
+  },
+
+  pantallaTabOculta: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 0,
+    opacity: 0,
+  },
+
+  capaSubpantalla: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 20,
+    elevation: 20,
+    backgroundColor: colors.background,
+  },
+
+  capaIngreso: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 100,
+    elevation: 100,
+  },
+
   capaChatSuperpuesta: {
     position: 'absolute',
     top: 0,

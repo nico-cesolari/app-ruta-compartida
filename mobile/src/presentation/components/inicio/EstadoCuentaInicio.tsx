@@ -19,6 +19,7 @@ interface Props {
   onReintentarResumen: () => void;
   onVerSolicitudes: () => void;
   onVerMisViajes: () => void;
+  onPublicarViaje?: () => void;
 }
 
 /** Presenta estados de acceso y el panel inicial según los roles habilitados. */
@@ -34,6 +35,7 @@ export function EstadoCuentaInicio({
   onReintentarResumen,
   onVerSolicitudes,
   onVerMisViajes,
+  onPublicarViaje,
 }: Props) {
   if (rolesCargando && !tieneRoles) return <CargandoRoles />;
   if (rolesError && !tieneRoles) {
@@ -55,6 +57,7 @@ export function EstadoCuentaInicio({
         onReintentar={onReintentarResumen}
         onVerSolicitudes={onVerSolicitudes}
         onVerMisViajes={onVerMisViajes}
+        onPublicarViaje={onPublicarViaje}
       />
     );
   }

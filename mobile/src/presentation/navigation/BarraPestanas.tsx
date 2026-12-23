@@ -2,9 +2,11 @@
  // Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
 /** Renderiza cuatro pestañas principales con una respuesta táctil fluida y accesible. */
 import React, { useEffect, useRef, useState } from 'react';
+import { BlurView } from 'expo-blur';
 import {
   Animated,
   Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -37,6 +39,7 @@ interface Props {
   /** Pestaña que debe medirse para el foco del recorrido inicial. */
   pestanaObjetivoTour?: TabId | null;
   onMedirPestanaTour?: (id: TabId, rectangulo: LayoutRectangle) => void;
+  blurTarget?: React.RefObject<React.ComponentRef<typeof View> | null>;
 }
 
 type ElementoMenu = {
@@ -61,6 +64,7 @@ export function TabBar({
   onVolverArriba,
   pestanaObjetivoTour = null,
   onMedirPestanaTour,
+  blurTarget,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -69,6 +73,9 @@ export function TabBar({
 
   const reducirMovimiento = usePreferenciaMovimientoReducido();
 
+  const desenfoqueDisponible =
+    Platform.OS === 'ios' ||
+    (Platform.OS === 'android' && Boolean(blurTarget));
   // Colores de acento correspondientes a la referencia HTML.
   const colorHalo = esquemaColor === 'dark'
     ? '#D97732'
@@ -270,11 +277,37 @@ export function TabBar({
         styles.barra,
         barraAmplia && styles.barraAmplia,
         {
-          marginBottom: Math.max(insets.bottom, spacing.sm),
-          paddingBottom: spacing.xs,
+          backgroundColor: 'transparent',
+          borderWidth: 1,
+          borderColor: '#FFFFFF',
+          marginBottom: Math.max(insets.bottom - 14, spacing.sm),
+          paddingBottom: 2,
         },
       ]}
     >
+    <View pointerEvents="none" style={styles.fondoVidrio}>
+      <BlurView
+        pointerEvents="none"
+        intensity={22}
+        tint="light"
+        blurTarget={blurTarget}
+        blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+        blurReductionFactor={1}
+        style={styles.fondoDifuminado}
+      />
+      <View
+        pointerEvents="none"
+        style={[
+          styles.capaBlanca,
+          {
+            backgroundColor: desenfoqueDisponible
+              ? 'rgba(255,255,255,0.55)'
+              : 'rgba(255,255,255,0.97)',
+          },
+        ]}
+      />
+    </View>
+
       <Animated.View
         testID="indicador-pestana"
         pointerEvents="none"
@@ -462,10 +495,17 @@ export function TabBar({
 }
 
 const styles = StyleSheet.create({
+  fondoVidrio: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+
+
   barra: {
     position: 'relative',
     zIndex: 30,
-    elevation: 30,
+    elevation: 8,
     overflow: 'visible',
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -475,10 +515,10 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     paddingHorizontal: spacing.sm,
     paddingTop: spacing.xs,
-    shadowColor: colors.shadowColor,
+    shadowColor: '#000000',
     shadowOpacity: 0.08,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: -5 },
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 3 },
   },
 
   barraAmplia: {
@@ -491,7 +531,7 @@ const styles = StyleSheet.create({
   pestana: {
     flex: 1,
     minWidth: 0,
-    minHeight: 70,
+    minHeight: 60,
     paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -509,7 +549,7 @@ const styles = StyleSheet.create({
   indicadorActivoMovil: {
     position: 'absolute',
     left: 0,
-    top: 12,
+    top: 5,
     height: 36,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
@@ -592,5 +632,16 @@ const styles = StyleSheet.create({
   textoActivo: {
     color: colors.primaryDark,
     fontWeight: '800',
+  },
+  fondoDifuminado: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+
+  capaBlanca: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
   },
 });

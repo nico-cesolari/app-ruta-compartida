@@ -1171,7 +1171,7 @@ export function HomeScreen({
   });
 
   return (
-    <ScreenContainer>
+    <ScreenContainer sinPaddingInferior>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1434,6 +1434,7 @@ export function HomeScreen({
                 onReintentarResumen: reintentarResumen,
                 onVerSolicitudes: onAbrirSolicitudesViaje,
                 onVerMisViajes: onVerMisViajes ?? (() => undefined),
+                onPublicarViaje,
               }}
             />
             </BloqueEntradaHome>

@@ -46,7 +46,7 @@ const MARGEN_EN_CURSO_MS = 12 * 60 * 60 * 1000;
 
 function esVigente(viaje: { estado: string; fecha_salida: string; fecha_salida_local?: string | null }) {
   if (viaje.estado !== 'publicado' && viaje.estado !== 'completo') return false;
-  const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local).getTime();
+  const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '').getTime();
   return !Number.isFinite(salida) || salida >= Date.now() - MARGEN_EN_CURSO_MS;
 }
 
@@ -189,7 +189,7 @@ export function MisViajesScreen({
     const ahora = Date.now();
     return viajesOrdenados.find(viaje => {
       const activo = viaje.estado === 'publicado' || viaje.estado === 'completo';
-      const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local).getTime();
+      const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '').getTime();
       return activo && Number.isFinite(salida) && salida >= ahora;
     }) ?? null;
   }, [viajesOrdenados]);

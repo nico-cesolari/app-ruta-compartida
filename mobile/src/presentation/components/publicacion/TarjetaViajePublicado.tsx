@@ -104,9 +104,9 @@ export function TarjetaViajePublicado({
                     hour12: false,
                   })} hs
                 </Detalle>
-                <Detalle icono="users">{asientos} asientos disponibles</Detalle>
+                <Detalle icono="users">{asientos} lugares disponibles</Detalle>
                 <Detalle icono="dollar-sign" destacado>
-                  {formatearPrecio(Number(viaje?.precio_por_asiento ?? 0), viaje?.moneda_codigo, viaje?.moneda_decimales)} por asiento
+                  {formatearPrecio(Number(viaje?.precio_por_asiento ?? 0), viaje?.moneda_codigo, viaje?.moneda_decimales)} por lugar
                 </Detalle>
                 {datosVehiculo ? (
                   <View style={styles.detalleFila}>

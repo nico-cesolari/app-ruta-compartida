@@ -12,7 +12,7 @@ import os
 import runpy
 import sqlite3
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -134,6 +134,107 @@ def verificar_viaje_bell_ville_disponible(ruta_db: Path) -> None:
         raise AssertionError(
             f"Bell Ville no refleja las plazas bloqueadas: {plazas_libres} libres."
         )
+
+
+def verificar_viajes_demo_reservables(ruta_db: Path) -> None:
+    """Los recorridos destinados a la búsqueda empiezan publicados y con lugares libres."""
+    ids = (
+        "demo-viaje-busqueda-vm-cordoba",
+        "demo-viaje-busqueda-vm-leones",
+        "demo-viaje-busqueda-leones-cordoba",
+        "demo-viaje-busqueda-cordoba-vm",
+    )
+    marcadores = ", ".join("?" for _ in ids)
+    with sqlite3.connect(ruta_db) as con:
+        filas = con.execute(
+            f"""SELECT id, estado, fecha_salida, precio_por_asiento,
+                       asientos_totales, asientos_disponibles
+                FROM viajes WHERE id IN ({marcadores})""",
+            ids,
+        ).fetchall()
+        reservas_activas = int(con.execute(
+            f"""SELECT COUNT(*) FROM solicitudes_reserva
+                WHERE viaje_id IN ({marcadores}) AND estado IN ('pendiente', 'aceptada')""",
+            ids,
+        ).fetchone()[0])
+
+    por_id = {fila[0]: fila for fila in filas}
+    faltantes = sorted(set(ids) - set(por_id))
+    if faltantes:
+        raise AssertionError("Faltan viajes listos para reservar: " + ", ".join(faltantes))
+    ahora = datetime.now(timezone.utc)
+    for viaje_id, estado, fecha_salida, precio, total, disponibles in filas:
+        salida = datetime.fromisoformat(str(fecha_salida).replace("Z", "+00:00"))
+        if salida.tzinfo is None:
+            salida = salida.replace(tzinfo=timezone.utc)
+        if estado != "publicado" or salida <= ahora or float(precio) <= 0:
+            raise AssertionError(
+                f"{viaje_id} no es un viaje futuro, publicado y con precio: "
+                f"estado={estado}, salida={fecha_salida}, precio={precio}."
+            )
+        if int(total) < 1 or int(disponibles) != int(total):
+            raise AssertionError(
+                f"{viaje_id} debe iniciar con todos sus lugares libres: {disponibles}/{total}."
+            )
+    if reservas_activas:
+        raise AssertionError(
+            f"Los viajes de búsqueda deben iniciar sin reservas activas; hay {reservas_activas}."
+        )
+
+
+def verificar_horarios_encuentro_coherentes(ruta_db: Path) -> None:
+    """Cada hora de encuentro sale de la salida persistida del viaje menos su margen."""
+    esperados = {
+        ("demo-reserva-aceptada", 0): 15,
+        ("demo-reserva-mateo-pendiente-trigo-franco", 0): 20,
+        ("demo-reserva-mateo-pendiente-trigo-franco", 1): 10,
+        ("demo-reserva-mateo-pendiente-trigo-sofia", 0): 15,
+        ("demo-reserva-mateo-pendiente-leones", 0): 15,
+        ("demo-reserva-mateo-aceptada-bruno", 0): 20,
+        ("demo-reserva-mateo-aceptada-bruno", 1): 10,
+    }
+    with sqlite3.connect(ruta_db) as con:
+        con.row_factory = sqlite3.Row
+        filas = con.execute(
+            """SELECT e.solicitud_id, e.pasajero_indice, e.hora_encuentro,
+                      v.fecha_salida
+               FROM solicitudes_encuentros_pasajeros e
+               JOIN solicitudes_reserva s ON s.id = e.solicitud_id
+               JOIN viajes v ON v.id = s.viaje_id
+               WHERE e.solicitud_id IN (
+                 'demo-reserva-aceptada',
+                 'demo-reserva-mateo-pendiente-trigo-franco',
+                 'demo-reserva-mateo-pendiente-trigo-sofia',
+                 'demo-reserva-mateo-pendiente-leones',
+                 'demo-reserva-mateo-aceptada-bruno'
+               )"""
+        ).fetchall()
+
+    vistos: set[tuple[str, int]] = set()
+    zona_argentina = timezone(timedelta(hours=-3))
+    for fila in filas:
+        clave = (str(fila["solicitud_id"]), int(fila["pasajero_indice"]))
+        minutos_antes = esperados.get(clave)
+        if minutos_antes is None:
+            continue
+        salida = datetime.fromisoformat(
+            str(fila["fecha_salida"]).replace("Z", "+00:00")
+        )
+        if salida.tzinfo is None:
+            salida = salida.replace(tzinfo=timezone.utc)
+        hora_esperada = (
+            salida.astimezone(zona_argentina) - timedelta(minutes=minutos_antes)
+        ).strftime("%H:%M")
+        if str(fila["hora_encuentro"]) != hora_esperada:
+            raise AssertionError(
+                f"Encuentro desfasado en {clave}: {fila['hora_encuentro']} "
+                f"no coincide con {hora_esperada} (salida {fila['fecha_salida']})."
+            )
+        vistos.add(clave)
+
+    faltantes = sorted(set(esperados) - vistos)
+    if faltantes:
+        raise AssertionError("Faltan encuentros demo: " + ", ".join(map(str, faltantes)))
 
 
 def verificar_paquete_demo_disponible(ruta_db: Path) -> None:
@@ -266,8 +367,8 @@ def verificar_fechas_nacimiento_demo(ruta_db: Path) -> None:
         )
 
 
-def verificar_viajes_visibles_por_api() -> None:
-    """Autentica contra la API móvil y comprueba que se publiquen los cuatro viajes demo."""
+def verificar_viajes_visibles_por_api(probar_reserva: bool = False) -> None:
+    """Comprueba la búsqueda móvil y, opcionalmente, crea una reserva real de prueba."""
     # Evita que el test dependa de credenciales de Google o JWT del entorno del desarrollador.
     os.environ["GOOGLE_CLIENT_ID"] = os.environ.get("GOOGLE_CLIENT_ID") or "web-client-id"
     os.environ["JWT_SECRET"] = os.environ.get("JWT_SECRET") or ("x" * 32)
@@ -333,12 +434,39 @@ def verificar_viajes_visibles_por_api() -> None:
             "demo-viaje-bell-ville-leones",
             "demo-viaje-leones-rosario",
             "demo-viaje-villa-maria-leones",
+            "demo-viaje-busqueda-vm-cordoba",
+            "demo-viaje-busqueda-vm-leones",
+            "demo-viaje-busqueda-leones-cordoba",
+            "demo-viaje-busqueda-cordoba-vm",
         }
         faltantes = sorted(esperados - recibidos)
         if faltantes:
             raise AssertionError(
                 "La API móvil no muestra estos viajes demo: " + ", ".join(faltantes)
             )
+
+        if probar_reserva:
+            reserva = cliente.post(
+                "/mobile/viajes/demo-viaje-busqueda-vm-cordoba/solicitudes",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Idempotency-Key": "seed-demo-reserva-smoke-test",
+                },
+                json={
+                    "cantidad_asientos": 1,
+                    "motivo_viaje": "otro",
+                },
+            )
+            if reserva.status_code != 201:
+                raise AssertionError(
+                    "El pasajero demo no pudo reservar un viaje de búsqueda: "
+                    f"HTTP {reserva.status_code} {reserva.text}"
+                )
+            datos_reserva = reserva.json()
+            if not datos_reserva.get("id") or datos_reserva.get("estado") != "pendiente":
+                raise AssertionError(
+                    "La reserva de prueba no quedó pendiente: " + str(datos_reserva)
+                )
 
         # La API debe permitir solicitar un envío demo, pero no considerarlo listo
         # para trasladar hasta que Mercado Pago confirme la seña.
@@ -468,8 +596,10 @@ def main() -> None:
         verificar_viaje_bell_ville_disponible(ruta_db)
         verificar_paquete_demo_disponible(ruta_db)
         verificar_matriz_escenarios(ruta_db)
+        verificar_viajes_demo_reservables(ruta_db)
+        verificar_horarios_encuentro_coherentes(ruta_db)
         verificar_script_arranque_envia_fecha_nacimiento()
-        verificar_viajes_visibles_por_api()
+        verificar_viajes_visibles_por_api(probar_reserva=True)
 
         runpy.run_path(str(SCRIPT_SEED), run_name="__main__")
         segundo_conteo = verificar_conteos(ruta_db)
@@ -478,6 +608,8 @@ def main() -> None:
         verificar_viaje_bell_ville_disponible(ruta_db)
         verificar_paquete_demo_disponible(ruta_db)
         verificar_matriz_escenarios(ruta_db)
+        verificar_viajes_demo_reservables(ruta_db)
+        verificar_horarios_encuentro_coherentes(ruta_db)
         verificar_script_arranque_envia_fecha_nacimiento()
         verificar_viajes_visibles_por_api()
 

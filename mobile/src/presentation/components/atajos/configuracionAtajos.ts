@@ -182,8 +182,7 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
 export const ATAJOS_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
   pasajero: ['alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial'],
   conductor: [
-    'solicitudes', 'alertas-ruta',
-    'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+    'alertas-ruta', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
   ],
 };
 
@@ -196,7 +195,7 @@ const ATAJOS_RESERVADOS_EN_OTRAS_SECCIONES: IdAtajo[] = [
   'verificacion-perfil', 'contactos-confianza', 'compartir-viaje',
   'notificaciones', 'configuracion', 'idioma',
   'repetir-ultimo-viaje', 'viajes-recurrentes',
-  'publicar-viaje', 'asientos', 'cobrar-qr', 'seguimiento'
+  'publicar-viaje', 'asientos', 'cobrar-qr', 'seguimiento', 'solicitudes'
 ];
 
 export const MAXIMO_ATAJOS = 10;

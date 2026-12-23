@@ -93,7 +93,7 @@ export function TarjetaSolicitudesViaje({
   const tienePendientes = cantidadSolicitudes > 0 && !esRechazadas;
   const ruta = `${localidadVisible(viaje.origen)} → ${localidadVisible(viaje.destino)}`;
   const fecha = fechaSalidaCorta(
-    viaje.fecha_salida || viaje.fecha_salida_local,
+    viaje.fecha_salida || viaje.fecha_salida_local || '',
     mostrarSoloHora,
     anchoPantalla < 360 || fontScale > 1.15,
   );

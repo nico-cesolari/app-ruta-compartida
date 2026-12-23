@@ -15,6 +15,7 @@ const propsBase = {
   onReintentar: jest.fn(),
   onVerSolicitudes: jest.fn(),
   onVerMisViajes: jest.fn(),
+  onPublicarViaje: jest.fn(),
 };
 
 describe('PanelInicioConductor', () => {
@@ -40,6 +41,19 @@ describe('PanelInicioConductor', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(onReintentar).toHaveBeenCalledTimes(1);
+  });
+
+  it('publica un viaje desde la acción principal del inicio', () => {
+    const onPublicarViaje = jest.fn();
+    render(
+      <PanelInicioConductor
+        {...propsBase}
+        onPublicarViaje={onPublicarViaje}
+      />,
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: 'Publicar un viaje' }));
+    expect(onPublicarViaje).toHaveBeenCalledTimes(1);
   });
 
   it('abre las solicitudes recibidas desde el centro de operaciones', () => {

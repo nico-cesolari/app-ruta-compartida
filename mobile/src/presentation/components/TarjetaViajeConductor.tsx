@@ -65,10 +65,10 @@ export function TarjetaViajeConductor({
           accessibilityRole="button"
           accessibilityLabel={modoSeleccionCompartir
             ? `${ruta}. ${!seleccionable ? 'No disponible para compartir' : seleccionada ? 'Seleccionado para compartir' : 'No seleccionado'}`
-            : `${ruta}. ${fechaViajeLegible(viaje.fecha_salida)}. ${resumenCapacidad.disponibles} de ${resumenCapacidad.total} plazas disponibles. Precio por plaza: ${formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}. ${estadoTexto(viaje.estado)}`}
+            : `${ruta}. ${fechaViajeLegible(viaje.fecha_salida)}. ${resumenCapacidad.disponibles} de ${resumenCapacidad.total} lugares disponibles. Precio por lugar: ${formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}. ${estadoTexto(viaje.estado)}`}
           accessibilityHint={modoSeleccionCompartir
             ? 'Tocá para incluir o quitar este viaje de la selección.'
-            : 'Tocá para desplegar las plazas, el precio y la administración del viaje.'}
+            : 'Tocá para desplegar los lugares, el precio y la administración del viaje.'}
           accessibilityState={{
             expanded: modoSeleccionCompartir ? undefined : expandida,
             selected: modoSeleccionCompartir ? seleccionada : undefined,
@@ -102,7 +102,7 @@ export function TarjetaViajeConductor({
                 <Text style={styles.resumenCompactoSeparador}>·</Text>
                 <Text style={styles.resumenCompactoPrecio} numberOfLines={1}>
                   {Number(viaje.precio_por_asiento) > 0
-                    ? `${formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)} / asiento`
+                    ? `${formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)} / lugar`
                     : 'Sin costo'}
                 </Text>
               </View>
@@ -150,14 +150,14 @@ export function TarjetaViajeConductor({
                 <Icono nombre="users" tamano={16} color={colors.primaryDark} />
               </View>
               <View style={styles.metricaTextos}>
-                <Text style={styles.metricaEtiqueta}>PLAZAS DISPONIBLES</Text>
+                <Text style={styles.metricaEtiqueta}>LUGARES DISPONIBLES</Text>
                 <Text style={styles.metricaValor}>
                   {resumenCapacidad.disponibles} de {resumenCapacidad.total}
                 </Text>
                 <View
                   style={styles.metricaPista}
                   accessibilityRole="progressbar"
-                  accessibilityLabel={`${resumenCapacidad.disponibles} de ${resumenCapacidad.total} plazas disponibles`}
+                  accessibilityLabel={`${resumenCapacidad.disponibles} de ${resumenCapacidad.total} lugares disponibles`}
                   accessibilityValue={{ min: 0, max: 100, now: resumenCapacidad.porcentajeDisponibles }}
                 >
                   <View style={[styles.metricaPistaRelleno, { width: `${resumenCapacidad.porcentajeDisponibles}%` }]} />
@@ -182,7 +182,7 @@ export function TarjetaViajeConductor({
                 <Icono nombre="dollar-sign" tamano={16} color={colors.success} />
               </View>
               <View style={styles.metricaTextos}>
-                <Text style={styles.metricaEtiqueta}>PRECIO POR PLAZA</Text>
+                <Text style={styles.metricaEtiqueta}>PRECIO POR LUGAR</Text>
                 <Text style={styles.metricaValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
                   {formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}
                 </Text>
