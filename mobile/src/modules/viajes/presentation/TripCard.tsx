@@ -231,7 +231,7 @@ export const TripCard = React.memo(function TripCard({
               <View style={styles.compactaRutaGrupo}>
                 <Text style={styles.compactaHora} numberOfLines={1}>{horaSalidaCompacta}</Text>
                 <View style={styles.compactaSeparadorVertical} />
-                <Text style={styles.compactaRuta} numberOfLines={1} ellipsizeMode="tail">
+                <Text style={styles.compactaRuta} numberOfLines={expandida ? 2 : 1} ellipsizeMode="tail">
                   {rutaCompacta}
                 </Text>
               </View>
@@ -302,6 +302,9 @@ export const TripCard = React.memo(function TripCard({
             {expandida && llegadaEstimada ? (
               <Text style={styles.compactaLlegada} numberOfLines={1}>
                 Llegada aprox.: {llegadaEstimada}
+                {typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0
+                  ? ` · ${duracionLegible(viaje.duracionMinutos)} de viaje`
+                  : ''}
               </Text>
             ) : null}
           </Pressable>
@@ -328,9 +331,9 @@ export const TripCard = React.memo(function TripCard({
               <Text style={styles.estadoViajeDetallePropio}>Gestioná las solicitudes desde Mis viajes</Text>
             </View>
           ) : null}
+            {!compacta ? (
             <View style={styles.cabeceraSalida}>
-              {/* En modo lista el resumen ya muestra la hora. */}
-              {!compacta ? <Text style={styles.horaSalida}>{horaSalidaCompacta}</Text> : <View />}
+              <Text style={styles.horaSalida}>{horaSalidaCompacta}</Text>
               <View
                 style={styles.precioResumen}
                 accessibilityLabel={precioSinInformar
@@ -341,6 +344,8 @@ export const TripCard = React.memo(function TripCard({
                 <Text style={styles.precioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{precioVisible}</Text>
               </View>
             </View>
+            ) : null}
+          {!compacta ? (
           <View style={styles.filaRuta}>
             <View style={styles.rutaTexto}>
               <View pointerEvents="none" style={styles.lineaRutaVertical} />
@@ -372,13 +377,17 @@ export const TripCard = React.memo(function TripCard({
               </View>
             ) : null}
           </View>
+          ) : null}
 
+          {!compacta || eventoNombre ? (
           <View style={styles.filaMetadata}>
+            {!compacta ? (
             <View style={styles.chipMetadata} accessible accessibilityLabel={fecha}>
               <View accessible={false}><Icono nombre="calendar" tamano={14} color={TRIP_CARD_COLORS.grisTexto} /></View>
               <Text style={styles.chipMetadataTexto} numberOfLines={1} ellipsizeMode="tail">{fechaSalidaCompacta}</Text>
             </View>
-            {typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0 ? (
+            ) : null}
+            {!compacta && typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0 ? (
               <View style={styles.chipDuracion} accessible accessibilityLabel={`Duración estimada del viaje: aproximadamente ${duracionLegible(viaje.duracionMinutos)}`}>
                 <Icono nombre="map-pin" tamano={14} color={TRIP_CARD_COLORS.marron} />
                 <Text style={styles.chipDuracionTexto} numberOfLines={1}>Aprox. {duracionLegible(viaje.duracionMinutos)}</Text>
@@ -391,6 +400,7 @@ export const TripCard = React.memo(function TripCard({
               </View>
             ) : null}
           </View>
+          ) : null}
           {(viaje.aceptaMascotas === true || viaje.aceptaBebes === true) ? (
             <View
               style={styles.politicasViaje}
@@ -424,6 +434,7 @@ export const TripCard = React.memo(function TripCard({
             ) : null}
 
           {/* Jerarquía de decisión: primero disponibilidad real, luego precio por lugar. */}
+          {!compacta ? (
           <View style={styles.resumenViaje}>
             <View style={styles.disponibilidad}>
               <Icono nombre="users" tamano={17} color={TRIP_CARD_COLORS.grisTexto} />
@@ -443,6 +454,7 @@ export const TripCard = React.memo(function TripCard({
               </View>
             </View>
           </View>
+          ) : null}
 
           <View style={styles.separador} />
 
@@ -567,22 +579,22 @@ export const TripCard = React.memo(function TripCard({
             labelStyle={styles.botonReservaTexto}
           />
 
+          <View style={compacta ? styles.accionesSecundarias : undefined}>
           {!soloConsulta && viaje.aceptaPaquetes && onSolicitarPaquete && !salidaVencida && !['cancelado', 'finalizado'].includes(estadoViajeNormalizado) ? (
             <BotonAccion
-              label="Enviar un paquete"
+              label={compacta ? 'Paquete' : 'Enviar un paquete'}
               accessibilityLabel={`Enviar un paquete en el viaje de ${origen.ciudad} a ${destino.ciudad}`}
               variante="secundario"
               compacto
               onPress={() => onSolicitarPaquete(viaje)}
               leadingIcon={<Icono nombre="package" tamano={17} color={colors.primaryDark} />}
-              trailingIcon={<Icono nombre="chevron-right" tamano={19} color={colors.primaryDark} />}
-              style={styles.botonPaquete}
+              style={[styles.botonPaquete, compacta && styles.accionEnFila]}
             />
           ) : null}
           {onCompartir && viaje.asientosLibres > 0 && !salidaVencida
             && !['cancelado', 'finalizado'].includes(estadoViajeNormalizado) ? (
             <BotonAccion
-              label="Compartir por WhatsApp"
+              label={compacta ? 'Compartir' : 'Compartir por WhatsApp'}
               accessibilityLabel={`Compartir viaje de ${origen.ciudad} a ${destino.ciudad} por WhatsApp`}
               variante="secundario"
               compacto
@@ -590,9 +602,10 @@ export const TripCard = React.memo(function TripCard({
               disabled={compartiendo}
               onPress={() => onCompartir(viaje)}
               leadingIcon={<Icono nombre="share-2" tamano={17} color={colors.primaryDark} />}
-              style={styles.botonCompartir}
+              style={[styles.botonCompartir, compacta && styles.accionEnFila]}
             />
           ) : null}
+          </View>
         </View>
         ) : null}
           </>

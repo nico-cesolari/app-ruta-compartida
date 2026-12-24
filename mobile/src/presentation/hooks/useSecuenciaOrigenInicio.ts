@@ -1,13 +1,12 @@
 // Archivo: mobile/src/presentation/hooks/useSecuenciaOrigenInicio.ts
 /**
- * Responsabilidad: coordina la secuencia animada entre elegir el origen y abrir destino.
+ * Responsabilidad: coordina la animación que confirma el origen elegido, sin abrir ni resaltar destino.
  * Controla sus temporizadores, cancelación y omisión por accesibilidad.
  */
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { Animated, Easing } from 'react-native';
+import { Animated } from 'react-native';
 
 interface Props {
-  destinoSeleccionado: unknown;
   reducirMovimiento: boolean | null;
   progresoConfirmacionOrigen: Animated.Value;
   progresoDestinoActivado: Animated.Value;
@@ -20,13 +19,9 @@ interface Props {
 const TIEMPOS = {
   resaltarOrigen: 250,
   confirmarOrigen: 300,
-  activarDestino: 200,
-  esperaPanelDestino: 250,
-  completarSecuencia: 1100,
 } as const;
 
 export function useSecuenciaOrigenInicio({
-  destinoSeleccionado,
   reducirMovimiento,
   progresoConfirmacionOrigen,
   progresoDestinoActivado,
@@ -44,57 +39,34 @@ export function useSecuenciaOrigenInicio({
     temporizadoresRef.current = [];
   }, []);
 
-  const activarDestinoAhora = useCallback(() => {
+  const saltarSecuenciaOrigen = useCallback(() => {
+    if (!secuenciaOrigenRef.current) return;
     limpiarTemporizadoresOrigen();
     secuenciaOrigenRef.current = false;
     setSecuenciaOrigenActiva(false);
-    setOrigenConfirmadoAnimado(true);
     progresoConfirmacionOrigen.setValue(1);
-    progresoDestinoActivado.setValue(1);
-    setLocalidadEditando('destino');
+    setOrigenConfirmadoAnimado(true);
+    setLocalidadEditando(null);
   }, [
-    limpiarTemporizadoresOrigen,
-    progresoConfirmacionOrigen,
-    progresoDestinoActivado,
-    setOrigenConfirmadoAnimado,
-    setLocalidadEditando,
-  ]);
-
-  const saltarSecuenciaOrigen = useCallback(() => {
-    if (!secuenciaOrigenRef.current) return;
-    if (destinoSeleccionado) {
-      limpiarTemporizadoresOrigen();
-      secuenciaOrigenRef.current = false;
-      setSecuenciaOrigenActiva(false);
-      progresoConfirmacionOrigen.setValue(1);
-      setOrigenConfirmadoAnimado(true);
-      setLocalidadEditando(null);
-      return;
-    }
-    activarDestinoAhora();
-  }, [
-    destinoSeleccionado,
     limpiarTemporizadoresOrigen,
     progresoConfirmacionOrigen,
     setOrigenConfirmadoAnimado,
     setLocalidadEditando,
-    activarDestinoAhora,
   ]);
 
   const iniciarFlujoOrigen = useCallback(() => {
     limpiarTemporizadoresOrigen();
     setErrorUbicacion(null);
     setOrigenConfirmadoAnimado(true);
+    progresoDestinoActivado.setValue(0);
 
     const movimientoReducido = reducirMovimiento !== false;
-    const hayDestinoElegido = Boolean(destinoSeleccionado);
     progresoConfirmacionOrigen.setValue(movimientoReducido ? 1 : 0);
-    progresoDestinoActivado.setValue(movimientoReducido ? 1 : 0);
 
     if (movimientoReducido) {
       secuenciaOrigenRef.current = false;
       setSecuenciaOrigenActiva(false);
-      setLocalidadEditando(hayDestinoElegido ? null : 'destino');
+      setLocalidadEditando(null);
       return;
     }
 
@@ -103,69 +75,25 @@ export function useSecuenciaOrigenInicio({
     temporizadoresRef.current.push(setTimeout(() => {
       setLocalidadEditando(null);
       animarConfirmacionOrigen();
-
-      if (hayDestinoElegido) {
-        temporizadoresRef.current.push(setTimeout(() => {
-          secuenciaOrigenRef.current = false;
-          setSecuenciaOrigenActiva(false);
-        }, TIEMPOS.confirmarOrigen));
-        return;
-      }
-
-      Animated.timing(progresoDestinoActivado, {
-        toValue: 1,
-        duration: TIEMPOS.activarDestino,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
-    }, TIEMPOS.resaltarOrigen));
-
-    if (!hayDestinoElegido) {
-      const abrirDestinoEn = TIEMPOS.resaltarOrigen
-        + TIEMPOS.activarDestino
-        + TIEMPOS.esperaPanelDestino;
-      temporizadoresRef.current.push(setTimeout(() => {
-        setLocalidadEditando('destino');
-      }, abrirDestinoEn));
       temporizadoresRef.current.push(setTimeout(() => {
         secuenciaOrigenRef.current = false;
         setSecuenciaOrigenActiva(false);
-      }, TIEMPOS.completarSecuencia));
-    }
+      }, TIEMPOS.confirmarOrigen));
+    }, TIEMPOS.resaltarOrigen));
   }, [
     limpiarTemporizadoresOrigen,
     setErrorUbicacion,
     setOrigenConfirmadoAnimado,
     reducirMovimiento,
-    destinoSeleccionado,
     progresoConfirmacionOrigen,
     progresoDestinoActivado,
-    setSecuenciaOrigenActiva,
     setLocalidadEditando,
     animarConfirmacionOrigen,
   ]);
 
   useEffect(() => {
-    if (reducirMovimiento !== true || !secuenciaOrigenRef.current) return;
-    if (destinoSeleccionado) {
-      limpiarTemporizadoresOrigen();
-      secuenciaOrigenRef.current = false;
-      setSecuenciaOrigenActiva(false);
-      progresoConfirmacionOrigen.setValue(1);
-      setOrigenConfirmadoAnimado(true);
-      setLocalidadEditando(null);
-      return;
-    }
-    activarDestinoAhora();
-  }, [
-    reducirMovimiento,
-    destinoSeleccionado,
-    limpiarTemporizadoresOrigen,
-    progresoConfirmacionOrigen,
-    setOrigenConfirmadoAnimado,
-    setLocalidadEditando,
-    activarDestinoAhora,
-  ]);
+    if (reducirMovimiento === true) saltarSecuenciaOrigen();
+  }, [reducirMovimiento, saltarSecuenciaOrigen]);
 
   useEffect(() => () => limpiarTemporizadoresOrigen(), [limpiarTemporizadoresOrigen]);
 
@@ -174,7 +102,6 @@ export function useSecuenciaOrigenInicio({
     secuenciaOrigenActiva,
     setSecuenciaOrigenActiva,
     limpiarTemporizadoresOrigen,
-    activarDestinoAhora,
     saltarSecuenciaOrigen,
     iniciarFlujoOrigen,
   };

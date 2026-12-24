@@ -263,8 +263,8 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
     );
     const anio = Number(campos.anio);
     const patente = campos.patente.replace(/[^A-Z0-9]/g, '').toUpperCase();
-    const patenteValida = /^[A-Z]{2}\\d{3}[A-Z]{2}$/.test(patente)
-      || /^[A-Z]{3}\\d{3}$/.test(patente);
+    const patenteValida = /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(patente)
+      || /^[A-Z]{3}\d{3}$/.test(patente);
 
     if (Boolean(marca) !== Boolean(modelo)) {
       setErrorFormulario('Completá tanto la marca como el modelo del vehículo.');

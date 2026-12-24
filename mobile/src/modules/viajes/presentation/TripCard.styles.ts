@@ -243,4 +243,6 @@ export const styles = StyleSheet.create({
   esqueletoConductor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   esqueletoAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: TRIP_CARD_COLORS.avatarFondo },
   esqueletoBoton: { height: 48, borderRadius: 14, backgroundColor: TRIP_CARD_COLORS.marronFondo },
+  accionesSecundarias: { flexDirection: 'row', gap: 8 },
+  accionEnFila: { flex: 1 },
 });

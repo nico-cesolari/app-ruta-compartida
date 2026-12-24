@@ -409,11 +409,9 @@ export function HomeScreen({
     secuenciaOrigenActiva,
     setSecuenciaOrigenActiva,
     limpiarTemporizadoresOrigen,
-    activarDestinoAhora,
     saltarSecuenciaOrigen,
     iniciarFlujoOrigen,
   } = useSecuenciaOrigenInicio({
-    destinoSeleccionado,
     reducirMovimiento,
     progresoConfirmacionOrigen,
     progresoDestinoActivado,

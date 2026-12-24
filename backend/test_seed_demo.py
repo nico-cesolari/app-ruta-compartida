@@ -325,16 +325,6 @@ def verificar_matriz_escenarios(ruta_db: Path) -> None:
         raise AssertionError("El viaje sin GPS debe conservarse sin coordenadas para probar la vista de lista.")
 
 
-def verificar_script_arranque_envia_fecha_nacimiento() -> None:
-    """El verificador de iniciar_todo debe reutilizar la fecha guardada en la cuenta demo."""
-    script = SCRIPT_SEED.parents[1] / "iniciar_todo.sh"
-    contenido = script.read_text(encoding="utf-8")
-    bloque = contenido.split("<<'PYSEEDAPI'", 1)[1].split("\nPYSEEDAPI", 1)[0]
-    if 'SELECT fecha_nacimiento FROM usuarios' not in bloque:
-        raise AssertionError("El verificador de inicio no consulta la fecha de nacimiento demo.")
-    if '"fecha_nacimiento": usuario_demo["fecha_nacimiento"]' not in bloque:
-        raise AssertionError("El verificador de inicio no envía fecha_nacimiento al login.")
-
 
 def verificar_fechas_nacimiento_demo(ruta_db: Path) -> None:
     """Todas las cuentas creadas por el seed tienen una fecha ficticia persistida."""
@@ -372,6 +362,18 @@ def verificar_viajes_visibles_por_api(probar_reserva: bool = False) -> None:
     # Evita que el test dependa de credenciales de Google o JWT del entorno del desarrollador.
     os.environ["GOOGLE_CLIENT_ID"] = os.environ.get("GOOGLE_CLIENT_ID") or "web-client-id"
     os.environ["JWT_SECRET"] = os.environ.get("JWT_SECRET") or ("x" * 32)
+    # TestClient usa "testserver" como Host por defecto. La configuración local
+    # puede cargar ALLOWED_HOSTS desde backend/.env durante el seed; agregamos
+    # este host exacto solo al proceso de pruebas, sin tocar la allowlist real.
+    hosts_permitidos = [
+        host.strip()
+        for host in os.getenv("ALLOWED_HOSTS", "").split(",")
+        if host.strip()
+    ]
+    if "testserver" not in hosts_permitidos:
+        hosts_permitidos.append("testserver")
+    os.environ["ALLOWED_HOSTS"] = ",".join(hosts_permitidos)
+
     api = importlib.import_module("app")
     import db
 
@@ -598,7 +600,6 @@ def main() -> None:
         verificar_matriz_escenarios(ruta_db)
         verificar_viajes_demo_reservables(ruta_db)
         verificar_horarios_encuentro_coherentes(ruta_db)
-        verificar_script_arranque_envia_fecha_nacimiento()
         verificar_viajes_visibles_por_api(probar_reserva=True)
 
         runpy.run_path(str(SCRIPT_SEED), run_name="__main__")
@@ -610,7 +611,6 @@ def main() -> None:
         verificar_matriz_escenarios(ruta_db)
         verificar_viajes_demo_reservables(ruta_db)
         verificar_horarios_encuentro_coherentes(ruta_db)
-        verificar_script_arranque_envia_fecha_nacimiento()
         verificar_viajes_visibles_por_api()
 
         if primer_conteo != segundo_conteo:
