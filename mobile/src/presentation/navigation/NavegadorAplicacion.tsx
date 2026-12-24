@@ -57,7 +57,7 @@ import { RestablecerContrasenaScreen } from '../screens/PantallaRestablecerContr
 import { TabBar, TabId } from './BarraPestanas';
 import { decodificarSegmentoDeepLink } from '../../core/utils/deepLinks';
 import { leerIdsDeepLinkViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
-import type { EntradaReserva, Subpantalla, VistaAuth } from './TiposNavegacion';
+import type { BorradorAlertaRuta, EntradaReserva, Subpantalla, VistaAuth } from './TiposNavegacion';
 import { SubpantallaActiva } from './SubpantallaActiva';
 import { TourInicialOverlay } from '../components/TourInicialOverlay';
 import { crearPasosTourInicial, CLAVE_TOUR_INICIAL_COMPLETADO } from '../utils/tourInicial';
@@ -1123,7 +1123,7 @@ function AppNavigatorContenido({
               onSeguirViaje={seguirViajeDesdeInicio}
               onPublicarViaje={() => setSub(esConductor ? { tipo: 'publicar' } : { tipo: 'habilitacionConductor' })}
               onVerMisReservas={() => esConductor ? setSub({ tipo: 'reservas', vistaInicial: 'recibidas' }) : irAReservasDesdeInicio()}
-              onAbrirSolicitudesViaje={() => setSub({ tipo: 'solicitudesViaje' })}
+              onAbrirSolicitudesViaje={(borrador?: BorradorAlertaRuta) => { setSub({ tipo: 'solicitudesViaje', borrador })}}
               onVerMisViajes={() => seleccionarPestana('mis-viajes')}
               onAdministrarAsientosProximoViaje={() => {
                 setSolicitudAbrirAsientosMisViajes(actual => actual + 1);

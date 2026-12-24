@@ -21,6 +21,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import type { BorradorAlertaRuta } from '../navigation/TiposNavegacion';
 import { colors, radius, spacing } from '../../core/theme/theme';
 import { localidadVisible } from '../../core/utils/localidad';
 import { combinarNombresEventosWhatsapp } from '../../core/utils/MensajeCompartirViajeWhatsapp';
@@ -90,7 +91,7 @@ interface Props {
   onSeguirViaje: (viajeId: string) => void;
   onPublicarViaje: () => void;
   onVerMisReservas: () => void;
-  onAbrirSolicitudesViaje: () => void;
+  onAbrirSolicitudesViaje: (borrador?: BorradorAlertaRuta) => void;
   onVerMisViajes?: () => void;
   onAdministrarAsientosProximoViaje?: () => void;
   onCobrarQrViaje?: (viajeId: string) => void;
@@ -693,33 +694,60 @@ export function HomeScreen({
   }, [setVistaResultados]);
 
   const generarAlertaBusqueda = useCallback(async () => {
-    // El bloqueo por ref evita solicitudes duplicadas incluso antes del siguiente render.
+    // Evita crear dos alertas por toques repetidos.
     if (generandoAlertaRef.current) return;
-    // Cierra cualquier hoja abierta y deja accesible el formulario y la acción de alerta.
+
     setMasFiltros(false);
-    if (!origenSeleccionado || !destinoSeleccionado) {
-      alertar('Falta el recorrido', 'Seleccioná un origen y un destino para generar la alerta.');
+
+    // Una fecha puntual permite crear directamente.
+    // Si se eligió un rango, usamos el primer día como sugerencia,
+    // pero dejamos que la persona confirme la fecha en Alertas de ruta.
+    const fechaParaBorrador = fechaManual ? (fecha || desde) : '';
+
+    const salida = (
+      origenSeleccionado
+      && destinoSeleccionado
+      && !destinosIguales
+      && fechaManual
+      && fecha
+    )
+      ? resolverFechaSalidaAlerta(fecha, franjaHorario)
+      : null;
+
+    // Solo creamos directamente cuando están completos los datos
+    // obligatorios y la fecha puntual se puede resolver.
+    if (
+      !origenSeleccionado
+      || !destinoSeleccionado
+      || destinosIguales
+      || !fechaManual
+      || !fecha
+      || !salida
+    ) {
+      const horaBorrador = (
+        franjaHorario === 'manana' ? '09:00'
+        : franjaHorario === 'tarde' ? '15:00'
+        : franjaHorario === 'noche' ? '20:00'
+        : ''
+      );
+
+      onAbrirSolicitudesViaje({
+        origen: origenSeleccionado,
+        destino: destinoSeleccionado,
+        fecha: fechaParaBorrador,
+        hora: horaBorrador,
+        pasajeros: asientosMinimos || '1',
+        evento: eventoElegido ?? null,
+      });
+
       return;
     }
 
-    const fechaSalida = fechaManual ? (fecha || desde) : '';
-    if (!fechaSalida) {
-      // Abrimos el calendario directamente: no mostramos un diálogo encima
-      // del selector porque bloquearía la interacción con sus días.
-      listaInicioRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setSolicitudAbrirCalendario(actual => actual + 1);
-      return;
-    }
-
-    const salida = resolverFechaSalidaAlerta(fechaSalida, franjaHorario);
-    if (!salida) {
-      listaInicioRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setSolicitudAbrirCalendario(actual => actual + 1);
-      return;
-    }
-
+    // Los datos obligatorios están completos: creamos la alerta
+    // sin abrir una segunda pantalla.
     generandoAlertaRef.current = true;
     setGenerandoAlerta(true);
+
     try {
       const respuestaAlerta = await crearSolicitudViaje({
         origen: origenSeleccionado.etiqueta,
@@ -731,6 +759,7 @@ export function HomeScreen({
         destino_longitud: destinoSeleccionado.longitud ?? null,
         evento_id: eventoElegido?.id ?? null,
       });
+
       const salidaLegible = salida.toLocaleString('es-AR', {
         day: '2-digit',
         month: '2-digit',
@@ -738,6 +767,7 @@ export function HomeScreen({
         hour: '2-digit',
         minute: '2-digit',
       });
+
       setAlertaGenerada({
         origen: origenSeleccionado.etiqueta,
         destino: destinoSeleccionado.etiqueta,
@@ -745,10 +775,19 @@ export function HomeScreen({
         eventoNombre: eventoElegido?.nombre ?? null,
         conductoresNotificados: respuestaAlerta.conductores_notificados ?? 0,
       });
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => undefined);
     } catch (e) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
-      alertar('No se pudo crear la alerta', e instanceof Error ? e.message : 'Intentá nuevamente.');
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => undefined);
+
+      alertar(
+        'No se pudo crear la alerta',
+        e instanceof Error ? e.message : 'Intentá nuevamente.',
+      );
     } finally {
       generandoAlertaRef.current = false;
       setGenerandoAlerta(false);
@@ -757,15 +796,16 @@ export function HomeScreen({
     alertar,
     origenSeleccionado,
     destinoSeleccionado,
+    destinosIguales,
     fecha,
     fechaManual,
     desde,
     franjaHorario,
-    eventoElegido?.id,
-    eventoElegido?.nombre,
+    asientosMinimos,
+    eventoElegido,
     crearSolicitudViaje,
+    onAbrirSolicitudesViaje,
     setMasFiltros,
-    setSolicitudAbrirCalendario,
   ]);
 
   const disponibilidadAtajos = useMemo<DisponibilidadAtajos>(() => {
@@ -1413,7 +1453,7 @@ export function HomeScreen({
                   },
                   onGenerarAlerta: () => { void generarAlertaBusqueda(); },
                   generandoAlerta,
-                  puedeGenerarAlerta: !soloConsultaViajes && Boolean(origenSeleccionado && destinoSeleccionado),
+                  puedeGenerarAlerta: !soloConsultaViajes,
                   cargando,
                   vista: vistaResultados,
                   onCambiarVista: cambiarVistaResultados,

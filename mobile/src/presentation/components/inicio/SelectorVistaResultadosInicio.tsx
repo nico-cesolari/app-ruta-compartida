@@ -48,7 +48,7 @@ function OpcionVista({
 }
 
 const styles = StyleSheet.create({
-  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, marginTop: spacing.xs, marginBottom: spacing.xs },
+  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, marginTop: spacing.md, marginBottom: spacing.xs },
   opcion: { minHeight: 36, width: 104, flexDirection: 'row', gap: 6, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   opcionActiva: { borderColor: colors.primaryTint, backgroundColor: colors.primarySoft },
   opcionPresionada: { opacity: 0.76, transform: [{ scale: 0.97 }] },

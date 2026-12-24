@@ -2,10 +2,21 @@
 /** Define los destinos de navegación y los datos requeridos por cada uno. */
 import type { Ride } from '../../modules/viajes';
 import type { Evento } from '../../modules/eventos';
+import type { LocalidadArgentina } from '../../modules/localidades';
 import type { SolicitudCreada, EstadoSolicitudReserva } from '../../modules/reservas';
 import type { PuntoAnimacion } from '../components/ComponentesReserva';
 
 export type VistaAuth = 'login' | 'correo' | 'registro' | 'recuperar' | 'edad';
+
+/** Datos de búsqueda que pueden precargar el formulario de una nueva alerta. */
+export interface BorradorAlertaRuta {
+  origen: LocalidadArgentina | null;
+  destino: LocalidadArgentina | null;
+  fecha: string;
+  hora: string;
+  pasajeros: string;
+  evento: Evento | null;
+}
 
 /** Pantallas que se presentan por encima de las pestañas principales. */
 export type Subpantalla =
@@ -17,7 +28,7 @@ export type Subpantalla =
   | { tipo: 'paquete'; viaje: Ride }
   | { tipo: 'misPaquetes' }
   | { tipo: 'publicar' }
-  | { tipo: 'solicitudesViaje' }
+  | { tipo: 'solicitudesViaje'; borrador?: BorradorAlertaRuta }
   | { tipo: 'reservas'; vistaInicial?: 'mias' | 'recibidas'; viajeIdInicial?: string | null; navegacionId?: number }
   | { tipo: 'mensajes'; conversacionId?: string; conversacionAmigoId?: string; nombreContactoInicial?: string; mensajeInicialId?: string; desdeTab?: boolean }
   | { tipo: 'notificaciones' }

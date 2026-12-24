@@ -104,7 +104,7 @@ export function useAnimacionesRutaInicio({
 
     const origenCompleto = Boolean(origenSeleccionado) && !rutaRechazada;
     const destinoCompleto = Boolean(destinoSeleccionado) && !rutaRechazada;
-    const alturaObjetivo = origenCompleto ? (destinoCompleto ? 1 : 0.3) : 0;
+    const alturaObjetivo = origenCompleto ? (destinoCompleto ? 1 : 0.5) : 0;
 
     if (reducirMovimiento !== false) {
       progresoRellenoOrigen.setValue(origenCompleto ? 1 : 0);

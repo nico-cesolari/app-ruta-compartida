@@ -1,5 +1,4 @@
-
- // Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
+// Archivo: mobile/src/presentation/navigation/BarraPestanas.tsx
 /** Renderiza cuatro pestañas principales con una respuesta táctil fluida y accesible. */
 import React, { useEffect, useRef, useState } from 'react';
 import { BlurView } from 'expo-blur';
@@ -7,6 +6,7 @@ import {
   Animated,
   Easing,
   Platform,
+  PanResponder,
   Pressable,
   StyleSheet,
   Text,
@@ -95,11 +95,22 @@ export function TabBar({
 
   // El ancho es estático: el driver nativo no admite animar propiedades de layout.
   const [anchoIndicador, setAnchoIndicador] = useState(44);
+  const anchoIndicadorRef = useRef(44);
+  const [pestanaEnArrastre, setPestanaEnArrastre] = useState<TabId | null>(null);
+  const pestanaEnArrastreRef = useRef<TabId | null>(null);
+  const arrastreActivoRef = useRef(false);
+  const barraRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const barraXEnVentanaRef = useRef(0);
+  const barraAnchoRef = useRef(0);
+  const inicioToqueGestoRef = useRef(0);
 
   const escalaIconoActivo = useRef(new Animated.Value(1)).current;
   const indicadorInicializadoRef = useRef(false);
   const pestanaActivaAnteriorRef = useRef(activa);
   const ultimoToquePestanaRef = useRef<{ id: TabId; momento: number } | null>(null);
+  const activaActualRef = useRef(activa);
+  activaActualRef.current = activa;
+  const pestanasActualesRef = useRef<ElementoMenu[]>([]);
 
   const pestanas: ElementoMenu[] = esConductor
     ? [
@@ -114,6 +125,7 @@ export function TabBar({
         { id: 'mensajes', etiqueta: t('nav.messages'), icono: 'message-circle' },
         { id: 'perfil', etiqueta: t('nav.profile'), icono: 'user' },
       ];
+  pestanasActualesRef.current = pestanas;
 
   /** Comunica la posición de la pestaña al recorrido inicial. */
   const notificarMedicionTour = React.useCallback((id: TabId) => {
@@ -140,7 +152,10 @@ export function TabBar({
     const ancho = Math.max(40, layout.width - 18);
     const x = layout.x + (layout.width - ancho) / 2;
 
-    setAnchoIndicador(ancho);
+    if (anchoIndicadorRef.current !== ancho) {
+      anchoIndicadorRef.current = ancho;
+      setAnchoIndicador(ancho);
+    }
 
     if (reducirMovimiento || !indicadorInicializadoRef.current) {
       indicadorX.setValue(x);
@@ -156,6 +171,79 @@ export function TabBar({
 
     indicadorInicializadoRef.current = true;
   }, [reducirMovimiento, indicadorX]);
+
+  /** Limita el desplazamiento a las posiciones naturales de las pestañas de los extremos. */
+  const limitarXIndicador = (x: number, ancho: number): number => {
+    const primera = layoutsPestanasRef.current.home;
+    const ultima = layoutsPestanasRef.current.perfil;
+
+    if (!primera || !ultima) return x;
+
+    const limiteIzquierdo =
+      primera.x + (primera.width - ancho) / 2;
+
+    const limiteDerecho =
+      ultima.x + (ultima.width - ancho) / 2;
+
+    return Math.max(
+      limiteIzquierdo,
+      Math.min(x, limiteDerecho),
+    );
+  };
+
+  /** Mueve la píldora bajo el dedo y devuelve la pestaña más cercana. */
+  const actualizarIndicadorPorDedo = (xEnVentana: number): TabId | null => {
+    const anchoBarra = barraAnchoRef.current;
+    if (anchoBarra <= 0) return null;
+
+    const xLocal = Math.max(
+      0,
+      Math.min(anchoBarra, xEnVentana - barraXEnVentanaRef.current),
+    );
+
+    let objetivo: ElementoMenu | null = null;
+    let distanciaMinima = Number.POSITIVE_INFINITY;
+
+    for (const elemento of pestanasActualesRef.current) {
+      const layout = layoutsPestanasRef.current[elemento.id];
+      if (!layout || layout.width <= 0) continue;
+
+      const centro = layout.x + layout.width / 2;
+      const distancia = Math.abs(xLocal - centro);
+
+      if (xLocal >= layout.x && xLocal <= layout.x + layout.width) {
+        objetivo = elemento;
+        break;
+      }
+
+      if (distancia < distanciaMinima) {
+        distanciaMinima = distancia;
+        objetivo = elemento;
+      }
+    }
+
+    if (!objetivo) return null;
+
+    const layoutObjetivo = layoutsPestanasRef.current[objetivo.id];
+    if (!layoutObjetivo) return null;
+
+    const ancho = Math.max(40, layoutObjetivo.width - 18);
+    if (anchoIndicadorRef.current !== ancho) {
+      anchoIndicadorRef.current = ancho;
+      setAnchoIndicador(ancho);
+    }
+
+    const xCalculado = xLocal - ancho / 2;
+    const x = limitarXIndicador(xCalculado, ancho);
+    indicadorX.setValue(x);
+
+    if (pestanaEnArrastreRef.current !== objetivo.id) {
+      pestanaEnArrastreRef.current = objetivo.id;
+      setPestanaEnArrastre(objetivo.id);
+    }
+
+    return objetivo.id;
+  };
 
   useEffect(() => {
     if (!pestanaObjetivoTour) return;
@@ -263,11 +351,89 @@ export function TabBar({
     onCambiar(id);
   };
 
+  /** El arrastre selecciona al soltar y no se confunde con el doble toque. */
+  const seleccionarPorArrastre = (id: TabId) => {
+    ultimoToquePestanaRef.current = null;
+
+    if (id !== activaActualRef.current) {
+      dispararHalo(id);
+      onCambiar(id);
+    }
+
+    posicionarIndicador(id);
+  };
+
+  const seleccionarPorArrastreRef = useRef(seleccionarPorArrastre);
+  seleccionarPorArrastreRef.current = seleccionarPorArrastre;
+
+  const posicionarIndicadorRef = useRef(posicionarIndicador);
+  posicionarIndicadorRef.current = posicionarIndicador;
+
+  const panResponderRef = useRef<ReturnType<typeof PanResponder.create> | null>(null);
+  if (!panResponderRef.current) {
+    panResponderRef.current = PanResponder.create({
+      // Los toques normales siguen llegando a cada Pressable.
+      onStartShouldSetPanResponderCapture: () => {
+        inicioToqueGestoRef.current = Date.now();
+        return false;
+      },
+      // Solo toma el gesto después de mantener y empezar a deslizar horizontalmente.
+      onMoveShouldSetPanResponderCapture: (_evento, gesto) => {
+        const desplazamientoHorizontal = Math.abs(gesto.dx);
+        const desplazamientoVertical = Math.abs(gesto.dy);
+        const tiempoPresionado = Date.now() - inicioToqueGestoRef.current;
+
+        return (
+          tiempoPresionado >= 160 &&
+          desplazamientoHorizontal >= 9 &&
+          desplazamientoHorizontal > desplazamientoVertical * 1.2
+        );
+      },
+      onPanResponderGrant: (_evento, gesto) => {
+        arrastreActivoRef.current = true;
+        indicadorX.stopAnimation();
+        actualizarIndicadorPorDedo(gesto.moveX);
+      },
+      onPanResponderMove: (_evento, gesto) => {
+        if (!arrastreActivoRef.current) return;
+        actualizarIndicadorPorDedo(gesto.moveX);
+      },
+      onPanResponderRelease: (_evento, gesto) => {
+        const objetivo =
+          actualizarIndicadorPorDedo(gesto.moveX) ??
+          pestanaEnArrastreRef.current;
+
+        arrastreActivoRef.current = false;
+        pestanaEnArrastreRef.current = null;
+        setPestanaEnArrastre(null);
+
+        if (objetivo) {
+          seleccionarPorArrastreRef.current(objetivo);
+        } else {
+          posicionarIndicadorRef.current(activaActualRef.current);
+        }
+      },
+      onPanResponderTerminate: () => {
+        arrastreActivoRef.current = false;
+        pestanaEnArrastreRef.current = null;
+        setPestanaEnArrastre(null);
+        posicionarIndicadorRef.current(activaActualRef.current);
+      },
+      onPanResponderTerminationRequest: () => false,
+    });
+  }
+
   return (
     <View
+      ref={barraRef}
+      {...panResponderRef.current.panHandlers}
       testID="barra-pestanas"
       onLayout={evento => {
         layoutBarraTourRef.current = evento.nativeEvent.layout;
+        barraAnchoRef.current = evento.nativeEvent.layout.width;
+        barraRef.current?.measureInWindow(x => {
+          barraXEnVentanaRef.current = x;
+        });
 
         if (pestanaObjetivoTour) {
           notificarMedicionTour(pestanaObjetivoTour);
@@ -321,7 +487,8 @@ export function TabBar({
       />
 
       {pestanas.map(elemento => {
-        const esActiva = activa === elemento.id;
+        const esActiva = (pestanaEnArrastre ?? activa) === elemento.id;
+        const estaSeleccionada = activa === elemento.id;
         const muestraHalo = haloActivo?.pestana === elemento.id;
 
         const tieneMensajes =
@@ -360,9 +527,9 @@ export function TabBar({
             }}
             accessibilityRole="tab"
             accessibilityLabel={etiquetaAccesible}
-            accessibilityState={{ selected: esActiva }}
+            accessibilityState={{ selected: estaSeleccionada }}
             accessibilityHint={
-              esActiva
+              estaSeleccionada
                 ? t('nav.activeTabHint')
                 : t('nav.changeTabHint')
             }

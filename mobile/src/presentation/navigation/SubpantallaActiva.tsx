@@ -35,6 +35,7 @@ import {
   MochilerosScreen,
   type MochilerosRepository,
 } from '../../modules/mochileros';
+
 interface Props {
   sub: Subpantalla;
   activa: TabId;
@@ -85,14 +86,19 @@ export function SubpantallaActiva({
           onMochileros={() => onCambiarSub({ tipo: 'mochileros' })}
         />
       );
+
     case 'editarPerfil':
       return <EditarPerfilScreen onVolver={onCerrar} />;
+
     case 'configuracion':
       return <ConfiguracionScreen onVolver={onCerrar} />;
+
     case 'ayudaSoporte':
       return <AyudaSoporteScreen onVolver={onCerrar} />;
+
     case 'pagos':
       return <MetodosPagoScreen onVolver={onCerrar} finalidad={sub.finalidad ?? 'pago'} />;
+
     case 'paquete':
       return (
         <SolicitarPaqueteScreen
@@ -104,6 +110,7 @@ export function SubpantallaActiva({
           }}
         />
       );
+
     case 'misPaquetes':
       return (
         <PaquetesScreen
@@ -114,8 +121,16 @@ export function SubpantallaActiva({
           }}
         />
       );
+
     case 'solicitudesViaje':
-      return <SolicitudesViajeScreen onVolver={onCerrar} esConductor={esConductor} />;
+      return (
+        <SolicitudesViajeScreen
+          onVolver={onCerrar}
+          esConductor={esConductor}
+          borradorInicial={sub.borrador}
+        />
+      );
+
     case 'publicar':
       return (
         <PublicarViajeScreen
@@ -126,6 +141,7 @@ export function SubpantallaActiva({
           }}
         />
       );
+
     case 'mochileros':
       return (
         <MochilerosScreen
@@ -134,6 +150,7 @@ export function SubpantallaActiva({
           onAbrirAmigos={() => onCambiarSub({ tipo: 'amigos' })}
         />
       );
+
     case 'reservas':
       return (
         <ReservasScreen
@@ -148,6 +165,7 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'mensajes':
       return (
         <MensajesScreen
@@ -161,10 +179,13 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'actividades':
       return <ActividadesScreen onVolver={onCerrar} />;
+
     case 'preferenciasNotificaciones':
       return <PreferenciasNotificacionesScreen onVolver={onCerrar} />;
+
     case 'notificaciones':
       return (
         <ErrorBoundaryNotificaciones onVolver={onCerrar}>
@@ -179,6 +200,7 @@ export function SubpantallaActiva({
           />
         </ErrorBoundaryNotificaciones>
       );
+
     case 'roles':
       return (
         <RolesScreen
@@ -186,6 +208,7 @@ export function SubpantallaActiva({
           onRolesActualizados={onRolesActualizados}
         />
       );
+
     case 'habilitacionConductor':
       return (
         <HabilitacionConductorScreen
@@ -206,6 +229,7 @@ export function SubpantallaActiva({
           puedeAsociar={roles.includes('conductor')}
         />
       );
+
     case 'amigos':
       return (
         <AmigosScreen
@@ -215,6 +239,7 @@ export function SubpantallaActiva({
           servicios={serviciosAmigos}
         />
       );
+
     case 'eventos':
       return (
         <EventosScreen
@@ -227,6 +252,7 @@ export function SubpantallaActiva({
           })}
         />
       );
+
     case 'perfilPublico':
       return (
         <PerfilPublicoScreen
@@ -239,6 +265,7 @@ export function SubpantallaActiva({
           })}
         />
       );
+
     case 'seguimiento':
       return (
         <SeguimientoViajeScreen
@@ -251,8 +278,10 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'reservaConfirmada': {
       const solicitud = sub.solicitud;
+
       return (
         <View style={styles.raiz}>
           <View style={styles.flexible}>
@@ -269,6 +298,7 @@ export function SubpantallaActiva({
               }}
             />
           </View>
+
           <TabBar
             activa={activa}
             // La confirmación corresponde a una solicitud como pasajero aunque tenga rol conductor.
@@ -282,6 +312,7 @@ export function SubpantallaActiva({
         </View>
       );
     }
+
     default: {
       const subpantallaNoValida: never = sub;
       return subpantallaNoValida;
