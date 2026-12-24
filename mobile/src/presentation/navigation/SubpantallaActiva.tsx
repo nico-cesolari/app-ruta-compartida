@@ -105,7 +105,15 @@ export function SubpantallaActiva({
         />
       );
     case 'misPaquetes':
-      return <PaquetesScreen onVolver={onCerrar} />;
+      return (
+        <PaquetesScreen
+          onVolver={onCerrar}
+          onBuscarViajes={() => {
+            onCambiarSub(null);
+            seleccionarPestana('home');
+          }}
+        />
+      );
     case 'solicitudesViaje':
       return <SolicitudesViajeScreen onVolver={onCerrar} esConductor={esConductor} />;
     case 'publicar':

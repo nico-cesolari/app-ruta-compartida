@@ -57,9 +57,10 @@ function coincideBusqueda(paquete: PackageRequest, termino: string): boolean {
 
 interface Props {
   onVolver?: () => void;
+  onBuscarViajes?: () => void;
 }
 
-export function PaquetesScreen({ onVolver }: Props) {
+export function PaquetesScreen({ onVolver, onBuscarViajes }: Props) {
   const {
     paquetes, cargando, cargandoMas, hayMas, error, recargar, cargarMas,
     cancelar, cancelandoIds, iniciarCheckoutSena, consultarEstadoSena,
@@ -447,6 +448,8 @@ export function PaquetesScreen({ onVolver }: Props) {
               icono="package"
               titulo="Todavía no pediste ningún envío"
               detalle="Buscá un viaje que acepte paquetes y tocá “Enviar un paquete”."
+              accionTitulo="Buscar viajes"
+              onAccion={onBuscarViajes}
             />
           )
         }
