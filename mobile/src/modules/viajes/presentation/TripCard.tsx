@@ -241,7 +241,7 @@ export const TripCard = React.memo(function TripCard({
                   <Text style={styles.compactaPrecioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
                     {precioVisible}
                   </Text>
-                  <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
+                  <Icono nombre={expandida ? 'chevron-up' : 'chevron-down'} tamano={17} color={colors.primaryDark} />
                 </View>
               </View>
             </View>
