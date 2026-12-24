@@ -20,6 +20,7 @@ interface Props {
   actividad: React.ComponentProps<typeof PanelActividadPasajero>;
   contenidoRecibidas: React.ComponentProps<typeof ContenidoSolicitudesRecibidas>;
   contenidoConductor?: React.ReactNode;
+  contenidoCronologia?: React.ReactNode;
 }
 
 /** Compone las secciones superiores según el rol y la bandeja activa. */
@@ -33,6 +34,7 @@ export function EncabezadoListaReservas({
   actividad,
   contenidoRecibidas,
   contenidoConductor,
+  contenidoCronologia,
   detalleConductorAbierto = false,
 }: Props) {
   return (
@@ -42,7 +44,7 @@ export function EncabezadoListaReservas({
       {!detalleConductorAbierto ? (
         <>
           <PanelFiltroSolicitudesRecibidas {...filtroSolicitudes} />
-          <BusquedaReservas {...busqueda} />
+          {contenidoCronologia ? null : <BusquedaReservas {...busqueda} />}
         </>
       ) : null}
 
@@ -56,7 +58,7 @@ export function EncabezadoListaReservas({
             ocultarSolicitudes
           />
         ) : vista === 'mias' && puedeReservar ? (
-          <PanelActividadPasajero {...actividad} />
+          contenidoCronologia ?? <PanelActividadPasajero {...actividad} />
         ) : puedeGestionar ? (
           <ContenidoSolicitudesRecibidas {...contenidoRecibidas} />
         ) : (

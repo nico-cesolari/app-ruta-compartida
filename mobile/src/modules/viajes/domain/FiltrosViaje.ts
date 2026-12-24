@@ -7,6 +7,14 @@
  */
 import type { Ride } from './Ride';
 
+// Se reutiliza en todos los viajes; crear Intl.DateTimeFormat en cada evaluación
+// repetía el mismo trabajo al aplicar el filtro sobre listas paginadas.
+const FORMATEADOR_HORA_ARGENTINA = new Intl.DateTimeFormat('es-AR', {
+  timeZone: 'America/Argentina/Cordoba',
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
+
 export interface FiltrosViaje {
   fecha?: string;
   desde?: string;
@@ -55,11 +63,7 @@ export class FiltroFranjaHorario implements FiltroViajePolimorfico {
     const fechaSalida = new Date(viaje.fechaSalidaISO);
     if (!Number.isFinite(fechaSalida.getTime())) return false;
     // La franja se interpreta siempre en Argentina, independientemente de la zona del dispositivo.
-    const horaLocal = new Intl.DateTimeFormat('es-AR', {
-      timeZone: 'America/Argentina/Cordoba',
-      hour: '2-digit',
-      hourCycle: 'h23',
-    }).format(fechaSalida);
+    const horaLocal = FORMATEADOR_HORA_ARGENTINA.format(fechaSalida);
     const hora = Number(horaLocal);
     if (!Number.isFinite(hora)) return false;
 

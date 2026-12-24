@@ -22,6 +22,21 @@ export const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
   },
+  footerAccionesRuta: {
+    position: 'relative',
+    borderTopWidth: 0,
+    borderTopColor: 'transparent',
+    backgroundColor: 'transparent',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  degradadoFooter: {
+    position: 'absolute',
+    top: -30,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   etiqueta: {
     color: colors.ink,
     fontWeight: '700',

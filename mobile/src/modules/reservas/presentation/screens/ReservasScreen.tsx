@@ -3,7 +3,7 @@
 import * as Haptics from 'expo-haptics';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, Text, View } from 'react-native';
 import { colors, spacing } from '../../../../core/theme/design-system';
@@ -21,6 +21,7 @@ import {
   type VistaReservas,
 } from '../hooks';
 import { EncabezadoListaReservas, EditorSolicitudReservaModal, BarraAccionesSolicitudesRecibidas, ActividadCronologicaItem, ConductorSolicitudesPanel, CabeceraReservas, BusquedaReservas } from '../components';
+import { CronologiaPasajero, type ItemCronologiaPasajero } from '../components/CronologiaPasajero';
 import { styles } from '../styles/Reservas.styles';
 import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/dto/ReservasDtos';
 import { usePaquetes as usePaquetesModulo, usePaquetesRecibidos, useGestionPaquetesReservas, type PackageRequest } from '../../../paquetes';
@@ -30,7 +31,7 @@ import { obtenerColoresSolicitudes } from '../../../../core/theme/design-system'
 import { useIdioma } from '../../../../presentation/context/IdiomaContext';
 import { PanelConfirmacionAccion } from '../../../../presentation/components/PanelConfirmacionAccion';
 import { useDialogosAplicacion } from '../../../../presentation/hooks/useDialogosAplicacion';
-import type { ActividadCronologica } from '../../../actividades';
+import { coincideBusquedaActividad, type ActividadCronologica } from '../../../actividades';
 
 import { FlyingTokenTransition } from '../../../../presentation/components/ComponentesReserva';
 
@@ -62,6 +63,7 @@ interface Props {
   activaPantalla?: boolean;
   solicitudVolverArriba?: number;
   onSeguirViaje?: (viajeId: string) => void;
+  onBuscarViajes?: () => void;
   onAbrirChatDeViaje?: (viajeId: string, nombreContacto?: string) => void;
   onAbrirPerfilPublico?: (usuarioId: string) => void;
   /** Solicitud que acaba de enviarse y debe recibir la animación de entrada. */
@@ -71,11 +73,12 @@ interface Props {
   onEntradaReservaFinalizada?: () => void;
 }
 
-export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', viajeIdInicial = null, navegacionId, dentroTab = false, modoActivo = 'pasajero', activaPantalla = true, solicitudVolverArriba = 0, onSeguirViaje, onAbrirChatDeViaje, onAbrirPerfilPublico, reservaEntradaId, origenTransicionReserva, onEntradaReservaFinalizada }: Props) {
+export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', viajeIdInicial = null, navegacionId, dentroTab = false, modoActivo = 'pasajero', activaPantalla = true, solicitudVolverArriba = 0, onSeguirViaje, onBuscarViajes, onAbrirChatDeViaje, onAbrirPerfilPublico, reservaEntradaId, origenTransicionReserva, onEntradaReservaFinalizada }: Props) {
   const insets = useSafeAreaInsets();
   const { oscuro } = useTema();
   const paletaSolicitudes = obtenerColoresSolicitudes(oscuro);
   const [detalleConductorAbierto, setDetalleConductorAbierto] = useState(false);
+  const [mostrarHistorialCompleto, setMostrarHistorialCompleto] = useState(false);
   const [busquedaConductor, setBusquedaConductor] = useState('');
   const [detalleConductorVista, setDetalleConductorVista] = useState<'solicitud' | 'confirmados' | 'rechazadas'>('solicitud');
   const [volverDetalleConductor, setVolverDetalleConductor] = useState<
@@ -215,6 +218,34 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
 
 
   const { paquetes, cargando: cargandoPaquetes, error: errorPaquetes, recargar: recargarPaquetes, cancelar: cancelarPaquete, limpiarError: limpiarErrorPaquetes } = usePaquetesModulo(serviciosReservas.serviciosPaquetes);
+  const detallesPaquetesSolicitadosRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    const ids = [...new Set(paquetes.map(paquete => paquete.viajeId.trim()).filter(Boolean))]
+      .filter(id => !detallesViajes[id] && !detallesPaquetesSolicitadosRef.current.has(id));
+    if (ids.length === 0) return;
+
+    ids.forEach(id => detallesPaquetesSolicitadosRef.current.add(id));
+    const lotes: string[][] = [];
+    for (let indice = 0; indice < ids.length; indice += 50) {
+      lotes.push(ids.slice(indice, indice + 50));
+    }
+
+    void Promise.all(lotes.map(async lote => {
+      try {
+        return await servicios.obtenerDetallesViajes(lote);
+      } catch {
+        lote.forEach(id => detallesPaquetesSolicitadosRef.current.delete(id));
+        return null;
+      }
+    })).then(resultados => {
+      const nuevos = Object.assign({}, ...resultados.filter(Boolean));
+      if (Object.keys(nuevos).length > 0) {
+        setDetallesViajes(actuales => ({ ...actuales, ...nuevos }));
+      }
+    });
+  }, [paquetes, detallesViajes, servicios.obtenerDetallesViajes, setDetallesViajes]);
+
   const abrirCheckout = useCallback((url: string) => Linking.openURL(url), []);
   const {
     paquetesProcesando,
@@ -301,6 +332,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     busquedaActividad,
     setBusquedaActividad,
     montajeActividadesListo,
+    ahora,
     cambiarFiltroActividad,
     actividades: actividadesPasajero,
     actividadPasada,
@@ -325,6 +357,189 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     () => filtrarActividadesPorViaje(actividadesPasajero, viajeIdFiltro),
     [actividadesPasajero, viajeIdFiltro],
   );
+  const actividadesClasificadas = useMemo<ItemCronologiaPasajero[]>(() => {
+    return actividadesDelViaje.map((actividad): ItemCronologiaPasajero => {
+      const viajeId = actividad.tipo === 'reserva'
+        ? actividad.solicitud.viaje_id
+        : actividad.paquete.viajeId;
+      const viaje = detallesViajes[viajeId];
+      const fechaTexto = actividad.tipo === 'reserva'
+        ? actividad.solicitud.fecha_salida || viaje?.fecha_salida || viaje?.fecha_salida_local
+        : viaje?.fecha_salida || viaje?.fecha_salida_local;
+      const fechaParseada = fechaTexto ? Date.parse(fechaTexto) : Number.NaN;
+      const fechaSalida = Number.isFinite(fechaParseada) ? fechaParseada : null;
+      const clave = extraerClaveActividad(actividad);
+
+      if (actividad.tipo === 'reserva') {
+        const solicitud = actividad.solicitud;
+        const estadoViaje = String(solicitud.estado_viaje || viaje?.estado || '')
+          .toLowerCase().replace(/[\s-]+/g, '_');
+        const pendienteVencida = solicitud.estado === 'pendiente'
+          && fechaSalida !== null
+          && fechaSalida < ahora;
+
+        if (pendienteVencida) {
+          return {
+            clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'pasadas',
+            etiquetaEstadoTemporal: t('home.reservationsExpired'),
+            estadoVisualTemporal: 'pendiente', ocultarResumenEstado: true,
+          };
+        }
+        if (solicitud.estado === 'cancelada' || estadoViaje === 'cancelado') {
+          return {
+            clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'canceladas',
+            etiquetaEstadoTemporal: t('home.reservationsCancelled'),
+            estadoVisualTemporal: 'cancelada', ocultarResumenEstado: true,
+          };
+        }
+        if (solicitud.estado === 'rechazada') {
+          return {
+            clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'canceladas',
+            etiquetaEstadoTemporal: t('home.reservationsRejected'),
+            estadoVisualTemporal: 'rechazada', ocultarResumenEstado: true,
+          };
+        }
+        if (solicitud.estado === 'aceptada' && ['en_curso', 'in_progress'].includes(estadoViaje)) {
+          return {
+            clave, actividad, fechaSalida, grupo: 'en-curso', filtroActividad: 'proximas',
+            etiquetaEstadoTemporal: t('home.reservationsInProgress'),
+            estadoVisualTemporal: 'en_curso', ocultarResumenEstado: true,
+            destacada: true, mostrarPuntoEncuentro: true,
+          };
+        }
+        if (estadoViaje === 'finalizado'
+          || (solicitud.estado === 'aceptada' && fechaSalida !== null && fechaSalida < ahora)) {
+          return {
+            clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'pasadas',
+            etiquetaEstadoTemporal: t('home.reservationsFinished'),
+            estadoVisualTemporal: 'finalizado', ocultarResumenEstado: true,
+          };
+        }
+        if (fechaSalida === null) {
+          return { clave, actividad, fechaSalida, grupo: 'sin-fecha', filtroActividad: 'proximas' };
+        }
+        return {
+          clave, actividad, fechaSalida, grupo: 'futura', filtroActividad: 'proximas',
+          ...(solicitud.estado === 'pendiente' ? {
+            etiquetaEstadoTemporal: t('home.reservationsPendingConfirmation'),
+            estadoVisualTemporal: 'pendiente' as const,
+          } : {}),
+        };
+      }
+
+      const estadoViaje = String(viaje?.estado || '').toLowerCase().replace(/[\s-]+/g, '_');
+      if (actividad.paquete.estado === 'cancelado') {
+        return { clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'canceladas' };
+      }
+      if (actividad.paquete.estado === 'entregado'
+        || estadoViaje === 'finalizado'
+        || (fechaSalida !== null && fechaSalida < ahora)) {
+        return { clave, actividad, fechaSalida, grupo: 'historial', filtroActividad: 'pasadas' };
+      }
+      if (fechaSalida === null) {
+        return { clave, actividad, fechaSalida, grupo: 'sin-fecha', filtroActividad: 'proximas' };
+      }
+      return { clave, actividad, fechaSalida, grupo: 'futura', filtroActividad: 'proximas' };
+    });
+  }, [actividadesDelViaje, detallesViajes, ahora, t]);
+
+  const viajesEnCurso = useMemo(() => actividadesClasificadas
+    .filter(item => item.grupo === 'en-curso')
+    .sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null,
+  [actividadesClasificadas]);
+  const proximaReservaConfirmada = useMemo(() => actividadesClasificadas
+    .filter(item => item.grupo === 'futura'
+      && item.actividad.tipo === 'reserva'
+      && item.actividad.solicitud.estado === 'aceptada'
+      && item.fechaSalida !== null
+      && item.fechaSalida >= ahora)
+    .sort((a, b) => (a.fechaSalida ?? 0) - (b.fechaSalida ?? 0))[0] ?? null,
+  [actividadesClasificadas, ahora]);
+  const proximoViaje = viajesEnCurso ?? (proximaReservaConfirmada
+    ? { ...proximaReservaConfirmada, destacada: true, mostrarPuntoEncuentro: true }
+    : null);
+  const masAdelante = useMemo(() => actividadesClasificadas
+    .filter(item => item.grupo === 'futura' && item.clave !== proximoViaje?.clave)
+    .sort((a, b) => (a.fechaSalida ?? Number.POSITIVE_INFINITY) - (b.fechaSalida ?? Number.POSITIVE_INFINITY)
+      || a.actividad.fecha - b.actividad.fecha),
+  [actividadesClasificadas, proximoViaje?.clave]);
+  const historialBase = useMemo(() => {
+    const fechaHistorial = (item: ItemCronologiaPasajero) => {
+      if (item.actividad.tipo === 'envio') return item.actividad.fecha;
+      const solicitud = item.actividad.solicitud;
+      if (solicitud.estado === 'cancelada' || solicitud.estado === 'rechazada') {
+        const actualizada = Date.parse(solicitud.actualizado);
+        if (Number.isFinite(actualizada)) return actualizada;
+      }
+      return item.fechaSalida ?? item.actividad.fecha;
+    };
+    return actividadesClasificadas
+      .filter(item => item.grupo === 'historial')
+      .sort((a, b) => fechaHistorial(b) - fechaHistorial(a));
+  }, [actividadesClasificadas]);
+  const historialFiltrado = useMemo(() => historialBase.filter(item => {
+    if (!busquedaActividad.trim()) return true;
+    if (item.actividad.tipo === 'envio') {
+      const paquete = item.actividad.paquete;
+      const viaje = detallesViajes[paquete.viajeId];
+      return coincideBusquedaActividad([
+        paquete.viajeResumen, paquete.descripcion, paquete.destinatario, paquete.tamano,
+        viaje?.origen, viaje?.destino, viaje?.conductor_nombre,
+      ].filter(Boolean).join(' '), busquedaActividad);
+    }
+    const solicitud = item.actividad.solicitud;
+    const viaje = detallesViajes[solicitud.viaje_id];
+    return coincideBusquedaActividad([
+      solicitud.origen, solicitud.destino, solicitud.conductor_nombre,
+      viaje?.origen, viaje?.destino, viaje?.conductor_nombre,
+    ].filter(Boolean).join(' '), busquedaActividad);
+  }), [historialBase, busquedaActividad, detallesViajes]);
+  const historial = mostrarHistorialCompleto ? historialFiltrado : historialBase.slice(0, 3);
+  const renderActividadCronologica = useCallback((item: ItemCronologiaPasajero) => (
+    <ActividadCronologicaItem
+      actividad={item.actividad}
+      filtroActividad={item.filtroActividad}
+      etiquetaEstadoTemporal={item.etiquetaEstadoTemporal}
+      estadoVisualTemporal={item.estadoVisualTemporal}
+      ocultarResumenEstado={item.ocultarResumenEstado}
+      destacada={item.destacada}
+      mostrarPuntoEncuentro={item.mostrarPuntoEncuentro}
+      reservaEntradaId={reservaEntradaId}
+      tarjetaEntradaRef={tarjetaEntradaRef}
+      medirTarjetaEntrada={medirTarjetaEntrada}
+      cascadaEntradaActiva={cascadaEntradaActiva}
+      idEntradaReservaPreparada={idEntradaReservaPreparada}
+      morphTarjeta={morphTarjeta}
+      detallesViajes={detallesViajes}
+      onAbrirPerfilPublico={onAbrirPerfilPublico}
+      onCompartirPdf={solicitud => { void compartirSolicitudComoPdf(solicitud); }}
+      onAbrirChatDeViaje={onAbrirChatDeViaje}
+      onCancelarSolicitud={cancelar}
+      onEditarSolicitud={solicitud => { void abrirEditorSolicitud(solicitud); }}
+      onResponderPropuesta={responderPropuestaParcial}
+      reducirMovimiento={reducirMovimiento}
+      actividadPasada={actividadPasada}
+      cancelarPaquete={cancelarPaquete}
+      pagarSena={pagarSena}
+      verificarSena={verificarSena}
+      paquetesProcesando={paquetesProcesando}
+    />
+  ), [
+    reservaEntradaId, tarjetaEntradaRef, medirTarjetaEntrada, cascadaEntradaActiva,
+    idEntradaReservaPreparada, morphTarjeta, detallesViajes, onAbrirPerfilPublico,
+    compartirSolicitudComoPdf, onAbrirChatDeViaje, cancelar, abrirEditorSolicitud,
+    responderPropuestaParcial, reducirMovimiento, actividadPasada, cancelarPaquete,
+    pagarSena, verificarSena, paquetesProcesando,
+  ]);
+  const mostrarEstadoVacioPasajero = datosInicialesCargados
+    && montajeActividadesListo
+    && !cargando
+    && !cargandoPaquetes
+    && !error
+    && !errorPaquetes
+    && actividadesDelViaje.length === 0
+    && !viajeIdFiltro;
+  const cantidadActividadesSinFecha = actividadesClasificadas.filter(item => item.grupo === 'sin-fecha').length;
   const actividadesFiltradasPorViaje = useMemo(
     () => filtrarActividadesPorViaje(actividadesFiltradas, viajeIdFiltro),
     [actividadesFiltradas, viajeIdFiltro],
@@ -489,7 +704,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
           <FlatList<ActividadPasajero>
             ref={scrollReservasRef}
             style={styles.flex}
-            data={vista === 'mias' && puedeReservar && montajeActividadesListo ? actividadesFiltradasPorViaje : []}
+            data={[]}
             keyExtractor={extraerClaveActividad}
             renderItem={renderActividad}
             initialNumToRender={3}
@@ -534,6 +749,30 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
                   datosInicialesCargados,
                 }}
                 contenidoConductor={undefined}
+                contenidoCronologia={vista === 'mias' && puedeReservar ? (
+                  <CronologiaPasajero
+                    proximoViaje={proximoViaje}
+                    masAdelante={masAdelante}
+                    historial={historial}
+                    cantidadHistorialTotal={historialBase.length}
+                    mostrarHistorialCompleto={mostrarHistorialCompleto}
+                    busquedaHistorial={busquedaActividad}
+                    onMostrarHistorialCompleto={() => {
+                      if (mostrarHistorialCompleto) setBusquedaActividad('');
+                      setMostrarHistorialCompleto(actual => !actual);
+                    }}
+                    onBuscarHistorial={setBusquedaActividad}
+                    onLimpiarBusquedaHistorial={() => setBusquedaActividad('')}
+                    renderActividad={renderActividadCronologica}
+                    mostrarEstadoVacio={mostrarEstadoVacioPasajero}
+                    cantidadSinFecha={cantidadActividadesSinFecha}
+                    onBuscarViajes={onBuscarViajes}
+                    onSeguirViaje={onSeguirViaje}
+                    onAbrirChatDeViaje={onAbrirChatDeViaje}
+                    viajeFiltro={viajeIdFiltro ? textoViajeFiltrado ?? t('home.reservationsTrip') : null}
+                    onQuitarFiltroViaje={() => setViajeIdFiltro(null)}
+                  />
+                ) : undefined}
                 filtroSolicitudes={{
                   visible: vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 0,
                   conteos: conteoSolicitudesRecibidas,

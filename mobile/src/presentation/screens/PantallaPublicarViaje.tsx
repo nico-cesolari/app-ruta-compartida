@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import Constants from 'expo-constants';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors, radius, spacing } from '../../core/theme/design-system';
 import { crearDeepLinkViajesCompartidos, crearUrlWebViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
 import { combinarNombresEventosWhatsapp } from '../../core/utils/MensajeCompartirViajeWhatsapp';
@@ -37,7 +38,7 @@ import { useProgramacionPublicacion } from '../hooks/useProgramacionPublicacion'
 import { useConfiguracionVehiculoPublicacion } from '../hooks/useConfiguracionVehiculoPublicacion';
 import { useDetallesAdicionalesPublicacion } from '../hooks/useDetallesAdicionalesPublicacion';
 import { useCompartirViajePublicado } from '../hooks/useCompartirViajePublicado';
-import { useRutaPublicacion, type ExtremoRuta, type TipoExtremoRuta } from '../hooks/useRutaPublicacion';
+import { useRutaPublicacion, type ExtremoRuta } from '../hooks/useRutaPublicacion';
 import type { MetodoPagoViaje } from '../utils/ConstruirSolicitudPublicarViaje';
 import type { LocalidadArgentina } from '../../modules/localidades';
 import { AccionesPasoPublicacion } from '../components/publicacion/AccionesPasoPublicacion';
@@ -334,11 +335,6 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     alternarMetodoPagoBorrador(metodo);
   };
 
-  const seleccionarTipo = (extremo: ExtremoRuta, tipo: TipoExtremoRuta) => {
-    actualizarErrores(actuales => ({ ...actuales, origen: '', destino: '' }));
-    ruta.seleccionarTipo(extremo, tipo, selectorEventos.abrirSelector);
-  };
-
   const seleccionarLocalidad = (
     extremo: ExtremoRuta,
     localidad: LocalidadArgentina | null,
@@ -413,9 +409,17 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
               actualizarErrores(actuales => ({ ...actuales, fecha: '' }));
             }}
             onAbrirHora={abrirSelectorHora}
-            onCambiarTipo={seleccionarTipo}
             onSeleccionarLocalidad={seleccionarLocalidad}
-            onAbrirEventos={selectorEventos.abrirSelector}
+            eventos={selectorEventos.eventosInline}
+            eventosCargando={selectorEventos.cargandoInline}
+            errorEventos={selectorEventos.errorInline}
+            onBuscarEventos={selectorEventos.buscarInline}
+            onReintentarEventos={selectorEventos.reintentarInline}
+            onSeleccionarEvento={selectorEventos.seleccionarEventoInline}
+            onAbrirEventos={extremo => {
+              selectorEventos.buscarInline(extremo, '');
+              selectorEventos.abrirSelector(extremo);
+            }}
             onIntercambiar={intercambiarExtremos}
           />
         )}
@@ -617,7 +621,16 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
         )}
       </ScrollView>
         {!(pasoPublicacion === 3 && tecladoVisible) ? (
-        <View style={styles.footerAcciones}>
+        <View style={[styles.footerAcciones, pasoPublicacion === 1 && styles.footerAccionesRuta]}>
+          {pasoPublicacion === 1 ? (
+            <LinearGradient
+              colors={['transparent', colors.background]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              pointerEvents="none"
+              style={styles.degradadoFooter}
+            />
+          ) : null}
           <AccionesPasoPublicacion
             paso={pasoPublicacion}
             guardando={guardando}

@@ -514,7 +514,7 @@ export const styles = StyleSheet.create({
   selectorTitulo: { color: colors.ink, fontSize: fontSize.lg, fontWeight: '700' },
   selectorSubtitulo: { color: colors.text, fontSize: 14, marginTop: 2 },
   selectorScroll: { flex: 1, flexShrink: 1, minHeight: 0 },
-  selectorContenido: { paddingBottom: spacing.xl },
+  selectorContenido: { paddingTop: spacing.md, paddingBottom: spacing.xl },
   selectorUbicacion: { minHeight: dimensions.listRow, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, marginTop: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface },
   selectorUbicacionPresionada: { opacity: 0.75 },
   selectorUbicacionIcono: { width: dimensions.iconMedium, height: dimensions.iconMedium, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },

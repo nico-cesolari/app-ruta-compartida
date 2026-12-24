@@ -9,6 +9,7 @@ import { distanciaKm } from '../../core/utils/geografia';
 import type { LocalidadArgentina as LocalidadArgentinaModelo } from '../../domain/entities/LocalidadArgentina';
 import { FilaLocalidad } from './FilaLocalidad';
 import { useIdioma } from '../context/IdiomaContext';
+import type { Evento } from '../../modules/eventos';
 export type { LocalidadArgentina } from '../../domain/entities/LocalidadArgentina';
 
 
@@ -48,18 +49,40 @@ interface Props {
   /** Estado visual y mensaje para una localidad rechazada por duplicar el otro extremo. */
   rechazada?: boolean;
   mensajeError?: string | null;
+  /** Props opcionales para el buscador unificado de Publicar viaje. */
+  valorAlternativo?: string | null;
+  eventosInline?: Evento[];
+  eventosCargandoInline?: boolean;
+  errorEventosInline?: string | null;
+  onBuscarEventosInline?: (consulta: string, target: 'origen' | 'destino') => void;
+  onSeleccionarEventoInline?: (evento: Evento, target: 'origen' | 'destino') => void;
+  onReintentarEventosInline?: () => void;
+  onAbrirSelectorEventos?: () => void;
 }
 
 function normalizarBusqueda(valor: string): string {
   return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR').trim();
 }
 
-export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono = true, iconoDerecha = false, contenidoDespuesDelCampo, onSeleccionar, target = 'origen', localidadesExcluir = [], value: valorExterno, reservarEspacioDerecho = false, sugerenciasIniciales = [], enfocarAlAbrir = false, onSiguiente, resetKey = 0, ubicacionReferencia, rechazada = false, mensajeError }: Props) {
+export function SelectorLocalidad({
+  placeholder, icono = 'map-pin', mostrarIcono = true, iconoDerecha = false,
+  contenidoDespuesDelCampo, onSeleccionar, target = 'origen', localidadesExcluir = [],
+  value: valorExterno, reservarEspacioDerecho = false, sugerenciasIniciales = [],
+  enfocarAlAbrir = false, onSiguiente, resetKey = 0, ubicacionReferencia,
+  rechazada = false, mensajeError, valorAlternativo, eventosInline = [],
+  eventosCargandoInline = false, errorEventosInline = null, onBuscarEventosInline,
+  onSeleccionarEventoInline, onReintentarEventosInline, onAbrirSelectorEventos,
+}: Props) {
   const { t } = useIdioma();
+  const busquedaUnificada = Boolean(onSeleccionarEventoInline);
   const [consulta, setConsulta] = useState('');
   const [resultados, setResultados] = useState<LocalidadArgentinaModelo[]>([]);
   const [campoEnfocado, setCampoEnfocado] = useState(false);
   const [seleccionada, setSeleccionada] = useState<LocalidadArgentinaModelo | null>(null);
+  const consultaRef = useRef(consulta);
+  consultaRef.current = consulta;
+  const valorLocalidadAnteriorRef = useRef<string | null>(valorExterno?.nombre ?? null);
+  const valorAlternativoAnteriorRef = useRef<string | null>(valorAlternativo ?? null);
   const [localidadResaltada, setLocalidadResaltada] = useState<LocalidadArgentinaModelo | null>(null);
   const temporizadorResaltado = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -107,8 +130,9 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
   // sin borrar el texto que se está escribiendo mientras no hay una selección.
   useEffect(() => {
     if (valorExterno === undefined) return;
+    const anterior = valorLocalidadAnteriorRef.current;
     if (valorExterno) {
-      // Sincroniza la selección externa (incluido el intercambio de origen y destino).
+      // Sincroniza la selección externa, incluido el intercambio de origen y destino.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSeleccionada(valorExterno);
       setConsulta(valorExterno.nombre);
@@ -116,17 +140,37 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
       setCargando(false);
       setError(false);
     } else {
-      // Al editar, el campo padre se limpia, pero el texto que la persona está escribiendo se conserva.
+      // Al editar se conserva el texto nuevo; al intercambiar una selección completa se limpia el valor viejo.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSeleccionada(null);
+      if (busquedaUnificada && anterior && consultaRef.current === anterior) setConsulta('');
       setResultados([]);
       setCargando(false);
       setError(false);
     }
-  }, [valorExterno]);
+    valorLocalidadAnteriorRef.current = valorExterno?.nombre ?? null;
+  }, [valorExterno, busquedaUnificada]);
 
   useEffect(() => {
-    if (seleccionada || consulta.trim().length < 2) return;
+    const anterior = valorAlternativoAnteriorRef.current;
+    if (valorAlternativo) {
+      // Un evento seleccionado se muestra en el mismo campo que las localidades.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setConsulta(valorAlternativo);
+      setSeleccionada(null);
+      setResultados([]);
+      setCargando(false);
+      setError(false);
+    } else if (busquedaUnificada && anterior && consultaRef.current === anterior) {
+      // Al intercambiar un evento por un extremo vacío, no queda texto residual.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setConsulta('');
+    }
+    valorAlternativoAnteriorRef.current = valorAlternativo ?? null;
+  }, [valorAlternativo, busquedaUnificada]);
+
+  useEffect(() => {
+    if (seleccionada || valorAlternativo || consulta.trim().length < 2) return;
     let vigente = true;
     const temporizador = setTimeout(async () => {
       setCargando(true);
@@ -195,22 +239,24 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
       vigente = false;
       clearTimeout(temporizador);
     };
-  }, [consulta, seleccionada, ubicacionReferencia, localidadesExcluir, intentoBusqueda]);
+  }, [consulta, seleccionada, valorAlternativo, ubicacionReferencia, localidadesExcluir, intentoBusqueda]);
 
   const cambiarConsulta = (texto: string) => {
     // La edición es provisional: la selección externa se conserva hasta elegir
     // otra localidad. Si la persona vuelve o cierra el selector, no pierde su ruta.
     setSeleccionada(null);
     setResultados([]);
-    setCargando(false);
+    setCargando(busquedaUnificada && texto.trim().length >= 2);
     setError(false);
     setConsulta(texto);
+    if (busquedaUnificada) onSeleccionar(null, target);
+    onBuscarEventosInline?.(texto, target);
   };
 
-  /** La X es una eliminación explícita y sincroniza también el estado del formulario padre. */
+  /** La X también elimina la selección de evento o localidad del estado del formulario. */
   const limpiarConsulta = () => {
     cambiarConsulta('');
-    onSeleccionar(null, target);
+    if (!busquedaUnificada) onSeleccionar(null, target);
   };
 
   const elegir = (localidad: LocalidadArgentinaModelo) => {
@@ -224,6 +270,17 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
     if (temporizadorResaltado.current) clearTimeout(temporizadorResaltado.current);
     temporizadorResaltado.current = setTimeout(() => setLocalidadResaltada(null), 250);
     onSeleccionar(localidad, target);
+    onBuscarEventosInline?.('', target);
+  };
+
+  const elegirEventoInline = (evento: Evento) => {
+    setConsulta(evento.nombre);
+    setResultados([]);
+    setCargando(false);
+    setError(false);
+    setSeleccionada(null);
+    onBuscarEventosInline?.('', target);
+    onSeleccionarEventoInline?.(evento, target);
   };
 
   return (
@@ -241,9 +298,13 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
         ) : null}
         <TextInput
           ref={inputRef}
-          value={consulta}
+          value={consulta || valorAlternativo || ''}
           onChangeText={cambiarConsulta}
-          onFocus={() => { focoInicialObtenido.current = true; setCampoEnfocado(true); }}
+          onFocus={() => {
+            focoInicialObtenido.current = true;
+            setCampoEnfocado(true);
+            if (busquedaUnificada) onBuscarEventosInline?.(seleccionada || valorAlternativo ? '' : consulta, target);
+          }}
           onBlur={() => setCampoEnfocado(false)}
           onSubmitEditing={onSiguiente}
           blurOnSubmit={!onSiguiente}
@@ -315,6 +376,85 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
             </View>
           );
         }
+        if (busquedaUnificada && campoEnfocado && !seleccionada && !valorAlternativo && consulta.trim().length >= 2) {
+          return (
+            <View style={styles.sugerencias}>
+              <View style={styles.encabezadoGrupo}>
+                <Icono nombre="map-pin" tamano={15} color={colors.primaryDark} />
+                <Text style={styles.tituloGrupo}>{t('publication.localities')}</Text>
+              </View>
+              {cargando ? (
+                <Text style={styles.estadoGrupo}>{t('locality.searching')}</Text>
+              ) : error ? (
+                <View style={styles.estadoGrupoContenedor}>
+                  <Text style={styles.estadoGrupo}>{t('publication.localitiesUnavailable')}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => { setCargando(true); setIntentoBusqueda(actual => actual + 1); }}>
+                    <Text style={styles.reintentarInline}>{t('locality.retry')}</Text>
+                  </Pressable>
+                </View>
+              ) : resultados.length ? (
+                resultados.map(localidad => (
+                  <FilaLocalidad
+                    key={localidad.id}
+                    localidad={localidad}
+                    consulta={consulta}
+                    icono="map-pin"
+                    onPress={() => elegir(localidad)}
+                  />
+                ))
+              ) : (
+                <Text style={styles.estadoGrupo}>{t('publication.noLocalitiesFound')}</Text>
+              )}
+
+              <View style={styles.separadorGrupo} />
+              <View style={styles.encabezadoGrupo}>
+                <Icono nombre="calendar" tamano={15} color={colors.primaryDark} />
+                <Text style={styles.tituloGrupo}>{t('publication.events')}</Text>
+              </View>
+              {eventosCargandoInline ? (
+                <Text style={styles.estadoGrupo}>{t('publication.searchingEvents')}</Text>
+              ) : errorEventosInline ? (
+                <View style={styles.estadoGrupoContenedor}>
+                  <Text style={styles.estadoGrupo}>{t('publication.eventsUnavailable')}</Text>
+                  <Pressable accessibilityRole="button" onPress={onReintentarEventosInline}>
+                    <Text style={styles.reintentarInline}>{t('locality.retry')}</Text>
+                  </Pressable>
+                </View>
+              ) : eventosInline.length ? (
+                eventosInline.map(evento => (
+                  <Pressable
+                    key={evento.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Seleccionar evento ${evento.nombre}, ${evento.ubicacion}`}
+                    onPress={() => elegirEventoInline(evento)}
+                    style={({ pressed }) => [styles.resultadoEvento, pressed && styles.resultadoPresionado]}
+                  >
+                    <View style={styles.iconoEventoInline}>
+                      <Icono nombre="calendar" tamano={16} color={colors.primaryDark} />
+                    </View>
+                    <View style={styles.resultadoTexto}>
+                      <Text style={styles.nombre} numberOfLines={2}>{evento.nombre}</Text>
+                      <Text style={styles.provincia} numberOfLines={2}>{evento.ubicacion}</Text>
+                    </View>
+                    <Icono nombre="chevron-right" tamano={17} color={colors.textMuted} />
+                  </Pressable>
+                ))
+              ) : (
+                <Text style={styles.estadoGrupo}>{t('publication.noEventsFound')}</Text>
+              )}
+              {onAbrirSelectorEventos ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onAbrirSelectorEventos}
+                  style={styles.crearEventoInline}
+                >
+                  <Icono nombre="plus" tamano={14} color={colors.primaryDark} />
+                  <Text style={styles.reintentarInline}>{t('publication.createEvent')}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          );
+        }
         if (!listaVisible.length) return null;
         return (
           <View style={styles.sugerencias}>
@@ -340,7 +480,7 @@ export function SelectorLocalidad({ placeholder, icono = 'map-pin', mostrarIcono
           </View>
         );
       })()}
-      {!seleccionada && consulta.trim().length >= 2 && !cargando && !resultados.length ? (
+      {!busquedaUnificada && !seleccionada && consulta.trim().length >= 2 && !cargando && !resultados.length ? (
         <View style={styles.estadoBusqueda} accessibilityLiveRegion="polite">
           <Text style={styles.ayuda}>
             {error
@@ -386,6 +526,15 @@ const styles = StyleSheet.create({
   // Deja una separación clara entre el campo de búsqueda y la localidad elegida/sugerencias.
   sugerencias: { marginTop: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden', zIndex: 30, shadowColor: '#14213D', shadowOpacity: 0.045, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   tituloSugerencias: { color: colors.text, fontSize: fontSize.sm, fontWeight: '600', letterSpacing: 0.4, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xs, textTransform: 'uppercase' },
+  encabezadoGrupo: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  tituloGrupo: { color: colors.ink, fontSize: fontSize.sm, fontWeight: '800' },
+  estadoGrupo: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  estadoGrupoContenedor: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  reintentarInline: { color: colors.primaryDark, fontSize: fontSize.sm, fontWeight: '700' },
+  separadorGrupo: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginTop: spacing.sm },
+  resultadoEvento: { flexDirection: 'row', alignItems: 'center', minHeight: 58, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, backgroundColor: colors.surface, gap: spacing.sm },
+  iconoEventoInline: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  crearEventoInline: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   resultado: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, backgroundColor: colors.surface },
   resultadoPresionado: { backgroundColor: colors.primarySoft },
   estadoBusqueda: { paddingVertical: spacing.sm },

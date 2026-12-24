@@ -139,6 +139,7 @@ export function FormularioRutaCompartido({
         rechazada={rutaRechazada}
         sinMargenInferior={varianteFechaPasajeros === 'busqueda'}
         estilo={varianteFechaPasajeros === 'busqueda' ? busqueda.tarjetaRuta : undefined}
+        entradaSinRebote={varianteFechaPasajeros === 'busqueda'}
       >
         {origenConfirmadoAnimado && origenSeleccionado && !destinoSeleccionado ? (
           <Text accessibilityLiveRegion="polite" style={styles.anuncioOrigen}>

@@ -28,11 +28,11 @@ export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
 
           <View style={styles.encabezadoTextos}>
             <Text style={styles.titulo} accessibilityRole="header">
-              Vehículos
+              Mis vehículos
             </Text>
 
             <Text style={styles.subtitulo}>
-              Elegí con cuál publicar tus viajes.
+              Guarda tus vehículos para publicar viajes.
             </Text>
           </View>
         </View>

@@ -33,20 +33,33 @@ export function useRutaPublicacion() {
     else setDestinoEvento(null);
   };
 
-  const seleccionarLocalidad = (
-    extremo: ExtremoRuta,
-    localidad: LocalidadArgentina | null,
-  ) => {
-    if (extremo === 'origen') setOrigenLocalidad(localidad);
-    else setDestinoLocalidad(localidad);
+  /** Una selección de localidad invalida cualquier evento guardado en ese extremo. */
+  const seleccionarLocalidad = (extremo: ExtremoRuta, localidad: LocalidadArgentina | null) => {
+    if (extremo === 'origen') {
+      setOrigenTipo('lugar');
+      setOrigenLocalidad(localidad);
+      setOrigenEvento(null);
+      return;
+    }
+    setDestinoTipo('lugar');
+    setDestinoLocalidad(localidad);
+    setDestinoEvento(null);
   };
 
+  /** Una selección de evento invalida cualquier localidad guardada en ese extremo. */
   const seleccionarEvento = (extremo: ExtremoRuta, evento: Evento) => {
-    if (extremo === 'origen') setOrigenEvento(evento);
-    else setDestinoEvento(evento);
+    if (extremo === 'origen') {
+      setOrigenTipo('evento');
+      setOrigenEvento(evento);
+      setOrigenLocalidad(null);
+      return;
+    }
+    setDestinoTipo('evento');
+    setDestinoEvento(evento);
+    setDestinoLocalidad(null);
   };
 
-  /** Invierte ambos extremos conservando el tipo y el dato seleccionado de cada uno. */
+  /** Invierte ambos extremos conservando tipo y dato; nunca mezcla eventos con localidades. */
   const intercambiarExtremos = () => {
     setOrigenTipo(destinoTipo);
     setDestinoTipo(origenTipo);

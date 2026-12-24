@@ -5,6 +5,7 @@ import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/
 import type { ViajeDto } from '../../../viajes';
 import type { PackageRequest } from '../../../paquetes';
 import type { ActividadCronologica } from '../../../actividades';
+import type { EstadoChip } from '../../../../presentation/components/ChipEstado';
 
 type ActividadPasajeroCronologica = ActividadCronologica<SolicitudDto, PackageRequest>;
 import { PaqueteCard } from '../../../paquetes';
@@ -13,6 +14,11 @@ import { ReservaSolicitadaCard } from '../../../../presentation/components/Compo
 interface Props {
   actividad: ActividadPasajeroCronologica;
   filtroActividad: 'proximas' | 'pasadas' | 'canceladas';
+  etiquetaEstadoTemporal?: string;
+  estadoVisualTemporal?: EstadoChip;
+  ocultarResumenEstado?: boolean;
+  destacada?: boolean;
+  mostrarPuntoEncuentro?: boolean;
   reservaEntradaId?: string | null;
   tarjetaEntradaRef: MutableRefObject<ViewInstance | null>;
   medirTarjetaEntrada: () => void;
@@ -38,6 +44,11 @@ interface Props {
 export const ActividadCronologicaItem = React.memo(function ActividadCronologicaItem({
   actividad,
   filtroActividad,
+  etiquetaEstadoTemporal,
+  estadoVisualTemporal,
+  ocultarResumenEstado,
+  destacada,
+  mostrarPuntoEncuentro,
   reservaEntradaId,
   tarjetaEntradaRef,
   medirTarjetaEntrada,
@@ -84,6 +95,11 @@ export const ActividadCronologicaItem = React.memo(function ActividadCronologica
         <ReservaSolicitadaCard
           solicitud={solicitud}
           viaje={detallesViajes[solicitud.viaje_id]}
+          etiquetaEstadoTemporal={etiquetaEstadoTemporal}
+          estadoVisualTemporal={estadoVisualTemporal}
+          ocultarResumenEstado={ocultarResumenEstado}
+          destacada={destacada}
+          mostrarPuntoEncuentro={mostrarPuntoEncuentro}
           onAbrirPerfilPublico={onAbrirPerfilPublico}
           onCompartirPdf={() => onCompartirPdf(solicitud)}
           onEnviarMensaje={onAbrirChatDeViaje
@@ -92,11 +108,11 @@ export const ActividadCronologicaItem = React.memo(function ActividadCronologica
               solicitud.conductor_nombre || detallesViajes[solicitud.viaje_id]?.conductor_nombre || undefined,
             )
             : undefined}
-          onCancelar={['pendiente', 'aceptada'].includes(solicitud.estado)
+          onCancelar={['pendiente', 'aceptada'].includes(solicitud.estado) && !ocultarResumenEstado
             ? () => onCancelarSolicitud(solicitud)
             : undefined}
-          onEditar={solicitud.estado === 'pendiente' ? () => onEditarSolicitud(solicitud) : undefined}
-          onResponderPropuesta={body => onResponderPropuesta(solicitud, body)}
+          onEditar={solicitud.estado === 'pendiente' && !ocultarResumenEstado ? () => onEditarSolicitud(solicitud) : undefined}
+          onResponderPropuesta={ocultarResumenEstado ? undefined : body => onResponderPropuesta(solicitud, body)}
           animarContenidoEntrada={esEntradaAnimada}
           iniciarCascadaEntrada={esEntradaAnimada && cascadaEntradaActiva}
           reducirMovimiento={reducirMovimiento !== false || esActividadCerrada}

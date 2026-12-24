@@ -2,13 +2,14 @@
 /** Presenta el origen, destino y datos principales de un recorrido. */
 import React, { type ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { colors, radius, spacing, shadow } from '../../core/theme/design-system';
 
 interface Props {
   children: ReactNode;
   rechazada?: boolean;
   sinMargenInferior?: boolean;
+  entradaSinRebote?: boolean;
   estilo?: StyleProp<ViewStyle>;
 }
 
@@ -17,11 +18,14 @@ export function TarjetaRuta({
   children,
   rechazada = false,
   sinMargenInferior = false,
+  entradaSinRebote = false,
   estilo,
 }: Props) {
   return (
     <Animated.View
-      entering={FadeInDown.duration(420).springify().damping(18)}
+      entering={entradaSinRebote
+        ? FadeInDown.duration(360).easing(Easing.out(Easing.cubic))
+        : FadeInDown.duration(420).springify().damping(18)}
       layout={LinearTransition.duration(180)}
       style={[
         styles.tarjeta,

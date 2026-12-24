@@ -8,48 +8,52 @@ import { CalendarPicker } from '../CalendarPicker';
 import { Icono } from '../Icono';
 import { CampoExtremoPublicacion } from './CampoExtremoPublicacion';
 
-type TipoExtremo = 'lugar' | 'evento';
 type Extremo = 'origen' | 'destino';
-
 interface Props {
   fecha: string;
   errorFecha?: string;
   hora: string;
   errorHora?: string;
-  origenTipo: TipoExtremo;
-  destinoTipo: TipoExtremo;
   origenLocalidad: LocalidadArgentina | null;
   destinoLocalidad: LocalidadArgentina | null;
   origenEvento: Evento | null;
   destinoEvento: Evento | null;
   errorOrigen?: string;
   errorDestino?: string;
+  eventos: Evento[];
+  eventosCargando: boolean;
+  errorEventos: string | null;
   onCambiarFecha: (fecha: string) => void;
   onAbrirHora: () => void;
-  onCambiarTipo: (extremo: Extremo, tipo: TipoExtremo) => void;
   onSeleccionarLocalidad: (extremo: Extremo, localidad: LocalidadArgentina | null) => void;
+  onBuscarEventos: (extremo: Extremo, consulta: string) => void;
+  onReintentarEventos: () => void;
+  onSeleccionarEvento: (extremo: Extremo, evento: Evento) => void;
   onAbrirEventos: (extremo: Extremo) => void;
   onIntercambiar: () => void;
 }
 
-/** Presenta los datos de salida y los dos extremos de una ruta. */
+/** Presenta ambos extremos dentro de una tarjeta única y la programación por separado. */
 export function PasoRutaPublicacion({
   fecha,
   errorFecha,
   hora,
   errorHora,
-  origenTipo,
-  destinoTipo,
   origenLocalidad,
   destinoLocalidad,
   origenEvento,
   destinoEvento,
   errorOrigen,
   errorDestino,
+  eventos,
+  eventosCargando,
+  errorEventos,
   onCambiarFecha,
   onAbrirHora,
-  onCambiarTipo,
   onSeleccionarLocalidad,
+  onBuscarEventos,
+  onReintentarEventos,
+  onSeleccionarEvento,
   onAbrirEventos,
   onIntercambiar,
 }: Props) {
@@ -61,45 +65,59 @@ export function PasoRutaPublicacion({
   }).formatToParts(new Date());
   const parte = (tipo: string) => partesHoy.find(item => item.type === tipo)?.value ?? '';
   const fechaMinima = `${parte('year')}-${parte('month')}-${parte('day')}`;
+  const extremosCompletos = Boolean((origenLocalidad || origenEvento) && (destinoLocalidad || destinoEvento));
+
   return (
     <View>
-      <CampoExtremoPublicacion
-        extremo="origen"
-        tipo={origenTipo}
-        evento={origenEvento}
-        localidad={origenLocalidad}
-        error={errorOrigen}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
-      />
-      <View style={styles.intercambiarFila}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Intercambiar origen y destino"
-          accessibilityHint="Invierte los dos extremos del recorrido."
-          onPress={onIntercambiar}
-          disabled={!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)}
-          style={({ pressed }) => [
-            styles.intercambiar,
-            (!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)) && styles.intercambiarDeshabilitado,
-            pressed && styles.intercambiarPresionado,
-          ]}
-        >
-          <Icono nombre="repeat" tamano={15} color={colors.primaryDark} />
-          <Text style={styles.intercambiarTexto}>Invertir origen y destino</Text>
-        </Pressable>
+      <View style={styles.tarjetaRuta}>
+        <CampoExtremoPublicacion
+          extremo="origen"
+          evento={origenEvento}
+          localidad={origenLocalidad}
+          error={errorOrigen}
+          eventos={eventos}
+          eventosCargando={eventosCargando}
+          errorEventos={errorEventos}
+          onSeleccionarLocalidad={onSeleccionarLocalidad}
+          onBuscarEventos={onBuscarEventos}
+          onReintentarEventos={onReintentarEventos}
+          onSeleccionarEvento={onSeleccionarEvento}
+          onAbrirEventos={onAbrirEventos}
+        />
+        <View style={styles.intercambiarFila}>
+          <View style={styles.lineaPunteada} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Intercambiar origen y destino"
+            accessibilityHint="Invierte los extremos y conserva el tipo y los datos seleccionados."
+            onPress={onIntercambiar}
+            disabled={!extremosCompletos}
+            style={({ pressed }) => [
+              styles.intercambiar,
+              !extremosCompletos && styles.intercambiarDeshabilitado,
+              pressed && styles.intercambiarPresionado,
+            ]}
+          >
+            <Icono nombre="repeat" tamano={17} color={colors.primaryDark} />
+          </Pressable>
+          <View style={styles.lineaPunteada} />
+        </View>
+        <CampoExtremoPublicacion
+          extremo="destino"
+          evento={destinoEvento}
+          localidad={destinoLocalidad}
+          error={errorDestino}
+          eventos={eventos}
+          eventosCargando={eventosCargando}
+          errorEventos={errorEventos}
+          onSeleccionarLocalidad={onSeleccionarLocalidad}
+          onBuscarEventos={onBuscarEventos}
+          onReintentarEventos={onReintentarEventos}
+          onSeleccionarEvento={onSeleccionarEvento}
+          onAbrirEventos={onAbrirEventos}
+        />
       </View>
-      <CampoExtremoPublicacion
-        extremo="destino"
-        tipo={destinoTipo}
-        evento={destinoEvento}
-        localidad={destinoLocalidad}
-        error={errorDestino}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
-      />
+
       <View style={styles.programacion}>
         <View style={styles.programacionCabecera}>
           <View style={styles.programacionIcono}>
@@ -147,11 +165,38 @@ function ErrorCampo({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  intercambiarFila: { alignItems: 'flex-end', marginTop: -spacing.xs, marginBottom: spacing.xs },
-  intercambiar: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
+  tarjetaRuta: {
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  intercambiarFila: {
+    alignItems: 'flex-start',
+    paddingLeft: 17,
+    marginTop: -spacing.xs,
+    marginBottom: -spacing.xs,
+  },
+  lineaPunteada: {
+    height: 12,
+    marginLeft: 17,
+    borderLeftWidth: 1,
+    borderStyle: 'dotted',
+    borderColor: colors.primarySoftBorder,
+  },
+  intercambiar: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primarySoftBorder,
+  },
   intercambiarDeshabilitado: { opacity: 0.4 },
   intercambiarPresionado: { opacity: 0.7 },
-  intercambiarTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '800' },
   programacion: { padding: spacing.md, marginTop: spacing.md, marginBottom: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   programacionCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   programacionIcono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },

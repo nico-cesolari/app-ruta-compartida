@@ -17,11 +17,12 @@ import { colors, radius, shadow, spacing, reservationColors as c } from '../../.
 import type { SolicitudDto, ViajeDto } from '../../../data/datasources/ViajesApi';
 import { localidadVisible } from '../../../core/utils/localidad';
 import { Icono } from '../Icono';
-import { ChipEstado } from '../ChipEstado';
+import { ChipEstado, type EstadoChip } from '../ChipEstado';
 import { CalendarTile } from './CalendarTile';
 import { fechaValida, etiquetaFechaRelativa, horaDeSalida } from './FechaReserva';
 import { DriverRow } from './DriverRow';
 import { DetalleReservaModal } from './DetalleReservaModal';
+import { useIdioma } from '../../context/IdiomaContext';
 
 function textoSiguientePaso(
   estado: SolicitudDto['estado'],
@@ -69,6 +70,11 @@ export function ReservaSolicitadaCard({
   animarContenidoEntrada = false,
   iniciarCascadaEntrada = false,
   reducirMovimiento = false,
+  etiquetaEstadoTemporal,
+  estadoVisualTemporal,
+  ocultarResumenEstado = false,
+  destacada = false,
+  mostrarPuntoEncuentro = false,
 }: {
   solicitud: SolicitudDto;
   viaje?: ViajeDto;
@@ -81,7 +87,13 @@ export function ReservaSolicitadaCard({
   animarContenidoEntrada?: boolean;
   iniciarCascadaEntrada?: boolean;
   reducirMovimiento?: boolean;
+  etiquetaEstadoTemporal?: string;
+  estadoVisualTemporal?: EstadoChip;
+  ocultarResumenEstado?: boolean;
+  destacada?: boolean;
+  mostrarPuntoEncuentro?: boolean;
 }) {
+  const { t } = useIdioma();
   const [detalleVisible, setDetalleVisible] = useState(false);
   const progresoConductor = useAnimatedValue(animarContenidoEntrada ? 0 : 1);
   useEffect(() => {
@@ -111,7 +123,13 @@ export function ReservaSolicitadaCard({
   if (!solicitud || typeof solicitud !== 'object' || typeof solicitud.estado !== 'string') return null;
   const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida ?? viaje?.fecha_salida_local;
   const fechaSalida = fechaValida(fecha);
-  const puntoEncuentro = solicitud.punto_encuentro?.trim() || '';
+  const puntosEncuentro = [
+    solicitud.punto_encuentro,
+    ...(solicitud.encuentros ?? []).map(encuentro => encuentro.punto_encuentro),
+  ]
+    .map(punto => punto?.trim())
+    .filter((punto): punto is string => Boolean(punto));
+  const puntoEncuentro = [...new Set(puntosEncuentro)].join(' · ');
   const estado = solicitud.estado;
   const resumenEstado = textoSiguientePaso(solicitud.estado, Boolean(puntoEncuentro));
   const detalleEstadoBreve = estado === 'pendiente'
@@ -127,10 +145,11 @@ export function ReservaSolicitadaCard({
       ? `Conductor · ${viaje.conductor_viajes} viajes`
       : 'Conductor';
   const cantidad = Math.max(1, solicitud.cantidad_asientos || 1);
-  const etiquetaEstado = estado === 'aceptada' ? 'Confirmada' : estado === 'rechazada' ? 'Rechazada' : estado === 'cancelada' ? 'Cancelada' : 'Pendiente';
-  const estadoVisual = estado === 'aceptada' ? 'confirmada' : estado;
+  const etiquetaEstado = etiquetaEstadoTemporal ?? (estado === 'aceptada' ? 'Confirmada' : estado === 'rechazada' ? 'Rechazada' : estado === 'cancelada' ? 'Cancelada' : 'Pendiente');
+  const estadoVisual: EstadoChip = estadoVisualTemporal ?? (estado === 'aceptada' ? 'confirmada' : estado);
   const sePuedeCancelar = ['pendiente', 'aceptada'].includes(estado);
-  const conductorNombre = solicitud.conductor_nombre ?? viaje?.conductor_nombre ?? 'Conductor';
+  const nombreConductorReal = solicitud.conductor_nombre?.trim() || viaje?.conductor_nombre?.trim() || '';
+  const conductorNombre = nombreConductorReal || 'Conductor';
   const origenCompleto = solicitud.origen || viaje?.origen || '';
   const destinoCompleto = solicitud.destino || viaje?.destino || '';
   return (
@@ -140,6 +159,7 @@ export function ReservaSolicitadaCard({
       estado === 'aceptada' && styles.tarjetaReservaConfirmada,
       estado === 'rechazada' && styles.tarjetaReservaRechazada,
       estado === 'cancelada' && styles.tarjetaReservaCancelada,
+      destacada && styles.tarjetaReservaDestacada,
     ]}>
       <Pressable
         accessibilityRole="button"
@@ -164,19 +184,33 @@ export function ReservaSolicitadaCard({
           </View>
         </View>
         <View style={styles.salidaReserva}>
-          <CalendarTile fecha={fecha} compact reducirMovimiento={reducirMovimiento || (animarContenidoEntrada && !iniciarCascadaEntrada)} />
+          {destacada && !fechaSalida ? null : (
+            <CalendarTile fecha={fecha} compact reducirMovimiento={reducirMovimiento || (animarContenidoEntrada && !iniciarCascadaEntrada)} />
+          )}
           <View style={styles.datosSalidaReserva}>
-            <Text style={styles.horaReserva}>
-              <Text style={styles.fechaRelativaReserva}>{etiquetaFechaRelativa(fecha)} · </Text>
-              {horaDeSalida(fecha)}
-            </Text>
-            <Text style={styles.rutaReserva} numberOfLines={2}>
-              {localidadVisible(origenCompleto) || 'Origen'} <Text style={styles.flechaRuta}>→</Text> {localidadVisible(destinoCompleto) || 'Destino'}
-            </Text>
+            {destacada && !fechaSalida ? null : (
+              <Text style={styles.horaReserva}>
+                <Text style={styles.fechaRelativaReserva}>{etiquetaFechaRelativa(fecha)} · </Text>
+                {horaDeSalida(fecha)}
+              </Text>
+            )}
+            {destacada ? (
+              origenCompleto || destinoCompleto ? (
+                <Text style={styles.rutaReserva} numberOfLines={2}>
+                  {origenCompleto ? localidadVisible(origenCompleto) : ''}
+                  {origenCompleto && destinoCompleto ? <Text style={styles.flechaRuta}> → </Text> : null}
+                  {destinoCompleto ? localidadVisible(destinoCompleto) : ''}
+                </Text>
+              ) : null
+            ) : (
+              <Text style={styles.rutaReserva} numberOfLines={2}>
+                {localidadVisible(origenCompleto) || 'Origen'} <Text style={styles.flechaRuta}>→</Text> {localidadVisible(destinoCompleto) || 'Destino'}
+              </Text>
+            )}
           </View>
         </View>
         <View style={styles.divisorReserva} />
-        {estado === 'pendiente' || estado === 'aceptada' ? (
+        {!ocultarResumenEstado && (estado === 'pendiente' || estado === 'aceptada') ? (
         <View
           style={[
             styles.resumenEstadoReserva,
@@ -198,7 +232,19 @@ export function ReservaSolicitadaCard({
           </View>
         </View>
         ) : null}
+        {mostrarPuntoEncuentro && puntoEncuentro ? (
+          <View style={styles.puntoEncuentroDestacado}>
+            <View style={styles.puntoEncuentroDestacadoIcono}>
+              <Icono nombre="map-pin" tamano={15} color={c.brand} />
+            </View>
+            <View style={styles.puntoEncuentroDestacadoDatos}>
+              <Text style={styles.puntoEncuentroDestacadoEtiqueta}>{t('home.reservationsMeetingPoint')}</Text>
+              <Text style={styles.puntoEncuentroDestacadoTexto} numberOfLines={2}>{puntoEncuentro}</Text>
+            </View>
+          </View>
+        ) : null}
       </Pressable>
+      {(!destacada || Boolean(nombreConductorReal)) ? (
       <Animated.View style={estiloEntrada(progresoConductor)}>
         <View style={styles.conductorAccionesReserva}>
           <DriverRow
@@ -214,7 +260,8 @@ export function ReservaSolicitadaCard({
           />
         </View>
       </Animated.View>
-      {!fechaSalida ? <Text style={styles.datoNoDisponible}>La fecha de salida todavía no está disponible en el servidor.</Text> : null}
+      ) : null}
+      {!fechaSalida && !destacada ? <Text style={styles.datoNoDisponible}>La fecha de salida todavía no está disponible en el servidor.</Text> : null}
       <DetalleReservaModal
         visible={detalleVisible}
         solicitud={solicitud}
@@ -240,6 +287,12 @@ const styles = StyleSheet.create({
   tarjetaReservaConfirmada: { backgroundColor: c.surface, borderColor: colors.success },
   tarjetaReservaRechazada: { backgroundColor: c.surface, borderColor: colors.danger },
   tarjetaReservaCancelada: { backgroundColor: colors.background, borderColor: colors.border },
+  tarjetaReservaDestacada: { borderColor: colors.primarySoftBorder, borderWidth: 1.25 },
+  puntoEncuentroDestacado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, padding: spacing.sm, borderRadius: 12, backgroundColor: c.softSurface, borderWidth: 1, borderColor: c.line },
+  puntoEncuentroDestacadoIcono: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: c.surface },
+  puntoEncuentroDestacadoDatos: { flex: 1, minWidth: 0, gap: 2 },
+  puntoEncuentroDestacadoEtiqueta: { color: c.brand, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.5 },
+  puntoEncuentroDestacadoTexto: { color: c.ink, fontSize: 13, lineHeight: 18, fontWeight: '700' },
   reservaFilaSuperior: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   estadoReservaPill: { minHeight: 26, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: c.softSurface, maxWidth: '58%' },
   estadoReservaPillPendiente: { backgroundColor: colors.warningBg },

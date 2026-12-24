@@ -61,9 +61,7 @@ export function CabeceraReservas({
       : 'Solicitudes'
     : vista === 'recibidas'
       ? t('home.receivedRequestsTitle')
-      : dentroTab
-        ? t('home.myReservationsTitle')
-        : t('home.myReservationsAndShipmentsTitle');
+      : t('home.myReservationsTitle');
 
   const subtitulo = modoConductor
     ? detalleConductorAbierto
@@ -75,9 +73,7 @@ export function CabeceraReservas({
       : 'Respondé a quienes quieren viajar con vos'
     : vista === 'recibidas'
       ? t('home.receivedRequestsSubtitle')
-      : !dentroTab
-        ? t('home.myReservationsAndShipmentsSubtitle')
-        : t('home.myReservationsSubtitle');
+      : t('home.myReservationsHeaderSubtitle');
 
   return (
     <>

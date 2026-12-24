@@ -37,6 +37,7 @@ import { HojaInferior } from '../components/HojaInferior';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { useAuth } from '../context/AuthContext';
+import { useIdioma } from '../context/IdiomaContext';
 import { useLocalidadesRecientes } from '../hooks/useLocalidadesRecientes';
 import { useBusquedasRecientes } from '../hooks/useBusquedasRecientes';
 import { useCalificacionesPendientes } from '../hooks/useCalificacionesPendientes';
@@ -62,6 +63,7 @@ import { limpiarFiltrosInicio } from '../utils/LimpiarFiltrosInicio';
 import { useRepetirBusquedaRecienteInicio } from '../hooks/useRepetirBusquedaRecienteInicio';
 import { useFormularioBusquedaInicio } from '../hooks/useFormularioBusquedaInicio';
 import { ContenidoPrincipalInicio } from '../components/inicio/ContenidoPrincipalInicio';
+import { RutasMasSolicitadasConductor } from '../components/inicio/RutasMasSolicitadasConductor';
 import { BloqueEntradaHome } from '../components/transiciones/BloqueEntradaHome';
 import { ModalesInicio } from '../components/inicio/ModalesInicio';
 import { AtajosSection, type DisponibilidadAtajos } from '../components/atajos/AtajosSection';
@@ -147,6 +149,7 @@ export function HomeScreen({
   onDatosInicialesListos,
 }: Props) {
   const { alertar, renderDialogo, renderToast } = useDialogosAplicacion();
+  const { t } = useIdioma();
   const [generandoAlerta, setGenerandoAlerta] = useState(false);
   const [alertaGenerada, setAlertaGenerada] = useState<{
     origen: string;
@@ -1058,10 +1061,11 @@ export function HomeScreen({
     void recargar(undefined, true);
   }, [recargar]);
 
+  const mostrarBotonPublicarConductor = modoActivo === 'conductor' && esConductor && !busquedaAbierta;
   const contenidoListaInicio = useMemo(() => [
     styles.lista,
-    { paddingBottom: spacing.xl + 104 + insets.bottom },
-  ], [insets.bottom]);
+    { paddingBottom: spacing.xl + 104 + insets.bottom + (mostrarBotonPublicarConductor ? 76 : 0) },
+  ], [insets.bottom, mostrarBotonPublicarConductor]);
 
 
 
@@ -1236,28 +1240,38 @@ export function HomeScreen({
             <ContenidoPrincipalInicio
               esPasajero={esPasajero}
               atajos={
+                <>
+                  {modoActivo === 'conductor' ? (
+                    <BloqueEntradaHome inicioEntrada={inicioEntradaHome} orden={1}>
+                      <RutasMasSolicitadasConductor
+                        visible={activaPantalla && esConductor && !busquedaAbierta}
+                        onAbrirSolicitudes={onAbrirSolicitudesViaje}
+                      />
+                    </BloqueEntradaHome>
+                  ) : null}
                   <BloqueEntradaHome
                     inicioEntrada={inicioEntradaHome}
-                    orden={1}
+                    orden={modoActivo === 'conductor' ? 2 : 1}
                   >
-                  <AtajosSection
-                    key={modoActivo}
-                    modo={modoActivo}
-                    usuarioId={usuario?.googleId ?? 'local'}
-                    disponibilidad={disponibilidadAtajos}
-                    destacarAtajo={
-                      modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
-                        ? 'seguimiento'
-                        : undefined
-                    }
-                    atajoEnCurso={
-                      modoActivo === 'pasajero' && viajeEnCursoId
-                        ? 'mi-viaje'
-                        : undefined
-                    }
-                    onAbrirAtajo={abrirAtajo}
-                  />
-                </BloqueEntradaHome>
+                    <AtajosSection
+                      key={modoActivo}
+                      modo={modoActivo}
+                      usuarioId={usuario?.googleId ?? 'local'}
+                      disponibilidad={disponibilidadAtajos}
+                      destacarAtajo={
+                        modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
+                          ? 'seguimiento'
+                          : undefined
+                      }
+                      atajoEnCurso={
+                        modoActivo === 'pasajero' && viajeEnCursoId
+                          ? 'mi-viaje'
+                          : undefined
+                      }
+                      onAbrirAtajo={abrirAtajo}
+                    />
+                  </BloqueEntradaHome>
+                </>
               }
               cabecera={{
                 rolesHabilitados,
@@ -1432,7 +1446,7 @@ export function HomeScreen({
                 resumen: resumenConductor,
                 onReintentarRoles: () => { void onReintentarRoles(); },
                 onReintentarResumen: reintentarResumen,
-                onVerSolicitudes: onAbrirSolicitudesViaje,
+                onVerSolicitudes: onVerMisReservas,
                 onVerMisViajes: onVerMisViajes ?? (() => undefined),
                 onPublicarViaje,
               }}
@@ -1586,6 +1600,48 @@ export function HomeScreen({
       />
 
       </KeyboardAvoidingView>
+      {mostrarBotonPublicarConductor ? (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            left: spacing.md,
+            right: spacing.md,
+            bottom: Math.max(insets.bottom - 14, spacing.sm) + 76,
+            zIndex: 35,
+          }}
+        >
+          <Pressable
+            testID="driver-home-publish-trip"
+            accessibilityRole="button"
+            accessibilityLabel={t('home.publishTripAction')}
+            accessibilityHint="Abre el formulario para publicar un viaje."
+            onPress={onPublicarViaje}
+            style={({ pressed }) => ({
+              minHeight: 54,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: spacing.sm,
+              paddingHorizontal: spacing.md,
+              borderRadius: radius.lg,
+              backgroundColor: colors.primaryAction,
+              opacity: pressed ? 0.86 : 1,
+              shadowColor: colors.ink,
+              shadowOffset: { width: 0, height: 3 },
+              shadowOpacity: 0.12,
+              shadowRadius: 8,
+              elevation: 4,
+            })}
+          >
+            <Icono nombre="plus" tamano={19} color={colors.onPrimary} />
+            <Text style={{ flex: 1, color: colors.onPrimary, fontSize: 14, fontWeight: '800' }}>
+              {t('home.publishTripAction')}
+            </Text>
+            <Icono nombre="arrow-right" tamano={18} color={colors.onPrimary} />
+          </Pressable>
+        </View>
+      ) : null}
       <ModalesInicio
         secuenciaOrigenActiva={secuenciaOrigenActiva}
         selectorLocalidadAbierto={localidadEditando !== null}

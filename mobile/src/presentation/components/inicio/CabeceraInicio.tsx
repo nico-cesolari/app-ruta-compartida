@@ -21,7 +21,7 @@ interface Props {
   onAbrirNotificaciones: () => void;
 }
 
-/** Cabecera de Viajes: cambio de modo, saludo y accesos rápidos a avisos y perfil. */
+/** Cabecera de Viajes: acceso compacto para volver al modo pasajero, saludo y avisos. */
 export function CabeceraInicio({
   rolesHabilitados,
   modoActivo,
@@ -55,18 +55,15 @@ export function CabeceraInicio({
         ) : null}
         <View style={styles.saludoTextos}>
           <Text style={styles.saludo}>
-            {busquedaAbierta 
+            {busquedaAbierta
               ? 'Buscá tu viaje'
-              : `${t('home.greetingPrefix')} ${primerNombre}`}
+              : esPasajero
+                ? `${t('home.greetingPrefix')} ${primerNombre}`
+                : t('home.driverHomeTitle')}
           </Text>
-
-          {!busquedaAbierta && (
-            <Text style={styles.subtitulo}>
-              {esPasajero
-                ? t('home.passengerSearchSubtitle')
-                : t('home.driverHeadline')}
-            </Text>
-          )}
+          {!busquedaAbierta && esPasajero ? (
+            <Text style={styles.subtitulo}>{t('home.passengerSearchSubtitle')}</Text>
+          ) : null}
         </View>
         <View style={styles.acciones}>
           <Pressable

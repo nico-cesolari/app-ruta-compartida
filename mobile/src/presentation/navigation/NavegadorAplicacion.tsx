@@ -1171,6 +1171,7 @@ function AppNavigatorContenido({
               origenTransicionReserva={entradaReserva?.origen}
               onEntradaReservaFinalizada={limpiarEntradaReserva}
               onSeguirViaje={viajeId => setSub({ tipo: 'seguimiento', viajeId, modo: 'pasajero' })}
+              onBuscarViajes={() => { setSub(null); seleccionarPestana('home'); }}
               onAbrirChatDeViaje={abrirChatDeViaje}
               modoActivo={modoActual}
               onAbrirPerfilPublico={usuarioId => setSub({ tipo: 'perfilPublico', usuarioId })}
