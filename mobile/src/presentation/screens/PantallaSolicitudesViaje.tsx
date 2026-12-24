@@ -2,6 +2,7 @@
 /** Publicación y seguimiento de alertas de ruta para pasajeros y conductores. */
 import { localidadVisible } from '../../core/utils/localidad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertaBuscarAutoSvg } from '../components/AlertaBuscarAutoSvg';
 import {
   ActivityIndicator,
   Alert,
@@ -18,7 +19,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { CarFront, Check, Copy, List } from 'lucide-react-native';
+import { Check, Copy, List } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -319,6 +320,7 @@ export function SolicitudesViajeScreen({
   const animacionEventoSeleccionado = useRef(new Animated.Value(0)).current;
   const [busquedaEvento, setBusquedaEvento] = useState('');
   const [mostrarEventos, setMostrarEventos] = useState(false);
+  const eventoSelectorRef = useRef<React.ComponentRef<typeof View>>(null);
   const animacionHorarioSeleccionado = useRef(new Animated.Value(0)).current;
   const [faltantes, setFaltantes] = useState<string[]>([]);
 
@@ -1017,7 +1019,7 @@ export function SolicitudesViajeScreen({
   );
 
   const contenidoEvento = (
-    <View style={estilosAlerta.bloqueOpcional}>
+    <View ref={eventoSelectorRef} style={estilosAlerta.bloqueOpcional}>
       <Text style={estilosAlerta.etiqueta}>
         EVENTO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text>
       </Text>
@@ -1397,6 +1399,23 @@ const tituloResumenAlerta = 'BUSCO VIAJE';
     <SafeAreaView
       style={estilosAlerta.pantalla}
       edges={['top', 'left', 'right']}
+      onTouchStartCapture={event => {
+        if (!mostrarEventos) return;
+
+        const { pageX, pageY } = event.nativeEvent;
+
+        eventoSelectorRef.current?.measureInWindow((x, y, width, height) => {
+          const toqueDentroDelSelector =
+            pageX >= x &&
+            pageX <= x + width &&
+            pageY >= y &&
+            pageY <= y + height;
+
+          if (!toqueDentroDelSelector) {
+            setMostrarEventos(false);
+          }
+        });
+      }}
     >
       <View style={estilosAlerta.contenedor}>
         <ScrollView
@@ -1449,11 +1468,7 @@ const tituloResumenAlerta = 'BUSCO VIAJE';
                 ]}
               >
                 <View style={estilosAlerta.badgeTipoAlerta}>
-                  <CarFront
-                    size={18}
-                    color="#9A4A0B"
-                    strokeWidth={1.8}
-                  />
+                  <AlertaBuscarAutoSvg width={18} height={18} />
                   <Text style={estilosAlerta.badgeTipoAlertaTexto}>
                     Busco viaje
                   </Text>
@@ -1471,7 +1486,8 @@ const tituloResumenAlerta = 'BUSCO VIAJE';
                       estilosInicio.limpiarFiltrosBoton,
                       estilosBusqueda.botonLimpiar,
                       {
-                        minHeight: 32,
+                        height: 28,
+                        minHeight: 28,
                         paddingVertical: 0,
                       },
                       pressed && estilosInicio.limpiarFiltrosBotonPresionado,
@@ -3012,8 +3028,8 @@ const estilosAlerta = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    borderWidth: 1.5,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: radius.md,
   },
 
   fondoHorarioAnimadoSeleccionado: {

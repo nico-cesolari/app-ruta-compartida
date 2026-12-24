@@ -15,37 +15,97 @@ interface Props {
   compacto?: boolean;
 }
 
-export function EncabezadoSelectorAsientos({ modoConductor, tipoVehiculo, plazasLibres, compacto = false }: Props) {
+export function EncabezadoSelectorAsientos({
+  modoConductor,
+  tipoVehiculo,
+  plazasLibres,
+  compacto = false,
+}: Props) {
   const titulo = modoConductor === 'no-disponible'
     ? 'Asientos no disponibles'
     : modoConductor === 'ocupado'
       ? 'Marcar asientos ocupados'
       : 'Elegí tus asientos';
-  const iconoVehiculo = tipoVehiculo === 'auto' ? 'car-front' : tipoVehiculo === 'transporte' ? 'bus-front' : 'truck';
+
+  const iconoVehiculo = tipoVehiculo === 'auto'
+    ? 'car-front'
+    : tipoVehiculo === 'transporte'
+      ? 'bus-front'
+      : 'truck';
+
   const descripcion = modoConductor === 'no-disponible'
     ? 'Elegí qué plazas no ofrecer.'
     : modoConductor === 'ocupado'
       ? 'Marcá los lugares de tus acompañantes.'
-      : 'Tocá los asientos que querés reservar.';
+      : '';
+
+  const etiquetaDisponibles = (
+    <View
+      style={[
+        styles.disponiblesPill,
+        compacto && styles.disponiblesPillCompacta,
+      ]}
+      accessibilityLabel={
+        (modoConductor ? 'Plazas editables: ' : 'Asientos disponibles: ')
+        + plazasLibres
+      }
+    >
+      <Text style={styles.disponiblesTexto}>
+        <Text style={styles.disponiblesNumero}>{plazasLibres}</Text>
+        {' '}
+        {modoConductor ? 'editables' : 'disponibles'}
+      </Text>
+    </View>
+  );
 
   return (
     <View style={[styles.encabezado, compacto && styles.encabezadoCompacto]}>
       <View style={styles.encabezadoTituloFila}>
-        <View style={[styles.encabezadoIcono, compacto && styles.encabezadoIconoCompacto]}>
-          <Icono nombre={iconoVehiculo} tamano={compacto ? 17 : 20} color={colors.primaryDark} />
+        <View
+          style={[
+            styles.encabezadoIcono,
+            compacto && styles.encabezadoIconoCompacto,
+          ]}
+        >
+          <Icono
+            nombre={iconoVehiculo}
+            tamano={compacto ? 17 : 20}
+            color={colors.primaryDark}
+          />
         </View>
-        <Text style={[styles.titulo, compacto && styles.tituloCompacto]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+
+        <Text
+          style={[styles.titulo, compacto && styles.tituloCompacto]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+        >
           {titulo}
         </Text>
+
+        {!modoConductor ? etiquetaDisponibles : null}
       </View>
-      <View style={[styles.encabezadoDetalleFila, compacto && styles.encabezadoDetalleFilaCompacto]}>
-        <Text style={[styles.subtitulo, compacto && styles.subtituloCompacto]} numberOfLines={compacto ? 1 : undefined}>{descripcion}</Text>
-        <View style={[styles.disponiblesPill, compacto && styles.disponiblesPillCompacta]} accessibilityLabel={(modoConductor ? 'Plazas editables: ' : 'Asientos disponibles: ') + plazasLibres}>
-          <Text style={styles.disponiblesTexto}>
-            {modoConductor ? 'Editables' : 'Disponibles'} <Text style={styles.disponiblesNumero}>{plazasLibres}</Text>
+
+      {modoConductor ? (
+        <View
+          style={[
+            styles.encabezadoDetalleFila,
+            compacto && styles.encabezadoDetalleFilaCompacto,
+          ]}
+        >
+          <Text
+            style={[
+              styles.subtitulo,
+              compacto && styles.subtituloCompacto,
+            ]}
+            numberOfLines={compacto ? 1 : undefined}
+          >
+            {descripcion}
           </Text>
+
+          {etiquetaDisponibles}
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }

@@ -26,17 +26,14 @@ export function EncabezadoPasoReservaInicio({
   const pasoVisible = omitirPasoPasajeros
     ? tienePasoAcompanantes ? (paso === 1 ? 1 : paso === 2 ? 2 : 3) : (paso === 1 ? 1 : 2)
     : tienePasoAcompanantes ? paso : paso === 1 ? 1 : paso === 3 ? 2 : 3;
-  const nombrePasoActual = paso === 1
-    ? 'Selección de asientos'
-    : tienePasoAcompanantes && paso === 2
-      ? 'Acompañantes'
-      : paso === 3 && !omitirPasoPasajeros
-        ? 'Datos de pasajeros'
-        : 'Revisión de solicitud';
   return (
     <View
-      style={{ paddingHorizontal: spacing.xs, paddingBottom: compacto ? spacing.xs : spacing.sm, gap: compacto ? spacing.xs : spacing.sm }}
-      accessibilityLabel={`Paso ${pasoVisible} de ${totalPasos}: ${nombrePasoActual}`}
+      style={{
+        paddingHorizontal: spacing.xs,
+        paddingBottom: compacto ? 0 : spacing.sm,
+        gap: compacto ? 2 : spacing.sm,
+      }}
+      accessibilityLabel={`Paso ${pasoVisible} de ${totalPasos}`}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         {Array.from({ length: totalPasos }, (_, indice) => (
@@ -61,18 +58,6 @@ export function EncabezadoPasoReservaInicio({
           Paso {pasoVisible} de {totalPasos}
         </Text>
       </View>
-
-      <Text
-        accessibilityRole="header"
-        style={{
-          color: colors.ink,
-          fontSize: compacto ? 13 : 15,
-          lineHeight: compacto ? 17 : 20,
-          fontWeight: '700',
-        }}
-      >
-        {nombrePasoActual}
-      </Text>
 
       {asientosSeleccionados.length > 0 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs }}>
