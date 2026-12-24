@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Easing,
   Keyboard,
   Modal,
   Platform,
@@ -17,7 +18,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Check, Copy, List } from 'lucide-react-native';
+import { CarFront, Check, Copy, List } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -315,8 +316,10 @@ export function SolicitudesViajeScreen({
   const [mostrarSelectorHoraExacta, setMostrarSelectorHoraExacta] = useState(false);
   const [horaTemporal, setHoraTemporal] = useState(new Date());
   const [eventoElegido, setEventoElegido] = useState<Evento | null>(null);
+  const animacionEventoSeleccionado = useRef(new Animated.Value(0)).current;
   const [busquedaEvento, setBusquedaEvento] = useState('');
   const [mostrarEventos, setMostrarEventos] = useState(false);
+  const animacionHorarioSeleccionado = useRef(new Animated.Value(0)).current;
   const [faltantes, setFaltantes] = useState<string[]>([]);
 
   // Valores de animación compartidos con el formulario de Buscar viajes.
@@ -401,6 +404,26 @@ export function SolicitudesViajeScreen({
     progresoAlturaRuta,
   ]);
 
+  useEffect(() => {
+    if (!eventoElegido) {
+      animacionEventoSeleccionado.setValue(0);
+      return;
+    }
+
+    animacionEventoSeleccionado.setValue(0);
+
+    const animacion = Animated.timing(animacionEventoSeleccionado, {
+      toValue: 1,
+      duration: 150,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: false,
+    });
+
+    animacion.start();
+
+    return () => animacion.stop();
+  }, [eventoElegido, animacionEventoSeleccionado]);
+
   const cargar = useCallback(async (
     tipo: 'inicial' | 'refresco' = 'inicial',
   ) => {
@@ -435,6 +458,26 @@ export function SolicitudesViajeScreen({
       }
     }
   }, [esConductor, servicios]);
+
+  useEffect(() => {
+    if (!hora) {
+      animacionHorarioSeleccionado.setValue(0);
+      return;
+    }
+
+    animacionHorarioSeleccionado.setValue(0);
+
+    const animacion = Animated.timing(animacionHorarioSeleccionado, {
+      toValue: 1,
+      duration: 150,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: false,
+    });
+
+    animacion.start();
+
+    return () => animacion.stop();
+  }, [hora, animacionHorarioSeleccionado]);
 
   useEffect(() => {
     void cargar('inicial');
@@ -819,6 +862,9 @@ export function SolicitudesViajeScreen({
       objetivo === 'origen' && !destino ? 'destino' : null,
     );
   }, [destino, origen, registrarLocalidad]);
+  const hayContenidoParaLimpiar =
+    Boolean(origen || destino || fecha || hora || eventoElegido || busquedaEvento) ||
+    Number(pasajeros) !== 1;
 
   const contenidoHorario = (
     <View style={estilosAlerta.bloqueOpcional}>
@@ -906,13 +952,51 @@ export function SolicitudesViajeScreen({
             setHoraTemporal(fechaParaSelectorHora(hora));
             setMostrarSelectorHoraExacta(true);
           }}
-          style={estilosAlerta.campoHorario}
+          style={[
+            estilosAlerta.campoHorario,
+            {
+              backgroundColor: 'transparent',
+              borderColor: 'transparent',
+            },
+          ]}
         >
-          <View style={estilosAlerta.iconoHorario}>
-            <Icono nombre="clock" tamano={16} color={colors.primaryDark} />
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              estilosAlerta.fondoHorarioAnimado,
+              {
+                backgroundColor: animacionHorarioSeleccionado.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: ['#FFFFFF', '#FFFAF5'],
+                }),
+                borderColor: animacionHorarioSeleccionado.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [colors.border, '#F0E6DE'],
+                }),
+              },
+              hora ? estilosAlerta.fondoHorarioAnimadoSeleccionado : null,
+            ]}
+          />
+
+          <View
+            style={[
+              estilosAlerta.iconoHorario,
+              hora ? estilosAlerta.iconoHorarioSeleccionado : null,
+            ]}
+          >
+            <Icono
+              nombre="clock"
+              tamano={16}
+              color={hora ? '#EA580C' : colors.primaryDark}
+            />
           </View>
 
-          <Text style={estilosAlerta.horaElegidaTexto}>
+          <Text
+            style={[
+              estilosAlerta.horaElegidaTexto,
+              hora ? estilosAlerta.horaElegidaTextoSeleccionada : null,
+            ]}
+          >
             {hora ? `${hora} hs` : 'Elegir horario'}
           </Text>
 
@@ -935,16 +1019,41 @@ export function SolicitudesViajeScreen({
   const contenidoEvento = (
     <View style={estilosAlerta.bloqueOpcional}>
       <Text style={estilosAlerta.etiqueta}>
-        EVENTO EN DESTINO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text>
+        EVENTO <Text style={estilosAlerta.opcional}>· OPCIONAL</Text>
       </Text>
 
       {eventoElegido ? (
-        <View style={estilosAlerta.eventoSeleccionado}>
+        <Animated.View
+          style={[
+            estilosAlerta.eventoSeleccionado,
+            {
+              backgroundColor: animacionEventoSeleccionado.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['#FFFFFF', '#FFFAF5'],
+              }),
+              borderColor: animacionEventoSeleccionado.interpolate({
+                inputRange: [0, 1],
+                outputRange: [colors.border, '#F0E6DE'],
+              }),
+            },
+          ]}
+        >
+          <View style={estilosAlerta.iconoEventoSeleccionado}>
+            <Icono nombre="ticket" tamano={18} color="#EA580C" />
+          </View>
+
           <View style={estilosAlerta.eventoTexto}>
-            <Text numberOfLines={1} style={estilosAlerta.eventoNombre}>
+            <Text
+              numberOfLines={1}
+              style={estilosAlerta.eventoNombreSeleccionado}
+            >
               {eventoElegido.nombre}
             </Text>
-            <Text numberOfLines={1} style={estilosAlerta.eventoUbicacion}>
+
+            <Text
+              numberOfLines={1}
+              style={estilosAlerta.eventoUbicacion}
+            >
               {eventoElegido.ubicacion}
             </Text>
           </View>
@@ -952,15 +1061,22 @@ export function SolicitudesViajeScreen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Quitar evento"
+            accessibilityHint="Quita el evento seleccionado del destino."
+            hitSlop={6}
             onPress={() => setEventoElegido(null)}
-            style={estilosAlerta.botonIcono}
+            style={({ pressed }) => [
+              estilosAlerta.botonQuitarEvento,
+              pressed && estilosAlerta.botonQuitarEventoActivo,
+            ]}
           >
             <Icono nombre="x" tamano={17} color={colors.textMuted} />
           </Pressable>
-        </View>
+        </Animated.View>
       ) : (
-        <View style={estilosAlerta.campoEvento}>
-          <Icono nombre="ticket" tamano={16} color={colors.primaryDark} />
+        <View style={estilosAlerta.campoHorario}>
+          <View style={estilosAlerta.iconoHorario}>
+            <Icono nombre="ticket" tamano={16} color="#EA580C" />
+          </View>
 
           <TextInput
             value={busquedaEvento}
@@ -972,7 +1088,16 @@ export function SolicitudesViajeScreen({
             placeholder="Buscá un evento en destino"
             placeholderTextColor={colors.textMuted}
             accessibilityLabel="Buscar evento en destino"
-            style={estilosAlerta.inputEvento}
+            style={[
+              estilosAlerta.inputEvento,
+              {
+                flex: 1,
+                minWidth: 0,
+                borderWidth: 0,
+                backgroundColor: 'transparent',
+                paddingHorizontal: 0,
+              },
+            ]}
           />
 
           {busquedaEvento ? (
@@ -1055,9 +1180,7 @@ export function SolicitudesViajeScreen({
         : linea
     ));
 
-  const tituloResumenAlerta = (
-    lineasResumenAlerta[0] ?? 'BUSCO VIAJE'
-  ).replace(/^\*+|\*+$/g, '');
+const tituloResumenAlerta = 'BUSCO VIAJE';
 
   const detalleResumenAlerta = lineasResumenAlerta.slice(1).join('\n');
 
@@ -1311,50 +1434,59 @@ export function SolicitudesViajeScreen({
 
           {!esConductor && formularioAbierto ? (
             <View style={{ gap: spacing.xs, marginTop: -spacing.sm }}>
-              {/* Limpiar queda integrado visualmente con el formulario. */}
               <View
                 style={[
                   estilosInicio.filaMasFiltros,
                   estilosBusqueda.filaFiltros,
                   {
-                    minHeight: 32,
+                    minHeight: 36,
                     marginTop: 0,
                     marginBottom: 0,
                     paddingVertical: 0,
-                    justifyContent: 'flex-end',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                   },
                 ]}
               >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Limpiar formulario"
-                  accessibilityState={{ disabled: !hayDatosParaLimpiar }}
-                  disabled={!hayDatosParaLimpiar}
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    limpiarFormulario();
-                  }}
-                  style={({ pressed }) => [
-                    estilosInicio.limpiarFiltrosBoton,
-                    estilosBusqueda.botonLimpiar,
-                    {
-                      minHeight: 32,
-                      paddingVertical: 0,
-                    },
-                    pressed
-                      && hayDatosParaLimpiar
-                      && estilosInicio.limpiarFiltrosBotonPresionado,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      estilosInicio.limpiarFiltrosTexto,
-                      estilosBusqueda.textoLimpiar,
+                <View style={estilosAlerta.badgeTipoAlerta}>
+                  <CarFront
+                    size={18}
+                    color="#9A4A0B"
+                    strokeWidth={1.8}
+                  />
+                  <Text style={estilosAlerta.badgeTipoAlertaTexto}>
+                    Busco viaje
+                  </Text>
+                </View>
+
+                {hayDatosParaLimpiar ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Limpiar formulario"
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      limpiarFormulario();
+                    }}
+                    style={({ pressed }) => [
+                      estilosInicio.limpiarFiltrosBoton,
+                      estilosBusqueda.botonLimpiar,
+                      {
+                        minHeight: 32,
+                        paddingVertical: 0,
+                      },
+                      pressed && estilosInicio.limpiarFiltrosBotonPresionado,
                     ]}
                   >
-                    {t('home.clear')}
-                  </Text>
-                </Pressable>
+                    <Text
+                      style={[
+                        estilosInicio.limpiarFiltrosTexto,
+                        estilosBusqueda.textoLimpiar,
+                      ]}
+                    >
+                      {t('home.clear')}
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
 
               <FormularioRutaCompartido
@@ -2152,15 +2284,17 @@ const estilosAlerta = StyleSheet.create({
     lineHeight: 17,
   },
   eventoSeleccionado: {
-    minHeight: 46,
+    minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingLeft: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primarySoftBorder,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    backgroundColor: '#FFF7ED',
+    borderColor: '#EA580C',
+    boxShadow: '0px 0px 0px 3px rgba(234, 88, 12, 0.05)',
   },
   eventoTexto: {
     flex: 1,
@@ -2822,7 +2956,7 @@ const estilosAlerta = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: spacing.xl,
+    bottom: 90,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,
@@ -2843,6 +2977,74 @@ const estilosAlerta = StyleSheet.create({
   avisoCopiadoTexto: {
     color: '#FFFFFF',
     fontSize: 14,
+    fontWeight: '600',
+  },
+  iconoEventoSeleccionado: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: '#FFEDD5',
+  },
+
+  eventoNombreSeleccionado: {
+    color: colors.ink,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+  botonQuitarEvento: {
+    width: dimensions.touchTarget,
+    height: dimensions.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: 'transparent',
+  },
+
+  botonQuitarEventoActivo: {
+    backgroundColor: 'rgba(51, 65, 85, 0.10)',
+  },
+  fondoHorarioAnimado: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderWidth: 1.5,
+    borderRadius: 12,
+  },
+
+  fondoHorarioAnimadoSeleccionado: {
+    boxShadow: '0px 0px 0px 3px rgba(234, 88, 12, 0.05)',
+  },
+
+  iconoHorarioSeleccionado: {
+    backgroundColor: '#FFEDD5',
+    borderRadius: 9,
+  },
+
+  horaElegidaTextoSeleccionada: {
+    fontWeight: '600',
+  },
+  badgeTipoAlerta: {
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: '#F0D9C5',
+    backgroundColor: '#FFF7ED',
+  },
+
+  badgeTipoAlertaTexto: {
+    color: '#9A4A0B',
+    fontSize: 12,
+    lineHeight: 17,
     fontWeight: '600',
   },
 });

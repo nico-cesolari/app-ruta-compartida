@@ -74,71 +74,71 @@ export function ContenidoPasajeroInicio({
           entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}
           style={styles.contenedorBuscador}
         >
-          <View style={[styles.filaMasFiltros, busqueda.filaFiltros]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: filtros.masFiltros }}
-              accessibilityLabel={
-                filtros.masFiltros
-                  ? 'Ocultar filtros'
-                  : filtros.cantidadActivos > 0
-                    ? `Mostrar filtros. ${filtros.cantidadActivos} activos`
-                    : 'Mostrar filtros'
-              }
-              accessibilityHint="Permite ajustar los criterios opcionales del viaje."
-              hitSlop={6}
-              onPress={filtros.onAlternar}
-              style={({ pressed }) => [
-                styles.masFiltrosBoton,
-                busqueda.botonFiltros,
-                filtros.masFiltros && styles.masFiltrosBotonActivo,
-                pressed && styles.masFiltrosBotonPresionado,
-              ]}
-            >
-              <IconoFiltros />
+        <View style={[styles.filaMasFiltros, busqueda.filaFiltros]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: filtros.masFiltros }}
+            accessibilityLabel={
+              filtros.masFiltros
+                ? 'Ocultar filtros'
+                : filtros.cantidadActivos > 0
+                  ? `Mostrar filtros. ${filtros.cantidadActivos} activos`
+                  : 'Mostrar filtros'
+            }
+            accessibilityHint="Permite ajustar los criterios opcionales del viaje."
+            hitSlop={6}
+            onPress={filtros.onAlternar}
+            style={({ pressed }) => [
+              styles.masFiltrosBoton,
+              busqueda.botonFiltros,
+              filtros.masFiltros && styles.masFiltrosBotonActivo,
+              pressed && styles.masFiltrosBotonPresionado,
+            ]}
+          >
+            <IconoFiltros />
 
-              <Text style={[
+            <Text
+              style={[
                 styles.masFiltrosTexto,
                 busqueda.textoFiltros,
                 filtros.masFiltros && styles.masFiltrosTextoActivo,
-              ]}>
-                Filtros
-              </Text>
+              ]}
+            >
+              Filtros
+            </Text>
 
-              {filtros.cantidadActivos > 0 && (
-                <View style={styles.masFiltrosContador}>
-                  <Text style={styles.masFiltrosContadorTexto}>
-                    {filtros.cantidadActivos}
-                  </Text>
-                </View>
-              )}
+            {filtros.cantidadActivos > 0 && (
+              <View style={styles.masFiltrosContador}>
+                <Text style={styles.masFiltrosContadorTexto}>
+                  {filtros.cantidadActivos}
+                </Text>
+              </View>
+            )}
 
-              <Icono
-                nombre={filtros.masFiltros ? 'chevron-up' : 'chevron-down'}
-                tamano={16}
-                color={colors.ink}
-              />
-            </Pressable>
+            <Icono
+              nombre={filtros.masFiltros ? 'chevron-up' : 'chevron-down'}
+              tamano={16}
+              color={colors.ink}
+            />
+          </Pressable>
 
+          {filtros.hayFiltrosParaBorrar ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Limpiar filtros"
-              accessibilityState={{
-                disabled: !filtros.hayFiltrosParaBorrar,
-              }}
-              disabled={!filtros.hayFiltrosParaBorrar}
               onPress={filtros.onLimpiar}
               style={({ pressed }) => [
                 styles.limpiarFiltrosBoton,
                 busqueda.botonLimpiar,
-                pressed && filtros.hayFiltrosParaBorrar && styles.limpiarFiltrosBotonPresionado,
+                pressed && styles.limpiarFiltrosBotonPresionado,
               ]}
             >
               <Text style={[styles.limpiarFiltrosTexto, busqueda.textoLimpiar]}>
                 {t('home.clear')}
               </Text>
             </Pressable>
-          </View>
+          ) : null}
+        </View>
 
           {/* Formulario completo: ruta, fecha y pasajeros. */}
           <FormularioRutaInicio {...formulario} />

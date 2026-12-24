@@ -28,12 +28,16 @@ function localidadVisible(valor: string): string {
 function fechaLocal(valor: string): Date | null {
   const texto = normalizarTexto(valor);
   const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+
   if (coincidencia) {
     const anio = Number(coincidencia[1]);
     const mes = Number(coincidencia[2]);
     const dia = Number(coincidencia[3]);
     const fecha = new Date(anio, mes - 1, dia);
-    return fecha.getFullYear() === anio && fecha.getMonth() === mes - 1 && fecha.getDate() === dia
+
+    return fecha.getFullYear() === anio
+      && fecha.getMonth() === mes - 1
+      && fecha.getDate() === dia
       ? fecha
       : null;
   }
@@ -45,16 +49,20 @@ function fechaLocal(valor: string): Date | null {
 function fechaAbreviada(valor: string): string {
   const fecha = fechaLocal(valor);
   if (!fecha) return 'Fecha a confirmar';
+
   const dia = DIAS_ABREVIADOS[fecha.getDay()];
   const numeroDia = String(fecha.getDate()).padStart(2, '0');
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+
   return `${dia} ${numeroDia}/${mes}`;
 }
 
 function linkConReferenciaWhatsapp(valor: string): string {
   const link = valor.trim();
+
   if (!link) return 'LINK_PENDIENTE';
   if (/(?:\?|&)ref=wa(?:&|$)/u.test(link)) return link;
+
   return `${link}${link.includes('?') ? '&' : '?'}ref=wa`;
 }
 
@@ -66,16 +74,20 @@ export function buildWhatsAppMessage(datos: DatosMensajeAlertaWhatsapp): string 
   const origen = localidadVisible(datos.origin);
   const destino = localidadVisible(datos.destination);
   const evento = datos.event ? normalizarTexto(datos.event) : '';
+
   const asientos = Number.isFinite(datos.seats)
     ? Math.max(1, Math.min(4, Math.floor(datos.seats)))
     : 1;
+
   const hora = datos.time?.trim() ?? '';
   const fecha = `${fechaAbreviada(datos.date)}${hora ? ` · ${hora}` : ''}`;
-  const ruta = `🚗 ${origen} → ${destino}${evento ? ` 🎟️ ${evento}` : ''}`;
+
+  const ruta = `🚗 ${origen} → ${destino}`;
 
   return [
     '*BUSCO VIAJE*',
     ruta,
+    ...(evento ? [`🎟️ ${evento}`] : []),
     `📅 ${fecha}`,
     `💺 ${asientos} ${asientos === 1 ? 'lugar' : 'lugares'}`,
     `Publica tu viaje acá 👉 ${linkConReferenciaWhatsapp(datos.link)}`,
