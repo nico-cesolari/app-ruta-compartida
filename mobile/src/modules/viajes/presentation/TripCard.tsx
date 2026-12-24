@@ -13,6 +13,7 @@
 // Tarjeta compacta de viaje compartido: ruta, salida, evento, conductor y acciones.
 
 import React, { useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Pressable, Text, View } from 'react-native';
 import type { Ride } from '../domain/Ride';
 import { formatearPrecio } from '../../../core/utils/formato';
@@ -31,6 +32,8 @@ import {
   horaLlegadaEstimada,
   debeMostrarProvinciaEnRuta,
   duracionLegible,
+  textoSalePronto,
+  etiquetaLugaresLibres,
   minutosParaSalida,
   resumenAsientos,
   normalizarAsientosDisponibles,
@@ -114,9 +117,7 @@ export const TripCard = React.memo(function TripCard({
   const salidaVencida = minutos !== null && minutos < 0;
   const asientosLibres = normalizarAsientosDisponibles(viaje.asientosLibres);
   const sinAsientos = asientosLibres === 0;
-  const etiquetaLugaresCompacta = asientosLibres === 0
-    ? 'Sin lugares disponibles'
-    : asientosLibres === 1 ? '1 lugar libre' : `${asientosLibres} lugares libres`;
+  const etiquetaLugaresCompacta = etiquetaLugaresLibres(asientosLibres);
   const asientosTotales = typeof viaje.asientosTotales === 'number'
     && Number.isFinite(viaje.asientosTotales)
     && viaje.asientosTotales > 0
@@ -172,7 +173,7 @@ export const TripCard = React.memo(function TripCard({
   const accesibilidad = [
     `Viaje por el recorrido ${rutaCompacta}`,
     fecha,
-    mostrarSalePronto ? (minutos !== null && minutos > 0 ? `Sale pronto, en ${duracionLegible(minutos)}` : 'Sale pronto') : '',
+    mostrarSalePronto ? textoSalePronto(minutos) : '',
     eventoNombre ? `Evento: ${eventoNombre}` : '',
     precioSinInformar
       ? 'Precio de tu publicación a confirmar'
@@ -214,12 +215,16 @@ export const TripCard = React.memo(function TripCard({
               `Conductor ${viaje.conductor}`,
               viaje.conductorVerificado ? 'Conductor verificado' : '',
               calificacion ? `Calificación ${calificacion}` : '',
+              mostrarSalePronto ? textoSalePronto(minutos) : '',
             ].filter(Boolean).join('. ')}
             accessibilityHint={expandida
               ? 'Contrae los detalles del viaje.'
               : 'Expande los detalles del viaje sin salir de la lista.'}
             accessibilityState={{ expanded: expandida }}
-            onPress={() => setExpandida(actual => !actual)}
+            onPress={() => {
+              void Haptics.selectionAsync()?.catch(() => undefined);
+              setExpandida(actual => !actual);
+            }}
             style={({ pressed }) => [styles.resumenCompacto, pressed && styles.resumenCompactoPresionado]}
           >
             <View style={styles.compactaCabecera}>
@@ -248,8 +253,19 @@ export const TripCard = React.memo(function TripCard({
               </View>
               <View style={styles.compactaDato}>
                 <Icono nombre="users" tamano={14} color={colors.textMuted} />
-                <Text style={styles.compactaDatoTexto} numberOfLines={1}>{etiquetaLugaresCompacta}</Text>
+                <Text
+                  style={[styles.compactaDatoTexto, asientosLibres === 1 && !estadoNoReservable && styles.compactaUltimoLugar]}
+                  numberOfLines={1}
+                >
+                  {etiquetaLugaresCompacta}
+                </Text>
               </View>
+              {calificacion ? (
+                <View style={styles.compactaDato}>
+                  <Icono nombre="star" tamano={13} color={colors.warning} />
+                  <Text style={styles.compactaDatoTexto} numberOfLines={1}>{calificacion}</Text>
+                </View>
+              ) : null}
               {textoEstadoNoDisponible ? (
                 <View style={[
                   styles.compactaEstado,
@@ -278,7 +294,7 @@ export const TripCard = React.memo(function TripCard({
               ) : mostrarSalePronto ? (
                 <View style={styles.compactaEstado}>
                   <Icono nombre="zap" tamano={13} color={TRIP_CARD_COLORS.prontoTexto} />
-                  <Text style={[styles.compactaEstadoTexto, { color: TRIP_CARD_COLORS.prontoTexto }]}>Sale pronto</Text>
+                  <Text style={[styles.compactaEstadoTexto, { color: TRIP_CARD_COLORS.prontoTexto }]}>{textoSalePronto(minutos)}</Text>
                 </View>
               ) : null}
             </View>

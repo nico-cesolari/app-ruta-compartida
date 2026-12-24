@@ -20,7 +20,9 @@ interface Props {
 export function SinConexion({
   onReintentar,
   reintentando = false,
+  falloReintento = false,
 }: Props) {
+  const mostrarFallo = falloReintento && !reintentando;
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -67,7 +69,9 @@ export function SinConexion({
           style={styles.descripcion}
           accessibilityLiveRegion="polite"
         >
-          Revisá tu conexión a internet y volvé a intentar.
+          {mostrarFallo
+            ? 'Todavía no pudimos conectar con Ruta Compartida. Seguimos probando cada pocos segundos.'
+            : 'Revisá tu conexión a internet y volvé a intentar.'}
         </Text>
 
         <View style={styles.acciones}>

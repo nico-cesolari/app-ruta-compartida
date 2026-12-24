@@ -111,3 +111,14 @@ export function iconoEventoSeleccionado(
   if (/deporte|futbol|fútbol|pelota|sport|trophy/.test(icono) || /deporte|fútbol|futbol|partido|torneo|club/.test(nombre)) return 'activity';
   return 'calendar';
 }
+
+/** Indica cuánto falta para la salida de un viaje próximo. */
+export function textoSalePronto(minutos: number | null): string {
+  return minutos !== null && minutos > 0 ? `Sale en ${duracionLegible(minutos)}` : 'Sale pronto';
+}
+
+/** Resume la disponibilidad y destaca el último lugar. */
+export function etiquetaLugaresLibres(libres: number): string {
+  if (libres <= 0) return 'Sin lugares disponibles';
+  return libres === 1 ? '¡Último lugar!' : `${libres} lugares libres`;
+}

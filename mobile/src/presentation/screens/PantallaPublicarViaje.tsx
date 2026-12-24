@@ -396,8 +396,6 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
             errorFecha={errorFechaVisible}
             hora={horaSalida}
             errorHora={errorHoraVisible}
-            origenTipo={origenTipo}
-            destinoTipo={destinoTipo}
             origenLocalidad={origenLocalidad}
             destinoLocalidad={destinoLocalidad}
             origenEvento={origenEvento}

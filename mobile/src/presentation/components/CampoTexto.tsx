@@ -69,6 +69,7 @@ export const CampoTexto = forwardRef<TextInputRef, CampoTextoProps>(
         <View
           style={[
             styles.caja,
+            resto.editable === false && styles.cajaDeshabilitada,
             {
               backgroundColor: error ? palette.dangerBg : palette.surface,
               borderColor: error
@@ -166,6 +167,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
+  },
+  cajaDeshabilitada: {
+    opacity: 0.6,
   },
   input: {
     flex: 1,

@@ -495,6 +495,18 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     ].filter(Boolean).join(' '), busquedaActividad);
   }), [historialBase, busquedaActividad, detallesViajes]);
   const historial = mostrarHistorialCompleto ? historialFiltrado : historialBase.slice(0, 3);
+  const responderPropuestaParcial = useCallback(async (
+    solicitud: SolicitudDto,
+    body: RespuestaPropuestaParcialBodyDto,
+  ) => {
+    const resultado = await servicios.responderPropuesta(solicitud.id, body);
+    if (!resultado.ok) {
+      throw new Error(resultado.motivo || 'No pudimos responder la propuesta.');
+    }
+    servicios.invalidarCache();
+    await cargar(true);
+  }, [servicios.responderPropuesta, servicios.invalidarCache, cargar]);
+
   const renderActividadCronologica = useCallback((item: ItemCronologiaPasajero) => (
     <ActividadCronologicaItem
       actividad={item.actividad}
@@ -573,18 +585,6 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     invalidarCacheReservas();
     void Promise.all([cargar(true), recargarPaquetes(), recargarPaquetesRecibidos()]);
   }, [cargar, recargarPaquetes, recargarPaquetesRecibidos, invalidarCacheReservas]);
-
-  const responderPropuestaParcial = useCallback(async (
-    solicitud: SolicitudDto,
-    body: RespuestaPropuestaParcialBodyDto,
-  ) => {
-    const resultado = await servicios.responderPropuesta(solicitud.id, body);
-    if (!resultado.ok) {
-      throw new Error(resultado.motivo || 'No pudimos responder la propuesta.');
-    }
-    servicios.invalidarCache();
-    await cargar(true);
-  }, [servicios.responderPropuesta, servicios.invalidarCache, cargar]);
 
   const renderActividad = useCallback(({ item: actividad }: { item: ActividadPasajero }) => (
     <ActividadCronologicaItem

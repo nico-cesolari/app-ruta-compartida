@@ -130,6 +130,7 @@ export const styles = StyleSheet.create({
     gap: 4,
     maxWidth: '100%',
   },
+  compactaUltimoLugar: { color: colors.warning, fontWeight: '700' },
   compactaDatoTexto: {
     flexShrink: 1,
     color: colors.textMuted,
