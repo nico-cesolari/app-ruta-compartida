@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { ManijaPanelInferior } from '../components/ManijaPanelInferior';
 import ViewShot from 'react-native-view-shot';
 import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { colors, spacing } from '../../core/theme/theme';
@@ -536,6 +537,7 @@ export function MisViajesScreen({
       >
         <View style={styles.modalCompartirFondo}>
           <View style={[styles.modalCompartirTarjeta, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+            <ManijaPanelInferior />
             <View style={styles.modalCompartirEncabezado}>
               <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <Text style={styles.modalCompartirTitulo}>{'Compartí este viaje'}</Text>
@@ -776,3 +778,5 @@ export function MisViajesScreen({
     </ScreenContainer>
   );
 }
+
+

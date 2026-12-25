@@ -146,7 +146,6 @@ const traducciones = {
     'home.greetingPrefix': 'Hola,',
     'home.searchEyebrow': 'ENCONTRÁ TU PRÓXIMO DESTINO',
     'home.searchTitle': 'Encontrá tu próximo destino',
-    'home.searchDescription': 'Elegí origen, destino, fecha y pasajeros.',
     'home.searchCta': 'Buscar viaje',
     'home.searchAccessibilityHint': 'Abre el formulario para elegir origen, destino, fecha y pasajeros.',
     'home.activityAccessibilityLabel': 'Tu actividad. {confirmed} reservas confirmadas y {pending} solicitudes pendientes. Ver reservas.',

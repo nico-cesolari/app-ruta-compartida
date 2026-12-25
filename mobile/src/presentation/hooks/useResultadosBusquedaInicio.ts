@@ -56,7 +56,6 @@ export function useResultadosBusquedaInicio({
   error,
   busquedaEnCurso,
 }: OpcionesResultadosBusquedaInicio) {
-  const [vistaResultados, setVistaResultados] = useState<'lista' | 'mapa'>('lista');
   const [criterioOrdenamientoInicio, setCriterioOrdenamientoInicio] =
     useState<CriterioOrdenamientoInicio>('recomendado');
   const [direccionesOrdenamientoInicio, setDireccionesOrdenamientoInicio] =
@@ -141,8 +140,6 @@ export function useResultadosBusquedaInicio({
   const etiquetaBotonBusqueda = 'Buscar viajes';
 
   return {
-    vistaResultados,
-    setVistaResultados,
     criterioOrdenamientoInicio,
     direccionesOrdenamientoInicio,
     alternarOrdenamientoInicio,

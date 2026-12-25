@@ -1,6 +1,7 @@
 // Archivo: mobile/src/presentation/components/GestionVehiculosConductor.tsx
 /** Gestiona la flota del conductor: alta, edición, principal y baja lógica. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ManijaPanelInferior } from './ManijaPanelInferior';
 import {
   ActivityIndicator,
   Alert,
@@ -664,6 +665,7 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
         onRequestClose={() => setVehiculoDetalle(null)}
       >
         <View style={styles.detalleModalRaiz}>
+          <ManijaPanelInferior />
           <View style={styles.detalleModalEncabezado}>
             <Text style={styles.detalleModalTitulo}>Detalle del vehículo</Text>
             <Pressable
@@ -750,8 +752,10 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
           style={styles.modalRaiz}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+          <ManijaPanelInferior />
           <ScrollView
-            contentContainerStyle={styles.modalContenido}
+            style={{ flex: 1 }}
+            contentContainerStyle={[styles.modalContenido, { paddingTop: spacing.xs }]}
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.modalEncabezado}>
@@ -1140,7 +1144,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xl,
   },
   detalleModalEncabezado: {

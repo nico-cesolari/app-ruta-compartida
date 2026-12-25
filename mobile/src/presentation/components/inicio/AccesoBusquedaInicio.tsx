@@ -62,7 +62,6 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         </View>
 
         <Text style={styles.titulo}>{t('home.searchTitle')}</Text>
-        <Text style={styles.descripcion}>{t('home.searchDescription')}</Text>
 
         <View testID="accion-buscar-viaje" style={styles.accion}>
           <Text style={styles.accionTexto}>{t('home.searchCta')}</Text>
@@ -79,7 +78,6 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         ]}
         pointerEvents="none"
       >
-        <View style={[styles.sol, pantallaCompacta && styles.solCompacto]} />
         <View style={styles.vehiculoMarco} pointerEvents="none" collapsable={false}>
           <ExpoImage
             source={AUTO_CONSULTAR}
@@ -104,6 +102,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    position: 'relative',
     gap: spacing.xs,
     marginTop: spacing.xs,
     marginBottom: spacing.mdPlus,
@@ -200,50 +199,47 @@ const styles = StyleSheet.create({
   },
 
   vehiculoFondo: {
-    width: '40%',
-    height: 160,
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: '56%',
+    height: '100%',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    zIndex: 1,
   },
 
   vehiculoFondoCompacto: {
-    width: '38%',
-    height: 144,
+    width: '53%',
+    height: '100%',
   },
 
-  sol: {
-    position: 'absolute',
-    width: '97.5%',
-    aspectRatio: 1,
-    top: '6.86%',
-    right: '0.6%',
-    borderRadius: 999,
-    backgroundColor: colors.primarySoft,
-    zIndex: 0,
-  },
-
-  solCompacto: {
-    width: '95%',
-    top: '12%',
-  },
-
-  // Mantiene una caja de renderizado idéntica al entrar y volver de una pantalla.
   vehiculoMarco: {
-    width: 134,
-    height: 112,
+    width: 210,
+    height: 210,
     position: 'absolute',
-    bottom: 8,
-    right: 3,
-    zIndex: 3,
+    bottom: -8,
+    right: -12,
+    zIndex: 1,
     flexShrink: 0,
+  },
+
+  vehiculoMarcoCompacto: {
+    width: 180,
+    height: 180,
+    bottom: -6,
+    right: -10,
   },
 
   vehiculoImagen: {
-    width: 134,
-    height: 112,
+    width: 210,
+    height: 210,
     flexShrink: 0,
+  },
+
+  vehiculoImagenCompacta: {
+    width: 180,
+    height: 180,
   },
 
   presionado: {

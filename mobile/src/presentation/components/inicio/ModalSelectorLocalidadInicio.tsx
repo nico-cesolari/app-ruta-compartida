@@ -112,7 +112,6 @@ export function ModalSelectorLocalidadInicio({
                   <HojaInferior
                     visible={localidadEditando !== null}
                     onCerrar={() => { setLocalidadEditando(null); setErrorUbicacion(null); }}
-                    mostrarHandle={false}
                     cerrarAlArrastrar={false}
                     reducirMovimiento={Boolean(reducirMovimiento)}
                     style={[

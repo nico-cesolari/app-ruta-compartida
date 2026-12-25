@@ -302,8 +302,12 @@ export const styles = StyleSheet.create({
 
   modalCompartirFondo: { flex: 1, backgroundColor: 'rgba(10, 20, 38, 0.58)', justifyContent: 'flex-end' },
   modalCompartirTarjeta: {
-    maxHeight: '94%', paddingTop: spacing.md, paddingHorizontal: spacing.md,
-    borderTopLeftRadius: 25, borderTopRightRadius: 25, backgroundColor: colors.background,
+    maxHeight: '94%',
+    paddingTop: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    backgroundColor: colors.background,
   },
   modalCompartirEncabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginBottom: spacing.sm },
   modalCompartirTitulo: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800' },

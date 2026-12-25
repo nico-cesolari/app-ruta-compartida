@@ -185,7 +185,7 @@ describe('useResultadosBusquedaInicio', () => {
     expect(result.current.hayBusquedaSinResultados).toBe(true);
   });
 
-  it('mantiene la etiqueta Buscar viajes incluso cuando hay resultados o se muestra el mapa', () => {
+  it('mantiene la etiqueta Buscar viajes cuando hay resultados', () => {
     const { result, rerender } = renderHook<ResultadoBusqueda, typeof opcionesBase>(
       props => useResultadosBusquedaInicio(props),
       { initialProps: opcionesBase },
@@ -194,24 +194,9 @@ describe('useResultadosBusquedaInicio', () => {
     expect(result.current.resultadosCorrespondenALaBusqueda).toBe(true);
     expect(result.current.etiquetaBotonBusqueda).toBe('Buscar viajes');
 
-    act(() => result.current.setVistaResultados('mapa'));
-    expect(result.current.etiquetaBotonBusqueda).toBe('Buscar viajes');
-
-    act(() => result.current.setVistaResultados('lista'));
-    expect(result.current.etiquetaBotonBusqueda).toBe('Buscar viajes');
-
     rerender({ ...opcionesBase, claveBusquedaActual: 'otra-ruta' });
 
     expect(result.current.resultadosCorrespondenALaBusqueda).toBe(false);
     expect(result.current.etiquetaBotonBusqueda).toBe('Buscar viajes');
-  });
-
-  it('cambia entre lista y mapa sin alterar los criterios de búsqueda', () => {
-    const { result } = renderHook(() => useResultadosBusquedaInicio(opcionesBase));
-
-    act(() => result.current.setVistaResultados('mapa'));
-
-    expect(result.current.vistaResultados).toBe('mapa');
-    expect(result.current.viajesVirtualizados.map(viaje => viaje.id)).toEqual(['barato', 'caro']);
   });
 });

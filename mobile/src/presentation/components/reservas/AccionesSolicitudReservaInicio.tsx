@@ -4,12 +4,12 @@
  * de navegación y envío del wizard de reserva.
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Armchair } from 'lucide-react-native';
 import { colors, spacing, radius } from '../../../core/theme/theme';
 import { BotonAccion } from '../BotonAccion';
 import { Icono } from '../Icono';
 import { formatearPrecio } from '../../../core/utils/formato';
 import { styles } from '../../styles/PantallaInicio.styles';
+import { AsientoSeleccionadoSvg } from '../AsientoSeleccionadoSvg';
 
 interface Props {
   paso: number;
@@ -40,18 +40,18 @@ const stylesCompacto = StyleSheet.create({
 
 const stylesResumen = StyleSheet.create({
   tarjeta: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     marginBottom: spacing.sm,
     borderWidth: 1,
     borderColor: '#E8D8CC',
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     backgroundColor: '#FFF9F4',
     gap: spacing.sm,
   },
   tarjetaCompacta: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     gap: spacing.xs,
   },
   filaPrincipal: {
@@ -96,13 +96,13 @@ const stylesResumen = StyleSheet.create({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 2,
   },
   avisoTexto: {
     flex: 1,
     minWidth: 0,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: 12.2,
     lineHeight: 15,
     fontWeight: '500',
   },
@@ -186,11 +186,7 @@ export function AccionesSolicitudReservaInicio({
         >
           <View style={stylesResumen.filaPrincipal}>
             <View style={stylesResumen.identidad}>
-              <Armchair
-                size={21}
-                color={colors.ink}
-                strokeWidth={1.8}
-              />
+              <AsientoSeleccionadoSvg width={21} height={21} />
 
               <Text style={stylesResumen.cantidad}>
                 {cantidadSeleccionada}{' '}
@@ -201,20 +197,15 @@ export function AccionesSolicitudReservaInicio({
             </View>
 
             <Text style={stylesResumen.precioUnitario}>
-              {precioUnitario} c/u
+              {precioUnitario}{cantidadSeleccionada > 1 ? ' c/u' : ''}
             </Text>
           </View>
 
           <View style={stylesResumen.filaAviso}>
             <View style={stylesResumen.aviso}>
               <Text style={stylesResumen.avisoTexto}>
-                Cada uno abonará al finalizar el viaje.
+                Se abona al finalizar el viaje ⓘ
               </Text>
-              <Icono
-                nombre="info"
-                tamano={16}
-                color={colors.textMuted}
-              />
             </View>
 
             <Pressable

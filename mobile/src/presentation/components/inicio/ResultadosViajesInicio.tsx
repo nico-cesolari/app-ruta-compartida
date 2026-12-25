@@ -2,7 +2,6 @@
 import React from 'react';
 import ReanimatedAnimated, { FadeInUp } from 'react-native-reanimated';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';
-import { SelectorVistaResultadosInicio, type VistaResultadosInicio } from './SelectorVistaResultadosInicio';
 import {
   View,
   Text,
@@ -16,7 +15,6 @@ import { ErrorBanner } from '../errors/BannerError';
 import { BotonAccion } from '../BotonAccion';
 import { Icono } from '../Icono';
 import { EstadoVacio } from '../EstadoVacio';
-import { MapaViajesPreview } from '../MapaViajesPreview';
 import {
   OrdenamientoResultadosInicio,
   type CriterioOrdenamientoInicio,
@@ -33,8 +31,6 @@ interface Props {
   generandoAlerta: boolean;
   puedeGenerarAlerta: boolean;
   cargando: boolean;
-  vista: VistaResultadosInicio;
-  onCambiarVista: (vista: VistaResultadosInicio) => void;
   criterioOrdenamiento: CriterioOrdenamientoInicio;
   direccionesOrdenamiento: DireccionesOrdenamientoInicio;
   onCambiarOrdenamiento: (criterio: CriterioOrdenamientoInicio) => void;
@@ -42,9 +38,7 @@ interface Props {
   alternativaPasajeros?: AlternativaViajesPasajeros | null;
   onLayoutContenedor: (evento: LayoutChangeEvent) => void;
   onLayoutResultados: (evento: LayoutChangeEvent) => void;
-  onReintentarMapa: () => void;
   onAbrirDetalle: (viaje: Ride) => void;
-  onSolicitarReserva?: (viaje: Ride) => void;
 }
 
 /** Presenta resultados de búsqueda en lista o mapa, incluidos errores y estados vacíos. */
@@ -58,8 +52,6 @@ export function ResultadosViajesInicio({
   generandoAlerta,
   puedeGenerarAlerta,
   cargando,
-  vista,
-  onCambiarVista,
   criterioOrdenamiento,
   direccionesOrdenamiento,
   onCambiarOrdenamiento,
@@ -67,20 +59,10 @@ export function ResultadosViajesInicio({
   alternativaPasajeros = null,
   onLayoutContenedor,
   onLayoutResultados,
-  onReintentarMapa,
   onAbrirDetalle,
-  onSolicitarReserva,
 }: Props) {
   const hayViajes = viajes.length > 0;
-  // El usuario puede elegir el mapa incluso si la búsqueda válida no devolvió viajes.
-  const puedeMostrarVistas = resultadosCorrespondenALaBusqueda || Boolean(error) || hayViajes || cargando || hayBusquedaSinResultados;
   const reducirMovimiento = usePreferenciaMovimientoReducido();
-  const cambiarVista = (siguiente: VistaResultadosInicio) => {
-    // El cambio de presentación es directo: evita encadenar salida del mapa,
-    // desplazamiento de la lista y una segunda animación de entrada.
-    if (siguiente !== vista) onCambiarVista(siguiente);
-  };
-
   return (
     <>
       {error ? (
@@ -188,13 +170,6 @@ export function ResultadosViajesInicio({
           </ReanimatedAnimated.View>
         ) : null}
 
-        {puedeMostrarVistas ? (
-          <SelectorVistaResultadosInicio
-            vista={vista}
-            onCambiar={cambiarVista}
-          />
-        ) : null}
-
         {resultadosCorrespondenALaBusqueda && !cargando && !error && hayViajes ? (
           <View style={stylesResumenResultados.contenedor}>
             <Text accessibilityLiveRegion="polite" style={stylesResumenResultados.texto}>
@@ -205,29 +180,13 @@ export function ResultadosViajesInicio({
           </View>
         ) : null}
 
-        {vista === 'lista' && hayViajes ? (
+        {hayViajes ? (
           <View onLayout={onLayoutResultados}>
             <OrdenamientoResultadosInicio
               criterio={criterioOrdenamiento}
               direcciones={direccionesOrdenamiento}
               onCambiar={onCambiarOrdenamiento}
             />
-          </View>
-        ) : null}
-
-        {puedeMostrarVistas && vista === 'mapa' ? (
-          <View>
-            <View onLayout={onLayoutResultados}>
-              <MapaViajesPreview
-                viajes={viajes}
-                cargando={cargando}
-                errorCarga={Boolean(error)}
-                onReintentar={onReintentarMapa}
-                onAbrirDetalle={onAbrirDetalle}
-                onSolicitarReserva={onSolicitarReserva}
-                onCerrarMapa={() => cambiarVista('lista')}
-              />
-            </View>
           </View>
         ) : null}
       </View>

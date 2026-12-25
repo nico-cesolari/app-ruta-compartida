@@ -8,17 +8,9 @@ jest.mock('../src/presentation/components/Icono', () => ({
   Icono: () => null,
 }));
 
-jest.mock('../src/presentation/components/MapaViajesPreview', () => {
-  const React = require('react');
-  const ReactNative = require('react-native');
-  return {
-    MapaViajesPreview: () => React.createElement(
-      ReactNative.Text,
-      { testID: 'mapa-resultados' },
-      'Mapa de resultados',
-    ),
-  };
-});
+jest.mock('../src/presentation/hooks/usePreferenciaMovimientoReducido', () => ({
+  usePreferenciaMovimientoReducido: () => false,
+}));
 
 function crearViaje(id: string): Ride {
   return {
@@ -44,15 +36,12 @@ const propsBase = {
   generandoAlerta: false,
   puedeGenerarAlerta: false,
   cargando: false,
-  vista: 'lista' as const,
-  onCambiarVista: jest.fn(),
   criterioOrdenamiento: 'salida' as const,
   direccionesOrdenamiento: { salida: 'asc' as const, precio: 'asc' as const, valoracion: 'desc' as const },
   onCambiarOrdenamiento: jest.fn(),
   viajes: [],
   onLayoutContenedor: jest.fn(),
   onLayoutResultados: jest.fn(),
-  onReintentarMapa: jest.fn(),
   onAbrirDetalle: jest.fn(),
 };
 
@@ -122,13 +111,10 @@ describe('ResultadosViajesInicio', () => {
       <ResultadosViajesInicio
         {...propsBase}
         error="No se pudieron cargar los viajes."
-        vista="mapa"
         onReintentar={onReintentar}
       />,
     );
 
-    expect(screen.getByLabelText('Ver resultados en mapa')).toBeTruthy();
-    expect(screen.getByTestId('mapa-resultados')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(onReintentar).toHaveBeenCalledTimes(1);
@@ -200,19 +186,5 @@ describe('ResultadosViajesInicio', () => {
     expect(screen.queryByRole('button', { name: 'Buscar sin filtros adicionales' })).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Crear alerta' }));
     expect(onGenerarAlerta).toHaveBeenCalledTimes(1);
-  });
-
-  it('mantiene disponible la vista de mapa cuando una búsqueda válida no encuentra viajes', () => {
-    render(
-      <ResultadosViajesInicio
-        {...propsBase}
-        hayBusquedaSinResultados
-        vista="mapa"
-      />,
-    );
-
-    expect(screen.getByLabelText('Ver resultados en mapa')).toBeTruthy();
-    expect(screen.getByTestId('mapa-resultados')).toBeTruthy();
-    expect(screen.getByText('No encontramos viajes')).toBeTruthy();
   });
 });

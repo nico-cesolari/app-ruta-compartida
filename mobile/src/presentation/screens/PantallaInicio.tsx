@@ -608,8 +608,6 @@ export function HomeScreen({
   });
 
   const {
-    vistaResultados,
-    setVistaResultados,
     criterioOrdenamientoInicio,
     direccionesOrdenamientoInicio,
     alternarOrdenamientoInicio,
@@ -644,7 +642,6 @@ export function HomeScreen({
     if (
       !activaPantalla
       || !busquedaAbierta
-      || vistaResultados !== 'lista'
       || !esPasajero
       || !resultadosCorrespondenALaBusqueda
       || cantidadPasajerosSolicitada <= 1
@@ -658,7 +655,6 @@ export function HomeScreen({
   }, [
     activaPantalla,
     busquedaAbierta,
-    vistaResultados,
     esPasajero,
     resultadosCorrespondenALaBusqueda,
     cantidadPasajerosSolicitada,
@@ -678,20 +674,13 @@ export function HomeScreen({
   const prepararAnimacionNuevaBusqueda = useCallback(() => {
     setCicloAnimacionBusqueda(actual => actual + 1);
     idsTarjetasAnimadasRef.current = new Set();
-    // La entrada de tarjetas se reserva para resultados nuevos, nunca para cambiar de vista.
-    animarTarjetasEnBusquedaRef.current = vistaResultados === 'lista' && reducirMovimiento === false;
-  }, [vistaResultados, reducirMovimiento]);
+  }, [reducirMovimiento]);
 
   const buscar = useCallback(async () => {
     setPaginaViajesActual(1);
     await ejecutarBusqueda(resultadosCorrespondenALaBusqueda);
     if (!resultadosCorrespondenALaBusqueda) prepararAnimacionNuevaBusqueda();
   }, [ejecutarBusqueda, prepararAnimacionNuevaBusqueda, resultadosCorrespondenALaBusqueda]);
-
-  const cambiarVistaResultados = useCallback((vista: 'lista' | 'mapa') => {
-    if (vista === 'mapa') animarTarjetasEnBusquedaRef.current = false;
-    setVistaResultados(vista);
-  }, [setVistaResultados]);
 
   const generarAlertaBusqueda = useCallback(async () => {
     // Evita crear dos alertas por toques repetidos.
@@ -1032,7 +1021,6 @@ export function HomeScreen({
   const reservasAceptadasSet = useMemo(() => new Set(reservasAceptadas), [reservasAceptadas]);
   const solicitudesEnviadasSet = useMemo(() => new Set(solicitudesEnviadas), [solicitudesEnviadas]);
   const haySolicitudPendienteEnResultados = busquedaAbierta
-    && vistaResultados === 'lista'
     && resultadosCorrespondenALaBusqueda
     && viajesVirtualizados.some(viaje => solicitudesEnviadasSet.has(viaje.id));
   const renderViaje = useCallback(({ item: viaje, index }: { item: Ride, index: number }) => {
@@ -1225,8 +1213,7 @@ export function HomeScreen({
       <FlatList
         ref={listaInicioRef}
         style={styles.flex}
-        data={vistaResultados === 'lista'
-          && busquedaAbierta
+        data={ busquedaAbierta
           && resultadosCorrespondenALaBusqueda
           ? viajesPaginaActual
           : []}
@@ -1455,8 +1442,6 @@ export function HomeScreen({
                   generandoAlerta,
                   puedeGenerarAlerta: !soloConsultaViajes,
                   cargando,
-                  vista: vistaResultados,
-                  onCambiarVista: cambiarVistaResultados,
                   criterioOrdenamiento: criterioOrdenamientoInicio,
                   direccionesOrdenamiento: direccionesOrdenamientoInicio,
                   onCambiarOrdenamiento: alternarOrdenamientoInicio,
@@ -1469,9 +1454,7 @@ export function HomeScreen({
                     desplazamientoResultadosRef.current =
                       desplazamientoContenedorResultadosRef.current + eventoLayout.nativeEvent.layout.y;
                   },
-                  onReintentarMapa: () => { void recargar(undefined, true); },
                   onAbrirDetalle: setViajeDetalle,
-                  onSolicitarReserva: soloConsultaViajes ? undefined : reservarViajeComoPasajero,
                 },
               }}
               conductor={{
@@ -1494,7 +1477,7 @@ export function HomeScreen({
         }
         ListFooterComponent={
           <View>
-            {busquedaAbierta && vistaResultados === 'lista' && resultadosCorrespondenALaBusqueda && cargandoMas ? (
+            {busquedaAbierta && resultadosCorrespondenALaBusqueda && cargandoMas ? (
               <View style={{
                 paddingVertical: spacing.md,
                 flexDirection: 'row',
@@ -1508,7 +1491,7 @@ export function HomeScreen({
                 </Text>
               </View>
             ) : null}
-            {busquedaAbierta && vistaResultados === 'lista' && resultadosCorrespondenALaBusqueda && errorCargaMas ? (
+            {busquedaAbierta && resultadosCorrespondenALaBusqueda && errorCargaMas ? (
               <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
                 <BotonAccion
                   label="No pudimos cargar más viajes. Reintentar"
@@ -1519,7 +1502,6 @@ export function HomeScreen({
               </View>
             ) : null}
             {busquedaAbierta
-              && vistaResultados === 'lista'
               && resultadosCorrespondenALaBusqueda
               && (cantidadPaginasViajes > 1 || hayMas) ? (
               <View style={{
