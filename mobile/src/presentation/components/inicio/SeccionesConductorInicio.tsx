@@ -63,6 +63,7 @@ export function SeccionesConductorInicio({
         </View>
         <View style={styles.alertasTextos}>
           <Text style={styles.alertasTitulo}>{t('home.passengerAlerts')}</Text>
+          <Text style={styles.alertasDetalle}>{t('home.passengerAlertsHint')}</Text>
         </View>
         {totalDisponible ? (
           <View style={[styles.contador, pendientes > 0 && styles.contadorActivo]}>
@@ -76,21 +77,21 @@ export function SeccionesConductorInicio({
 }
 
 const styles = StyleSheet.create({
-  contenedor: { marginTop: spacing.md, marginBottom: spacing.sm, gap: spacing.md },
-  encabezado: { gap: 3, paddingHorizontal: spacing.xs },
-  eyebrow: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.8 },
-  titulo: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.3 },
-  subtitulo: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
+  contenedor: { marginTop: spacing.lg, marginBottom: spacing.md, gap: spacing.md },
+  encabezado: { gap: 4, paddingHorizontal: spacing.xs },
+  eyebrow: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '900', letterSpacing: 0.9 },
+  titulo: { color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: '800', letterSpacing: -0.45 },
+  subtitulo: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   acciones: { gap: spacing.sm },
-  accion: { minHeight: dimensions.buttonHeight },
+  accion: { minHeight: dimensions.buttonHeight + 2 },
   alertas: {
-    minHeight: dimensions.touchTarget + 8, flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    padding: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
+    minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    padding: spacing.md, borderRadius: 18, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface, ...shadow.card,
   },
-  alertasPresionadas: { opacity: 0.78 },
-  alertasIcono: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  alertasTextos: { flex: 1, minWidth: 0, gap: 2 },
+  alertasPresionadas: { opacity: 0.82, transform: [{ scale: 0.995 }] },
+  alertasIcono: { width: 46, height: 46, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  alertasTextos: { flex: 1, minWidth: 0, gap: 3 },
   alertasTitulo: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
   alertasDetalle: { color: colors.textMuted, fontSize: 12, lineHeight: 16 },
   contador: { minWidth: 28, height: 28, borderRadius: radius.pill, backgroundColor: colors.neutralSoftBg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs },
