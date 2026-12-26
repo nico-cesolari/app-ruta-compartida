@@ -1,7 +1,10 @@
 // Archivo: mobile/__tests__/PanelInicioConductor.component.test.tsx
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render as renderBase, screen } from '@testing-library/react-native';
+import { IdiomaProvider } from '../src/presentation/context/IdiomaContext';
 import { PanelInicioConductor } from '../src/modules/viajes/presentation/PanelInicioConductor';
+
+const render = (ui: React.ReactElement) => renderBase(<IdiomaProvider>{ui}</IdiomaProvider>);
 
 const crearProps = (overrides = {}) => ({
   cargando: false,
