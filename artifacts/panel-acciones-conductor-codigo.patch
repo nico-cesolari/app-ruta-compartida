@@ -1,0 +1,770 @@
+diff --git a/mobile/__tests__/PanelInicioConductor.component.test.tsx b/mobile/__tests__/PanelInicioConductor.component.test.tsx
+--- a/mobile/__tests__/PanelInicioConductor.component.test.tsx
++++ b/mobile/__tests__/PanelInicioConductor.component.test.tsx
+@@ -3,137 +3,74 @@ import React from 'react';
+ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import { PanelInicioConductor } from '../src/modules/viajes/presentation/PanelInicioConductor';
+ 
+-const propsBase = {
++const crearProps = (overrides = {}) => ({
+   cargando: false,
+   hayResumenDisponible: true,
+-  proximoViaje: {
+-    origen: 'Leones',
+-    destino: 'Córdoba',
+-    fechaSalida: '2026-11-22T08:00:00-03:00',
+-  },
+-  solicitudesPendientes: 2,
++  proximoViaje: null,
++  solicitudesPendientes: 3,
++  solicitudesPendientesCompleto: true,
+   onReintentar: jest.fn(),
+   onVerSolicitudes: jest.fn(),
+   onVerMisViajes: jest.fn(),
+   onPublicarViaje: jest.fn(),
+-};
++  ...overrides,
++});
+ 
+ describe('PanelInicioConductor', () => {
+   beforeEach(() => {
+     jest.clearAllMocks();
+   });
+ 
+-  it('conserva el resumen visible y permite reintentar si falla una actualización', () => {
+-    const onReintentar = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        error="Sin conexión"
+-        onReintentar={onReintentar}
+-      />,
+-    );
+-
+-    expect(screen.getByText('Leones → Córdoba')).toBeTruthy();
+-    expect(screen.getByText('2')).toBeTruthy();
+-    expect(screen.getByText('No pudimos actualizar el resumen')).toBeTruthy();
+-    expect(screen.getByText('Te mostramos la última información disponible.')).toBeTruthy();
+-    expect(screen.getByText('Último dato: hay pasajeros esperando respuesta.')).toBeTruthy();
++  it('muestra las dos acciones principales con el resumen de solicitudes', () => {
++    render(<PanelInicioConductor {...crearProps()} />);
+ 
+-    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+-    expect(onReintentar).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('Publicar viaje')).toBeTruthy();
++    expect(screen.getByText('Ofrecé un viaje')).toBeTruthy();
++    expect(screen.getByText('Mis solicitudes')).toBeTruthy();
++    expect(screen.getByText('3 pendientes')).toBeTruthy();
++    expect(screen.getByText('3')).toBeTruthy();
+   });
+ 
+-  it('publica un viaje desde la acción principal del inicio', () => {
++  it('abre la publicación desde la primera tarjeta', () => {
+     const onPublicarViaje = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        onPublicarViaje={onPublicarViaje}
+-      />,
+-    );
++    render(<PanelInicioConductor {...crearProps({ onPublicarViaje })} />);
+ 
+-    fireEvent.press(screen.getByRole('button', { name: 'Publicar un viaje' }));
++    fireEvent.press(screen.getByTestId('driver-home-publish'));
+     expect(onPublicarViaje).toHaveBeenCalledTimes(1);
+   });
+ 
+-  it('abre las solicitudes recibidas desde el centro de operaciones', () => {
++  it('abre las solicitudes recibidas desde la segunda tarjeta', () => {
+     const onVerSolicitudes = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        onVerSolicitudes={onVerSolicitudes}
+-      />,
+-    );
++    render(<PanelInicioConductor {...crearProps({ onVerSolicitudes })} />);
+ 
+-    fireEvent.press(screen.getByRole('button', { name: 'Revisar solicitudes' }));
++    fireEvent.press(screen.getByTestId('driver-home-requests'));
+     expect(onVerSolicitudes).toHaveBeenCalledTimes(1);
+   });
+ 
+-  it('permite ir a la gestión de viajes desde el próximo viaje', () => {
+-    const onVerMisViajes = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        onVerMisViajes={onVerMisViajes}
+-      />,
+-    );
+-
+-    fireEvent.press(screen.getByRole('button', { name: 'Ver mis viajes' }));
+-    expect(onVerMisViajes).toHaveBeenCalledTimes(1);
+-  });
+-
+-  it('distingue un error inicial de una lista realmente vacía', () => {
+-    const onReintentar = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        hayResumenDisponible={false}
+-        proximoViaje={null}
+-        solicitudesPendientes={0}
+-        error="No se pudo actualizar el resumen."
+-        onReintentar={onReintentar}
+-      />,
+-    );
+-
+-    expect(screen.getByText('No se pudo actualizar el resumen.')).toBeTruthy();
+-    expect(screen.getByText('—')).toBeTruthy();
+-    expect(screen.getByText('No pudimos consultar este dato.')).toBeTruthy();
+-    expect(screen.queryByText('No hay reservas por responder.')).toBeNull();
++  it('no presenta un total parcial como si fuera completo', () => {
++    render(<PanelInicioConductor {...crearProps({ solicitudesPendientesCompleto: false })} />);
+ 
+-    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+-    expect(onReintentar).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('Ver solicitudes')).toBeTruthy();
++    expect(screen.queryByText('3 pendientes')).toBeNull();
++    expect(screen.queryByText('3')).toBeNull();
+   });
+ 
+-  it('no presenta un total parcial como si fuera completo', () => {
+-    const onReintentar = jest.fn();
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        solicitudesPendientesCompleto={false}
+-        onReintentar={onReintentar}
+-      />,
+-    );
+-
+-    expect(screen.getByText('—')).toBeTruthy();
+-    expect(screen.queryByText('2')).toBeNull();
+-    expect(screen.getByText('No pudimos consultar todas las solicitudes')).toBeTruthy();
+-    expect(screen.getByText('El total puede estar incompleto.')).toBeTruthy();
++  it('muestra cero solicitudes cuando el resumen completo no tiene pendientes', () => {
++    render(<PanelInicioConductor {...crearProps({ solicitudesPendientes: 0 })} />);
+ 
+-    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+-    expect(onReintentar).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('0 pendientes')).toBeTruthy();
++    expect(screen.getByText('0')).toBeTruthy();
+   });
+ 
+-  it('presenta correctamente un resumen actualizado sin solicitudes pendientes', () => {
+-    render(
+-      <PanelInicioConductor
+-        {...propsBase}
+-        proximoViaje={null}
+-        solicitudesPendientes={0}
+-      />,
+-    );
++  it('mantiene el acceso y muestra el estado de carga al consultar el resumen', () => {
++    render(<PanelInicioConductor {...crearProps({
++      cargando: true,
++      hayResumenDisponible: false,
++      solicitudesPendientes: 0,
++    })} />);
+ 
+-    expect(screen.getByText('Todavía no tenés un viaje próximo')).toBeTruthy();
+-    expect(screen.getByText('No hay reservas por responder.')).toBeTruthy();
+-    expect(screen.getByText('0')).toBeTruthy();
++    expect(screen.getByTestId('driver-home-publish')).toBeTruthy();
++    expect(screen.getByTestId('driver-home-requests')).toBeTruthy();
++    expect(screen.getAllByText('Consultando…').length).toBeGreaterThan(0);
+   });
+ });
+
+diff --git a/mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx b/mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
+--- a/mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
++++ b/mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
+@@ -1,7 +1,7 @@
+ // Archivo: mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
+ import React from 'react';
+ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+-import { colors, fontSize, radius, spacing } from '../../../core/theme/theme';
++import { colors, radius, spacing, shadow } from '../../../core/theme/theme';
+ import { BotonAccion } from '../../../presentation/components/BotonAccion';
+ import { Icono } from '../../../presentation/components/Icono';
+ import { useIdioma } from '../../../presentation/context/IdiomaContext';
+@@ -22,7 +22,7 @@ export interface PanelInicioConductorProps {
+   onPublicarViaje?: () => void;
+ }
+ 
+-/** Muestra en Inicio únicamente las solicitudes que el conductor debe responder. */
++/** Accesos principales del conductor: publicar un viaje y responder solicitudes. */
+ export function PanelInicioConductor({
+   cargando,
+   hayResumenDisponible,
+@@ -31,31 +31,84 @@ export function PanelInicioConductor({
+   error = null,
+   onReintentar,
+   onVerSolicitudes,
++  onPublicarViaje,
+ }: PanelInicioConductorProps) {
+   const { t } = useIdioma();
+   const puedeMostrarTotalSolicitudes = hayResumenDisponible && solicitudesPendientesCompleto;
+-  const textoSolicitudes = solicitudesPendientes === 1
+-    ? t('home.driverRequestsPendingOne').replace('{count}', String(solicitudesPendientes))
+-    : t('home.driverRequestsPendingMany').replace('{count}', String(solicitudesPendientes));
++  const totalPendientes = Number.isFinite(Number(solicitudesPendientes))
++    ? Math.max(0, Math.floor(Number(solicitudesPendientes)))
++    : 0;
++  const textoPendientes = puedeMostrarTotalSolicitudes
++    ? t('nav.pendingCount').replace('{count}', String(totalPendientes))
++    : cargando && !hayResumenDisponible
++      ? t('home.driverRequestsCardLoading')
++      : t('home.driverRequestsCardUnavailable');
++  const contadorPendientes = totalPendientes > 99 ? '99+' : String(totalPendientes);
+ 
+   return (
+     <View style={styles.panel}>
+-      {puedeMostrarTotalSolicitudes && solicitudesPendientes > 0 && onVerSolicitudes ? (
++      <View style={styles.acciones}>
+         <Pressable
+-          testID="driver-home-pending-requests"
++          testID="driver-home-publish"
+           accessibilityRole="button"
+-          accessibilityLabel={textoSolicitudes}
+-          accessibilityHint="Abre las solicitudes de reserva recibidas para gestionarlas."
+-          onPress={onVerSolicitudes}
+-          style={({ pressed }) => [styles.solicitudesCompactas, pressed && styles.solicitudesCompactasPresionadas]}
++          accessibilityLabel={t('home.publishTrip')}
++          accessibilityHint="Abre el formulario para ofrecer un viaje."
++          onPress={() => onPublicarViaje?.()}
++          style={({ pressed }) => [styles.tarjetaAccion, pressed && styles.tarjetaPresionada]}
+         >
+-          <Text style={styles.solicitudesCompactasTexto}>{textoSolicitudes}</Text>
+-          <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
++          <View style={styles.textosAccion}>
++            <Text style={styles.tituloAccion} numberOfLines={2}>
++              {t('home.publishTrip')}
++            </Text>
++            <Text style={styles.subtituloAccion} numberOfLines={2}>
++              {t('home.driverPublishSubtitle')}
++            </Text>
++          </View>
++          <View style={styles.iconoAccion}>
++            <Icono nombre="car-front" tamano={25} color={colors.primaryDark} />
++            <View style={styles.masIcono}>
++              <Icono nombre="plus" tamano={12} color={colors.primaryDark} />
++            </View>
++          </View>
+         </Pressable>
+-      ) : cargando && !hayResumenDisponible ? (
+-        <View style={styles.cargando} accessibilityRole="progressbar">
++
++        <Pressable
++          testID="driver-home-requests"
++          accessibilityRole="button"
++          accessibilityLabel={`${t('home.driverRequestsCardTitle')}. ${textoPendientes}`}
++          accessibilityHint="Abre las solicitudes recibidas para que puedas responderlas."
++          onPress={() => onVerSolicitudes?.()}
++          style={({ pressed }) => [styles.tarjetaAccion, pressed && styles.tarjetaPresionada]}
++        >
++          <View style={styles.textosAccion}>
++            <Text style={styles.tituloAccion} numberOfLines={2}>
++              {t('home.driverRequestsCardTitle')}
++            </Text>
++            <Text
++              style={[
++                styles.subtituloAccion,
++                puedeMostrarTotalSolicitudes && totalPendientes > 0 && styles.subtituloPendiente,
++              ]}
++              numberOfLines={2}
++            >
++              {textoPendientes}
++            </Text>
++          </View>
++          <View style={styles.iconoAccion}>
++            <Icono nombre="inbox" tamano={25} color={colors.primaryDark} />
++            {puedeMostrarTotalSolicitudes ? (
++              <View style={[styles.contador, totalPendientes === 0 && styles.contadorVacio]}>
++                <Text style={styles.contadorTexto}>{contadorPendientes}</Text>
++              </View>
++            ) : null}
++          </View>
++        </Pressable>
++      </View>
++
++      {cargando && !hayResumenDisponible ? (
++        <View style={styles.estadoCarga} accessibilityRole="progressbar">
+           <ActivityIndicator size="small" color={colors.primaryAction} />
+-          <Text style={styles.textoSecundario}>Consultando solicitudes…</Text>
++          <Text style={styles.textoSecundario}>{t('home.driverRequestsCardLoading')}</Text>
+         </View>
+       ) : null}
+ 
+@@ -87,20 +140,69 @@ export function PanelInicioConductor({
+ }
+ 
+ const styles = StyleSheet.create({
+-  panel: { marginTop: spacing.md, gap: spacing.xs },
+-  solicitudesCompactas: {
+-    minHeight: 42,
++  panel: { marginTop: spacing.md, gap: spacing.md },
++  acciones: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
++  tarjetaAccion: {
++    flex: 1,
++    minWidth: 0,
++    minHeight: 124,
+     flexDirection: 'row',
+     alignItems: 'center',
+     justifyContent: 'space-between',
+-    gap: spacing.sm,
+-    paddingHorizontal: spacing.xs,
+-    borderRadius: radius.md,
++    gap: spacing.xs,
++    padding: spacing.md,
++    borderRadius: 20,
++    borderWidth: 1,
++    borderColor: colors.border,
++    backgroundColor: colors.surface,
++    ...shadow.card,
++  },
++  tarjetaPresionada: { opacity: 0.78, transform: [{ scale: 0.99 }] },
++  textosAccion: { flex: 1, minWidth: 0, justifyContent: 'center', gap: spacing.sm },
++  tituloAccion: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: '800', letterSpacing: -0.2 },
++  subtituloAccion: { color: colors.textMuted, fontSize: 12, lineHeight: 17, fontWeight: '500' },
++  subtituloPendiente: { color: colors.primaryDark, fontWeight: '700' },
++  iconoAccion: {
++    width: 56,
++    height: 56,
++    flexShrink: 0,
++    alignItems: 'center',
++    justifyContent: 'center',
++    borderRadius: 19,
++    backgroundColor: colors.primarySoft,
++    position: 'relative',
++  },
++  masIcono: {
++    position: 'absolute',
++    top: 1,
++    right: 0,
++    width: 19,
++    height: 19,
++    borderRadius: radius.pill,
++    alignItems: 'center',
++    justifyContent: 'center',
++    backgroundColor: colors.primarySoftSurface,
++    borderWidth: 1,
++    borderColor: colors.surface,
++  },
++  contador: {
++    position: 'absolute',
++    top: -5,
++    right: -5,
++    minWidth: 22,
++    height: 22,
++    paddingHorizontal: 4,
++    alignItems: 'center',
++    justifyContent: 'center',
++    borderRadius: radius.pill,
++    backgroundColor: colors.primaryAction,
++    borderWidth: 2,
++    borderColor: colors.surface,
+   },
+-  solicitudesCompactasPresionadas: { opacity: 0.65 },
+-  solicitudesCompactasTexto: { color: colors.primaryDark, fontSize: fontSize.sm, lineHeight: 20, fontWeight: '800' },
+-  cargando: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
+-  textoSecundario: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19 },
++  contadorVacio: { backgroundColor: colors.textMuted },
++  contadorTexto: { color: colors.onPrimary, fontSize: 11, lineHeight: 14, fontWeight: '900' },
++  estadoCarga: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
++  textoSecundario: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+   avisoError: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.warningBg },
+   avisoTexto: { flex: 1, color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+ });
+
+diff --git a/mobile/src/presentation/components/inicio/CabeceraInicio.tsx b/mobile/src/presentation/components/inicio/CabeceraInicio.tsx
+--- a/mobile/src/presentation/components/inicio/CabeceraInicio.tsx
++++ b/mobile/src/presentation/components/inicio/CabeceraInicio.tsx
+@@ -38,6 +38,7 @@ export function CabeceraInicio({
+   onAbrirNotificaciones,
+ }: Props) {
+   const { t } = useIdioma();
++  const modoPasajeroActivo = modoActivo === 'pasajero' && esPasajero;
+   const hayNotificaciones = notificacionesNuevas > 0;
+   const contador = notificacionesNuevas > 99 ? '99+' : String(notificacionesNuevas);
+ 
+@@ -75,12 +76,14 @@ export function CabeceraInicio({
+           <Text style={styles.saludo}>
+             {busquedaAbierta
+               ? 'Buscá tu viaje'
+-              : esPasajero
++              : modoPasajeroActivo
+                 ? `${t('home.greetingPrefix')} ${primerNombre}`
+                 : t('home.driverHomeTitle')}
+           </Text>
+-          {!busquedaAbierta && esPasajero ? (
+-            <Text style={styles.subtitulo}>{t('home.passengerSearchSubtitle')}</Text>
++          {!busquedaAbierta ? (
++            <Text style={styles.subtitulo}>
++              {modoPasajeroActivo ? t('home.passengerSearchSubtitle') : t('home.driverHomeSubtitle')}
++            </Text>
+           ) : null}
+         </View>
+         <View style={styles.acciones}>
+
+diff --git a/mobile/src/presentation/components/inicio/RutasMasSolicitadasConductor.tsx b/mobile/src/presentation/components/inicio/RutasMasSolicitadasConductor.tsx
+--- a/mobile/src/presentation/components/inicio/RutasMasSolicitadasConductor.tsx
++++ b/mobile/src/presentation/components/inicio/RutasMasSolicitadasConductor.tsx
+@@ -1,180 +1,86 @@
+ // Archivo: mobile/src/presentation/components/inicio/RutasMasSolicitadasConductor.tsx
+-import React, { useEffect, useState } from 'react';
+-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+-import { colors, fontSize, radius, spacing } from '../../../core/theme/theme';
++import React from 'react';
++import { Pressable, StyleSheet, Text, View } from 'react-native';
++import Svg, { Circle, Path, Rect } from 'react-native-svg';
++import { colors, fontSize, radius, shadow, spacing } from '../../../core/theme/theme';
+ import { useIdioma } from '../../context/IdiomaContext';
+-import { useServiciosInicio } from '../../hooks/useServiciosInicio';
+ import { Icono } from '../Icono';
+ 
+ interface Props {
+   visible: boolean;
+   onAbrirSolicitudes: () => void;
+ }
+ 
+-interface RutaSolicitada {
+-  clave: string;
+-  origen: string;
+-  destino: string;
+-  solicitudes: number;
+-  pasajeros: number;
+-}
+-
+-function normalizarRuta(valor: string): string {
+-  return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('es-AR');
+-}
+-
+-/** Resume la demanda activa de pasajeros que el backend ya filtra por la localidad del conductor. */
++/** Acceso directo a las rutas que concentran más demanda en la zona del conductor. */
+ export function RutasMasSolicitadasConductor({ visible, onAbrirSolicitudes }: Props) {
+   const { t } = useIdioma();
+-  const servicios = useServiciosInicio();
+-  const obtenerAlertasRuta = servicios.obtenerAlertasRuta;
+-  const [rutas, setRutas] = useState<RutaSolicitada[]>([]);
+-  const [cargando, setCargando] = useState(false);
+-  const [error, setError] = useState(false);
+-  const [revision, setRevision] = useState(0);
+-
+-  useEffect(() => {
+-    if (!visible) return;
+-    let vigente = true;
+-    // eslint-disable-next-line react-hooks/set-state-in-effect
+-    setCargando(true);
+-    setError(false);
+-
+-    void obtenerAlertasRuta('conductor')
+-      .then(respuesta => {
+-        if (!vigente) return;
+-        const solicitudes = Array.isArray(respuesta?.solicitudes) ? respuesta.solicitudes : [];
+-        const agrupadas = new Map<string, RutaSolicitada>();
+-        solicitudes
+-          .filter(solicitud => solicitud.estado === 'activa')
+-          .forEach(solicitud => {
+-            const origen = String(solicitud.origen ?? '').trim();
+-            const destino = String(solicitud.destino ?? '').trim();
+-            if (!origen || !destino) return;
+-            const clave = `${normalizarRuta(origen)}::${normalizarRuta(destino)}`;
+-            const actual = agrupadas.get(clave) ?? {
+-              clave,
+-              origen,
+-              destino,
+-              solicitudes: 0,
+-              pasajeros: 0,
+-            };
+-            actual.solicitudes += 1;
+-            actual.pasajeros += Math.max(1, Number(solicitud.cantidad_pasajeros) || 1);
+-            agrupadas.set(clave, actual);
+-          });
+-        const ordenadas = [...agrupadas.values()]
+-          .sort((a, b) => b.solicitudes - a.solicitudes || b.pasajeros - a.pasajeros || a.origen.localeCompare(b.origen))
+-          .slice(0, 3);
+-        setRutas(ordenadas);
+-      })
+-      .catch(() => {
+-        if (!vigente) return;
+-        setRutas([]);
+-        setError(true);
+-      })
+-      .finally(() => {
+-        if (vigente) setCargando(false);
+-      });
+-
+-    return () => { vigente = false; };
+-  }, [visible, revision, obtenerAlertasRuta]);
+-
+   if (!visible) return null;
+ 
+-  const reintentar = () => setRevision(actual => actual + 1);
+-  const solicitudesTexto = (cantidad: number) => (cantidad === 1
+-    ? t('home.nearbyDemandRequestOne')
+-    : t('home.nearbyDemandRequestMany').replace('{count}', String(cantidad)));
+-  const pasajerosTexto = (cantidad: number) => (cantidad === 1
+-    ? t('home.nearbyDemandPassengerOne')
+-    : t('home.nearbyDemandPassengerMany').replace('{count}', String(cantidad)));
+-
+   return (
+-    <View style={styles.tarjeta}>
+-      <View style={styles.encabezado}>
+-        <View style={styles.iconoEncabezado}>
+-          <Icono nombre="map-pin" tamano={18} color={colors.primaryDark} />
+-        </View>
+-        <View style={styles.encabezadoTextos}>
+-          <Text accessibilityRole="header" style={styles.titulo}>{t('home.nearbyDemandTitle')}</Text>
+-          <Text style={styles.subtitulo}>{t('home.nearbyDemandSubtitle')}</Text>
+-        </View>
++    <Pressable
++      testID="driver-home-nearby-demand"
++      accessibilityRole="button"
++      accessibilityLabel={`${t('home.nearbyDemandTitle')}. ${t('home.nearbyDemandSubtitle')}`}
++      accessibilityHint="Abre las alertas de pasajeros y las rutas solicitadas cerca tuyo."
++      onPress={onAbrirSolicitudes}
++      style={({ pressed }) => [styles.tarjeta, pressed && styles.tarjetaPresionada]}
++    >
++      <View style={styles.ilustracion}>
++        <Svg width="112" height="88" viewBox="0 0 120 96">
++          <Rect x="0" y="0" width="120" height="96" rx="15" fill="#EAF4E7" />
++          <Path d="M0 25 C21 8 42 13 58 25 C77 9 102 13 120 25 L120 0 L0 0 Z" fill="#D9EEF1" />
++          <Path d="M0 58 C24 44 40 49 56 60 C78 45 99 49 120 61 L120 96 L0 96 Z" fill="#B9D7A7" />
++          <Path d="M5 96 C22 77 48 80 60 65 C73 49 50 41 61 28 C67 21 78 19 91 8" fill="none" stroke="#65737C" strokeWidth="18" strokeLinecap="round" />
++          <Path d="M5 96 C22 77 48 80 60 65 C73 49 50 41 61 28 C67 21 78 19 91 8" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeDasharray="6 7" strokeLinecap="round" />
++          <Path d="M17 55 C14 47 16 38 22 31 C28 38 30 47 27 56 Z" fill="#67966B" />
++          <Path d="M22 54 L22 66 M22 45 L17 40 M22 48 L27 42" stroke="#47734D" strokeWidth="1.5" strokeLinecap="round" />
++          <Path d="M103 80 C100 73 102 66 107 61 C112 67 113 74 110 81 Z" fill="#67966B" />
++          <Path d="M107 79 L107 88 M107 71 L103 68 M107 74 L111 70" stroke="#47734D" strokeWidth="1.4" strokeLinecap="round" />
++          <Path d="M20 73 L29 65 L49 66 L58 74 L56 84 L22 84 Z" fill="#D96E2D" stroke="#A94F1C" strokeWidth="1.5" strokeLinejoin="round" />
++          <Path d="M29 66 L34 59 L47 60 L53 68 Z" fill="#BCE0E7" stroke="#A94F1C" strokeWidth="1.2" strokeLinejoin="round" />
++          <Path d="M33 61 L33 67 L51 69" fill="none" stroke="#FFFFFF" strokeWidth="1.1" />
++          <Circle cx="30" cy="84" r="4.1" fill="#263449" />
++          <Circle cx="49" cy="84" r="4.1" fill="#263449" />
++          <Path d="M87 12 C80 12 75 17 75 24 C75 33 87 45 87 45 C87 45 99 33 99 24 C99 17 94 12 87 12 Z" fill="#E47631" stroke="#A94F1C" strokeWidth="1.5" />
++          <Circle cx="87" cy="24" r="4.2" fill="#FFF9F1" />
++        </Svg>
+       </View>
+ 
+-      {cargando ? (
+-        <View style={styles.estado} accessibilityRole="progressbar">
+-          <ActivityIndicator size="small" color={colors.primaryAction} />
+-          <Text style={styles.estadoTexto}>{t('home.nearbyDemandLoading')}</Text>
+-        </View>
+-      ) : error ? (
+-        <View style={styles.estadoError} accessibilityRole="alert">
+-          <Text style={styles.estadoTexto}>{t('home.nearbyDemandError')}</Text>
+-          <Pressable accessibilityRole="button" onPress={reintentar} hitSlop={6}>
+-            <Text style={styles.accionTexto}>{t('home.nearbyDemandRetry')}</Text>
+-          </Pressable>
+-        </View>
+-      ) : rutas.length ? (
+-        <View style={styles.lista}>
+-          {rutas.map(ruta => (
+-            <Pressable
+-              key={ruta.clave}
+-              accessibilityRole="button"
+-              accessibilityLabel={`${ruta.origen} a ${ruta.destino}. ${solicitudesTexto(ruta.solicitudes)}. ${pasajerosTexto(ruta.pasajeros)}.`}
+-              accessibilityHint={t('home.nearbyDemandViewAll')}
+-              onPress={onAbrirSolicitudes}
+-              style={({ pressed }) => [styles.filaRuta, pressed && styles.filaRutaPresionada]}
+-            >
+-              <View style={styles.rutaTextos}>
+-                <Text numberOfLines={2} style={styles.ruta}>{ruta.origen} → {ruta.destino}</Text>
+-                <Text style={styles.detalle}>{solicitudesTexto(ruta.solicitudes)} · {pasajerosTexto(ruta.pasajeros)}</Text>
+-              </View>
+-              <Icono nombre="chevron-right" tamano={17} color={colors.textMuted} />
+-            </Pressable>
+-          ))}
+-        </View>
+-      ) : (
+-        <Text style={styles.estadoTexto}>{t('home.nearbyDemandEmpty')}</Text>
+-      )}
+-
+-      {!cargando && !error && rutas.length ? (
+-        <Pressable
+-          accessibilityRole="button"
+-          onPress={onAbrirSolicitudes}
+-          style={({ pressed }) => [styles.verSolicitudes, pressed && styles.filaRutaPresionada]}
+-        >
+-          <Text style={styles.accionTexto}>{t('home.nearbyDemandViewAll')}</Text>
+-          <Icono nombre="arrow-right" tamano={16} color={colors.primaryDark} />
+-        </Pressable>
+-      ) : null}
+-    </View>
++      <View style={styles.textos}>
++        <Text style={styles.titulo} numberOfLines={2}>{t('home.nearbyDemandTitle')}</Text>
++        <Text style={styles.subtitulo} numberOfLines={2}>{t('home.nearbyDemandSubtitle')}</Text>
++      </View>
++      <Icono nombre="chevron-right" tamano={21} color={colors.textMuted} />
++    </Pressable>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   tarjeta: {
+     marginTop: spacing.md,
++    minHeight: 122,
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: spacing.md,
+     padding: spacing.md,
+-    borderRadius: radius.lg,
++    borderRadius: 20,
+     borderWidth: 1,
+     borderColor: colors.border,
+     backgroundColor: colors.surface,
+-    gap: spacing.sm,
++    ...shadow.card,
++  },
++  tarjetaPresionada: { opacity: 0.82, transform: [{ scale: 0.995 }] },
++  ilustracion: {
++    width: 112,
++    height: 88,
++    flexShrink: 0,
++    overflow: 'hidden',
++    alignItems: 'center',
++    justifyContent: 'center',
++    borderRadius: 16,
++    backgroundColor: '#EAF4E7',
+   },
+-  encabezado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+-  iconoEncabezado: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+-  encabezadoTextos: { flex: 1, minWidth: 0, gap: 2 },
+-  titulo: { color: colors.ink, fontSize: fontSize.md, lineHeight: 20, fontWeight: '800' },
+-  subtitulo: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+-  estado: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+-  estadoError: { minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+-  estadoTexto: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19, flex: 1 },
+-  lista: { gap: 0 },
+-  filaRuta: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+-  filaRutaPresionada: { opacity: 0.72 },
+-  rutaTextos: { flex: 1, minWidth: 0, gap: 3 },
+-  ruta: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '800' },
+-  detalle: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
+-  verSolicitudes: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.xs },
+-  accionTexto: { color: colors.primaryDark, fontSize: 12, lineHeight: 17, fontWeight: '800' },
++  textos: { flex: 1, minWidth: 0, gap: spacing.xs },
++  titulo: { color: colors.ink, fontSize: fontSize.md, lineHeight: 21, fontWeight: '800', letterSpacing: -0.2 },
++  subtitulo: { color: colors.textMuted, fontSize: 13, lineHeight: 19, fontWeight: '500' },
+ });
+
+diff --git a/mobile/src/presentation/context/IdiomaContext.tsx b/mobile/src/presentation/context/IdiomaContext.tsx
+--- a/mobile/src/presentation/context/IdiomaContext.tsx
++++ b/mobile/src/presentation/context/IdiomaContext.tsx
+@@ -168,9 +168,14 @@ const traducciones = {
+     'home.passengerHeadline': '¿A dónde viajás?',
+     'home.passengerSearchSubtitle': '¿A dónde te gustaría ir?',
+     'home.driverHeadline': '¿Qué viaje vas a compartir?',
+-    'home.driverHomeTitle': 'Tu actividad como conductor',
+-    'home.nearbyDemandTitle': 'Rutas más solicitadas cerca tuyo',
+-    'home.nearbyDemandSubtitle': 'Solicitudes activas de pasajeros en tu localidad',
++    'home.driverHomeTitle': 'Panel de acciones',
++    'home.driverHomeSubtitle': 'Compartí tu viaje',
++    'home.driverPublishSubtitle': 'Ofrecé un viaje',
++    'home.driverRequestsCardTitle': 'Mis solicitudes',
++    'home.driverRequestsCardLoading': 'Consultando…',
++    'home.driverRequestsCardUnavailable': 'Ver solicitudes',
++    'home.nearbyDemandTitle': 'Viajes más solicitados',
++    'home.nearbyDemandSubtitle': 'Rutas con más demanda cerca tuyo',
+     'home.nearbyDemandLoading': 'Buscando solicitudes cercanas…',
+     'home.nearbyDemandEmpty': 'Todavía no hay rutas solicitadas en tu zona.',
+     'home.nearbyDemandError': 'No pudimos cargar las solicitudes cercanas.',
+@@ -549,9 +554,14 @@ const traducciones = {
+     'home.passengerHeadline': 'Where are you going?',
+     'home.passengerSearchSubtitle': 'Find a ride for your next destination',
+     'home.driverHeadline': 'What trip are you sharing?',
+-    'home.driverHomeTitle': 'Your activity as a driver',
+-    'home.nearbyDemandTitle': 'Most requested routes nearby',
+-    'home.nearbyDemandSubtitle': 'Active passenger requests in your area',
++    'home.driverHomeTitle': 'Action panel',
++    'home.driverHomeSubtitle': 'Share your ride',
++    'home.driverPublishSubtitle': 'Offer a ride',
++    'home.driverRequestsCardTitle': 'My requests',
++    'home.driverRequestsCardLoading': 'Loading…',
++    'home.driverRequestsCardUnavailable': 'View requests',
++    'home.nearbyDemandTitle': 'Most requested trips',
++    'home.nearbyDemandSubtitle': 'Routes with the most demand near you',
+     'home.nearbyDemandLoading': 'Looking for nearby requests…',
+     'home.nearbyDemandEmpty': 'There are no active route requests in your area yet.',
+     'home.nearbyDemandError': 'We could not load nearby requests.',
+@@ -930,9 +940,14 @@ const traducciones = {
+     'home.passengerHeadline': 'Para onde você vai?',
+     'home.passengerSearchSubtitle': 'Encontre uma viagem para seu próximo destino',
+     'home.driverHeadline': 'Que viagem você vai compartilhar?',
+-    'home.driverHomeTitle': 'Sua atividade como motorista',
+-    'home.nearbyDemandTitle': 'Rotas mais solicitadas perto de você',
+-    'home.nearbyDemandSubtitle': 'Solicitações ativas de passageiros na sua localidade',
++    'home.driverHomeTitle': 'Painel de ações',
++    'home.driverHomeSubtitle': 'Compartilhe sua viagem',
++    'home.driverPublishSubtitle': 'Ofereça uma viagem',
++    'home.driverRequestsCardTitle': 'Minhas solicitações',
++    'home.driverRequestsCardLoading': 'Carregando…',
++    'home.driverRequestsCardUnavailable': 'Ver solicitações',
++    'home.nearbyDemandTitle': 'Viagens mais solicitadas',
++    'home.nearbyDemandSubtitle': 'Rotas com maior demanda perto de você',
+     'home.nearbyDemandLoading': 'Buscando solicitações próximas…',
+     'home.nearbyDemandEmpty': 'Ainda não há rotas solicitadas na sua região.',
+     'home.nearbyDemandError': 'Não foi possível carregar as solicitações próximas.',
+
+diff --git a/mobile/src/presentation/screens/PantallaInicio.tsx b/mobile/src/presentation/screens/PantallaInicio.tsx
+--- a/mobile/src/presentation/screens/PantallaInicio.tsx
++++ b/mobile/src/presentation/screens/PantallaInicio.tsx
+@@ -1247,33 +1247,28 @@ export function HomeScreen({
+                       />
+                     </BloqueEntradaHome>
+                   ) : null}
+-                  <BloqueEntradaHome
+-                    inicioEntrada={inicioEntradaHome}
+-                    orden={modoActivo === 'conductor' ? 2 : 1}
+-                  >
+-                    <AtajosSection
+-                      key={modoActivo}
+-                      modo={modoActivo}
+-                      usuarioId={usuario?.googleId ?? 'local'}
+-                      disponibilidad={disponibilidadAtajos}
+-                      mostrarHabilitarConductor={
+-                        !rolesCargando
+-                        && !rolesError
+-                        && !rolesHabilitados.includes('conductor')
+-                      }
+-                      destacarAtajo={
+-                        modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
+-                          ? 'seguimiento'
+-                          : undefined
+-                      }
+-                      atajoEnCurso={
+-                        modoActivo === 'pasajero' && viajeEnCursoId
+-                          ? 'mi-viaje'
+-                          : undefined
+-                      }
+-                      onAbrirAtajo={abrirAtajo}
+-                    />
+-                  </BloqueEntradaHome>
++                  {modoActivo !== 'conductor' ? (
++                    <BloqueEntradaHome inicioEntrada={inicioEntradaHome} orden={1}>
++                      <AtajosSection
++                        key={modoActivo}
++                        modo={modoActivo}
++                        usuarioId={usuario?.googleId ?? 'local'}
++                        disponibilidad={disponibilidadAtajos}
++                        mostrarHabilitarConductor={
++                          !rolesCargando
++                          && !rolesError
++                          && !rolesHabilitados.includes('conductor')
++                        }
++                        atajoEnCurso={
++                          modoActivo === 'pasajero' && viajeEnCursoId
++                            ? 'mi-viaje'
++                            : undefined
++                        }
++                        onAbrirAtajo={abrirAtajo}
++                      />
++
++                    </BloqueEntradaHome>
++                  ) : null}
+                 </>
+               }
+               cabecera={{
