@@ -20,7 +20,7 @@ export interface Ride {
   conductorVerificado?: boolean;
   conductorViajes?: number;
   vehiculoMarcaModelo?: string | null;
-  tipoVehiculo?: 'auto' | 'colectivo' | 'trafic' | null;
+  tipoVehiculo?: 'auto' | 'colectivo' | 'trafic' | 'camion' | null;
   vehiculoAnio?: number | null;
   vehiculoColor?: string | null;
   /** Variante del vehículo congelada al publicar el viaje. */

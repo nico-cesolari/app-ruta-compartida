@@ -10,7 +10,7 @@ import { CampoNumeroPublicacion } from './CampoNumeroPublicacion';
 interface Props {
   asientos: string;
   error?: string;
-  tipoVehiculo: 'auto' | 'colectivo' | 'trafic';
+  tipoVehiculo: 'auto' | 'colectivo' | 'trafic' | 'camion';
   vehiculoModelo?: string | null;
   noDisponibles: string[];
   onCambiarAsientos: (valor: string) => void;
