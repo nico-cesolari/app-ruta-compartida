@@ -362,6 +362,7 @@ export function MetodosPagoScreen({ onVolver, finalidad = 'pago' }: Props) {
         >
           <Encabezado
             titulo={finalidad === 'cobro' ? 'Métodos de cobro' : 'Métodos de pago'}
+            subtitulo={finalidad === 'cobro' ? 'Administrá cómo recibís los cobros de tus viajes.' : 'Administrá los medios para pagar tus reservas.'}
             onVolver={onVolver}
           />
           {error ? <ErrorBanner mensaje={error} accionTitulo="Reintentar" onAccion={() => { void recargar(); }} onCerrar={limpiarError} /> : null}

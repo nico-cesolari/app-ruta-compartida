@@ -49,7 +49,9 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Usamos tu ubicación para compartirla con la persona con la que viajás.",
-          "locationAlwaysAndWhenInUsePermission": "Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso."
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [

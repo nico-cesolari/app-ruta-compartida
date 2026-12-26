@@ -478,15 +478,15 @@ export function MisDocumentosScreen({ onVolver }: Props) {
 
             <TarjetaDocumento
               titulo="DNI"
-              subtitulo="Identidad"
-              estado="PRÓXIMAMENTE"
-              tono="neutral"
+              subtitulo="Obligatorio para habilitar Conductor"
+              estado="PENDIENTE"
+              tono="warning"
               icono="credit-card"
               abierto={dniAbierto}
               onToggle={() => setDniAbierto(actual => !actual)}
-            >
+              >
               <Text style={styles.descripcion}>
-                Todavía no podés presentar el DNI. Cuando esté disponible, te vamos a avisar.
+                La presentación del DNI es obligatoria para completar la habilitación. La carga y validación de este documento se integrarán en el siguiente paso del proceso.
               </Text>
             </TarjetaDocumento>
           </>

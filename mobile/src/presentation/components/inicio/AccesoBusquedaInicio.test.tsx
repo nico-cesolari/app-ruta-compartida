@@ -41,7 +41,6 @@ describe('AccesoBusquedaInicio', () => {
       </IdiomaProvider>,
     );
 
-    expect(getByText('VIAJES COMPARTIDOS')).toBeTruthy();
     expect(getByText('Encontrá tu próximo destino')).toBeTruthy();
     expect(getByText('Buscar viaje')).toBeTruthy();
     expect(queryByText('Buscar un viaje')).toBeNull();

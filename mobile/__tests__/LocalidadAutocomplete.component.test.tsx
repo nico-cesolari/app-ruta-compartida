@@ -49,6 +49,30 @@ describe('SelectorLocalidad', () => {
     expect(screen.queryByText('No encontramos «V».')).toBeNull();
   });
 
+  it('cancela la consulta anterior de GeoRef cuando cambia el texto buscado', () => {
+    jest.useFakeTimers();
+    const señales: AbortSignal[] = [];
+    const fetchSpy = jest.spyOn(global, 'fetch').mockImplementation((_url, opciones) => {
+      if (opciones?.signal) señales.push(opciones.signal as AbortSignal);
+      return new Promise<Response>(() => undefined);
+    });
+
+    render(
+      <SelectorLocalidad
+        placeholder="Buscar ciudad o localidad"
+        onSeleccionar={jest.fn()}
+      />,
+    );
+
+    const campo = screen.getByPlaceholderText('Buscar ciudad o localidad');
+    fireEvent.changeText(campo, 'Villa');
+    act(() => jest.advanceTimersByTime(351));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.changeText(campo, 'Córdoba');
+    expect(señales[0]?.aborted).toBe(true);
+  });
+
   it('muestra el conteo y la provincia antes de permitir elegir una coincidencia', async () => {
     jest.useFakeTimers();
     let resolver: ((respuesta: Response) => void) | undefined;

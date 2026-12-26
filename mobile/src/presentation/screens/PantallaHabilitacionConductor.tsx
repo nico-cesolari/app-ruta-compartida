@@ -9,23 +9,26 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { EstadoLicenciaDto, RolViajes } from '../../data/datasources/ViajesApi';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { Icono } from '../components/Icono';
 import { BotonAccion } from '../components/BotonAccion';
 import { SkeletonRol } from '../components/SkeletonContenido';
 import { ErrorBanner } from '../components/errors/BannerError';
-import { EncabezadoDocumentos } from '../components/documentos/EncabezadoDocumentos';
-import { FilaEstadoDocumento } from '../components/documentos/TarjetaDocumento';
+import { Encabezado } from '../components/Encabezado';
 import { tokensDocumentos as tokens } from '../../core/theme/tokensDocumentos';
+import { spacing } from '../../core/theme/theme';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { useServiciosRoles } from '../hooks/useServiciosRoles';
 import { useAltaConductor } from '../hooks/useAltaConductor';
+import { useAuth } from '../context/AuthContext';
 import { licenciaVigente } from '../utils/ReglasAltaConductor';
 
 interface Props {
   onVolver: () => void;
   onVerDocumentos: () => void;
+  onCompletarPerfil: () => void;
   onVerMisViajes: () => void
   onRolesActualizados: (roles: RolViajes[]) => void;
 }
@@ -156,10 +159,12 @@ function SwitchConductor({
 export function HabilitacionConductorScreen({
   onVolver,
   onVerDocumentos,
+  onCompletarPerfil,
   onVerMisViajes,
   onRolesActualizados,
 }: Props) {
   const servicios = useServiciosRoles();
+  const { usuario } = useAuth();
 
   const {
     alertar,
@@ -208,7 +213,21 @@ export function HabilitacionConductorScreen({
   const rolesAnterioresRef = useRef<string | null>(null);
 
   const conductorActivo = roles.includes('conductor');
-  const puedeActivar = licenciaVigente(licencia);
+  const camposPerfilCompletos = [
+    Boolean(usuario?.nombre?.trim()),
+    Boolean(usuario?.foto),
+    Boolean(usuario?.telefono?.trim()),
+    Boolean(usuario?.ciudad?.trim()),
+    Boolean(usuario?.bio?.trim()),
+  ].filter(Boolean).length;
+  const progresoPerfil = Math.round((camposPerfilCompletos / 5) * 100);
+  const perfilCompleto = progresoPerfil === 100;
+  const licenciaAprobada = licenciaVigente(licencia);
+  // El servicio móvil todavía no expone el estado de aprobación del DNI.
+  // Hasta integrar ese dato, Documentación permanece pendiente y no habilita Conductor.
+  const dniAprobado: boolean = false;
+  const documentacionCompleta = dniAprobado && licenciaAprobada;
+  const puedeActivar = perfilCompleto && documentacionCompleta;
   const estadoLicencia = obtenerEstadoLicencia(licencia);
 
   useEffect(() => {
@@ -264,6 +283,11 @@ export function HabilitacionConductorScreen({
       return;
     }
 
+    if (!perfilCompleto) {
+      onCompletarPerfil();
+      return;
+    }
+
     if (!puedeActivar) {
       alertar(
         'Necesitás una licencia vigente',
@@ -273,6 +297,20 @@ export function HabilitacionConductorScreen({
       return;
     }
 
+    void gestionarConductor();
+  };
+
+  /** Inicia el recorrido por el primer requisito obligatorio pendiente. */
+  const iniciarHabilitacion = () => {
+    if (cargando || guardando || confirmandoDesactivacion) return;
+    if (!perfilCompleto) {
+      onCompletarPerfil();
+      return;
+    }
+    if (!documentacionCompleta) {
+      onVerDocumentos();
+      return;
+    }
     void gestionarConductor();
   };
 
@@ -292,13 +330,14 @@ export function HabilitacionConductorScreen({
       edges={['top', 'right', 'bottom', 'left']}
     >
       <ScrollView
+        style={{ backgroundColor: '#F6F4F0' }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.contenidoPagina}
       >
-        <EncabezadoDocumentos
+        <Encabezado
           titulo="Habilitación de conductor"
-          subtitulo=""
+          subtitulo="Revisá los requisitos para activar y mantener el rol Conductor."
           onVolver={onVolver}
         />
 
@@ -314,114 +353,375 @@ export function HabilitacionConductorScreen({
               />
             ) : null}
 
-            <View style={styles.tarjeta}>
-              <View style={styles.identidad}>
-                <View style={styles.iconoRol}>
-                  <Icono
-                    nombre="user"
-                    tamano={25}
-                    color={tokens.color.acento}
-                  />
-                </View>
-
-                <View style={styles.identidadTextos}>
-                  <Text style={styles.tituloRol}>Conductor</Text>
-                  <Text style={styles.subtituloRol} numberOfLines={2}>
-                    Publicá recorridos y compartí gastos
-                  </Text>
-                </View>
-
-                <SwitchConductor
-                  activo={conductorActivo}
-                  deshabilitado={switchDeshabilitado}
-                  onPress={gestionarCambioConductor}
-                />
-              </View>
-
-              {confirmandoDesactivacion || guardando ? (
-                <ActivityIndicator
-                  size="small"
-                  color={tokens.color.acento}
-                  style={styles.indicador}
-                />
-              ) : null}
-
+            <View
+              style={[
+                styles.tarjeta,
+                !conductorActivo && {
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#E6E8EF',
+                  borderWidth: 1,
+                  borderRadius: 24,
+                  paddingHorizontal: 16,
+                  paddingVertical: 20,
+                  gap: 0,
+                  ...tokens.sombraTarjeta,
+                },
+              ]}
+            >
               {conductorActivo ? (
-                <View style={styles.badgeHabilitado}>
-                  <Text style={styles.badgeHabilitadoTexto}>
-                    HABILITADO
-                  </Text>
-                </View>
-              ) : null}
-
-              <Text style={styles.etiquetaSeccion}>
-                {conductorActivo ? 'DOCUMENTACIÓN' : 'PARA ACTIVAR NECESITÁS'}
-              </Text>
-
-              <View style={styles.listaDocumentos}>
-                <FilaEstadoDocumento
-                  titulo="DNI"
-                  subtitulo={conductorActivo
-                    ? 'Presentación y verificación próximamente'
-                    : 'Todavía no disponible · No requerido actualmente'}
-                  icono="info"
-                  tono="neutral"
-                />
-
-                <FilaEstadoDocumento
-                  titulo="Licencia de conducir"
-                  subtitulo={estadoLicencia.texto}
-                  icono={estadoLicencia.icono}
-                  tono={estadoLicencia.tono}
-                  ultima
-                />
-              </View>
-
-              {!conductorActivo ? (
-                <Text style={styles.aclaracionDocumentos}>
-                  La carga y verificación del DNI todavía no están integradas.
-                  Actualmente, la habilitación requiere una licencia aprobada y vigente.
-                </Text>
-              ) : null}
-
-              {conductorActivo ? (
-                <BotonAccion
-                  label="Ver y actualizar documentos"
-                  variante="secundario"
-                  anchoCompleto
-                  onPress={onVerDocumentos}
-                  leadingIcon={(
-                    <Icono
-                      nombre="file-text"
-                      tamano={18}
-                      color={tokens.color.principal}
-                    />
-                  )}
-                  style={styles.botonSecundario}
-                  labelStyle={styles.botonSecundarioTexto}
-                />
-              ) : (
                 <>
-                  <BotonAccion
-                    label={puedeActivar ? 'Activar modo Conductor' : 'Completar documentación'}
-                    variante="principal"
-                    anchoCompleto
-                    disabled={guardando || confirmandoDesactivacion}
-                    onPress={puedeActivar
-                      ? gestionarCambioConductor
-                      : onVerDocumentos}
-                    style={styles.botonPrincipal}
-                    labelStyle={styles.botonPrincipalTexto}
-                  />
+                  <View style={styles.identidad}>
+                    <View style={styles.iconoRol}>
+                      <Icono nombre="user" tamano={25} color={tokens.color.acento} />
+                    </View>
+                    <View style={styles.identidadTextos}>
+                      <Text style={styles.tituloRol}>Conductor</Text>
+                      <Text style={styles.subtituloRol} numberOfLines={2}>
+                        Publicá recorridos y compartí gastos
+                      </Text>
+                    </View>
+                    <SwitchConductor
+                      activo={conductorActivo}
+                      deshabilitado={switchDeshabilitado}
+                      onPress={gestionarCambioConductor}
+                    />
+                  </View>
+
+                  {confirmandoDesactivacion || guardando ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={tokens.color.acento}
+                      style={styles.indicador}
+                    />
+                  ) : null}
+
+                  <View style={styles.badgeHabilitado}>
+                    <Text style={styles.badgeHabilitadoTexto}>HABILITADO</Text>
+                  </View>
 
                   <BotonAccion
                     label="Ver y actualizar documentos"
-                    variante="texto"
+                    variante="secundario"
                     anchoCompleto
                     onPress={onVerDocumentos}
-                    style={styles.botonTexto}
-                    labelStyle={styles.botonTextoLabel}
+                    style={styles.botonSecundario}
+                    labelStyle={styles.botonSecundarioTexto}
                   />
+                </>
+              ) : (
+                <>
+                  <Text
+                    style={{
+                      color: '#545A75',
+                      fontSize: 15,
+                      fontWeight: '700',
+                      paddingBottom: tokens.espacio.md,
+                    }}
+                  >
+                    Requisitos de habilitación
+                  </Text>
+                  <View
+                    style={{
+                      height: 1,
+                      backgroundColor: '#E6E8EF',
+                      marginBottom: tokens.espacio.xs,
+                    }}
+                  />
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Datos personales. ${perfilCompleto ? 'Completado' : 'Falta'}.`}
+                    accessibilityHint="Abre la edición de tu perfil para completar tus datos personales."
+                    onPress={onCompletarPerfil}
+                    style={({ pressed }) => [
+                      {
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 10,
+                        minHeight: 72,
+                        paddingVertical: 22,
+                        borderBottomWidth: 1,
+                        borderBottomColor: tokens.color.divisor,
+                      },
+                      pressed && { opacity: 0.72 },
+                    ]}
+                  >
+                    <View style={{ width: 48, height: 48, position: 'relative', flexShrink: 0 }}>
+                      <View
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 24,
+                          backgroundColor: '#F6E9DE',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Svg
+                          width={26}
+                          height={26}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#A75822"
+                          strokeWidth={1.8}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <Circle cx="12" cy="12" r="9.5" />
+                          <Circle cx="12" cy="9.5" r="3" />
+                          <Path d="M6 18.5c1.2-4 10.8-4 12 0" />
+                        </Svg>
+                      </View>
+                      <View
+                        style={{
+                          position: 'absolute',
+                          right: -4,
+                          bottom: -4,
+                          width: 22,
+                          height: 22,
+                          borderRadius: 11,
+                          backgroundColor: '#A75822',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 13, fontWeight: '800' }}>
+                          01
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={{ flex: 1, minWidth: 0, marginLeft: 6, gap: tokens.espacio.xs }}>
+                      <Text
+                        style={{
+                          color: tokens.color.principal,
+                          fontSize: 14,
+                          fontWeight: '700',
+                          flexShrink: 1,
+                        }}
+                      >
+                        Datos personales
+                      </Text>
+                      <Text
+                        style={{
+                          color: tokens.color.secundario,
+                          fontSize: 12,
+                          flexShrink: 1,
+                        }}
+                      >
+                        Completá tu información básica de perfil.
+                      </Text>
+                    </View>
+
+                    <View style={{ width: 52, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      {perfilCompleto ? (
+                        <View
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel="Completado"
+                          style={{
+                            width: 26,
+                            height: 26,
+                            borderRadius: 13,
+                            backgroundColor: '#1C7044',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Icono nombre="check" tamano={15} color="#FFFFFF" />
+                        </View>
+                      ) : (
+                        <View
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel="Falta"
+                          style={{
+                            width: 52,
+                            minHeight: 26,
+                            borderRadius: tokens.radio.pastilla,
+                            backgroundColor: '#FFF0C9',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Text style={{ color: '#855400', fontSize: tokens.fuente.chip, fontWeight: '700' }}>
+                            Falta
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Documentación obligatoria. ${documentacionCompleta ? 'Completado' : 'Falta'}.`}
+                    accessibilityHint={`Abre tus documentos para presentar el DNI y la licencia. Estado de la licencia: ${estadoLicencia.texto}.`}
+                    onPress={onVerDocumentos}
+                    style={({ pressed }) => [
+                      {
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 10,
+                        minHeight: 72,
+                        paddingVertical: 22,
+                      },
+                      pressed && { opacity: 0.72 },
+                    ]}
+                  >
+                    <View style={{ width: 48, height: 48, position: 'relative', flexShrink: 0 }}>
+                      <View
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 24,
+                          backgroundColor: '#F6E9DE',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Svg
+                          width={26}
+                          height={26}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#A75822"
+                          strokeWidth={1.8}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <Rect x="3" y="5" width="18" height="14" rx="2" />
+                          <Circle cx="8.5" cy="10.5" r="2" />
+                          <Path d="M5.5 16c.5-3 5.5-3 6 0M14 10h4M14 14h4" />
+                        </Svg>
+                      </View>
+                      <View
+                        style={{
+                          position: 'absolute',
+                          right: -4,
+                          bottom: -4,
+                          width: 22,
+                          height: 22,
+                          borderRadius: 11,
+                          backgroundColor: '#A75822',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 13, fontWeight: '800' }}>
+                          02
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={{ flex: 1, minWidth: 0, marginLeft: 6, gap: tokens.espacio.xs }}>
+                      <Text
+                        style={{
+                          color: tokens.color.principal,
+                          fontSize: 14,
+                          fontWeight: '700',
+                          flexShrink: 1,
+                        }}
+                      >
+                        Documentación obligatoria
+                      </Text>
+                      <Text
+                        style={{
+                          color: tokens.color.secundario,
+                          fontSize: 12,
+                          flexShrink: 1,
+                        }}
+                      >
+                        Adjuntá tu documentación vigente.
+                      </Text>
+                    </View>
+
+                    <View style={{ width: 52, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      {documentacionCompleta ? (
+                        <View
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel="Completado"
+                          style={{
+                            width: 26,
+                            height: 26,
+                            borderRadius: 13,
+                            backgroundColor: '#1C7044',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Icono nombre="check" tamano={15} color="#FFFFFF" />
+                        </View>
+                      ) : (
+                        <View
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel="Falta"
+                          style={{
+                            width: 52,
+                            minHeight: 26,
+                            borderRadius: tokens.radio.pastilla,
+                            backgroundColor: '#FFF0C9',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Text style={{ color: '#855400', fontSize: tokens.fuente.chip, fontWeight: '700' }}>
+                            Falta
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+
+                  <BotonAccion
+                    label="Empezar habilitación →"
+                    variante="principal"
+                    anchoCompleto
+                    disabled={cargando || guardando || confirmandoDesactivacion}
+                    onPress={iniciarHabilitacion}
+                    style={[
+                      styles.botonPrincipal,
+                      { marginTop: tokens.espacio.bloque },
+                      {
+                        height: 56,
+                        minHeight: 56,
+                        borderRadius: 14,
+                        backgroundColor: '#A75822',
+                        borderColor: '#A75822',
+                        justifyContent: 'center',
+                      },
+                    ]}
+                    labelStyle={[styles.botonPrincipalTexto, { color: '#FFFFFF' }]}
+                  />
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      flexWrap: 'nowrap',
+                      alignItems: 'center',
+                      alignSelf: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      marginTop: 12,
+                      paddingHorizontal: 0,
+                    }}
+                  >
+                    <View style={{ flexShrink: 0, marginTop: 0 }}>
+                      <Icono nombre="info" tamano={16} color={tokens.color.acento} />
+                    </View>
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        color: tokens.color.secundario,
+                        fontSize: 12,
+                        textAlign: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Tus datos están protegidos.
+                    </Text>
+                  </View>
                 </>
               )}
             </View>
@@ -450,10 +750,10 @@ export function HabilitacionConductorScreen({
 const styles = StyleSheet.create({
   contenidoPagina: {
     flexGrow: 1,
-    paddingHorizontal: tokens.espacio.pagina,
-    paddingTop: tokens.espacio.pagina,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
     paddingBottom: tokens.espacio.lg,
-    gap: tokens.espacio.bloque,
+    gap: spacing.md,
   },
   tarjeta: {
     backgroundColor: tokens.color.superficie,
@@ -608,6 +908,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   nota: {
+    display: 'none',
     paddingHorizontal: tokens.espacio.bloque,
     paddingVertical: 14,
     borderRadius: tokens.radio.boton,

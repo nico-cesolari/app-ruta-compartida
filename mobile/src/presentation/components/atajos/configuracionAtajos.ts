@@ -8,6 +8,8 @@ export type IdAtajo =
   | 'mi-viaje'
   | 'mis-paquetes'
   | 'conductor'
+  | 'habilitar-conductor'
+  | 'mis-documentos'
   | 'mis-vehiculos'
   | 'metodos-cobro'
   | 'metodos-pago'
@@ -63,8 +65,8 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
     destino: 'reservas/mias', modosPermitidos: ['pasajero'], visiblePorDefecto: true,
   },
   'alertas-ruta': {
-    id: 'alertas-ruta', etiqueta: 'Alertas de ruta', icono: 'bell',
-    destino: 'viajes/crear-alerta', modosPermitidos: AMBOS_MODOS, visiblePorDefecto: true,
+    id: 'alertas-ruta', etiqueta: 'Alertas de viaje', icono: 'bell',
+    destino: 'viajes/crear-alerta', modosPermitidos: ['pasajero'], visiblePorDefecto: true,
     requiereBackend: true,
   },
   eventos: {
@@ -73,11 +75,19 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
   },
   'mis-paquetes': {
     id: 'mis-paquetes', etiqueta: 'Mis paquetes', icono: 'package',
-    destino: 'paquetes', modosPermitidos: ['pasajero'], visiblePorDefecto: true,
+    destino: 'paquetes', modosPermitidos: ['pasajero'], visiblePorDefecto: false,
   },
   conductor: {
     id: 'conductor', etiqueta: 'Conductor', icono: 'user-check',
-    destino: 'habilitacion-conductor', modosPermitidos: AMBOS_MODOS, visiblePorDefecto: true,
+    destino: 'habilitacion-conductor', modosPermitidos: AMBOS_MODOS, visiblePorDefecto: false,
+  },
+  'habilitar-conductor': {
+    id: 'habilitar-conductor', etiqueta: 'Habilitar conductor', icono: 'user-check',
+    destino: 'habilitacion-conductor', modosPermitidos: ['pasajero'], visiblePorDefecto: true,
+  },
+  'mis-documentos': {
+    id: 'mis-documentos', etiqueta: 'Mis documentos', icono: 'file-text',
+    destino: 'documentos', modosPermitidos: ['conductor'], visiblePorDefecto: true,
   },
   mensajes: {
     id: 'mensajes', etiqueta: 'Mensajes', icono: 'message-circle',
@@ -180,10 +190,8 @@ export const CATALOGO_ATAJOS: Record<IdAtajo, ConfiguracionAtajo> = {
 };
 
 export const ATAJOS_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
-  pasajero: ['alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial'],
-  conductor: [
-    'alertas-ruta', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
-  ],
+  pasajero: ['alertas-ruta', 'metodos-pago', 'historial', 'habilitar-conductor'],
+  conductor: ['mis-vehiculos', 'mis-documentos', 'metodos-cobro', 'historial'],
 };
 
 // Estos destinos pertenecen a acciones principales o secciones propias de cada viaje.
@@ -191,6 +199,7 @@ export const ATAJOS_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
 const ATAJOS_RESERVADOS_EN_OTRAS_SECCIONES: IdAtajo[] = [
   'buscar-viaje', 'eventos', 'mi-viaje', 'mis-reservas',
   'mensajes', 'mis-viajes',
+  'mis-paquetes', 'conductor',
   'invitar-amigos', 'ayuda', 'cobros-ganancias', 'mis-calificaciones',
   'verificacion-perfil', 'contactos-confianza', 'compartir-viaje',
   'notificaciones', 'configuracion', 'idioma',
@@ -207,24 +216,19 @@ export const CATALOGO_EXTRA_POR_MODO: Record<ModoAtajos, IdAtajo[]> = {
   conductor: normalizarAtajos(ATAJOS_POR_MODO.conductor, 'conductor'),
 };
 
-/** Nuevos accesos agregados al catálogo v3; se suman una vez al migrar preferencias previas. */
-export const ATAJOS_NUEVOS_V3: Record<ModoAtajos, IdAtajo[]> = {
-  pasajero: ['metodos-pago', 'historial'],
-  conductor: ['historial'],
-};
+/** La nueva organización reemplaza los accesos anteriores por el orden definido para cada rol. */
+export function migrarAtajosGuardados(_ids: string[], modo: ModoAtajos): IdAtajo[] {
+  return [...ATAJOS_POR_MODO[modo]];
+}
 
-/** Atajos nuevos de v4 que se incorporan al migrar preferencias guardadas en v1-v3. */
-export const ATAJOS_NUEVOS_V4: Record<ModoAtajos, IdAtajo[]> = {
-  pasajero: [],
-  conductor: ['alertas-ruta'],
-};
-
-/** Migra preferencias antiguas reservando espacio para los atajos incorporados en v3 y v4. */
-export function migrarAtajosGuardados(ids: string[], modo: ModoAtajos): IdAtajo[] {
-  const nuevos = [...ATAJOS_NUEVOS_V3[modo], ...ATAJOS_NUEVOS_V4[modo]];
-  const anteriores = ids.filter(id => !nuevos.includes(id as IdAtajo));
-  const espaciosAnteriores = Math.max(0, MAXIMO_ATAJOS - nuevos.length);
-  return normalizarAtajos([...anteriores.slice(0, espaciosAnteriores), ...nuevos], modo);
+/** Oculta la invitación a habilitar conductor cuando la cuenta ya tiene ese rol. */
+export function filtrarAtajosPorEstadoRol(
+  ids: IdAtajo[],
+  mostrarHabilitarConductor: boolean,
+): IdAtajo[] {
+  return mostrarHabilitarConductor
+    ? ids
+    : ids.filter(id => id !== 'habilitar-conductor');
 }
 
 export function normalizarAtajos(ids: string[], modo: ModoAtajos): IdAtajo[] {

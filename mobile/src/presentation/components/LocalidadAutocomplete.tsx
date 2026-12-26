@@ -172,13 +172,14 @@ export function SelectorLocalidad({
   useEffect(() => {
     if (seleccionada || valorAlternativo || consulta.trim().length < 2) return;
     let vigente = true;
+    const controlador = new AbortController();
     const temporizador = setTimeout(async () => {
       setCargando(true);
       setError(false);
       try {
         const url = 'https://apis.datos.gob.ar/georef/api/localidades?nombre=' +
           encodeURIComponent(consulta.trim()) + '&max=20&campos=estandar';
-        const respuesta = await fetch(url);
+        const respuesta = await fetch(url, { signal: controlador.signal });
         if (!respuesta.ok) throw new Error('No se pudo consultar GeoRef');
         const datos = await respuesta.json() as { localidades?: ResultadoGeoRef[] };
         const localidades = (datos.localidades ?? [])
@@ -238,6 +239,7 @@ export function SelectorLocalidad({
     return () => {
       vigente = false;
       clearTimeout(temporizador);
+      controlador.abort();
     };
   }, [consulta, seleccionada, valorAlternativo, ubicacionReferencia, localidadesExcluir, intentoBusqueda]);
 

@@ -1,5 +1,5 @@
 // Archivo: mobile/src/presentation/components/inicio/FormularioRutaCompartido.tsx
-/** Campos de ruta reutilizados por Buscar viajes y Alertas de ruta. */
+/** Campos de ruta reutilizados por Buscar viajes y Alertas de viaje. */
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Animated, Text } from 'react-native';
 import type { LocalidadArgentina } from '../../../modules/localidades';

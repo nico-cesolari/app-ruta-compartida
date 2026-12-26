@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   // Contenedor único de los bloques del buscador.
   contenedorBuscador: {
     width: '100%',
-    paddingTop: 8,
+    paddingTop: 0,
     paddingHorizontal: 0,
     marginHorizontal: 0,
   },

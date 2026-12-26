@@ -30,6 +30,7 @@ interface Props {
   modoActivo: ModoViaje;
   cargando?: boolean;
   onCambiar: (modo: ModoViaje) => void;
+  onRolBloqueado?: (modo: ModoViaje) => void;
 }
 
 interface MarcoOpcion {
@@ -52,6 +53,7 @@ export function SelectorModoViaje({
   modoActivo,
   cargando = false,
   onCambiar,
+  onRolBloqueado,
 }: Props) {
   const { t } = useIdioma();
 
@@ -293,7 +295,14 @@ export function SelectorModoViaje({
   ]);
 
   const seleccionar = (modo: ModoViaje) => {
-    if (cargando || modo === modoActivo) return;
+    if (cargando) return;
+
+    if (!rolesHabilitados.includes(modo)) {
+      onRolBloqueado?.(modo);
+      return;
+    }
+
+    if (modo === modoActivo) return;
     onCambiar(modo);
   };
 

@@ -45,6 +45,7 @@ import { HomeScreen } from '../screens/PantallaInicio';
 import { LoginScreen } from '../screens/PantallaInicioSesion';
 import { CortinaDeColor } from '../components/transiciones/CortinaDeColor';
 import { LogoPin } from '../components/marca/LogoPin';
+import { ToastRolConductorBloqueado } from '../components/ToastRolConductorBloqueado';
 import { ProfileScreen } from '../screens/PantallaPerfil';
 import { ReservasScreen } from '../../modules/reservas';
 import { MensajesScreen } from '../screens/PantallaMensajes';
@@ -152,6 +153,8 @@ function AppNavigatorContenido({
 
   const { actualizacion } = useActualizacionAplicacion(conectado, restaurando);
   const { alertar: mostrarAlerta, renderDialogo, renderToast } = useDialogosAplicacion();
+  const [avisoRolConductorVisible, setAvisoRolConductorVisible] = useState(false);
+  const ocultarAvisoRolConductor = useCallback(() => setAvisoRolConductorVisible(false), []);
 
   const [pestana, setPestana] = useState<TabId>('home');
   const [solicitudVolverArribaHome, setSolicitudVolverArribaHome] = useState(0);
@@ -1136,7 +1139,9 @@ function AppNavigatorContenido({
                 abrirCobroAlEntrar: true,
               })}
               onAbrirHabilitacionConductor={() => setSub({ tipo: 'habilitacionConductor' })}
+              onAvisoRolConductorBloqueado={() => setAvisoRolConductorVisible(true)}
               onAbrirMisPaquetes={() => setSub({ tipo: 'misPaquetes' })}
+              onAbrirMisDocumentos={() => setSub({ tipo: 'misDocumentos' })}
               onAbrirVehiculos={() => setSub({ tipo: 'vehiculos' })}
               onAbrirMetodosCobro={() => setSub({ tipo: 'pagos', finalidad: 'cobro' })}
               onAbrirMetodosPago={() => setSub({ tipo: 'pagos', finalidad: 'pago' })}
@@ -1356,6 +1361,14 @@ function AppNavigatorContenido({
 
       {renderDialogo}
       {renderToast}
+      <ToastRolConductorBloqueado
+        visible={avisoRolConductorVisible}
+        onOcultar={ocultarAvisoRolConductor}
+        onAbrirHabilitacion={() => {
+          ocultarAvisoRolConductor();
+          setSub({ tipo: 'habilitacionConductor' });
+        }}
+      />
     </View>
   );
 }

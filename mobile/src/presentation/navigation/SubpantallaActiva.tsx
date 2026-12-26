@@ -88,7 +88,17 @@ export function SubpantallaActiva({
       );
 
     case 'editarPerfil':
-      return <EditarPerfilScreen onVolver={onCerrar} />;
+      return (
+        <EditarPerfilScreen
+          onVolver={() => {
+            if (sub.volverA === 'habilitacionConductor') {
+              onCambiarSub({ tipo: 'habilitacionConductor' });
+              return;
+            }
+            onCerrar();
+          }}
+        />
+      );
 
     case 'configuracion':
       return <ConfiguracionScreen onVolver={onCerrar} />;
@@ -213,14 +223,25 @@ export function SubpantallaActiva({
       return (
         <HabilitacionConductorScreen
           onVolver={onCerrar}
-          onVerDocumentos={() => onCambiarSub({ tipo: 'misDocumentos' })}
+          onVerDocumentos={() => onCambiarSub({ tipo: 'misDocumentos', volverA: 'habilitacionConductor' })}
+          onCompletarPerfil={() => onCambiarSub({ tipo: 'editarPerfil', volverA: 'habilitacionConductor' })}
           onVerMisViajes={onVerMisViajes}
           onRolesActualizados={onRolesActualizados}
         />
       );
 
     case 'misDocumentos':
-      return <MisDocumentosScreen onVolver={onCerrar} />;
+      return (
+        <MisDocumentosScreen
+          onVolver={() => {
+            if (sub.volverA === 'habilitacionConductor') {
+              onCambiarSub({ tipo: 'habilitacionConductor' });
+              return;
+            }
+            onCerrar();
+          }}
+        />
+      );
 
     case 'vehiculos':
       return (

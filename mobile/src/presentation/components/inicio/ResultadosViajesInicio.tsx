@@ -129,9 +129,7 @@ export function ResultadosViajesInicio({
             <EstadoVacio
               icono="search"
               titulo="No encontramos viajes"
-              accionTitulo="Ampliá la fecha"
-              onAccion={onCambiarFecha}
-              detalle="No hay viajes disponibles para esta ruta y fecha. Probá otra fecha o revisá los filtros de búsqueda."
+              detalle="Todavía no hay viajes para tu búsqueda. Probá cambiando algún dato."
             />
           </View>
         ) : null}
@@ -151,7 +149,7 @@ export function ResultadosViajesInicio({
                 </View>
               </View>
               <Text style={stylesAlerta.descripcion}>
-                Tu alerta se compartirá con conductores que tengan registrada la localidad del recorrido o la sede del evento seleccionado.
+                Avisamos a conductores frecuentes de esta ruta que buscás. Si alguno publica, te avisaremos.
               </Text>
               <BotonAccion
                 label={generandoAlerta ? 'Enviando alerta…' : 'Crear alerta'}
@@ -164,7 +162,7 @@ export function ResultadosViajesInicio({
               />
               <View style={stylesAlerta.pie}>
                 <Icono nombre="shield" tamano={14} color={colors.textMuted} />
-                <Text style={stylesAlerta.pieTexto}>No se reserva ningún asiento.</Text>
+                <Text style={stylesAlerta.pieTexto}>Crear la alerta no reserva un asiento.</Text>
               </View>
             </View>
           </ReanimatedAnimated.View>

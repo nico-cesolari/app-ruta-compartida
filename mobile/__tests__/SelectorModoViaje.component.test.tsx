@@ -62,20 +62,39 @@ describe('SelectorModoViaje', () => {
     expect(estiloGrupo.marginBottom).toBe(0);
   });
 
-  it('solicita el cambio o la habilitación para la opción elegida', () => {
+  it('no cambia al rol bloqueado y avisa que debe habilitarlo', () => {
     const onCambiar = jest.fn();
+    const onRolBloqueado = jest.fn();
 
     renderConIdioma(
       <SelectorModoViaje
         rolesHabilitados={['pasajero']}
         modoActivo="pasajero"
         onCambiar={onCambiar}
+        onRolBloqueado={onRolBloqueado}
       />,
     );
 
     fireEvent.press(
       screen.getByRole('tab', { name: etiquetaConductorBloqueado }),
     );
+
+    expect(onCambiar).not.toHaveBeenCalled();
+    expect(onRolBloqueado).toHaveBeenCalledWith('conductor');
+  });
+
+  it('permite cambiar a Conductor cuando el rol está habilitado', () => {
+    const onCambiar = jest.fn();
+
+    renderConIdioma(
+      <SelectorModoViaje
+        rolesHabilitados={['pasajero', 'conductor']}
+        modoActivo="pasajero"
+        onCambiar={onCambiar}
+      />,
+    );
+
+    fireEvent.press(screen.getAllByRole('tab')[1]);
 
     expect(onCambiar).toHaveBeenCalledWith('conductor');
   });

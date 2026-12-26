@@ -1,5 +1,5 @@
 # Archivo: backend/semillas/alertas.py
-"""Escenarios reproducibles de alertas de ruta para las cuentas demo."""
+"""Escenarios reproducibles de alertas de viaje para las cuentas demo."""
 from __future__ import annotations
 
 from datetime import timedelta

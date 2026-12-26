@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
+  ActivityIndicator,
   Text,
   View,
 } from 'react-native';
@@ -19,6 +20,8 @@ import type {
   MochilerosRepository,
   PerfilMochilero,
 } from '../domain/Mochileros';
+import { useDialogosAplicacion } from '../../../presentation/hooks/useDialogosAplicacion';
+import { useSeguimientoVisitaMochileros } from './useSeguimientoVisitaMochileros';
 
 interface Props {
   servicios: MochilerosRepository;
@@ -58,6 +61,7 @@ export function MochilerosScreen({
   void _onAbrirAmigos;
 
   const insets = useSafeAreaInsets();
+  const { alertar, preguntar, renderDialogo, renderToast } = useDialogosAplicacion();
   const [estado, setEstado] = useState<EstadoMochileros | null>(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -83,6 +87,16 @@ export function MochilerosScreen({
       if (montadoRef.current) setCargando(false);
     }
   }, [servicios]);
+
+  const {
+    seguimiento,
+    iniciando: iniciandoSeguimiento,
+    error: errorSeguimiento,
+    iniciarSeguimiento,
+    cancelarSeguimiento,
+  } = useSeguimientoVisitaMochileros({
+    servicios, preguntar, alertar, alConfirmarVisita: cargarEstado,
+  });
 
   useEffect(() => {
     montadoRef.current = true;
@@ -125,6 +139,11 @@ export function MochilerosScreen({
   }, [activo, cargarEstado, estado, mostrarDestinosVisitados, mostrarInsignia, servicios]);
 
   const switchDependienteDeshabilitado = !activo || cargando || guardando;
+  const modoMochileroActivo = Boolean(perfilGuardado?.activo) && activo;
+
+  useEffect(() => {
+    if (!modoMochileroActivo && seguimiento) void cancelarSeguimiento();
+  }, [modoMochileroActivo, seguimiento, cancelarSeguimiento]);
 
   return (
     <View style={[styles.pantalla, { paddingTop: insets.top }]}>
@@ -193,7 +212,7 @@ export function MochilerosScreen({
               trackColor={{ false: PALETA.switchApagado, true: PALETA.marron }}
               thumbColor={PALETA.blanco}
               ios_backgroundColor={PALETA.switchApagado}
-              style={[styles.switch, styles.switchPrincipal]}
+              style={styles.switch}
             />
           </View>
         </View>
@@ -262,6 +281,75 @@ export function MochilerosScreen({
           </View>
         </View>
 
+        <View style={styles.tarjeta}>
+          <Text style={styles.tituloGrupo}>DESTINOS Y MEDALLAS</Text>
+          <Text style={styles.resumenDestinos}>
+            {estado ? `${estado.destinos_visitados} de ${estado.total_destinos} destinos acreditados` : 'Cargando tu progreso…'}
+          </Text>
+          <Text style={styles.ayudaDestinos}>
+            Al llegar a un destino, podés acreditar la visita con ubicación precisa y cinco minutos de permanencia.
+          </Text>
+
+          {cargando ? (
+            <ActivityIndicator color={PALETA.marron} style={styles.cargaDestinos} />
+          ) : estado?.destinos.map(destino => {
+            const activoEnEsteDestino = seguimiento?.destinoId === destino.id;
+            const medalla = estado.medallas.find(item => item.destino_id === destino.id);
+            const segundosRestantes = seguimiento?.respuesta.segundos_restantes ?? 300;
+            const minutos = Math.floor(Math.max(0, segundosRestantes) / 60);
+            const segundos = Math.max(0, segundosRestantes) % 60;
+            const tiempo = `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+
+            return (
+              <View key={destino.id} style={styles.filaDestino}>
+                <View style={styles.textosFila}>
+                  <Text style={styles.tituloFila}>{destino.nombre}</Text>
+                  <Text style={styles.descripcionFila}>{destino.localidad}, {destino.provincia}</Text>
+                  {medalla ? <Text style={styles.medallaDestino}>{medalla.desbloqueada ? `Medalla: ${medalla.nombre}` : 'Medalla pendiente'}</Text> : null}
+                </View>
+
+                {destino.visitado ? (
+                  <Text style={styles.destinoVisitado}>Visitado</Text>
+                ) : activoEnEsteDestino ? (
+                  <View style={styles.accionesDestino}>
+                    <Text style={styles.destinoEnCurso}>En curso · {tiempo}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Cancelar acreditación de ${destino.nombre}`}
+                      onPress={() => void cancelarSeguimiento()}
+                      style={styles.botonDestinoSecundario}
+                    >
+                      <Text style={styles.textoBotonDestinoSecundario}>Cancelar</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Acreditar visita a ${destino.nombre}`}
+                    accessibilityState={{ disabled: !modoMochileroActivo || iniciandoSeguimiento || Boolean(seguimiento) }}
+                    disabled={!modoMochileroActivo || iniciandoSeguimiento || Boolean(seguimiento)}
+                    onPress={() => void iniciarSeguimiento(destino.id)}
+                    style={({ pressed }) => [
+                      styles.botonDestino,
+                      (!modoMochileroActivo || iniciandoSeguimiento || Boolean(seguimiento)) && styles.botonDestinoDeshabilitado,
+                      pressed && styles.botonDestinoPresionado,
+                    ]}
+                  >
+                    <Text style={styles.textoBotonDestino}>
+                      {iniciandoSeguimiento ? 'Iniciando…' : 'Acreditar'}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            );
+          })}
+
+          {!modoMochileroActivo ? (
+            <Text style={styles.ayudaDestinos}>Activá y guardá el modo Mochilero/a para comenzar a acreditar destinos.</Text>
+          ) : null}
+          {errorSeguimiento ? <Text accessibilityRole="alert" style={styles.error}>{errorSeguimiento}</Text> : null}
+        </View>
+
         <View style={[
           styles.tarjeta,
           styles.tarjetaCompaneros,
@@ -293,7 +381,7 @@ export function MochilerosScreen({
             style={styles.iconoAviso}
           />
           <Text style={styles.textoAviso}>
-            Ser mochilero/a no cambia tus roles de pasajero o conductor, tu ubicación no será compartida.
+            Tu ubicación precisa se usa solo para verificar una visita mientras la app está abierta. No se publica ni se comparte en tiempo real.
           </Text>
         </View>
       </ScrollView>
@@ -317,6 +405,8 @@ export function MochilerosScreen({
           <Text style={styles.textoBotonGuardar}>{guardando ? 'Guardando…' : 'Guardar cambios'}</Text>
         </Pressable>
       </View>
+      {renderDialogo}
+      {renderToast}
     </View>
   );
 }
@@ -499,6 +589,78 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 21,
     fontWeight: '800',
+  },
+  resumenDestinos: {
+    color: PALETA.texto,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    marginTop: 4,
+  },
+  ayudaDestinos: {
+    color: PALETA.secundario,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 6,
+  },
+  cargaDestinos: {
+    marginVertical: 20,
+  },
+  filaDestino: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 13,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: PALETA.divisor,
+  },
+  medallaDestino: {
+    color: PALETA.secundario,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 3,
+  },
+  destinoVisitado: {
+    color: PALETA.verde,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  destinoEnCurso: {
+    color: PALETA.marron,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  accionesDestino: {
+    alignItems: 'flex-end',
+    gap: 7,
+  },
+  botonDestino: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: PALETA.marron,
+  },
+  botonDestinoDeshabilitado: {
+    opacity: 0.4,
+  },
+  botonDestinoPresionado: {
+    opacity: 0.82,
+  },
+  textoBotonDestino: {
+    color: PALETA.blanco,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  botonDestinoSecundario: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  textoBotonDestinoSecundario: {
+    color: PALETA.secundario,
+    fontSize: 12,
+    fontWeight: '700',
   },
   error: {
     color: '#A63226',

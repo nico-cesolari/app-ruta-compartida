@@ -125,7 +125,7 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={styles.contenido}
         >
-          <Encabezado titulo="Enviar un paquete" onVolver={onVolver} />
+          <Encabezado titulo="Enviar un paquete" subtitulo="Coordiná el envío de tu paquete en un viaje disponible." onVolver={onVolver} />
 
           <Tarjeta style={styles.resumen}>
             <View style={styles.resumenIcono}>

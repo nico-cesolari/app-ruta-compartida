@@ -15,14 +15,15 @@ interface Props {
   colorSubtitulo?: string;
   colorFondoVolver?: string;
   colorIconoVolver?: string;
+  margenInferior?: number;
 }
 
 /** Presenta el título, el subtítulo enriquecido y la acción de volver. */
-export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubtitulo, colorFondoVolver, colorIconoVolver }: Props) {
+export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubtitulo, colorFondoVolver, colorIconoVolver, margenInferior }: Props) {
   const { t } = useIdioma();
 
   return (
-    <View style={styles.fila}>
+    <View style={[styles.fila, margenInferior !== undefined ? { marginBottom: margenInferior } : null]}>
       {onVolver ? (
         <BotonVolver
           onPress={onVolver}

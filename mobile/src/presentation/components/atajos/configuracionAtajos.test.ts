@@ -4,6 +4,7 @@ import {
   CATALOGO_ATAJOS,
   CATALOGO_EXTRA_POR_MODO,
   MAXIMO_ATAJOS,
+  filtrarAtajosPorEstadoRol,
   migrarAtajosGuardados,
   normalizarAtajos,
 } from './configuracionAtajos';
@@ -11,10 +12,10 @@ import {
 describe('catálogo de atajos', () => {
   it('muestra solo acciones propias del modo y no duplica pestañas principales', () => {
     expect(ATAJOS_POR_MODO.pasajero).toEqual([
-      'alertas-ruta', 'mis-paquetes', 'conductor', 'metodos-pago', 'historial',
+      'alertas-ruta', 'metodos-pago', 'historial', 'habilitar-conductor',
     ]);
     expect(ATAJOS_POR_MODO.conductor).toEqual([
-      'alertas-ruta', 'mis-vehiculos', 'metodos-cobro', 'conductor', 'historial',
+      'mis-vehiculos', 'mis-documentos', 'metodos-cobro', 'historial',
     ]);
     expect(new Set(ATAJOS_POR_MODO.pasajero).size).toBe(ATAJOS_POR_MODO.pasajero.length);
     expect(new Set(ATAJOS_POR_MODO.conductor).size).toBe(ATAJOS_POR_MODO.conductor.length);
@@ -38,26 +39,23 @@ describe('catálogo de atajos', () => {
     ]);
   });
 
-  it('permite consultar Alertas de ruta desde ambos roles', () => {
-    expect(CATALOGO_ATAJOS['alertas-ruta'].modosPermitidos).toEqual(['pasajero', 'conductor']);
+  it('muestra Alertas de viaje solo al pasajero', () => {
+    expect(CATALOGO_ATAJOS['alertas-ruta'].etiqueta).toBe('Alertas de viaje');
+    expect(CATALOGO_ATAJOS['alertas-ruta'].modosPermitidos).toEqual(['pasajero']);
     expect(ATAJOS_POR_MODO.pasajero).toContain('alertas-ruta');
-    expect(ATAJOS_POR_MODO.conductor).toContain('alertas-ruta');
+    expect(ATAJOS_POR_MODO.conductor).not.toContain('alertas-ruta');
   });
 
-  it('incorpora Alertas de ruta al migrar incluso preferencias antiguas completas', () => {
-    const migrados = migrarAtajosGuardados([
+  it('migra preferencias anteriores al nuevo orden definido para cada rol', () => {
+    const migradosPasajero = migrarAtajosGuardados([
       'publicar-viaje', 'solicitudes', 'cobrar-qr', 'asientos',
       'seguimiento', 'mis-vehiculos', 'metodos-cobro', 'conductor',
       'historial', 'mis-calificaciones',
-    ], 'conductor');
+    ], 'pasajero');
+    const migradosConductor = migrarAtajosGuardados(['alertas-ruta', 'conductor', 'historial'], 'conductor');
 
-    expect(migrados).toContain('alertas-ruta');
-    expect(migrados).toContain('historial');
-    expect(migrados).not.toContain('publicar-viaje');
-    expect(migrados).not.toContain('asientos');
-    expect(migrados).not.toContain('cobrar-qr');
-    expect(migrados).not.toContain('seguimiento');
-    expect(migrados.length).toBeLessThanOrEqual(MAXIMO_ATAJOS);
+    expect(migradosPasajero).toEqual(ATAJOS_POR_MODO.pasajero);
+    expect(migradosConductor).toEqual(ATAJOS_POR_MODO.conductor);
   });
 
   it('separa métodos de pago por rol y muestra Mi actividad en ambos modos', () => {
@@ -81,10 +79,7 @@ describe('catálogo de atajos', () => {
       'mis-vehiculos',
     ], 'conductor');
 
-    expect(normalizados).toEqual([
-      'alertas-ruta',
-      'mis-vehiculos',
-    ]);
+    expect(normalizados).toEqual(['mis-vehiculos']);
 
     expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('cobrar-qr');
     expect(CATALOGO_EXTRA_POR_MODO.conductor).not.toContain('seguimiento');
@@ -93,7 +88,15 @@ describe('catálogo de atajos', () => {
 
   it('abre la habilitación de conductor en una pantalla independiente de Roles y permisos', () => {
     expect(CATALOGO_ATAJOS['mis-vehiculos'].destino).toBe('vehiculos');
-    expect(CATALOGO_ATAJOS.conductor.destino).toBe('habilitacion-conductor');
+    expect(CATALOGO_ATAJOS['habilitar-conductor'].destino).toBe('habilitacion-conductor');
+    expect(CATALOGO_ATAJOS['mis-documentos'].destino).toBe('documentos');
+  });
+
+  it('oculta Habilitar conductor cuando la cuenta ya tiene ese rol', () => {
+    expect(filtrarAtajosPorEstadoRol(ATAJOS_POR_MODO.pasajero, false)).toEqual([
+      'alertas-ruta', 'metodos-pago', 'historial',
+    ]);
+    expect(filtrarAtajosPorEstadoRol(ATAJOS_POR_MODO.pasajero, true)).toEqual(ATAJOS_POR_MODO.pasajero);
   });
 
   it('conserva el orden elegido como una lista continua de accesos', () => {
@@ -127,7 +130,7 @@ describe('catálogo de atajos', () => {
     expect(normalizarAtajos([
       'buscar-viaje', 'buscar-viaje', 'seguimiento', 'no-existe',
       'mis-reservas', 'mensajes', 'eventos', 'conductor', 'mis-paquetes',
-    ], 'pasajero')).toEqual(['conductor', 'mis-paquetes']);
+    ], 'pasajero')).toEqual([]);
   });
 
   it('no duplica las pestañas principales según el modo activo', () => {
@@ -153,7 +156,8 @@ describe('catálogo de atajos', () => {
     expect(normalizados).not.toContain('asientos');
     expect(normalizados).toContain('mis-vehiculos');
     expect(normalizados).toContain('metodos-cobro');
-    expect(normalizados).toContain('conductor');
+    expect(normalizados).toContain('mis-documentos');
+    expect(normalizados).not.toContain('alertas-ruta');
     expect(normalizados).toContain('historial');
   });
 

@@ -6,6 +6,7 @@ import { colors, spacing } from '../../../core/theme/theme';
 import type { RolViajes } from '../../../data/datasources/ViajesApi';
 import { SelectorModoViaje } from '../../../modules/viajes';
 import { useIdioma } from '../../context/IdiomaContext';
+import { Encabezado } from '../Encabezado';
 import { BotonVolver } from '../BotonVolver';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   modoActivo: 'pasajero' | 'conductor';
   rolesCargando: boolean;
   onCambiarModo: (rol: 'pasajero' | 'conductor') => void;
+  onRolBloqueado?: (rol: 'pasajero' | 'conductor') => void;
   primerNombre: string;
   esPasajero: boolean;
   notificacionesNuevas: number;
@@ -27,6 +29,7 @@ export function CabeceraInicio({
   modoActivo,
   rolesCargando,
   onCambiarModo,
+  onRolBloqueado,
   primerNombre,
   esPasajero,
   notificacionesNuevas,
@@ -38,14 +41,29 @@ export function CabeceraInicio({
   const hayNotificaciones = notificacionesNuevas > 0;
   const contador = notificacionesNuevas > 99 ? '99+' : String(notificacionesNuevas);
 
+  if (busquedaAbierta) {
+    return (
+      <View testID="saludo-fila-inicio" style={styles.encabezadoBusqueda}>
+        <Encabezado
+          titulo="Buscá tu viaje"
+          subtitulo="Encontrá un viaje que se adapte a tu recorrido."
+          onVolver={onVolverBuscador}
+        />
+      </View>
+    );
+  }
+
   return (
     <View>
+      {!busquedaAbierta ? (
       <SelectorModoViaje
         rolesHabilitados={rolesHabilitados}
         modoActivo={modoActivo}
         cargando={rolesCargando}
         onCambiar={onCambiarModo}
+        onRolBloqueado={onRolBloqueado}
       />
+      ) : null}
       <View testID="saludo-fila-inicio" style={styles.saludoFila}>
         {busquedaAbierta && onVolverBuscador ? (
           <BotonVolver
@@ -127,6 +145,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontWeight: '500',
   },
+  encabezadoBusqueda: { marginHorizontal: spacing.sm },
   acciones: { flexDirection: 'row', alignItems: 'center' },
   botonCircular: {
     width: 48,

@@ -21,7 +21,7 @@ export interface BorradorAlertaRuta {
 /** Pantallas que se presentan por encima de las pestañas principales. */
 export type Subpantalla =
   | { tipo: 'perfil' }
-  | { tipo: 'editarPerfil' }
+  | { tipo: 'editarPerfil'; volverA?: 'habilitacionConductor' }
   | { tipo: 'configuracion' }
   | { tipo: 'ayudaSoporte' }
   | { tipo: 'pagos'; finalidad?: 'pago' | 'cobro' }
@@ -44,7 +44,7 @@ export type Subpantalla =
   | { tipo: 'seguimiento'; viajeId: string; modo: 'conductor' | 'pasajero'; abrirCobroAlEntrar?: boolean; permitirFinalizarSinSeguimiento?: boolean }
   | { tipo: 'reservaConfirmada'; viaje: Ride; asientos: number; estadoSolicitud: EstadoSolicitudReserva; solicitud: SolicitudCreada }
   | { tipo: 'habilitacionConductor' }
-  | { tipo: 'misDocumentos' }
+  | { tipo: 'misDocumentos'; volverA?: 'habilitacionConductor' }
   | { tipo: 'vehiculos' };
 
 export interface EntradaReserva {

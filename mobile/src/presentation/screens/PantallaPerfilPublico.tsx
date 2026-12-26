@@ -164,7 +164,7 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
         contentContainerStyle={styles.contenido}
         showsVerticalScrollIndicator={false}
       >
-        <Encabezado titulo="Perfil" onVolver={onVolver} />
+        <Encabezado titulo="Perfil" subtitulo="Información pública de esta persona y su actividad en Ruta Compartida." onVolver={onVolver} />
 
         {cargando ? (
           <SkeletonPerfilPublico />

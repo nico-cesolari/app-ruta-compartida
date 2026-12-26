@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { container } from '../../di/container';
 
-/** Operaciones explícitas que necesita la pantalla de Alertas de ruta. */
+/** Operaciones explícitas que necesita la pantalla de Alertas de viaje. */
 export function useServiciosSolicitudesViaje() {
   return useMemo(() => ({
     obtenerAlertas: (modo: 'pasajero' | 'conductor') =>

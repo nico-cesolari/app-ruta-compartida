@@ -205,7 +205,7 @@ export function ConfiguracionScreen({ onVolver }: Props) {
   return (
     <ScreenContainer>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contenido}>
-        <Encabezado titulo={t('settings.title')} onVolver={solicitarSalida} />
+        <Encabezado titulo={t('settings.title')} subtitulo={t('settings.subtitle')} onVolver={solicitarSalida} />
 
         <Text accessibilityRole="header" style={[styles.seccion, { color: palette.textMuted }]}>{t('settings.appearance')}</Text>
         <View style={[styles.filaTema, { backgroundColor: palette.surface, borderColor: palette.border }]}>

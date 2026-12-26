@@ -8,7 +8,8 @@ from compartido.persistencia import conexion
 from modulos.identidad.api import bloquear_cuenta_activa
 from modulos.identidad.api import (
     conductor_habilitado, nombres_coinciden_con_licencia,
-    obtener_licencia_conducir, obtener_roles, reemplazar_roles,
+    obtener_licencia_conducir, obtener_roles, obtener_usuario_por_id,
+    reemplazar_roles,
 )
 from modulos.identidad.api import RolesBody
 from modulos.viajes.persistencia import roles_viaje as repositorio
@@ -40,6 +41,7 @@ class GestorRolesViaje:
         self._conductor_habilitado = dependencias.get("conductor_habilitado") or conductor_habilitado
         self._nombres_coinciden = dependencias.get("nombres_coinciden") or nombres_coinciden_con_licencia
         self._obtener_licencia = dependencias.get("obtener_licencia") or obtener_licencia_conducir
+        self._obtener_usuario_por_id = dependencias.get("obtener_usuario_por_id") or obtener_usuario_por_id
         self._obtener_roles = dependencias.get("obtener_roles") or obtener_roles
         self._reemplazar_roles = dependencias.get("reemplazar_roles") or reemplazar_roles
 
@@ -78,10 +80,35 @@ class GestorRolesViaje:
                 "Antes de activar el rol conductor, subí una licencia vigente y completá su validación."
             )
         licencia = self._obtener_licencia(usuario_id)
-        if not self._nombre_coincide(usuario, licencia):
+        perfil = self._obtener_perfil_para_activar(usuario_id, usuario)
+        if not self._perfil_completo(perfil):
+            raise ErrorCambioRoles(
+                "Para activar el rol Conductor, completá el 100% de tu perfil: nombre, foto de perfil, teléfono, ciudad y sobre mí."
+            )
+        if not self._nombre_coincide(perfil, licencia):
             raise ErrorCambioRoles(
                 "El nombre completo de tu perfil debe coincidir con el de tu licencia de conducir para activar el rol conductor."
             )
+
+    def _obtener_perfil_para_activar(self, usuario_id, usuario):
+        """Usa el perfil completo del usuario o lo recupera desde Identidad."""
+        campos = ("nombre", "foto", "telefono", "ciudad", "bio")
+        if all(campo in usuario for campo in campos):
+            return usuario
+        return self._obtener_usuario_por_id(usuario_id)
+
+    @staticmethod
+    def _perfil_completo(usuario):
+        """Aplica exactamente los cinco campos del indicador de PantallaPerfil."""
+        if not usuario:
+            return False
+        return bool(
+            str(usuario.get("nombre") or "").strip()
+            and usuario.get("foto")
+            and str(usuario.get("telefono") or "").strip()
+            and str(usuario.get("ciudad") or "").strip()
+            and str(usuario.get("bio") or "").strip()
+        )
 
     def _nombre_coincide(self, usuario, licencia):
         nombre_licencia = licencia.get("nombre_completo") if licencia else None

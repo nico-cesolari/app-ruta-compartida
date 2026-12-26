@@ -12,6 +12,7 @@ import {
   CATALOGO_ATAJOS,
   MAXIMO_ATAJOS,
   normalizarAtajos,
+  filtrarAtajosPorEstadoRol,
   type IdAtajo,
   type ModoAtajos,
 } from './configuracionAtajos';
@@ -23,12 +24,13 @@ interface Props {
   modo: ModoAtajos;
   usuarioId: string;
   disponibilidad?: DisponibilidadAtajos;
+  mostrarHabilitarConductor?: boolean;
   destacarAtajo?: IdAtajo;
   atajoEnCurso?: IdAtajo;
   onAbrirAtajo: (id: IdAtajo) => void;
 }
 
-const CLAVE_ATAJOS = '@ruta-compartida/atajos-v4';
+const CLAVE_ATAJOS = '@ruta-compartida/atajos-v5';
 const CLAVE_ATAJOS_ANTERIOR_V3 = '@ruta-compartida/atajos-v3';
 const CLAVE_ATAJOS_ANTERIOR_V2 = '@ruta-compartida/atajos-v2';
 const CLAVE_ATAJOS_ANTERIOR_V1 = '@ruta-compartida/atajos-v1';
@@ -42,6 +44,7 @@ function AtajosSectionComponent({
   modo,
   usuarioId,
   disponibilidad = {},
+  mostrarHabilitarConductor = true,
   destacarAtajo,
   atajoEnCurso,
   onAbrirAtajo,
@@ -102,8 +105,8 @@ function AtajosSectionComponent({
   }, [claveStorage, claveStorageAnteriorV1, claveStorageAnteriorV2, claveStorageAnteriorV3, modo]);
 
   const idsVisibles = useMemo(
-    () => normalizarAtajos(ids, modo),
-    [ids, modo],
+    () => filtrarAtajosPorEstadoRol(normalizarAtajos(ids, modo), mostrarHabilitarConductor),
+    [ids, modo, mostrarHabilitarConductor],
   );
 
   const idsParaMostrar = useMemo(() => {

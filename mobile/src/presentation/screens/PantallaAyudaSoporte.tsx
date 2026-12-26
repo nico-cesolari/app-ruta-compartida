@@ -91,7 +91,13 @@ export function AyudaSoporteScreen({ onVolver }: Props) {
       <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
         <Encabezado
           titulo={vista === 'inicio' ? 'Ayuda y soporte' : vista === 'contacto' ? 'Contactar a soporte' : vista === 'reporte' ? 'Reportar un viaje' : 'Términos, privacidad y seguridad'}
-          subtitulo={vista === 'inicio' ? 'Estamos para ayudarte con tus viajes y tu cuenta' : undefined}
+          subtitulo={vista === 'inicio'
+            ? 'Estamos para ayudarte con tus viajes y tu cuenta.'
+            : vista === 'contacto'
+              ? 'Escribinos y contanos cómo podemos ayudarte.'
+              : vista === 'reporte'
+                ? 'Compartinos los detalles para revisar lo ocurrido.'
+                : 'Consultá las condiciones de uso, privacidad y seguridad.'}
           onVolver={vista === 'inicio' ? onVolver : () => setVista('inicio')}
         />
 

@@ -37,7 +37,10 @@ def test_habilitar_conductor_no_requiere_vehiculo_si_licencia_y_nombre_estan_val
 
     resultado = gestor.actualizar(
         RolesBody(roles=["pasajero", "conductor"]),
-        {"google_id": "usuario-1", "nombre": "Persona"},
+        {
+            "google_id": "usuario-1", "nombre": "Persona", "foto": "foto.jpg",
+            "telefono": "3511234567", "ciudad": "Leones", "bio": "Viajo seguido.",
+        },
     )
 
     assert resultado == {"roles": ["conductor", "pasajero"]}

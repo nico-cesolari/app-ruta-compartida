@@ -190,6 +190,10 @@ def test_habilitacion_conductor_requiere_vehiculo_verificado_y_persiste_roles_en
         conductor_habilitado=lambda uid: True,
         obtener_licencia=lambda uid: {"nombre_completo": "Ana Pérez"},
         nombres_coinciden=lambda nombre, legal: nombre == legal,
+        obtener_usuario_por_id=lambda _uid: {
+            "nombre": "Ana Pérez", "foto": "foto.jpg", "telefono": "3511234567",
+            "ciudad": "Leones", "bio": "Viajo seguido.",
+        },
         vehiculo_habilitado_en_transaccion=lambda con, uid: True,
         reemplazar_roles=lambda con, uid, roles: eventos.append(
             ("guardar", con, uid, roles)
@@ -198,7 +202,10 @@ def test_habilitacion_conductor_requiere_vehiculo_verificado_y_persiste_roles_en
 
     resultado = gestor.actualizar(
         RolesBody(roles=["pasajero", "conductor"]),
-        {"google_id": "usuario-1", "nombre": "Ana Pérez"},
+        {
+            "google_id": "usuario-1", "nombre": "Ana Pérez", "foto": "foto.jpg",
+            "telefono": "3511234567", "ciudad": "Leones", "bio": "Viajo seguido.",
+        },
     )
 
     assert resultado == {"roles": ["conductor", "pasajero"]}
@@ -238,7 +245,10 @@ def test_gestor_roles_conserva_pasajero_aunque_existan_reservas_activas():
 
     resultado = gestor.actualizar(
         RolesBody(roles=["conductor"]),
-        {"google_id": "usuario-1", "nombre": "Ana Pérez"},
+        {
+            "google_id": "usuario-1", "nombre": "Ana Pérez", "foto": "foto.jpg",
+            "telefono": "3511234567", "ciudad": "Leones", "bio": "Viajo seguido.",
+        },
     )
 
     assert resultado == {"roles": ["conductor", "pasajero"]}
@@ -281,13 +291,12 @@ def test_actualizar_roles_vacios_conserva_pasajero():
     assert resultado == {"roles": ["pasajero"]}
     assert guardados == [("usuario-1", ["pasajero"])]
 
-def test_gestor_roles_no_activa_conductor_sin_vehiculo_verificado():
+def test_gestor_roles_permite_activar_conductor_sin_vehiculo_verificado():
     from contextlib import contextmanager
     from types import SimpleNamespace
 
-    import pytest
     from modulos.identidad.modelos import RolesBody
-    from modulos.viajes.casos_uso.roles import ErrorCambioRoles, GestorRolesViaje
+    from modulos.viajes.casos_uso.roles import GestorRolesViaje
 
     guardados = []
 
@@ -305,15 +314,17 @@ def test_gestor_roles_no_activa_conductor_sin_vehiculo_verificado():
         conductor_habilitado=lambda uid: True,
         obtener_licencia=lambda uid: {"nombre_completo": "Ana Pérez"},
         nombres_coinciden=lambda nombre, legal: True,
-        vehiculo_habilitado_en_transaccion=lambda con, uid: False,
         reemplazar_roles=lambda *args: guardados.append(args),
     )
 
-    with pytest.raises(ErrorCambioRoles, match="vehículo activo con patente verificada"):
-        gestor.actualizar(
-            RolesBody(roles=["pasajero", "conductor"]),
-            {"google_id": "usuario-1", "nombre": "Ana Pérez"},
-        )
+    resultado = gestor.actualizar(
+        RolesBody(roles=["pasajero", "conductor"]),
+        {
+            "google_id": "usuario-1", "nombre": "Ana Pérez", "foto": "foto.jpg",
+            "telefono": "3511234567", "ciudad": "Leones", "bio": "Viajo seguido.",
+        },
+    )
 
-    assert guardados == []
+    assert resultado == {"roles": ["conductor", "pasajero"]}
+    assert len(guardados) == 1
 

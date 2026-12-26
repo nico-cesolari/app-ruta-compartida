@@ -72,7 +72,7 @@ import type { IdAtajo } from '../components/atajos/configuracionAtajos';
 
 import { EstadoListaViajesInicio } from '../components/inicio/EstadoListaViajesInicio';
 import { styles } from '../styles/PantallaInicio.styles';
-import { obtenerElementosDePagina } from '../utils/Paginacion';
+import { usePaginacionResultadosInicio } from '../hooks/usePaginacionResultadosInicio';
 
 const COLORES_FLUJO_RUTA = {
   naranja: colors.primaryAction,
@@ -96,11 +96,13 @@ interface Props {
   onAdministrarAsientosProximoViaje?: () => void;
   onCobrarQrViaje?: (viajeId: string) => void;
   onAbrirMisPaquetes?: () => void;
+  onAbrirMisDocumentos?: () => void;
   onAbrirVehiculos?: () => void;
   onAbrirMetodosCobro?: () => void;
   onAbrirMetodosPago?: () => void;
   onAbrirActividades?: () => void;
   onAbrirHabilitacionConductor?: () => void;
+  onAvisoRolConductorBloqueado?: () => void;
   roles: RolViajes[];
   rolesHabilitados: RolViajes[];
   modoActivo: 'pasajero' | 'conductor';
@@ -132,11 +134,13 @@ export function HomeScreen({
   onAdministrarAsientosProximoViaje,
   onCobrarQrViaje,
   onAbrirMisPaquetes,
+  onAbrirMisDocumentos,
   onAbrirVehiculos,
   onAbrirMetodosCobro,
   onAbrirMetodosPago,
   onAbrirActividades,
   onAbrirHabilitacionConductor,
+  onAvisoRolConductorBloqueado,
   roles,
   rolesHabilitados,
   modoActivo,
@@ -690,7 +694,7 @@ export function HomeScreen({
 
     // Una fecha puntual permite crear directamente.
     // Si se eligió un rango, usamos el primer día como sugerencia,
-    // pero dejamos que la persona confirme la fecha en Alertas de ruta.
+    // pero dejamos que la persona confirme la fecha en Alertas de viaje.
     const fechaParaBorrador = fechaManual ? (fecha || desde) : '';
 
     const salida = (
@@ -850,8 +854,12 @@ export function HomeScreen({
       case 'mis-paquetes':
         onAbrirMisPaquetes?.();
         break;
+      case 'habilitar-conductor':
       case 'conductor':
         onAbrirHabilitacionConductor?.();
+        break;
+      case 'mis-documentos':
+        onAbrirMisDocumentos?.();
         break;
       case 'mis-vehiculos':
         onAbrirVehiculos?.();
@@ -893,6 +901,7 @@ export function HomeScreen({
     onAdministrarAsientosProximoViaje,
     onCobrarQrViaje,
     onAbrirMisPaquetes,
+    onAbrirMisDocumentos,
     onAbrirVehiculos,
     onAbrirMetodosCobro,
     onAbrirMetodosPago,
@@ -963,60 +972,24 @@ export function HomeScreen({
     recargar,
   });
 
-  const cantidadPaginasViajes = Math.max(
-    1,
-    Math.ceil(viajesVirtualizados.length / ELEMENTOS_POR_PAGINA_RESULTADOS),
-  );
-  const paginaViajesSegura = Math.min(paginaViajesActual, cantidadPaginasViajes);
-  const viajesPaginaActual = useMemo(
-    () => obtenerElementosDePagina(
-      viajesVirtualizados,
-      paginaViajesSegura,
-      ELEMENTOS_POR_PAGINA_RESULTADOS,
-    ),
-    [paginaViajesSegura, viajesVirtualizados],
-  );
-  const primerViajeVisible = viajesVirtualizados.length === 0
-    ? 0
-    : (paginaViajesSegura - 1) * ELEMENTOS_POR_PAGINA_RESULTADOS + 1;
-  const ultimoViajeVisible = Math.min(
-    paginaViajesSegura * ELEMENTOS_POR_PAGINA_RESULTADOS,
-    viajesVirtualizados.length,
-  );
-  const paginasViajesVisibles = useMemo(() => {
-    const maximo = 5;
-    const mitad = Math.floor(maximo / 2);
-    let inicio = Math.max(1, paginaViajesSegura - mitad);
-    const fin = Math.min(cantidadPaginasViajes, inicio + maximo - 1);
-    inicio = Math.max(1, fin - maximo + 1);
-    return Array.from({ length: fin - inicio + 1 }, (_, indice) => inicio + indice);
-  }, [cantidadPaginasViajes, paginaViajesSegura]);
-
-  const navegarPaginaViajes = useCallback(async (pagina: number) => {
-    const destino = Math.max(1, pagina);
-    if (destino <= cantidadPaginasViajes) {
-      setPaginaViajesActual(destino);
-      desplazarAResultados();
-      return;
-    }
-    if (
-      destino !== cantidadPaginasViajes + 1
-      || !hayMas
-      || cargandoMas
-    ) return;
-
-    const seCargoSiguienteBloque = await cargarMas();
-    if (seCargoSiguienteBloque) {
-      setPaginaViajesActual(destino);
-      desplazarAResultados();
-    }
-  }, [
+  const {
     cantidadPaginasViajes,
+    paginaViajesSegura,
+    viajesPaginaActual,
+    primerViajeVisible,
+    ultimoViajeVisible,
+    paginasViajesVisibles,
+    navegarPaginaViajes,
+  } = usePaginacionResultadosInicio({
+    elementos: viajesVirtualizados,
+    paginaActual: paginaViajesActual,
+    setPaginaActual: setPaginaViajesActual,
+    elementosPorPagina: ELEMENTOS_POR_PAGINA_RESULTADOS,
     hayMas,
     cargandoMas,
     cargarMas,
     desplazarAResultados,
-  ]);
+  });
 
   const reservasAceptadasSet = useMemo(() => new Set(reservasAceptadas), [reservasAceptadas]);
   const solicitudesEnviadasSet = useMemo(() => new Set(solicitudesEnviadas), [solicitudesEnviadas]);
@@ -1201,7 +1174,7 @@ export function HomeScreen({
   });
 
   return (
-    <ScreenContainer sinPaddingInferior>
+    <ScreenContainer sinPaddingInferior paddingTop={busquedaAbierta ? spacing.sm : undefined}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1283,6 +1256,11 @@ export function HomeScreen({
                       modo={modoActivo}
                       usuarioId={usuario?.googleId ?? 'local'}
                       disponibilidad={disponibilidadAtajos}
+                      mostrarHabilitarConductor={
+                        !rolesCargando
+                        && !rolesError
+                        && !rolesHabilitados.includes('conductor')
+                      }
                       destacarAtajo={
                         modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
                           ? 'seguimiento'
@@ -1305,6 +1283,9 @@ export function HomeScreen({
                 onCambiarModo: rol => {
                   if (rol !== modoActivo) setBusquedaAbierta(false);
                   onCambiarModo(rol);
+                },
+                onRolBloqueado: rol => {
+                  if (rol === 'conductor') onAvisoRolConductorBloqueado?.();
                 },
                 primerNombre,
                 esPasajero,

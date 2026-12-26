@@ -17,6 +17,7 @@ import { Avatar } from '../components/Avatar';
 import { CampoTexto } from '../components/CampoTexto';
 import { Encabezado } from '../components/Encabezado';
 import { DialogoAplicacion } from '../components/DialogoAplicacion';
+import { DialogoSalidaEditarPerfil } from '../components/DialogoSalidaEditarPerfil';
 import { ErrorBanner } from '../components/errors/BannerError';
 import { useServiciosEditarPerfil } from '../hooks/useServiciosEditarPerfil';
 import { BotonAccion } from '../components/BotonAccion';
@@ -79,6 +80,17 @@ export function EditarPerfilScreen({ onVolver }: Props) {
       actual: camposActuales,
       aplicar: aplicarBorrador,
     });
+  const [huboGuardado, setHuboGuardado] = useState(false);
+
+  useEffect(() => {
+    if (estadoBorrador === 'guardado') {
+      setHuboGuardado(true);
+    } else if (estadoBorrador === null && !restaurandoBorrador) {
+      // Si el borrador deja de existir (por ejemplo, al volver al contenido original),
+      // quitamos también el estado visual de "guardado".
+      setHuboGuardado(false);
+    }
+  }, [estadoBorrador, restaurandoBorrador]);
   const restaurandoBorradorRef = useRef(true);
   restaurandoBorradorRef.current = restaurandoBorrador;
   // undefined = sin cambios; "" = quitar foto; otro = foto nueva
@@ -153,19 +165,7 @@ export function EditarPerfilScreen({ onVolver }: Props) {
   const elegirFoto = async () => {
     setError(null);
     try {
-      // Un solo diálogo nativo: "RutaCompartida quiere acceder a tus fotos".
-      let permiso = await servicios.consultarPermisoGaleria();
-      if (permiso === 'pendiente') {
-        permiso = await servicios.pedirPermisoGaleria();
-        if (permiso !== 'concedido' && permiso !== 'noDisponible') {
-          return; // acaba de decir que no: respetamos la decisión sin insistir
-        }
-      } else if (permiso === 'bloqueado') {
-        // Rechazado antes: el sistema no deja volver a preguntar.
-        setDialogoPermisoFotosVisible(true);
-        return;
-      }
-      // 'concedido' o 'noDisponible' (el selector del sistema no necesita permiso).
+      // El selector nativo gestiona la selección sin pedir acceso previo a toda la biblioteca.
       const foto = await servicios.elegirFoto();
       if (foto) {
         setFotoNueva(foto);
@@ -235,16 +235,20 @@ export function EditarPerfilScreen({ onVolver }: Props) {
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={styles.contenido}
         >
-          <Encabezado titulo="Editar perfil" onVolver={solicitarVolver} />
-          {restaurandoBorrador ? (
-            <Text style={styles.estadoBorrador}>Revisando los cambios guardados…</Text>
-          ) : borradorRecuperado ? (
-            <Text style={styles.estadoBorrador}>Recuperamos tu borrador. Podés continuar donde lo dejaste.</Text>
-          ) : estadoBorrador === 'guardado' ? (
-            <Text style={styles.estadoBorrador}>Borrador guardado automáticamente en este dispositivo.</Text>
-          ) : estadoBorrador === 'error' ? (
-            <Text style={[styles.estadoBorrador, styles.estadoBorradorError]}>No pudimos guardar el borrador en este dispositivo. Guardá los cambios antes de cerrar.</Text>
-          ) : null}
+          <Encabezado titulo="Editar perfil" subtitulo="Actualizá tus datos personales y completá tu perfil." onVolver={solicitarVolver} margenInferior={spacing.xs} />
+          <View style={styles.estadoBorradorContenedor}>
+            {restaurandoBorrador ? (
+              <Text style={styles.estadoBorrador}>Revisando los cambios guardados…</Text>
+            ) : estadoBorrador === 'error' ? (
+              <Text style={[styles.estadoBorrador, styles.estadoBorradorError]}>
+                No se pudo guardar el borrador.
+              </Text>
+            ) : huboGuardado || estadoBorrador === 'guardado' ? (
+              <Text style={styles.estadoBorrador}>Borrador guardado en este dispositivo.</Text>
+            ) : borradorRecuperado && estadoBorrador !== null ? (
+              <Text style={styles.estadoBorrador}>Recuperamos tu borrador. Podés continuar donde lo dejaste.</Text>
+            ) : null}
+          </View>
 
           <View style={styles.fotoCaja}>
             <Text style={styles.fotoTitulo}>Foto de perfil</Text>
@@ -254,6 +258,7 @@ export function EditarPerfilScreen({ onVolver }: Props) {
               accessibilityRole="button"
               accessibilityLabel="Cambiar foto de perfil"
               accessibilityHint="Abre la galería para elegir una nueva imagen."
+              style={styles.fotoSelector}
             >
               <Avatar nombre={nombre || usuario.nombre} foto={fotoMostrada} tamano={104} />
               <View style={styles.camara}>
@@ -304,13 +309,13 @@ export function EditarPerfilScreen({ onVolver }: Props) {
               maxLength={30}
             />
             <CampoTexto
-              etiqueta="Ciudad"
-              placeholder="Ej: Leones, Córdoba"
-              value={ciudad}
-              onChangeText={setCiudad}
+              etiqueta="Fecha de nacimiento"
+              placeholder="DD/MM/AAAA"
+              value={fechaNacimientoTexto}
+              onChangeText={valor => setFechaNacimientoTexto(formatearFechaNacimientoVisible(valor))}
               editable={!restaurandoBorrador && !guardando}
-              autoCapitalize="words"
-              maxLength={80}
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
             />
           </View>
 
@@ -343,18 +348,7 @@ export function EditarPerfilScreen({ onVolver }: Props) {
                 <Text style={styles.tituloSeccion}>Información adicional</Text>
               </View>
             </View>
-            <CampoTexto
-              etiqueta="Fecha de nacimiento"
-              placeholder="DD/MM/AAAA"
-              value={fechaNacimientoTexto}
-              onChangeText={valor => setFechaNacimientoTexto(formatearFechaNacimientoVisible(valor))}
-              editable={!restaurandoBorrador && !guardando}
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
-            />
-            <Text style={styles.ayudaFechaNacimiento}>
-              Opcional · DD/MM/AAAA · Debés tener entre 18 y 99 años.
-            </Text>
+
             <CampoTexto
               etiqueta="Sobre mí"
               placeholder="Contales a tus compañeros de viaje quién sos"
@@ -381,15 +375,10 @@ export function EditarPerfilScreen({ onVolver }: Props) {
           />
         </ScrollView>
       </KeyboardAvoidingView>
-      <DialogoAplicacion
+      <DialogoSalidaEditarPerfil
         visible={dialogoDescartarVisible}
-        titulo="¿Salir del editor?"
-        mensaje="Tus textos se guardan como borrador en este dispositivo. Podés salir y continuar más tarde sin perderlos."
-        tipo="advertencia"
-        textoConfirmar="Salir y conservar borrador"
-        textoCancelar="Seguir editando"
-        onConfirmar={descartarYVolver}
-        onCancelar={() => setDialogoDescartarVisible(false)}
+        onSalir={descartarYVolver}
+        onSeguirEditando={() => setDialogoDescartarVisible(false)}
       />
       <DialogoAplicacion
         visible={dialogoPermisoFotosVisible}
@@ -413,9 +402,11 @@ export function EditarPerfilScreen({ onVolver }: Props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   contenido: { paddingBottom: spacing.xl, gap: spacing.sm },
+  estadoBorradorContenedor: { minHeight: 18, justifyContent: 'center' },
   estadoBorrador: { color: colors.textMuted, fontSize: fontSize.xs, lineHeight: 18, paddingHorizontal: spacing.xs },
   estadoBorradorError: { color: colors.danger },
   fotoCaja: {
+    marginTop: -10,
     alignItems: 'center',
     marginBottom: spacing.sm,
     paddingVertical: spacing.md,
@@ -426,7 +417,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   fotoTitulo: { color: colors.ink, fontSize: fontSize.md, fontWeight: '700' },
-  fotoDetalle: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19, textAlign: 'center', marginBottom: spacing.sm },
+  fotoSelector: { marginTop: spacing.sm },
+  fotoDetalle: {
+    color: colors.textMuted,
+    fontSize: fontSize.sm,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    marginBottom: 0,
+  },
   formulario: {
     padding: spacing.md,
     marginBottom: spacing.sm,
@@ -453,12 +452,12 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: colors.primaryAction,
+    backgroundColor: '#4B5563',
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.card,
   },
-  quitar: { minHeight: 44, justifyContent: 'center' },
+  quitar: { minHeight: 44, justifyContent: 'center', marginTop: -spacing.xs },
   quitarTexto: { color: colors.textMuted, fontSize: fontSize.sm },
   deshabilitado: { color: colors.textMuted },
   ayudaCorreo: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19, marginTop: -spacing.xs, marginBottom: spacing.md, paddingHorizontal: spacing.xs },

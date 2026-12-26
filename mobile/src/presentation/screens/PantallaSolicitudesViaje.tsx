@@ -1,5 +1,5 @@
 // Archivo: mobile/src/presentation/screens/PantallaSolicitudesViaje.tsx
-/** Publicación y seguimiento de alertas de ruta para pasajeros y conductores. */
+/** Publicación y seguimiento de alertas de viaje para pasajeros y conductores. */
 import { localidadVisible } from '../../core/utils/localidad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertaBuscarAutoSvg } from '../components/AlertaBuscarAutoSvg';
@@ -1434,7 +1434,7 @@ const tituloResumenAlerta = 'BUSCO VIAJE';
           contentContainerStyle={estilosAlerta.contenidoScroll}
         >
           <Encabezado
-            titulo="Alertas de ruta"
+            titulo="Alertas de viaje"
             subtitulo={esConductor
               ? 'Recorridos solicitados por pasajeros cerca de tu zona.'
               : 'Completá tu recorrido y publicá la alerta'}
