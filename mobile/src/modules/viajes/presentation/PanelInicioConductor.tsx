@@ -1,7 +1,7 @@
 // Archivo: mobile/src/modules/viajes/presentation/PanelInicioConductor.tsx
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing } from '../../../core/theme/theme';
+import { colors, radius, spacing, shadow } from '../../../core/theme/theme';
 import { BotonAccion } from '../../../presentation/components/BotonAccion';
 import { Icono } from '../../../presentation/components/Icono';
 import { useIdioma } from '../../../presentation/context/IdiomaContext';
@@ -22,7 +22,7 @@ export interface PanelInicioConductorProps {
   onPublicarViaje?: () => void;
 }
 
-/** Muestra en Inicio únicamente las solicitudes que el conductor debe responder. */
+/** Accesos principales del conductor: publicar un viaje y responder solicitudes. */
 export function PanelInicioConductor({
   cargando,
   hayResumenDisponible,
@@ -31,31 +31,84 @@ export function PanelInicioConductor({
   error = null,
   onReintentar,
   onVerSolicitudes,
+  onPublicarViaje,
 }: PanelInicioConductorProps) {
   const { t } = useIdioma();
   const puedeMostrarTotalSolicitudes = hayResumenDisponible && solicitudesPendientesCompleto;
-  const textoSolicitudes = solicitudesPendientes === 1
-    ? t('home.driverRequestsPendingOne').replace('{count}', String(solicitudesPendientes))
-    : t('home.driverRequestsPendingMany').replace('{count}', String(solicitudesPendientes));
+  const totalPendientes = Number.isFinite(Number(solicitudesPendientes))
+    ? Math.max(0, Math.floor(Number(solicitudesPendientes)))
+    : 0;
+  const textoPendientes = puedeMostrarTotalSolicitudes
+    ? t('nav.pendingCount').replace('{count}', String(totalPendientes))
+    : cargando && !hayResumenDisponible
+      ? t('home.driverRequestsCardLoading')
+      : t('home.driverRequestsCardUnavailable');
+  const contadorPendientes = totalPendientes > 99 ? '99+' : String(totalPendientes);
 
   return (
     <View style={styles.panel}>
-      {puedeMostrarTotalSolicitudes && solicitudesPendientes > 0 && onVerSolicitudes ? (
+      <View style={styles.acciones}>
         <Pressable
-          testID="driver-home-pending-requests"
+          testID="driver-home-publish"
           accessibilityRole="button"
-          accessibilityLabel={textoSolicitudes}
-          accessibilityHint="Abre las solicitudes de reserva recibidas para gestionarlas."
-          onPress={onVerSolicitudes}
-          style={({ pressed }) => [styles.solicitudesCompactas, pressed && styles.solicitudesCompactasPresionadas]}
+          accessibilityLabel={t('home.publishTrip')}
+          accessibilityHint="Abre el formulario para ofrecer un viaje."
+          onPress={() => onPublicarViaje?.()}
+          style={({ pressed }) => [styles.tarjetaAccion, pressed && styles.tarjetaPresionada]}
         >
-          <Text style={styles.solicitudesCompactasTexto}>{textoSolicitudes}</Text>
-          <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
+          <View style={styles.textosAccion}>
+            <Text style={styles.tituloAccion} numberOfLines={2}>
+              {t('home.publishTrip')}
+            </Text>
+            <Text style={styles.subtituloAccion} numberOfLines={2}>
+              {t('home.driverPublishSubtitle')}
+            </Text>
+          </View>
+          <View style={styles.iconoAccion}>
+            <Icono nombre="car-front" tamano={25} color={colors.primaryDark} />
+            <View style={styles.masIcono}>
+              <Icono nombre="plus" tamano={12} color={colors.primaryDark} />
+            </View>
+          </View>
         </Pressable>
-      ) : cargando && !hayResumenDisponible ? (
-        <View style={styles.cargando} accessibilityRole="progressbar">
+
+        <Pressable
+          testID="driver-home-requests"
+          accessibilityRole="button"
+          accessibilityLabel={`${t('home.driverRequestsCardTitle')}. ${textoPendientes}`}
+          accessibilityHint="Abre las solicitudes recibidas para que puedas responderlas."
+          onPress={() => onVerSolicitudes?.()}
+          style={({ pressed }) => [styles.tarjetaAccion, pressed && styles.tarjetaPresionada]}
+        >
+          <View style={styles.textosAccion}>
+            <Text style={styles.tituloAccion} numberOfLines={2}>
+              {t('home.driverRequestsCardTitle')}
+            </Text>
+            <Text
+              style={[
+                styles.subtituloAccion,
+                puedeMostrarTotalSolicitudes && totalPendientes > 0 && styles.subtituloPendiente,
+              ]}
+              numberOfLines={2}
+            >
+              {textoPendientes}
+            </Text>
+          </View>
+          <View style={styles.iconoAccion}>
+            <Icono nombre="inbox" tamano={25} color={colors.primaryDark} />
+            {puedeMostrarTotalSolicitudes ? (
+              <View style={[styles.contador, totalPendientes === 0 && styles.contadorVacio]}>
+                <Text style={styles.contadorTexto}>{contadorPendientes}</Text>
+              </View>
+            ) : null}
+          </View>
+        </Pressable>
+      </View>
+
+      {cargando && !hayResumenDisponible ? (
+        <View style={styles.estadoCarga} accessibilityRole="progressbar">
           <ActivityIndicator size="small" color={colors.primaryAction} />
-          <Text style={styles.textoSecundario}>Consultando solicitudes…</Text>
+          <Text style={styles.textoSecundario}>{t('home.driverRequestsCardLoading')}</Text>
         </View>
       ) : null}
 
@@ -87,20 +140,69 @@ export function PanelInicioConductor({
 }
 
 const styles = StyleSheet.create({
-  panel: { marginTop: spacing.md, gap: spacing.xs },
-  solicitudesCompactas: {
-    minHeight: 42,
+  panel: { marginTop: spacing.md, gap: spacing.md },
+  acciones: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+  tarjetaAccion: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 124,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.md,
+    gap: spacing.xs,
+    padding: spacing.md,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    ...shadow.card,
   },
-  solicitudesCompactasPresionadas: { opacity: 0.65 },
-  solicitudesCompactasTexto: { color: colors.primaryDark, fontSize: fontSize.sm, lineHeight: 20, fontWeight: '800' },
-  cargando: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
-  textoSecundario: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 19 },
+  tarjetaPresionada: { opacity: 0.78, transform: [{ scale: 0.99 }] },
+  textosAccion: { flex: 1, minWidth: 0, justifyContent: 'center', gap: spacing.sm },
+  tituloAccion: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: '800', letterSpacing: -0.2 },
+  subtituloAccion: { color: colors.textMuted, fontSize: 12, lineHeight: 17, fontWeight: '500' },
+  subtituloPendiente: { color: colors.primaryDark, fontWeight: '700' },
+  iconoAccion: {
+    width: 56,
+    height: 56,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 19,
+    backgroundColor: colors.primarySoft,
+    position: 'relative',
+  },
+  masIcono: {
+    position: 'absolute',
+    top: 1,
+    right: 0,
+    width: 19,
+    height: 19,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoftSurface,
+    borderWidth: 1,
+    borderColor: colors.surface,
+  },
+  contador: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryAction,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
+  contadorVacio: { backgroundColor: colors.textMuted },
+  contadorTexto: { color: colors.onPrimary, fontSize: 11, lineHeight: 14, fontWeight: '900' },
+  estadoCarga: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
+  textoSecundario: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   avisoError: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.warningBg },
   avisoTexto: { flex: 1, color: colors.textMuted, fontSize: 11, lineHeight: 16 },
 });

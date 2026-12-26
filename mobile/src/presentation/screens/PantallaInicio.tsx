@@ -1247,33 +1247,33 @@ export function HomeScreen({
                       />
                     </BloqueEntradaHome>
                   ) : null}
-                  <BloqueEntradaHome
-                    inicioEntrada={inicioEntradaHome}
-                    orden={modoActivo === 'conductor' ? 2 : 1}
-                  >
-                    <AtajosSection
-                      key={modoActivo}
-                      modo={modoActivo}
-                      usuarioId={usuario?.googleId ?? 'local'}
-                      disponibilidad={disponibilidadAtajos}
-                      mostrarHabilitarConductor={
-                        !rolesCargando
-                        && !rolesError
-                        && !rolesHabilitados.includes('conductor')
-                      }
-                      destacarAtajo={
-                        modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
-                          ? 'seguimiento'
-                          : undefined
-                      }
-                      atajoEnCurso={
-                        modoActivo === 'pasajero' && viajeEnCursoId
-                          ? 'mi-viaje'
-                          : undefined
-                      }
-                      onAbrirAtajo={abrirAtajo}
-                    />
-                  </BloqueEntradaHome>
+                  {modoActivo !== 'conductor' ? (
+                    <BloqueEntradaHome inicioEntrada={inicioEntradaHome} orden={1}>
+                      <AtajosSection
+                        key={modoActivo}
+                        modo={modoActivo}
+                        usuarioId={usuario?.googleId ?? 'local'}
+                        disponibilidad={disponibilidadAtajos}
+                        mostrarHabilitarConductor={
+                          !rolesCargando
+                          && !rolesError
+                          && !rolesHabilitados.includes('conductor')
+                        }
+                        destacarAtajo={
+                          modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
+                            ? 'seguimiento'
+                            : undefined
+                        }
+                        atajoEnCurso={
+                          modoActivo === 'pasajero' && viajeEnCursoId
+                            ? 'mi-viaje'
+                            : undefined
+                        }
+                        onAbrirAtajo={abrirAtajo}
+                      />
+  
+                    </BloqueEntradaHome>
+                  ) : null}
                 </>
               }
               cabecera={{

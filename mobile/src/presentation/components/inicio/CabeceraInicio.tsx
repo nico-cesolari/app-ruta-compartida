@@ -38,6 +38,7 @@ export function CabeceraInicio({
   onAbrirNotificaciones,
 }: Props) {
   const { t } = useIdioma();
+  const modoPasajeroActivo = modoActivo === 'pasajero' && esPasajero;
   const hayNotificaciones = notificacionesNuevas > 0;
   const contador = notificacionesNuevas > 99 ? '99+' : String(notificacionesNuevas);
 
@@ -75,12 +76,14 @@ export function CabeceraInicio({
           <Text style={styles.saludo}>
             {busquedaAbierta
               ? 'Buscá tu viaje'
-              : esPasajero
+              : modoPasajeroActivo
                 ? `${t('home.greetingPrefix')} ${primerNombre}`
                 : t('home.driverHomeTitle')}
           </Text>
-          {!busquedaAbierta && esPasajero ? (
-            <Text style={styles.subtitulo}>{t('home.passengerSearchSubtitle')}</Text>
+          {!busquedaAbierta ? (
+            <Text style={styles.subtitulo}>
+              {modoPasajeroActivo ? t('home.passengerSearchSubtitle') : t('home.driverHomeSubtitle')}
+            </Text>
           ) : null}
         </View>
         <View style={styles.acciones}>
