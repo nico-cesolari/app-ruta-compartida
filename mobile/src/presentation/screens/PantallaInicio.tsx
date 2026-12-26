@@ -1259,11 +1259,6 @@ export function HomeScreen({
                           && !rolesError
                           && !rolesHabilitados.includes('conductor')
                         }
-                        destacarAtajo={
-                          modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
-                            ? 'seguimiento'
-                            : undefined
-                        }
                         atajoEnCurso={
                           modoActivo === 'pasajero' && viajeEnCursoId
                             ? 'mi-viaje'
@@ -1271,7 +1266,7 @@ export function HomeScreen({
                         }
                         onAbrirAtajo={abrirAtajo}
                       />
-  
+
                     </BloqueEntradaHome>
                   ) : null}
                 </>
