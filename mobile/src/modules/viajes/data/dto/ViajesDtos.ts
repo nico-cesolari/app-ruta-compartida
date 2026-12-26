@@ -4,7 +4,7 @@
 export type RolViajes = 'conductor' | 'pasajero';
 
 
-export type TipoVehiculo = 'auto' | 'colectivo' | 'trafic';
+export type TipoVehiculo = 'auto' | 'colectivo' | 'trafic' | 'camion';
 
 
 export interface EventoDto {

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 from modulos.social.persistencia import perfiles_publicos as repositorio
+from modulos.social.casos_uso import perfiles_publicos as caso_uso_perfiles_publicos
 
 ESQUEMA_PERFIL = """
 CREATE TABLE usuarios (google_id TEXT, nombre TEXT, foto TEXT, ciudad TEXT, bio TEXT, creado TEXT, email TEXT);
@@ -156,3 +157,11 @@ def test_perfil_publico_muestra_el_vehiculo_principal_de_la_flota():
     assert elegido["foto_vehiculo"] == "vehiculos/u2/ford.jpg"
     assert "patente" not in elegido.keys()
     con.close()
+
+
+def test_datos_mochilero_tolera_tabla_ausente() -> None:
+    con = _conexion()
+    try:
+        assert caso_uso_perfiles_publicos._datos_mochilero(con, "u1", "u2") is None
+    finally:
+        con.close()

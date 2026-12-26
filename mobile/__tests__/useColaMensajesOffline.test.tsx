@@ -342,14 +342,17 @@ describe('useColaMensajesOffline', () => {
     const guardarDatoLocal = jest.fn()
       .mockImplementationOnce(() => escrituraAnterior.promesa)
       .mockResolvedValue(undefined);
+    // Estas dependencias mantienen identidad entre renders, como en PantallaMensajes.
+    const cargarConversaciones = jest.fn().mockResolvedValue(undefined);
+    const leerDatoLocal = jest.fn().mockResolvedValue(JSON.stringify([pendienteA]));
     const { result } = renderHook(() => {
       const [mensajes, setMensajes] = useState<MensajeChatDto[]>([]);
       return useColaMensajesOffline({
         usuarioId: 'usuario-1',
         conversacionActivaId: 'chat-1',
         setMensajes,
-        cargarConversaciones: jest.fn().mockResolvedValue(undefined),
-        leerDatoLocal: jest.fn().mockResolvedValue(JSON.stringify([pendienteA])),
+        cargarConversaciones,
+        leerDatoLocal,
         guardarDatoLocal,
         enviarMensaje,
       });

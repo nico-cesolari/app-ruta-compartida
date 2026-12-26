@@ -25,21 +25,24 @@ describe('usePaginacionResultadosInicio', () => {
   });
 
   it('mantiene acotada la página cuando disminuye la cantidad de resultados', () => {
-    const resultado = renderHook(
-      ({ elementos }) => usePaginacionResultadosInicio({
-        elementos,
-        paginaActual: 4,
-        setPaginaActual: jest.fn(),
-        elementosPorPagina: 10,
-        hayMas: false,
-        cargandoMas: false,
-        cargarMas: jest.fn().mockResolvedValue(false),
-        desplazarAResultados: jest.fn(),
-      }),
-      { initialProps: { elementos: Array.from({ length: 35 }, (_, indice) => indice) } },
-    );
+    const servicios = {
+      paginaActual: 4,
+      setPaginaActual: jest.fn(),
+      elementosPorPagina: 10,
+      hayMas: false,
+      cargandoMas: false,
+      cargarMas: jest.fn().mockResolvedValue(false),
+      desplazarAResultados: jest.fn(),
+    };
+    let elementos = Array.from({ length: 35 }, (_, indice) => indice);
 
-    resultado.rerender({ elementos: Array.from({ length: 12 }, (_, indice) => indice) });
+    const resultado = renderHook(() => usePaginacionResultadosInicio({
+      ...servicios,
+      elementos,
+    }));
+
+    elementos = Array.from({ length: 12 }, (_, indice) => indice);
+    resultado.rerender(undefined);
 
     expect(resultado.result.current.cantidadPaginasViajes).toBe(2);
     expect(resultado.result.current.paginaViajesSegura).toBe(2);

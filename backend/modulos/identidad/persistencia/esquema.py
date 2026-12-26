@@ -4,6 +4,70 @@ from __future__ import annotations
 
 from ..cifrado_correo import migrar_tabla_correos
 
+
+def _ampliar_check_tipo_vehiculo_camion(con, tabla: str) -> None:
+    """Amplía el CHECK editando el esquema, sin reconstruir tablas con FK."""
+    import re
+
+    fila = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not fila or not fila[0]:
+        raise RuntimeError(f"No existe el esquema SQL de la tabla {tabla}.")
+
+    sql_original = str(fila[0])
+    if "'camion'" in sql_original:
+        return
+
+    patron = re.compile(
+        r"CHECK\s*\(\s*tipo_vehiculo\s+IN\s*\(\s*"
+        r"'auto'\s*,\s*'colectivo'\s*,\s*'trafic'\s*"
+        r"\)\s*\)",
+        re.IGNORECASE,
+    )
+    coincidencia = patron.search(sql_original)
+    if not coincidencia:
+        raise RuntimeError(
+            f"No se encontró el CHECK esperado de tipo_vehiculo en {tabla}. "
+            "No se modificó el esquema."
+        )
+
+    sql_nuevo = (
+        sql_original[:coincidencia.start()]
+        + "CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))"
+        + sql_original[coincidencia.end():]
+    )
+
+    version_anterior = int(
+        con.execute("PRAGMA schema_version").fetchone()[0]
+    )
+    con.execute("PRAGMA writable_schema = ON")
+    try:
+        cursor = con.execute(
+            "UPDATE sqlite_master SET sql = ? "
+            "WHERE type = 'table' AND name = ?",
+            (sql_nuevo, tabla),
+        )
+        if cursor.rowcount != 1:
+            raise RuntimeError(
+                f"No se pudo actualizar exactamente una definición de {tabla}."
+            )
+        # Obliga a SQLite a volver a leer el CREATE TABLE actualizado.
+        con.execute(f"PRAGMA schema_version = {version_anterior + 1}")
+    finally:
+        con.execute("PRAGMA writable_schema = OFF")
+
+    verificacion = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not verificacion or "'camion'" not in str(verificacion[0]):
+        raise RuntimeError(
+            f"La definición de {tabla} no quedó actualizada correctamente."
+        )
+
+
 def crear_tablas_base(con) -> None:
     """baseIdentidad."""
     con.execute(
@@ -252,7 +316,9 @@ def crear_tablas_conductor(con) -> None:
             modelo TEXT,
             version TEXT,
             tipo_vehiculo TEXT NOT NULL DEFAULT 'auto'
-                CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic')),
+                CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion')),
+            asientos_pasajeros INTEGER NOT NULL DEFAULT 4
+                CHECK (asientos_pasajeros BETWEEN 1 AND 60),
             anio INTEGER NOT NULL,
             patente TEXT NOT NULL,
             color TEXT NOT NULL DEFAULT '',
@@ -273,7 +339,13 @@ def crear_tablas_conductor(con) -> None:
         con.execute(
             """ALTER TABLE vehiculos_conductor
                ADD COLUMN tipo_vehiculo TEXT NOT NULL DEFAULT 'auto'
-               CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic'))"""
+               CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))"""
+        )
+    if "asientos_pasajeros" not in columnas_vehiculos:
+        con.execute(
+            """ALTER TABLE vehiculos_conductor
+               ADD COLUMN asientos_pasajeros INTEGER NOT NULL DEFAULT 4
+               CHECK (asientos_pasajeros BETWEEN 1 AND 60)"""
         )
     if "estado_patente" not in columnas_vehiculos:
         con.execute(
@@ -281,6 +353,8 @@ def crear_tablas_conductor(con) -> None:
                ADD COLUMN estado_patente TEXT NOT NULL DEFAULT 'verificada'
                CHECK (estado_patente IN ('verificada', 'pendiente_verificacion'))"""
         )
+    _ampliar_check_tipo_vehiculo_camion(con, "vehiculos_conductor")
+
     con.execute("DROP INDEX IF EXISTS idx_vehiculos_conductor_patente_activa")
     con.execute(
         """CREATE UNIQUE INDEX IF NOT EXISTS idx_vehiculos_conductor_patente_verificada

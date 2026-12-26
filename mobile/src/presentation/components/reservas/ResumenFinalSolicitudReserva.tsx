@@ -12,7 +12,7 @@ import { Icono } from '../Icono';
 import { PasoPasajerosReserva } from './PasoPasajerosReserva';
 import { DriverRow } from '../reserva/DriverRow';
 import { VehicleRow } from '../reserva/VehicleRow';
-import type { MotivoViajeReserva } from '../../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../../modules/reservas';
 
 function etiquetaMotivoViaje(motivo: MotivoViajeReserva | null): string {
   const etiquetas: Record<MotivoViajeReserva, string> = {

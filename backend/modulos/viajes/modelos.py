@@ -73,7 +73,7 @@ class ViajeBody(BaseModel):
     condiciones_bebes: str = Field(default="", max_length=500)
     # ID del vehículo propio elegido; opcional para clientes anteriores.
     vehiculo_id: str | None = Field(default=None, min_length=1, max_length=64)
-    tipo_vehiculo: Literal["auto", "colectivo", "trafic"] = "auto"
+    tipo_vehiculo: Literal["auto", "colectivo", "trafic", "camion"] = "auto"
     metodos_pago: list[Literal["efectivo", "transferencia", "mercadopago"]] = Field(
         default_factory=lambda: ["efectivo"], min_length=1, max_length=3
     )

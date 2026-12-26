@@ -9,7 +9,7 @@ import {
   categorizarActividad,
   filtrarHistorialActividad,
   type FiltroHistorialActividad,
-} from '../../modules/actividades/application/PrepararHistorialVisual';
+} from '../../modules/actividades';
 import { Encabezado } from '../components/Encabezado';
 import { EstadoVacio } from '../components/EstadoVacio';
 import { ErrorBanner } from '../components/errors/BannerError';

@@ -16,14 +16,15 @@ interface Props {
   colorFondoVolver?: string;
   colorIconoVolver?: string;
   margenInferior?: number;
+  accionDerecha?: React.ReactNode;
 }
 
 /** Presenta el título, el subtítulo enriquecido y la acción de volver. */
-export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubtitulo, colorFondoVolver, colorIconoVolver, margenInferior }: Props) {
+export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubtitulo, colorFondoVolver, colorIconoVolver, margenInferior, accionDerecha }: Props) {
   const { t } = useIdioma();
 
   return (
-    <View style={[styles.fila, margenInferior !== undefined ? { marginBottom: margenInferior } : null]}>
+    <View style={[styles.fila, accionDerecha ? styles.filaConAccion : null, margenInferior !== undefined ? { marginBottom: margenInferior } : null]}>
       {onVolver ? (
         <BotonVolver
           onPress={onVolver}
@@ -42,6 +43,7 @@ export function Encabezado({ titulo, subtitulo, onVolver, colorTitulo, colorSubt
           <Text style={[styles.subtitulo, colorSubtitulo ? { color: colorSubtitulo } : null]}>{subtitulo}</Text>
         ) : null}
       </View>
+      {accionDerecha ?? null}
     </View>
   );
 }
@@ -51,6 +53,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginBottom: spacing.md,
+  },
+  filaConAccion: {
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   volver: {
     marginTop: 8,

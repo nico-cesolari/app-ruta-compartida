@@ -90,8 +90,26 @@ def _normalizar(datos: dict) -> dict:
     tipo_vehiculo = datos.get("tipo_vehiculo")
     if tipo_vehiculo is None or tipo_vehiculo == "":
         tipo_vehiculo = "auto"
-    if not isinstance(tipo_vehiculo, str) or tipo_vehiculo not in {"auto", "colectivo", "trafic"}:
+    if not isinstance(tipo_vehiculo, str) or tipo_vehiculo not in {
+        "auto", "colectivo", "trafic", "camion",
+    }:
         raise ErrorIdentidad(422, "Seleccioná un tipo de vehículo válido.")
+
+    capacidad_recibida = datos.get("asientos_pasajeros", 4)
+    try:
+        asientos_pasajeros = int(capacidad_recibida)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ErrorIdentidad(422, "Seleccioná una cantidad válida de asientos.") from error
+
+    if (
+        isinstance(capacidad_recibida, bool)
+        or (isinstance(capacidad_recibida, float) and not capacidad_recibida.is_integer())
+        or not 1 <= asientos_pasajeros <= 60
+    ):
+        raise ErrorIdentidad(422, "La cantidad de asientos debe estar entre 1 y 60.")
+
+    if tipo_vehiculo == "camion" and asientos_pasajeros > 2:
+        raise ErrorIdentidad(422, "Un camión puede registrar hasta 2 asientos para pasajeros.")
 
     return {
         "marca_modelo": marca_modelo,
@@ -99,6 +117,7 @@ def _normalizar(datos: dict) -> dict:
         "modelo": modelo,
         "version": version,
         "tipo_vehiculo": tipo_vehiculo,
+        "asientos_pasajeros": asientos_pasajeros,
         "anio": anio,
         "patente": patente,
         "color": color,
@@ -185,6 +204,11 @@ class GestorVehiculosConductor:
         normalizados = _normalizar({
             **datos,
             "tipo_vehiculo": datos.get("tipo_vehiculo") or anterior.get("tipo_vehiculo", "auto"),
+            "asientos_pasajeros": (
+                datos.get("asientos_pasajeros")
+                if datos.get("asientos_pasajeros") is not None
+                else anterior.get("asientos_pasajeros", 4)
+            ),
         })
         foto_enviada = datos.get("foto_vehiculo")
         nueva_ruta = None

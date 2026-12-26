@@ -2,6 +2,70 @@
 """Esquema de persistencia y migraciones propiedad de Viajes."""
 from __future__ import annotations
 
+
+def _ampliar_check_tipo_vehiculo_camion(con, tabla: str) -> None:
+    """Amplía el CHECK editando el esquema, sin reconstruir tablas con FK."""
+    import re
+
+    fila = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not fila or not fila[0]:
+        raise RuntimeError(f"No existe el esquema SQL de la tabla {tabla}.")
+
+    sql_original = str(fila[0])
+    if "'camion'" in sql_original:
+        return
+
+    patron = re.compile(
+        r"CHECK\s*\(\s*tipo_vehiculo\s+IN\s*\(\s*"
+        r"'auto'\s*,\s*'colectivo'\s*,\s*'trafic'\s*"
+        r"\)\s*\)",
+        re.IGNORECASE,
+    )
+    coincidencia = patron.search(sql_original)
+    if not coincidencia:
+        raise RuntimeError(
+            f"No se encontró el CHECK esperado de tipo_vehiculo en {tabla}. "
+            "No se modificó el esquema."
+        )
+
+    sql_nuevo = (
+        sql_original[:coincidencia.start()]
+        + "CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))"
+        + sql_original[coincidencia.end():]
+    )
+
+    version_anterior = int(
+        con.execute("PRAGMA schema_version").fetchone()[0]
+    )
+    con.execute("PRAGMA writable_schema = ON")
+    try:
+        cursor = con.execute(
+            "UPDATE sqlite_master SET sql = ? "
+            "WHERE type = 'table' AND name = ?",
+            (sql_nuevo, tabla),
+        )
+        if cursor.rowcount != 1:
+            raise RuntimeError(
+                f"No se pudo actualizar exactamente una definición de {tabla}."
+            )
+        # Obliga a SQLite a volver a leer el CREATE TABLE actualizado.
+        con.execute(f"PRAGMA schema_version = {version_anterior + 1}")
+    finally:
+        con.execute("PRAGMA writable_schema = OFF")
+
+    verificacion = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not verificacion or "'camion'" not in str(verificacion[0]):
+        raise RuntimeError(
+            f"La definición de {tabla} no quedó actualizada correctamente."
+        )
+
+
 def crear_tablas_viajes(con) -> None:
     """viajes."""
     con.execute(
@@ -59,7 +123,7 @@ def crear_tablas_viajes(con) -> None:
             condiciones_mascotas TEXT NOT NULL DEFAULT '',
             acepta_bebes INTEGER NOT NULL DEFAULT 0 CHECK (acepta_bebes IN (0, 1)),
             condiciones_bebes TEXT NOT NULL DEFAULT '',
-            tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic')),
+            tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion')),
             estado TEXT NOT NULL DEFAULT 'publicado' CHECK (
                 estado IN ('publicado', 'completo', 'cancelado', 'finalizado')),
             creado TEXT NOT NULL,
@@ -71,6 +135,8 @@ def crear_tablas_viajes(con) -> None:
             CHECK ((destino_tipo = 'evento' AND destino_evento_id IS NOT NULL)
                 OR (destino_tipo = 'lugar' AND destino_evento_id IS NULL)))"""
     )
+    _ampliar_check_tipo_vehiculo_camion(con, "viajes")
+
     # Último punto GPS, ruta estimada y estado de seguimiento por viaje.
     con.execute(
         """CREATE TABLE IF NOT EXISTS seguimiento_viajes (
@@ -178,7 +244,7 @@ def crear_tablas_viajes(con) -> None:
     if "condiciones_bebes" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN condiciones_bebes TEXT NOT NULL DEFAULT ''")
     if "tipo_vehiculo" not in columnas_viajes:
-        con.execute("ALTER TABLE viajes ADD COLUMN tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic'))")
+        con.execute("ALTER TABLE viajes ADD COLUMN tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))")
     if "es_demo" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN es_demo INTEGER NOT NULL DEFAULT 0 CHECK (es_demo IN (0, 1))")
     # El conductor define uno o más métodos de pago aceptados para el viaje.

@@ -14,6 +14,7 @@ export type {
 
 export type {
   EstadoSolicitudReserva,
+  MotivoViajeReserva,
   PasajeroReserva,
   AcompanantesReserva,
   SolicitudReservaDatos,
@@ -99,6 +100,15 @@ export type {
   PasajeroGuardadoDto,
   SolicitudDto,
   ResultadoDecision,
+  EncuentroPasajeroBodyDto,
+  EncuentroPasajeroDto,
+  ResultadoEncuentrosPasajerosDto,
+  DecisionSolicitudConductorDto,
+  ResultadoDecisionIndividualDto,
+  PropuestaParcialSolicitudBodyDto,
+  RespuestaPropuestaParcialBodyDto,
+  ResultadoPropuestaParcialDto,
+  ResultadoCancelacionConductorDto,
 } from './data/dto/ReservasDtos';
 
 export {

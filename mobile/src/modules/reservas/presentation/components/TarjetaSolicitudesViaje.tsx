@@ -9,7 +9,7 @@ import {
   spacing,
 } from '../../../../core/theme/design-system';
 import type { ViajeDto } from '../../../viajes';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import { PanelSuperficie } from '../../../../presentation/components/PanelSuperficie';
 import { Avatar } from '../../../../presentation/components/Avatar';
 import { BotonAccion } from '../../../../presentation/components/BotonAccion';

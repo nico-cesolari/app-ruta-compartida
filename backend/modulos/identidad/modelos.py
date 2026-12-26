@@ -182,7 +182,8 @@ class PerfilConductorBody(BaseModel):
     marca: str | None = Field(default=None, min_length=2, max_length=60)
     modelo: str | None = Field(default=None, min_length=1, max_length=80)
     version: str | None = Field(default=None, max_length=80)
-    tipo_vehiculo: Literal["auto", "colectivo", "trafic"] = "auto"
+    tipo_vehiculo: Literal["auto", "colectivo", "trafic", "camion"] = "auto"
+    asientos_pasajeros: int = Field(default=4, ge=1, le=60)
     anio: int = Field(ge=1970, le=date.today().year + 1)
     patente: str = Field(min_length=6, max_length=10)
     color: str = Field(default="", max_length=40)
@@ -241,6 +242,7 @@ class VehiculoConductorBody(PerfilConductorBody):
 class ActualizarVehiculoConductorBody(PerfilConductorBody):
     """Edición optimista: la revisión impide sobrescribir cambios de otra sesión."""
     revision: int = Field(ge=1)
+    asientos_pasajeros: int | None = Field(default=None, ge=1, le=60)
     foto_vehiculo: str | None = Field(default=None, max_length=MAX_FOTO_VEHICULO_BYTES)
 
 

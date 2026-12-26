@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRe
 import { Animated, Dimensions, Easing } from 'react-native';
 import type { Ride } from '../../modules/viajes';
 import type { AccionEstadoReservaViaje } from '../../modules/reservas';
-import type { MotivoViajeReserva } from '../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../modules/reservas';
 import type { PasajeroGuardadoDto, ViajeDto } from '../../data/datasources/ViajesApi';
-import type { AmigoReservaDto as AmigoDto } from '../../modules/amigos/domain/Amistad';
+import type { AmigoReservaDto as AmigoDto } from '../../modules/amigos';
 import type { PasajeroReservaBorrador } from '../../modules/reservas';
 
 interface OpcionesCicloReserva {

@@ -1,6 +1,6 @@
 // Archivo: mobile/src/modules/reservas/presentation/hooks/useCancelacionSolicitudReserva.ts
 import { useCallback, useState, type MutableRefObject } from 'react';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 
 interface OpcionesCancelacionSolicitud {
   solicitudesEnProcesoRef: MutableRefObject<Set<string>>;

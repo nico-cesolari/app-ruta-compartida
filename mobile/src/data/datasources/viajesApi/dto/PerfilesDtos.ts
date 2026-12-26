@@ -5,7 +5,8 @@ export interface VehiculoConductorDto {
   marca?: string | null;
   modelo?: string | null;
   version?: string | null;
-  tipo_vehiculo: 'auto' | 'colectivo' | 'trafic';
+  tipo_vehiculo: 'auto' | 'colectivo' | 'trafic' | 'camion';
+  asientos_pasajeros?: number;
   anio: number;
   patente: string;
   color: string;
@@ -25,7 +26,8 @@ export interface PerfilConductorDto {
   marca?: string | null;
   modelo?: string | null;
   version?: string | null;
-  tipo_vehiculo?: 'auto' | 'colectivo' | 'trafic';
+  tipo_vehiculo?: 'auto' | 'colectivo' | 'trafic' | 'camion';
+  asientos_pasajeros?: number;
   anio: number;
   patente: string;
   color: string;

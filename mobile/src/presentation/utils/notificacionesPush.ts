@@ -5,6 +5,7 @@
  */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { container } from '../../di/container';
 
@@ -30,7 +31,7 @@ async function registrar(pedirPermiso: boolean, sigueVigente: () => boolean): Pr
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'General',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
     });
   }
   let permiso = await Notifications.getPermissionsAsync();

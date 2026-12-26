@@ -61,7 +61,7 @@ class GestorPublicacionViaje:
             # nunca de un valor libre enviado por el cliente.
             body = body.model_copy(update={"tipo_vehiculo": vehiculo["tipo_vehiculo"]})
             modelo = vehiculo["marca_modelo"]
-            _validar_capacidad_vehiculo(body, modelo)
+            _validar_capacidad_vehiculo(body, modelo, vehiculo.get('asientos_pasajeros'))
             origen, destino = _resolver_extremos(con, body)
             datos = _datos_viaje(body, usuario["google_id"], viaje_id, fecha, origen, destino)
             if vehiculo:
@@ -118,9 +118,22 @@ def _validar_condiciones(body: ViajeBody) -> None:
         )
 
 
-def _validar_capacidad_vehiculo(body: ViajeBody, modelo: str | None) -> None:
-    """Evita publicar más plazas que las que admite la cabina del vehículo registrado."""
+def _validar_capacidad_vehiculo(
+    body: ViajeBody,
+    modelo: str | None,
+    capacidad_registrada: int | None = None,
+) -> None:
+    """Evita publicar más plazas que las registradas para el vehículo."""
     tipo = clasificar_tipo_vehiculo(modelo_para_layout(body.tipo_vehiculo, modelo))
+
+    if capacidad_registrada is not None:
+        capacidad = int(capacidad_registrada)
+        if body.asientos_totales > capacidad:
+            raise ErrorPublicacion(
+                f"Este vehículo tiene {capacidad} asientos para pasajeros registrados. "
+                "Reducí la cantidad de asientos del viaje."
+            )
+
     if tipo == "camion" and body.asientos_totales > 2:
         raise ErrorPublicacion(
             "La cabina de un camión admite hasta dos plazas para pasajeros, además del conductor."

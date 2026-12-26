@@ -58,7 +58,7 @@ import { useEstadoReservaInicio } from '../hooks/useEstadoReservaInicio';
 import { useFlujoReservaInicio } from '../hooks/useFlujoReservaInicio';
 import { useRechazoRutaInicio } from '../hooks/useRechazoRutaInicio';
 import { useSeleccionLocalidadInicio } from '../hooks/useSeleccionLocalidadInicio';
-import { resolverFechaSalidaAlerta } from '../../modules/viajes/application/ResolverFechaSalidaAlerta';
+import { resolverFechaSalidaAlerta } from '../../modules/viajes';
 import { useIntercambiarRutaInicio } from '../hooks/useIntercambiarRutaInicio';
 import { limpiarFiltrosInicio } from '../utils/LimpiarFiltrosInicio';
 import { useRepetirBusquedaRecienteInicio } from '../hooks/useRepetirBusquedaRecienteInicio';

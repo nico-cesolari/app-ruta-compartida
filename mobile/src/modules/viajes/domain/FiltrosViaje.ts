@@ -35,7 +35,7 @@ export interface FiltroViajePolimorfico {
 }
 
 export type FranjaHorarioSalida = 'manana' | 'tarde' | 'noche';
-export type TipoVehiculoFiltro = 'auto' | 'colectivo' | 'trafic';
+export type TipoVehiculoFiltro = 'auto' | 'colectivo' | 'trafic' | 'camion';
 
 
 export class FiltroAsientosDisponibles implements FiltroViajePolimorfico {

@@ -1,7 +1,7 @@
 // Archivo: mobile/src/modules/reservas/presentation/hooks/usePuntoEncuentroReserva.ts
 import { useCallback, useState, type MutableRefObject } from 'react';
 import * as Location from 'expo-location';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import type { CoordenadasPuntoEncuentro } from '../../domain/SolicitudReserva';
 
 async function geocodificarPuntoEncuentro(

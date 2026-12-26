@@ -7,7 +7,7 @@ import type {
   EncuentroPasajeroBodyDto,
   ResultadoPropuestaParcialDto,
   SolicitudDto,
-} from '../../data/dto/ReservasDtos';
+} from '../..';
 import type { ServiciosReservasPantalla } from '../ServiciosReservasPantalla';
 
 type SolicitudConResumen = SolicitudDto & {

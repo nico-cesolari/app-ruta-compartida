@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Modal, Pressable, ScrollView, Text, View,
 } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import type { ViajeDto } from '../../../viajes';
 import { localidadVisible } from '../../../../core/utils/localidad';
 import { formatearPrecio } from '../../../../core/utils/formato';

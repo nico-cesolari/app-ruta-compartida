@@ -2,7 +2,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors, reservationColors as coloresReserva } from '../../../../core/theme/design-system';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 
 const ETIQUETAS_MOTIVO: Record<NonNullable<SolicitudDto['motivo_viaje']>, string> = {
   trabajo: 'Trabajo',

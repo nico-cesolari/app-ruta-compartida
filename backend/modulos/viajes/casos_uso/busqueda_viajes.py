@@ -232,7 +232,7 @@ def _normalizar_filtros(
         raise ErrorFiltrosViaje("La cantidad mínima de asientos debe estar entre 1 y 20.")
     if franja_horaria not in (None, "manana", "tarde", "noche"):
         raise ErrorFiltrosViaje("La franja horaria no es válida.")
-    if tipo_vehiculo not in (None, "auto", "colectivo", "trafic"):
+    if tipo_vehiculo not in (None, "auto", "colectivo", "trafic", "camion"):
         raise ErrorFiltrosViaje("El tipo de vehículo no es válido.")
     return filtros
 

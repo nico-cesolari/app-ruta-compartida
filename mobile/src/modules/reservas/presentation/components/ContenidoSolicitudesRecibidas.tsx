@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';
 import { Icono } from '../../../../presentation/components/Icono';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import type { ViajeDto } from '../../../viajes';
 import type { PackageRequest } from '../../../paquetes';
 import { EstadoVacio } from '../../../../presentation/components/EstadoVacio';

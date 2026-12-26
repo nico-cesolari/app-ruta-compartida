@@ -1,4 +1,4 @@
-// Archivo: mobile/src/modules/soporte/data/MapearViajeReportable.test.ts
+// Archivo: mobile/src/modules/soporte/application/MapearViajeReportable.test.ts
 import { filaDesdeSolicitud, filaDesdeViaje } from './MapearViajeReportable';
 
 describe('MapearViajeReportable', () => {

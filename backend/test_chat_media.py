@@ -77,7 +77,7 @@ class ChatMediaTests(unittest.TestCase):
             paquete.writestr("tres.txt", "3")
         archivo = crear_upload("adjunto.zip", salida.getvalue(), "application/zip")
 
-        with patch.object(valida, "MAX_ENTRADAS_OFFICE", 2):
+        with patch.object(validacion_archivos, "MAX_ENTRADAS_OFFICE", 2):
             with self.assertRaises(HTTPException) as error:
                 asyncio.run(chat_media.leer_y_validar_archivo(archivo))
 
@@ -92,7 +92,7 @@ class ChatMediaTests(unittest.TestCase):
             paquete.writestr("expansion.txt", "contenido mayor al límite")
         archivo = crear_upload("adjunto.zip", salida.getvalue(), "application/zip")
 
-        with patch.object(valida, "MAX_BYTES_DESCOMPRIMIDOS_OFFICE", 10):
+        with patch.object(validacion_archivos, "MAX_BYTES_DESCOMPRIMIDOS_OFFICE", 10):
             with self.assertRaises(HTTPException) as error:
                 asyncio.run(chat_media.leer_y_validar_archivo(archivo))
 

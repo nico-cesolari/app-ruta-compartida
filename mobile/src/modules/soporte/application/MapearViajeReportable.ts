@@ -1,4 +1,4 @@
-// Archivo: mobile/src/modules/soporte/data/MapearViajeReportable.ts
+// Archivo: mobile/src/modules/soporte/application/MapearViajeReportable.ts
 import type {
   SolicitudSoporteFuente,
   ViajeReportable,
@@ -9,7 +9,7 @@ export function filaDesdeViaje(viaje: ViajeSoporteFuente): ViajeReportable {
   return {
     id: viaje.id,
     titulo: `${viaje.origen} → ${viaje.destino}`,
-    fecha: viaje.fecha_salida || viaje.fecha_salida_local || '',
+    fecha: viaje.fecha_salida_local || viaje.fecha_salida || '',
     estado: viaje.estado || 'sin estado',
     rol: 'Conductor',
   };

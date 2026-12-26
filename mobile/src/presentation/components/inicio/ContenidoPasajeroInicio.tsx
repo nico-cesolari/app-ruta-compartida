@@ -12,7 +12,7 @@ import { AccesoBusquedaInicio } from './AccesoBusquedaInicio';
 import { IconoFiltros } from './IconoFiltros';
 import { busqueda } from '../../styles/BusquedaPasajero.styles';
 import { useIdioma } from '../../context/IdiomaContext';
-import { AccionBusquedaViajes } from '../../../modules/viajes/presentation/AccionBusquedaViajes';
+import { AccionBusquedaViajes } from '../../../modules/viajes';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';
 
 type Props = {

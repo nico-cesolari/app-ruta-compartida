@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { colors, radius, spacing, reservationColors as c } from '../../../core/theme/theme';
 import type { SolicitudDto, ViajeDto } from '../../../data/datasources/ViajesApi';
-import type { RespuestaPropuestaParcialBodyDto } from '../../../modules/reservas/data/dto/ReservasDtos';
+import type { RespuestaPropuestaParcialBodyDto } from '../../../modules/reservas';
 import { numerarAsientos } from '../SelectorAsientos';
 import { Icono } from '../Icono';
 import { PanelInferiorAnimado } from '../PanelInferiorAnimado';

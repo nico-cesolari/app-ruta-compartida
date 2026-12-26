@@ -3,7 +3,19 @@
 // ¿Qué hace? Expone contratos, casos de uso, presentación y adaptadores permitidos sin revelar rutas internas.
 
 export type { Ride, LayoutAsiento } from './domain/Ride';
-export type { RolViajes, ViajeDto, EventoDto, TipoVehiculo, LayoutAsientoDto, CrearViaje } from './data/dto/ViajesDtos';
+export type {
+  RolViajes,
+  TipoVehiculo,
+  EventoDto,
+  EventoViajesDto,
+  LayoutAsientoDto,
+  ViajeCompartidoPublicoDto,
+  ViajeDto,
+  ParadaViajeDto,
+  CrearViaje,
+  SeguimientoViajeDto,
+  ConfirmacionPrevencionViajeDto,
+} from './data/dto/ViajesDtos';
 export type { NotificacionDto, ActividadDto, RespuestaNotificacionesDto } from '../../data/datasources/viajesApi/dto/NotificacionesDtos';
 export type {
   ResultadoQrCobro,
@@ -22,6 +34,8 @@ export type {
   ComprobantePagoDto,
 } from './data/dto/PagosDtos';
 export type { FiltrosViaje, FiltroViajePolimorfico, FranjaHorarioSalida, TipoVehiculoFiltro } from './domain/FiltrosViaje';
+export { resolverFechaSalidaAlerta } from './application/ResolverFechaSalidaAlerta';
+export type { FranjaSalidaAlerta } from './application/ResolverFechaSalidaAlerta';
 export {
   FiltroAsientosDisponibles,
   FiltroPrecioMaximo,

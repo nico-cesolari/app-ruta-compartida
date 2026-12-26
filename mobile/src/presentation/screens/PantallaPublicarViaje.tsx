@@ -136,7 +136,10 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       const seleccionadoId = seleccionado?.id ?? null;
       vehiculoSeleccionadoRef.current = seleccionadoId;
       setVehiculoId(seleccionadoId);
-      if (seleccionado) setTipoVehiculo(seleccionado.tipo_vehiculo);
+      if (seleccionado) {
+        setTipoVehiculo(seleccionado.tipo_vehiculo);
+        setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
+      }
     } catch (error) {
       if (!montadoRef.current || version !== versionCargaVehiculosRef.current) return;
       setErrorVehiculos(error instanceof Error ? error.message : 'No se pudieron cargar tus vehículos.');
@@ -148,7 +151,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
         setCargandoVehiculos(false);
       }
     }
-  }, [servicios, setVehiculoId, setTipoVehiculo]);
+  }, [servicios, setVehiculoId, setTipoVehiculo, setAsientos]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -301,6 +304,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     vehiculoSeleccionadoRef.current = id;
     setVehiculoId(id);
     setTipoVehiculo(seleccionado.tipo_vehiculo);
+    setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
   };
 
   /** Sincroniza la flota y nunca selecciona unidades con patente pendiente. */
@@ -323,12 +327,15 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     const seleccionadoId = seleccionado?.id ?? null;
     vehiculoSeleccionadoRef.current = seleccionadoId;
     setVehiculoId(seleccionadoId);
-    if (seleccionado) setTipoVehiculo(seleccionado.tipo_vehiculo);
+    if (seleccionado) {
+      setTipoVehiculo(seleccionado.tipo_vehiculo);
+      setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
+    }
 
     if (seleccionado && (!yaEstabaActivo || vehiculoActualizado.es_principal)) {
       setGestionFlotaAbierta(false);
     }
-  }, [cargarVehiculosConductor, setTipoVehiculo, setVehiculoId, vehiculosConductor]);
+  }, [cargarVehiculosConductor, setTipoVehiculo, setVehiculoId, setAsientos, vehiculosConductor]);
 
   const alternarMetodoPago = (metodo: MetodoPagoViaje) => {
     actualizarErrores(actuales => ({ ...actuales, pago: '' }));

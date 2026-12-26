@@ -67,7 +67,13 @@ export function SelectorVehiculoRegistradoPublicacion({
                 </View>
                 <Text style={styles.patente}>{vehiculo.patente}</Text>
                 <Text style={styles.meta}>
-                  {vehiculo.tipo_vehiculo === 'auto' ? 'Auto' : vehiculo.tipo_vehiculo === 'colectivo' ? 'Colectivo' : 'Trafic / van'}
+                  {vehiculo.tipo_vehiculo === 'auto'
+                    ? 'Auto'
+                    : vehiculo.tipo_vehiculo === 'colectivo'
+                      ? 'Colectivo'
+                      : vehiculo.tipo_vehiculo === 'camion'
+                        ? 'Camión'
+                        : 'Trafic / van'}
                   {' · '}{vehiculo.anio} · {vehiculo.color || 'Color no indicado'}
                 </Text>
                 {vehiculo.version?.trim() ? (

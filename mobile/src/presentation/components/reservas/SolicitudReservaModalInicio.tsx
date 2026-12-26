@@ -18,7 +18,7 @@ import { EncabezadoPasoReservaInicio } from './EncabezadoPasoReservaInicio';
 import { ResumenFinalSolicitudReserva } from './ResumenFinalSolicitudReserva';
 import { AccionesSolicitudReservaInicio } from './AccionesSolicitudReservaInicio';
 import { SelectorMotivoViajeReserva } from './SelectorMotivoViajeReserva';
-import type { MotivoViajeReserva } from '../../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../../modules/reservas';
 import { styles } from '../../styles/PantallaInicio.styles';
 
 const stylesPasoAsientos = StyleSheet.create({

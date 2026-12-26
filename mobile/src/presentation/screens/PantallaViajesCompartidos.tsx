@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../core/theme/theme';
-import { container } from '../../di/container';
-import type { ViajeCompartidoPublicoDto } from '../../modules/viajes/data/dto/ViajesDtos';
+import type { ViajeCompartidoPublicoDto } from '../../modules/viajes';
+import { useServiciosViajesCompartidos } from '../hooks/useServiciosViajesCompartidos';
 import { Avatar } from '../components/Avatar';
 import { BotonAccion } from '../components/BotonAccion';
 import { Icono } from '../components/Icono';
@@ -88,6 +88,7 @@ function TarjetaViajeCompartido({ viaje }: { viaje: ViajeCompartidoPublicoDto })
 
 /** La ficha se consulta públicamente y no requiere iniciar sesión para ver los datos compartidos. */
 export function ViajesCompartidosScreen({ ids, onCerrar }: Props) {
+  const { obtenerViajesCompartidosPublicos } = useServiciosViajesCompartidos();
   const [viajes, setViajes] = useState<ViajeCompartidoPublicoDto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +119,7 @@ export function ViajesCompartidosScreen({ ids, onCerrar }: Props) {
 
     setCargando(true);
     try {
-      const respuesta = await container.viajesApi.obtenerViajesCompartidosPublicos(idsConsulta);
+      const respuesta = await obtenerViajesCompartidosPublicos(idsConsulta);
       if (!montadaRef.current || version !== versionConsultaRef.current) return;
       setViajes(Array.isArray(respuesta) ? respuesta : []);
     } catch (cause) {
@@ -129,7 +130,7 @@ export function ViajesCompartidosScreen({ ids, onCerrar }: Props) {
         setCargando(false);
       }
     }
-  }, [claveIds]);
+  }, [claveIds, obtenerViajesCompartidosPublicos]);
 
   useEffect(() => {
     void cargar();

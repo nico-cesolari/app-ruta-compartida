@@ -23,7 +23,12 @@ interface Props {
   aceptaBebes: boolean; condicionesBebes: string;
   onEditarRuta: () => void; onEditarVehiculo: () => void; onEditarCondiciones: () => void;
 }
-const VEHICULOS: Record<TipoVehiculo, string> = { auto: 'Auto', trafic: 'Trafic', colectivo: 'Colectivo' };
+const VEHICULOS: Record<TipoVehiculo, string> = {
+  auto: 'Auto',
+  trafic: 'Trafic',
+  colectivo: 'Colectivo',
+  camion: 'Camión',
+};
 const METODOS: Record<MetodoPagoViaje, string> = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago' };
 
 /** Presenta una última revisión de los datos que se enviarán al publicar el viaje. */

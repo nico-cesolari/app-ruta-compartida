@@ -19,7 +19,7 @@ import type {
   EncuentroPasajeroBodyDto,
   PasajeroReservaDto,
   SolicitudDto,
-} from '../../data/dto/ReservasDtos';
+} from '../..';
 import type { ViajeDto } from '../../../viajes';
 import type { ServiciosReservasPantalla } from '../ServiciosReservasPantalla';
 

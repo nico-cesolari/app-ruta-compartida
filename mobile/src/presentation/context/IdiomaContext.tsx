@@ -268,7 +268,7 @@ const traducciones = {
     'home.myReservationsAndShipmentsTitle': 'Mis reservas y envíos',
     'home.myReservationsAndShipmentsSubtitle': 'Consultá tus reservas y envíos',
     'home.myReservationsSubtitle': 'Seguí tus reservas y envíos en un solo lugar',
-    'home.myReservationsHeaderSubtitle': 'Tus viajes y envíos',
+    'home.myReservationsHeaderSubtitle': 'Tus solicitudes, viajes y envíos',
     'home.reservationsNextTrip': 'Próximo viaje',
     'home.reservationsMoreAhead': 'Más adelante',
     'home.reservationsHistory': 'Historial',

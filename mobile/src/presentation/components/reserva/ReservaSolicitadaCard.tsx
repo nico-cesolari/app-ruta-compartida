@@ -83,7 +83,7 @@ export function ReservaSolicitadaCard({
   onEditar?: () => void;
   onAbrirPerfilPublico?: (usuarioId: string) => void;
   onCompartirPdf?: () => void;
-  onResponderPropuesta?: (body: import('../../../modules/reservas/data/dto/ReservasDtos').RespuestaPropuestaParcialBodyDto) => Promise<void>;
+  onResponderPropuesta?: (body: import('../../../modules/reservas').RespuestaPropuestaParcialBodyDto) => Promise<void>;
   animarContenidoEntrada?: boolean;
   iniciarCascadaEntrada?: boolean;
   reducirMovimiento?: boolean;

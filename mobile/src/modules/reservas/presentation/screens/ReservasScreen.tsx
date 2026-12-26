@@ -22,8 +22,10 @@ import {
 } from '../hooks';
 import { EncabezadoListaReservas, EditorSolicitudReservaModal, BarraAccionesSolicitudesRecibidas, ActividadCronologicaItem, ConductorSolicitudesPanel, CabeceraReservas, BusquedaReservas } from '../components';
 import { CronologiaPasajero, type ItemCronologiaPasajero } from '../components/CronologiaPasajero';
+import { SelectorActividadReservas, type TipoActividadReservas } from '../components/SelectorActividadReservas';
+import { ResumenReservasPasajero } from '../components/ResumenReservasPasajero';
 import { styles } from '../styles/Reservas.styles';
-import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../..';
 import { usePaquetes as usePaquetesModulo, usePaquetesRecibidos, useGestionPaquetesReservas, type PackageRequest } from '../../../paquetes';
 import { ScreenContainer } from '../../../../presentation/components/ScreenContainer';
 import { useTema } from '../../../../presentation/context/TemaContext';
@@ -79,6 +81,9 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
   const paletaSolicitudes = obtenerColoresSolicitudes(oscuro);
   const [detalleConductorAbierto, setDetalleConductorAbierto] = useState(false);
   const [mostrarHistorialCompleto, setMostrarHistorialCompleto] = useState(false);
+  const [vistaResumenPasajero, setVistaResumenPasajero] = useState(viajeIdInicial === null);
+  const [tipoActividadSeleccionada, setTipoActividadSeleccionada] =
+    useState<TipoActividadReservas>('viajes');
   const [busquedaConductor, setBusquedaConductor] = useState('');
   const [detalleConductorVista, setDetalleConductorVista] = useState<'solicitud' | 'confirmados' | 'rechazadas'>('solicitud');
   const [volverDetalleConductor, setVolverDetalleConductor] = useState<
@@ -443,26 +448,94 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     });
   }, [actividadesDelViaje, detallesViajes, ahora, t]);
 
-  const viajesEnCurso = useMemo(() => actividadesClasificadas
+  const actividadResumenViajes = useMemo(() => {
+    const propias = actividadesClasificadas.filter(item => item.actividad.tipo === 'reserva');
+    const enCurso = propias.filter(item => item.grupo === 'en-curso');
+    if (enCurso.length > 0) {
+      return enCurso.sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null;
+    }
+    const futuras = propias.filter(item => item.grupo === 'futura');
+    if (futuras.length > 0) {
+      return futuras.sort((a, b) => (a.fechaSalida ?? Number.POSITIVE_INFINITY) - (b.fechaSalida ?? Number.POSITIVE_INFINITY))[0] ?? null;
+    }
+    return propias.sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null;
+  }, [actividadesClasificadas]);
+
+  const actividadResumenPaquetes = useMemo(() => {
+    const propios = actividadesClasificadas.filter(item => item.actividad.tipo === 'envio');
+    const enCurso = propios.filter(item => item.grupo === 'en-curso');
+    if (enCurso.length > 0) {
+      return enCurso.sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null;
+    }
+    const futuros = propios.filter(item => item.grupo === 'futura');
+    if (futuros.length > 0) {
+      return futuros.sort((a, b) => (a.fechaSalida ?? Number.POSITIVE_INFINITY) - (b.fechaSalida ?? Number.POSITIVE_INFINITY))[0] ?? null;
+    }
+    return propios.sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null;
+  }, [actividadesClasificadas]);
+
+  const actividadesSeleccionadas = useMemo(
+    () => actividadesClasificadas.filter(item =>
+      tipoActividadSeleccionada === 'viajes'
+        ? item.actividad.tipo === 'reserva'
+        : item.actividad.tipo === 'envio',
+    ),
+    [actividadesClasificadas, tipoActividadSeleccionada],
+  );
+
+  const actividadesPorFiltro = useMemo(
+    () => actividadesSeleccionadas.filter(item => item.filtroActividad === filtroActividad),
+    [actividadesSeleccionadas, filtroActividad],
+  );
+
+  const cantidadViajesActivos = useMemo(
+    () => actividadesClasificadas.filter(
+      item => item.actividad.tipo === 'reserva' && item.grupo !== 'historial',
+    ).length,
+    [actividadesClasificadas],
+  );
+
+  const cantidadPaquetesActivos = useMemo(
+    () => actividadesClasificadas.filter(
+      item => item.actividad.tipo === 'envio' && item.grupo !== 'historial',
+    ).length,
+    [actividadesClasificadas],
+  );
+
+  const viajesEnCurso = useMemo(() => actividadesPorFiltro
     .filter(item => item.grupo === 'en-curso')
     .sort((a, b) => (b.fechaSalida ?? b.actividad.fecha) - (a.fechaSalida ?? a.actividad.fecha))[0] ?? null,
-  [actividadesClasificadas]);
-  const proximaReservaConfirmada = useMemo(() => actividadesClasificadas
+  [actividadesPorFiltro]);
+
+  const proximaReservaConfirmada = useMemo(() => actividadesPorFiltro
     .filter(item => item.grupo === 'futura'
       && item.actividad.tipo === 'reserva'
       && item.actividad.solicitud.estado === 'aceptada'
       && item.fechaSalida !== null
       && item.fechaSalida >= ahora)
     .sort((a, b) => (a.fechaSalida ?? 0) - (b.fechaSalida ?? 0))[0] ?? null,
-  [actividadesClasificadas, ahora]);
-  const proximoViaje = viajesEnCurso ?? (proximaReservaConfirmada
-    ? { ...proximaReservaConfirmada, destacada: true, mostrarPuntoEncuentro: true }
-    : null);
-  const masAdelante = useMemo(() => actividadesClasificadas
+  [actividadesPorFiltro, ahora]);
+
+  const proximoEnvio = useMemo(() => actividadesPorFiltro
+    .filter(item => item.grupo === 'futura'
+      && item.actividad.tipo === 'envio'
+      && item.fechaSalida !== null
+      && item.fechaSalida >= ahora)
+    .sort((a, b) => (a.fechaSalida ?? 0) - (b.fechaSalida ?? 0))[0] ?? null,
+  [actividadesPorFiltro, ahora]);
+
+  const proximoViaje = viajesEnCurso ?? (
+    tipoActividadSeleccionada === 'paquetes'
+      ? proximoEnvio
+      : proximaReservaConfirmada
+        ? { ...proximaReservaConfirmada, destacada: true, mostrarPuntoEncuentro: true }
+        : null
+  );
+  const masAdelante = useMemo(() => actividadesPorFiltro
     .filter(item => item.grupo === 'futura' && item.clave !== proximoViaje?.clave)
     .sort((a, b) => (a.fechaSalida ?? Number.POSITIVE_INFINITY) - (b.fechaSalida ?? Number.POSITIVE_INFINITY)
       || a.actividad.fecha - b.actividad.fecha),
-  [actividadesClasificadas, proximoViaje?.clave]);
+  [actividadesPorFiltro, proximoViaje?.clave]);
   const historialBase = useMemo(() => {
     const fechaHistorial = (item: ItemCronologiaPasajero) => {
       if (item.actividad.tipo === 'envio') return item.actividad.fecha;
@@ -473,10 +546,10 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
       }
       return item.fechaSalida ?? item.actividad.fecha;
     };
-    return actividadesClasificadas
+    return actividadesPorFiltro
       .filter(item => item.grupo === 'historial')
       .sort((a, b) => fechaHistorial(b) - fechaHistorial(a));
-  }, [actividadesClasificadas]);
+  }, [actividadesPorFiltro]);
   const historialFiltrado = useMemo(() => historialBase.filter(item => {
     if (!busquedaActividad.trim()) return true;
     if (item.actividad.tipo === 'envio') {
@@ -549,9 +622,17 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
     && !cargandoPaquetes
     && !error
     && !errorPaquetes
-    && actividadesDelViaje.length === 0
+    && actividadesClasificadas.length === 0
     && !viajeIdFiltro;
-  const cantidadActividadesSinFecha = actividadesClasificadas.filter(item => item.grupo === 'sin-fecha').length;
+  const mostrarEstadoVacioCategoriaPasajero = datosInicialesCargados
+    && montajeActividadesListo
+    && !cargando
+    && !cargandoPaquetes
+    && !error
+    && !errorPaquetes
+    && actividadesSeleccionadas.length === 0
+    && !viajeIdFiltro;
+  const cantidadActividadesSinFecha = actividadesPorFiltro.filter(item => item.grupo === 'sin-fecha').length;
   const actividadesFiltradasPorViaje = useMemo(
     () => filtrarActividadesPorViaje(actividadesFiltradas, viajeIdFiltro),
     [actividadesFiltradas, viajeIdFiltro],
@@ -718,6 +799,7 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
             contentContainerStyle={[
               styles.contenido,
               {
+                paddingHorizontal: vista === 'mias' && puedeReservar ? 20 : spacing.xs,
                 paddingBottom: vista === 'recibidas' && seleccionadasPendientesVisibles.length > 0
                   ? spacing.md
                   : Math.max(spacing.xl + 64, 96 + insets.bottom),
@@ -734,7 +816,21 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
                 detalleConductorAbierto={detalleConductorAbierto}
                 cabecera={{
                   dentroTab,
-                  onVolver: volverDesdeCabecera,
+                  onVolver: !vistaResumenPasajero ? () => {
+                    setVistaResumenPasajero(true);
+                    setBusquedaActividad('');
+                    setMostrarHistorialCompleto(false);
+                    cambiarFiltroActividad('proximas');
+                  } : volverDesdeCabecera,
+                  tituloForzado: vistaResumenPasajero
+                    ? 'Mis reservas'
+                    : tipoActividadSeleccionada === 'viajes' ? 'Mis viajes' : 'Mis paquetes',
+                  subtituloForzado: vistaResumenPasajero
+                    ? 'Tus viajes y envíos'
+                    : tipoActividadSeleccionada === 'viajes'
+                      ? 'Consultá tus reservas, próximos viajes e historial.'
+                      : 'Seguí el estado de los paquetes que enviaste.',
+                  mostrarVolverEnTab: !vistaResumenPasajero,
                   vista,
                   modoConductor: false,
                   detalleConductorAbierto,
@@ -749,29 +845,73 @@ export function ReservasScreen({ servicios, onVolver, vistaInicial = 'mias', via
                   datosInicialesCargados,
                 }}
                 contenidoConductor={undefined}
-                contenidoCronologia={vista === 'mias' && puedeReservar ? (
-                  <CronologiaPasajero
-                    proximoViaje={proximoViaje}
-                    masAdelante={masAdelante}
-                    historial={historial}
-                    cantidadHistorialTotal={historialBase.length}
-                    mostrarHistorialCompleto={mostrarHistorialCompleto}
-                    busquedaHistorial={busquedaActividad}
-                    onMostrarHistorialCompleto={() => {
-                      if (mostrarHistorialCompleto) setBusquedaActividad('');
-                      setMostrarHistorialCompleto(actual => !actual);
+                selectorActividad={vista === 'mias' && puedeReservar && vistaResumenPasajero ? (
+                  <SelectorActividadReservas
+                    cantidadViajes={cantidadViajesActivos}
+                    cantidadPaquetes={cantidadPaquetesActivos}
+                    onChange={tipo => {
+                      setTipoActividadSeleccionada(tipo);
+                      setVistaResumenPasajero(false);
+                      cambiarFiltroActividad('proximas');
+                      setMostrarHistorialCompleto(false);
+                      setBusquedaActividad('');
                     }}
-                    onBuscarHistorial={setBusquedaActividad}
-                    onLimpiarBusquedaHistorial={() => setBusquedaActividad('')}
-                    renderActividad={renderActividadCronologica}
-                    mostrarEstadoVacio={mostrarEstadoVacioPasajero}
-                    cantidadSinFecha={cantidadActividadesSinFecha}
-                    onBuscarViajes={onBuscarViajes}
-                    onSeguirViaje={onSeguirViaje}
-                    onAbrirChatDeViaje={onAbrirChatDeViaje}
-                    viajeFiltro={viajeIdFiltro ? textoViajeFiltrado ?? t('home.reservationsTrip') : null}
-                    onQuitarFiltroViaje={() => setViajeIdFiltro(null)}
                   />
+                ) : undefined}
+                contenidoCronologia={vista === 'mias' && puedeReservar ? (
+                  vistaResumenPasajero ? (
+                    <ResumenReservasPasajero
+                      viaje={actividadResumenViajes}
+                      paquete={actividadResumenPaquetes}
+                      mostrarEstadoVacio={mostrarEstadoVacioPasajero}
+                      onAbrirViajes={() => {
+                        setTipoActividadSeleccionada('viajes');
+                        setVistaResumenPasajero(false);
+                        cambiarFiltroActividad('proximas');
+                        setMostrarHistorialCompleto(false);
+                        setBusquedaActividad('');
+                      }}
+                      onAbrirPaquetes={() => {
+                        setTipoActividadSeleccionada('paquetes');
+                        setVistaResumenPasajero(false);
+                        cambiarFiltroActividad('proximas');
+                        setMostrarHistorialCompleto(false);
+                        setBusquedaActividad('');
+                      }}
+                      onBuscarViajes={onBuscarViajes}
+                    />
+                  ) : (
+                    <CronologiaPasajero
+                      tipoContenido={tipoActividadSeleccionada}
+                      proximoViaje={proximoViaje}
+                      masAdelante={masAdelante}
+                      historial={historial}
+                      cantidadHistorialTotal={historialBase.length}
+                      mostrarHistorialCompleto={mostrarHistorialCompleto}
+                      busquedaHistorial={busquedaActividad}
+                      onMostrarHistorialCompleto={() => {
+                        if (mostrarHistorialCompleto) setBusquedaActividad('');
+                        setMostrarHistorialCompleto(actual => !actual);
+                      }}
+                      onBuscarHistorial={setBusquedaActividad}
+                      onLimpiarBusquedaHistorial={() => setBusquedaActividad('')}
+                      renderActividad={renderActividadCronologica}
+                      mostrarEstadoVacio={mostrarEstadoVacioCategoriaPasajero}
+                      cantidadSinFecha={cantidadActividadesSinFecha}
+                      onBuscarViajes={onBuscarViajes}
+                      onSeguirViaje={onSeguirViaje}
+                      onAbrirChatDeViaje={onAbrirChatDeViaje}
+                      viajeFiltro={viajeIdFiltro ? textoViajeFiltrado ?? t('home.reservationsTrip') : null}
+                      onQuitarFiltroViaje={() => setViajeIdFiltro(null)}
+                      filtroActividad={filtroActividad}
+                      opcionesFiltroActividad={opcionesFiltroActividad}
+                      onCambiarFiltroActividad={filtro => {
+                        cambiarFiltroActividad(filtro);
+                        setMostrarHistorialCompleto(filtro !== 'proximas');
+                        setBusquedaActividad('');
+                      }}
+                    />
+                  )
                 ) : undefined}
                 filtroSolicitudes={{
                   visible: vista === 'recibidas' && puedeGestionar && solicitudesRecibidasContexto.length > 0,

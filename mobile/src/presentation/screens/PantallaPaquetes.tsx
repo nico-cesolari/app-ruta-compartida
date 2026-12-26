@@ -25,7 +25,7 @@ import { PaqueteCard, type PackageRequest } from '../../modules/paquetes';
 import { SkeletonPaquetes } from '../components/SkeletonContenido';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { usePaquetes } from '../hooks/usePaquetes';
-import { container } from '../../di/container';
+import { useServiciosAlmacenamiento } from '../hooks/useServiciosAlmacenamiento';
 import { useAuth } from '../context/AuthContext';
 import { agregarPagoPendiente, leerPagosPendientes, quitarPagoPendiente } from '../utils/PagosPendientesLocal';
 
@@ -66,6 +66,7 @@ export function PaquetesScreen({ onVolver, onBuscarViajes }: Props) {
     cancelar, cancelandoIds, iniciarCheckoutSena, consultarEstadoSena,
   } = usePaquetes();
   const { usuario } = useAuth();
+  const almacenamiento = useServiciosAlmacenamiento();
   const clavePagoPendiente = usuario?.googleId
     ? `checkout_sena_pendiente:${usuario.googleId}`
     : null;
@@ -81,23 +82,23 @@ export function PaquetesScreen({ onVolver, onBuscarViajes }: Props) {
 
   const actualizarPagoPendiente = useCallback(async (paqueteId: string, agregar: boolean) => {
     if (!clavePagoPendiente) return;
-    const ids = leerPagosPendientes(await container.storage.get(clavePagoPendiente));
+    const ids = leerPagosPendientes(await almacenamiento.leerDatoLocal(clavePagoPendiente));
     const actualizados = agregar
       ? agregarPagoPendiente(ids, paqueteId)
       : quitarPagoPendiente(ids, paqueteId);
     if (actualizados.length) {
-      await container.storage.set(clavePagoPendiente, JSON.stringify(actualizados));
+      await almacenamiento.guardarDatoLocal(clavePagoPendiente, JSON.stringify(actualizados));
     } else {
-      await container.storage.remove(clavePagoPendiente);
+      await almacenamiento.eliminarDatoLocal(clavePagoPendiente);
     }
     setPagosPorVerificar(actualizados);
-  }, [clavePagoPendiente]);
+  }, [almacenamiento, clavePagoPendiente]);
 
   const recuperarPagoPendiente = useCallback(async () => {
     if (!clavePagoPendiente || !consultarEstadoSena || conciliandoPagoRef.current || operacionSenaRef.current) return;
     conciliandoPagoRef.current = true;
     try {
-      const ids = leerPagosPendientes(await container.storage.get(clavePagoPendiente));
+      const ids = leerPagosPendientes(await almacenamiento.leerDatoLocal(clavePagoPendiente));
       setPagosPorVerificar(ids);
       if (!ids.length) return;
       const restantes: string[] = [];
@@ -113,9 +114,9 @@ export function PaquetesScreen({ onVolver, onBuscarViajes }: Props) {
         }
       }
       if (restantes.length) {
-        await container.storage.set(clavePagoPendiente, JSON.stringify(restantes));
+        await almacenamiento.guardarDatoLocal(clavePagoPendiente, JSON.stringify(restantes));
       } else {
-        await container.storage.remove(clavePagoPendiente);
+        await almacenamiento.eliminarDatoLocal(clavePagoPendiente);
       }
       setPagosPorVerificar(restantes);
       if (pagosConfirmados) {
@@ -132,7 +133,7 @@ export function PaquetesScreen({ onVolver, onBuscarViajes }: Props) {
     } finally {
       conciliandoPagoRef.current = false;
     }
-  }, [clavePagoPendiente, consultarEstadoSena, recargar]);
+  }, [almacenamiento, clavePagoPendiente, consultarEstadoSena, recargar]);
 
   useEffect(() => {
     void recuperarPagoPendiente();

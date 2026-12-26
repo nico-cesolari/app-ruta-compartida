@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/components/reservas/SelectorMotivoViajeReserva.tsx
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/theme';
-import type { MotivoViajeReserva } from '../../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../../modules/reservas';
 import { Icono, type NombreIcono } from '../Icono';
 
 interface Props {

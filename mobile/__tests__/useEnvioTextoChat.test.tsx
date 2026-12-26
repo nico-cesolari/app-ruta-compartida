@@ -131,7 +131,17 @@ describe('useEnvioTextoChat', () => {
       await envioA;
     });
 
-    expect(result.current.mensajes).toEqual([]);
+    // La respuesta tardía de A no debe quitar el mensaje optimista de B.
+    expect(result.current.mensajes).toEqual([
+      expect.objectContaining({
+        conversacion_id: 'chat-2',
+        contenido: 'Hola B',
+        estado_envio: 'sending',
+      }),
+    ]);
+    expect(result.current.mensajes).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ conversacion_id: 'chat-1', contenido: 'Hola A' }),
+    ]));
     expect(result.current.enviando).toBe(true);
 
     await act(async () => {
@@ -234,7 +244,18 @@ describe('useEnvioTextoChat', () => {
       await envioAnterior;
     });
 
-    expect(result.current.mensajes).toEqual([]);
+    // La respuesta de la sesión A no debe borrar ni reemplazar el envío optimista de B.
+    expect(result.current.mensajes).toEqual([
+      expect.objectContaining({
+        conversacion_id: 'chat-1',
+        autor_id: 'usuario-B',
+        contenido: 'Hola B',
+        estado_envio: 'sending',
+      }),
+    ]);
+    expect(result.current.mensajes).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ autor_id: 'usuario-A', contenido: 'Hola A' }),
+    ]));
     expect(result.current.enviando).toBe(true);
 
     await act(async () => {

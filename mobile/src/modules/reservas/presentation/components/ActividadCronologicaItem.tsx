@@ -1,7 +1,7 @@
 // Archivo: mobile/src/modules/reservas/presentation/components/ActividadCronologicaItem.tsx
 import React, { type MutableRefObject } from 'react';
 import { Animated, type ViewInstance } from 'react-native';
-import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto, RespuestaPropuestaParcialBodyDto } from '../..';
 import type { ViajeDto } from '../../../viajes';
 import type { PackageRequest } from '../../../paquetes';
 import type { ActividadCronologica } from '../../../actividades';
