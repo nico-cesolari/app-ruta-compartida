@@ -54,7 +54,7 @@ def listar_vehiculos(usuario_id: str) -> list[dict]:
                FROM vehiculos_conductor
                WHERE usuario_id = ?
                ORDER BY CASE WHEN estado = 'activo' THEN 0 ELSE 1 END,
-                        es_principal DESC, actualizado DESC, id""",
+                        actualizado DESC, id""",
             (usuario_id,),
         ).fetchall()
     return [dict(fila) for fila in filas]
@@ -377,6 +377,8 @@ def obtener_vehiculo_activo_para_publicacion(
     con, usuario_id: str, vehiculo_id: str | None,
 ) -> dict:
     """Resuelve vehículo propio y activo dentro de la transacción de publicación."""
+    if not vehiculo_id:
+        raise ErrorIdentidad(409, "Elegí el vehículo que vas a utilizar en este viaje antes de publicarlo.")
     if vehiculo_id:
         bloquear_recurso(con, f"vehiculo-conductor:{vehiculo_id}")
         fila = con.execute(
@@ -391,44 +393,6 @@ def obtener_vehiculo_activo_para_publicacion(
             _exigir_patente_verificada(con, usuario_id, vehiculo_id)
             raise ErrorIdentidad(409, "El vehículo seleccionado no está disponible en tu cuenta. Actualizá tus vehículos.")
         return dict(fila)
-    candidato = con.execute(
-        """SELECT id FROM vehiculos_conductor
-           WHERE usuario_id = ? AND estado = 'activo'
-             AND estado_patente = 'verificada'
-           ORDER BY es_principal DESC, actualizado DESC LIMIT 1""",
-        (usuario_id,),
-    ).fetchone()
-    if candidato:
-        bloquear_recurso(con, f"vehiculo-conductor:{candidato['id']}")
-        fila = con.execute(
-            """SELECT id, marca_modelo, marca, modelo, version, tipo_vehiculo, asientos_pasajeros, anio, patente,
-                      color, foto_vehiculo
-               FROM vehiculos_conductor
-               WHERE id = ? AND usuario_id = ? AND estado = 'activo'
-                 AND estado_patente = 'verificada'""",
-            (candidato["id"], usuario_id),
-        ).fetchone()
-        if not fila:
-            raise ErrorIdentidad(409, "El vehículo dejó de estar disponible. Actualizá la lista e intentá de nuevo.")
-        return dict(fila)
-    pendiente = con.execute(
-        """SELECT 1 FROM vehiculos_conductor
-           WHERE usuario_id = ? AND estado = 'activo'
-             AND estado_patente = 'pendiente_verificacion'
-           LIMIT 1""",
-        (usuario_id,),
-    ).fetchone()
-    if pendiente:
-        raise ErrorIdentidad(
-            409,
-            "Tenés un vehículo con patente pendiente de verificación. "
-            "No podés publicar viajes con esa unidad. Iniciá una disputa mediante "
-            "un ticket de Soporte de tipo 'seguridad' e indicá qué evidencia de titularidad podés presentar.",
-        )
-    raise ErrorIdentidad(
-        409,
-        "No tenés vehículos activos con patente verificada. Asociá uno desde Perfil → Mis vehículos para publicar.",
-    )
 
 def tiene_vehiculo_activo_verificado(con, usuario_id: str) -> bool:
     """Comprueba la flota vigente sin consultar la tabla legada de perfiles."""

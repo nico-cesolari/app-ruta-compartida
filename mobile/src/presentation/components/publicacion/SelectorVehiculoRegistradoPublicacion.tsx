@@ -13,6 +13,7 @@ interface Props {
   seleccionadoId: string | null;
   onSeleccionar: (id: string) => void;
   deshabilitado?: boolean;
+  error?: string;
 }
 
 export function SelectorVehiculoRegistradoPublicacion({
@@ -20,13 +21,15 @@ export function SelectorVehiculoRegistradoPublicacion({
   seleccionadoId,
   onSeleccionar,
   deshabilitado = false,
+  error,
 }: Props) {
   const activos = vehiculos.filter(vehiculo => vehiculo.estado === 'activo');
   return (
     <View style={styles.contenedor}>
       <Text style={styles.titulo}>¿Con cuál de tus vehículos vas a viajar?</Text>
-      <Text style={styles.ayuda}>Cada publicación queda asociada al vehículo elegido.</Text>
+      <Text style={styles.ayuda}>Elegí la unidad que vas a utilizar en esta publicación. Ningún vehículo queda predeterminado.</Text>
       <ScrollView
+        testID="selector-vehiculos-disponibles"
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.opciones}
@@ -79,7 +82,6 @@ export function SelectorVehiculoRegistradoPublicacion({
                 {vehiculo.version?.trim() ? (
                   <Text style={styles.meta} numberOfLines={1}>Versión · {vehiculo.version.trim()}</Text>
                 ) : null}
-                {vehiculo.es_principal ? <Text style={styles.principal}>Vehículo principal</Text> : null}
                 {!disponible ? (
                   <Text style={styles.patentePendiente}>
                     Patente pendiente de verificación · No habilitado para publicar
@@ -90,6 +92,10 @@ export function SelectorVehiculoRegistradoPublicacion({
           );
         })}
       </ScrollView>
+      {!seleccionadoId && activos.some(vehiculoDisponibleParaPublicar) ? (
+        <Text style={styles.seleccionPendiente}>Elegí un vehículo para continuar con la publicación.</Text>
+      ) : null}
+      {error ? <Text style={styles.errorSeleccion}>{error}</Text> : null}
       {activos.length === 0 ? (
         <Text style={styles.estadoVacio}>
           No tenés vehículos activos. Agregá uno desde Tus atajos → Mis vehículos para poder publicar.
@@ -107,6 +113,8 @@ const styles = StyleSheet.create({
   contenedor: { marginBottom: spacing.md },
   titulo: { color: colors.ink, fontSize: 13, fontWeight: '800', marginBottom: 4 },
   ayuda: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginBottom: spacing.sm },
+  seleccionPendiente: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.xs },
+  errorSeleccion: { color: colors.danger, fontSize: 12, lineHeight: 17, marginTop: spacing.xs, fontWeight: '700' },
   estadoVacio: { color: colors.textMuted, fontSize: 12, lineHeight: 18, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.neutralSoftBg },
   opciones: { gap: spacing.sm, paddingRight: spacing.sm, paddingBottom: spacing.xs },
   tarjeta: {
@@ -131,6 +139,5 @@ const styles = StyleSheet.create({
   nombreActivo: { color: colors.primaryDark },
   patente: { color: colors.ink, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
   meta: { color: colors.textMuted, fontSize: 11 },
-  principal: { color: colors.primaryDark, fontSize: 11, fontWeight: '700' },
   patentePendiente: { color: colors.warning, fontSize: 11, lineHeight: 15, fontWeight: '700', marginTop: 3 },
 });

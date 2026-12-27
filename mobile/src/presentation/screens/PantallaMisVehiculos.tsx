@@ -32,7 +32,7 @@ export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
             </Text>
 
             <Text style={styles.subtitulo}>
-              Guarda tus vehículos para publicar viajes.
+              Administrá tu flota. En cada publicación elegís qué vehículo vas a utilizar.
             </Text>
           </View>
         </View>

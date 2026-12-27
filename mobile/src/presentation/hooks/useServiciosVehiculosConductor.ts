@@ -15,8 +15,6 @@ export function useServiciosVehiculosConductor() {
       container.viajesApi.darDeBajaVehiculoConductor(id),
     reactivarVehiculoConductor: (id: string) =>
       container.viajesApi.reactivarVehiculoConductor(id),
-    establecerVehiculoPrincipal: (id: string) =>
-      container.viajesApi.establecerVehiculoPrincipal(id),
     elegirFoto: () => container.fotos.elegirFoto(),
   }), []);
 }

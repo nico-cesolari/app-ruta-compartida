@@ -18,6 +18,7 @@ function crearVehiculo(
     color: 'Blanco',
     foto_vehiculo: null,
     estado: 'activo',
+    estado_patente: 'verificada',
     es_principal: false,
     creado: '2026-01-01T00:00:00Z',
     actualizado: '2026-01-01T00:00:00Z',
@@ -35,21 +36,21 @@ describe('resolverVehiculoSeleccionado', () => {
       .toBe('elegido');
   });
 
-  it('usa el principal cuando el vehículo anterior ya no está activo', () => {
+  it('devuelve null si la elección anterior ya no está activa', () => {
     const baja = crearVehiculo('anterior', { estado: 'baja' });
     const principal = crearVehiculo('principal', { es_principal: true });
 
     expect(resolverVehiculoSeleccionado([baja, principal], 'anterior')?.id)
-      .toBe('principal');
+      .toBeUndefined();
   });
 
-  it('usa el primer vehículo activo si todavía no hay principal', () => {
+  it('no selecciona automáticamente el primer vehículo disponible', () => {
     const baja = crearVehiculo('baja', { estado: 'baja' });
-    const primero = crearVehiculo('primero');
+    const primero = crearVehiculo('primero', { es_principal: true });
     const segundo = crearVehiculo('segundo');
 
     expect(resolverVehiculoSeleccionado([baja, primero, segundo], null)?.id)
-      .toBe('primero');
+      .toBeUndefined();
   });
 
   it('no selecciona vehículos activos cuya patente sigue pendiente de verificación', () => {
@@ -60,7 +61,7 @@ describe('resolverVehiculoSeleccionado', () => {
     const verificado = crearVehiculo('verificado');
 
     expect(resolverVehiculoSeleccionado([pendiente, verificado], 'pendiente')?.id)
-      .toBe('verificado');
+      .toBeUndefined();
   });
 
   it('devuelve null si todos los vehículos activos tienen la patente pendiente', () => {
@@ -75,5 +76,11 @@ describe('resolverVehiculoSeleccionado', () => {
     const baja = crearVehiculo('baja', { estado: 'baja' });
 
     expect(resolverVehiculoSeleccionado([baja], null)).toBeNull();
+  });
+
+  it('no considera disponible una unidad cuyo estado de patente no llegó', () => {
+    const sinEstado = crearVehiculo('sin-estado', { estado_patente: undefined });
+
+    expect(resolverVehiculoSeleccionado([sinEstado], 'sin-estado')).toBeNull();
   });
 });

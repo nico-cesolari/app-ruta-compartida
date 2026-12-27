@@ -71,7 +71,10 @@ describe('SelectorVehiculoRegistradoPublicacion', () => {
       />,
     );
 
-    expect(screen.getByRole('radiogroup', { name: 'Vehículos disponibles para publicar' })).toBeTruthy();
+    const grupo = screen.getByTestId('selector-vehiculos-disponibles');
+    expect(grupo.props.accessibilityRole).toBe('radiogroup');
+    expect(grupo.props.accessibilityLabel).toBe('Vehículos disponibles para publicar');
+    expect(screen.getByText('Elegí un vehículo para continuar con la publicación.')).toBeTruthy();
     const opcion = screen.getByRole('radio', { name: /Toyota Corolla, patente AB123CD/ });
     expect(opcion.props.accessibilityState).toEqual({ selected: false, disabled: false });
 

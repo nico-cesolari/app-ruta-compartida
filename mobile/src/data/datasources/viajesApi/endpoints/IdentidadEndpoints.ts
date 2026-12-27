@@ -62,14 +62,6 @@ export function crearIdentidadEndpoints(api: AuthorizedApi) {
       return respuesta;
     },
 
-    async establecerVehiculoPrincipal(vehiculoId: string): Promise<DTO.VehiculoConductorDto> {
-      const respuesta = await api.post<DTO.VehiculoConductorDto>(
-        `/me/vehiculos/${encodeURIComponent(vehiculoId)}/principal`, {},
-      );
-      api.invalidarCache();
-      return respuesta;
-    },
-
     async reactivarVehiculoConductor(vehiculoId: string): Promise<DTO.VehiculoConductorDto> {
       const respuesta = await api.post<DTO.VehiculoConductorDto>(
         `/me/vehiculos/${encodeURIComponent(vehiculoId)}/reactivar`, {},

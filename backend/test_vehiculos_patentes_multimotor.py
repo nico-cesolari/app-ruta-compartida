@@ -46,6 +46,7 @@ def test_dos_reclamos_no_bloquean_al_registro_verificado_en_ambos_motores(
             modelo TEXT,
             version TEXT,
             tipo_vehiculo TEXT NOT NULL,
+            asientos_pasajeros INTEGER NOT NULL DEFAULT 4,
             anio INTEGER NOT NULL,
             patente TEXT NOT NULL,
             color TEXT NOT NULL,

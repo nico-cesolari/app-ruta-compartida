@@ -164,7 +164,6 @@ const traducciones = {
     'home.searchPanelDescription': 'Elegí el recorrido, la fecha y los criterios para explorar viajes.',
     'home.hideSearch': 'Ocultar',
     'home.backToDriverPanel': 'Volver',
-
     'home.passengerHeadline': '¿A dónde viajás?',
     'home.passengerSearchSubtitle': '¿A dónde te gustaría ir?',
     'home.driverHeadline': '¿Qué viaje vas a compartir?',

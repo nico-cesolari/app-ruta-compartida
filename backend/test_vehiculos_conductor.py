@@ -27,6 +27,7 @@ def base_vehiculos(monkeypatch):
             modelo TEXT,
             version TEXT,
             tipo_vehiculo TEXT NOT NULL DEFAULT 'auto',
+            asientos_pasajeros INTEGER NOT NULL DEFAULT 4,
             anio INTEGER NOT NULL,
             patente TEXT NOT NULL,
             color TEXT NOT NULL DEFAULT '',
@@ -742,12 +743,9 @@ def test_patente_pendiente_no_habilita_publicacion_y_orienta_a_ticket_seguridad(
 
 
 
-def test_seleccion_automatica_no_usa_vehiculo_pendiente(base_vehiculos):
+def test_publicacion_exige_seleccion_explicita_aunque_haya_vehiculos_disponibles(base_vehiculos):
     vehiculos.crear_vehiculo(
-        "conductor-1", datos_vehiculo("AA123BB", "Toyota Corolla"),
-    )
-    vehiculos.crear_vehiculo(
-        "conductor-2", datos_vehiculo("AA123BB", "Honda Civic"),
+        "conductor-2", datos_vehiculo("AB123CD", "Honda Civic"),
     )
 
     with pytest.raises(ErrorIdentidad) as error:
@@ -756,8 +754,7 @@ def test_seleccion_automatica_no_usa_vehiculo_pendiente(base_vehiculos):
         )
 
     assert error.value.codigo_http == 409
-    assert "ticket de soporte" in error.value.mensaje.lower()
-    assert "seguridad" in error.value.mensaje.lower()
+    assert "elegí el vehículo" in error.value.mensaje.lower()
 
 
 

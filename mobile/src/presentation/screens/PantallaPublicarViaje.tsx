@@ -302,6 +302,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     const seleccionado = vehiculosConductor.find(vehiculo => vehiculo.id === id);
     if (!seleccionado || !vehiculoDisponibleParaPublicar(seleccionado)) return;
     vehiculoSeleccionadoRef.current = id;
+    actualizarErrores(actuales => ({ ...actuales, vehiculo: '' }));
     setVehiculoId(id);
     setTipoVehiculo(seleccionado.tipo_vehiculo);
     setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
@@ -320,10 +321,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       : restantes;
     setVehiculosConductor(siguientes);
 
-    const preferidoId = !yaEstabaActivo || vehiculoActualizado.es_principal
-      ? vehiculoActualizado.id
-      : vehiculoSeleccionadoRef.current;
-    const seleccionado = resolverVehiculoSeleccionado(siguientes, preferidoId);
+    const seleccionado = resolverVehiculoSeleccionado(siguientes, vehiculoSeleccionadoRef.current);
     const seleccionadoId = seleccionado?.id ?? null;
     vehiculoSeleccionadoRef.current = seleccionadoId;
     setVehiculoId(seleccionadoId);
@@ -332,7 +330,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
     }
 
-    if (seleccionado && (!yaEstabaActivo || vehiculoActualizado.es_principal)) {
+    if (!yaEstabaActivo && vehiculoActualizado.estado === 'activo') {
       setGestionFlotaAbierta(false);
     }
   }, [cargarVehiculosConductor, setTipoVehiculo, setVehiculoId, setAsientos, vehiculosConductor]);
@@ -493,6 +491,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
               vehiculosRegistrados={vehiculosConductor}
               vehiculoSeleccionadoId={vehiculoId}
               onSeleccionarVehiculo={seleccionarVehiculoRegistrado}
+              errorVehiculo={erroresCampos.vehiculo}
               tipoVehiculo={tipoVehiculo}
               asientos={asientos}
               errorAsientos={erroresCampos.asientos}

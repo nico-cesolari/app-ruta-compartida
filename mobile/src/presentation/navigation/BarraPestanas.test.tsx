@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { TabBar } from './BarraPestanas';
+import { TabBar, calcularGeometriaPildora } from './BarraPestanas';
 
 jest.mock('../context/IdiomaContext', () => ({
   useIdioma: () => ({
@@ -41,12 +41,32 @@ function renderTabBar(props: React.ComponentProps<typeof TabBar>) {
   );
 }
 
-describe('TabBar Liquid Glass', () => {
+describe('TabBar — navegación Liquid Glass', () => {
+
+  it('calcula una píldora centrada y dentro de la barra en los cuatro destinos', () => {
+    const anchoBarra = 362;
+
+    [0, 1, 2, 3].forEach(indice => {
+      const geometria = calcularGeometriaPildora(anchoBarra, indice);
+      expect(geometria.ancho).toBeCloseTo(geometria.anchoColumna - 8);
+      expect(geometria.derecha - geometria.izquierda).toBeCloseTo(geometria.ancho);
+      expect(geometria.izquierda).toBeGreaterThanOrEqual(4);
+      expect(geometria.derecha).toBeLessThanOrEqual(anchoBarra - 4);
+    });
+  });
+
+  it('recalcula el centro y el ancho cuando cambia el ancho disponible', () => {
+    const compacta = calcularGeometriaPildora(362, 3);
+    const amplia = calcularGeometriaPildora(680, 3);
+
+    expect(amplia.ancho).toBeGreaterThan(compacta.ancho);
+    expect(amplia.centro).toBeGreaterThan(compacta.centro);
+    expect(amplia.izquierda).toBeCloseTo(512);
+    expect(compacta.izquierda).toBeCloseTo(273.5);
+  });
   it('conserva cuatro accesos para pasajeros, sin botón central', () => {
     const { getAllByRole, getByText, queryByText } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
+      activa: 'home', esConductor: false, onCambiar: jest.fn(),
     });
 
     expect(getAllByRole('tab')).toHaveLength(4);
@@ -57,32 +77,113 @@ describe('TabBar Liquid Glass', () => {
     expect(queryByText('+')).toBeNull();
   });
 
-  it('mantiene la cápsula flotante con proporciones Liquid Glass', () => {
-    const { getByTestId } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
+  it('conserva los cuatro destinos contextuales del conductor', () => {
+    const { getAllByRole, getByText, queryByText } = renderTabBar({
+      activa: 'home', esConductor: true, onCambiar: jest.fn(),
     });
 
-    const estilo = StyleSheet.flatten(getByTestId('barra-pestanas').props.style);
-    expect(estilo.height).toBe(68);
-    expect(estilo.borderRadius).toBe(36);
-    expect(estilo.marginHorizontal).toBe(14);
-    expect(estilo.borderWidth).toBe(1);
-
-    const tinte = StyleSheet.flatten(getByTestId('barra-pestanas-tinte').props.style);
-    expect(tinte.backgroundColor).toBe('rgba(251,249,247,0.75)');
+    expect(getAllByRole('tab')).toHaveLength(4);
+    expect(getByText('Viajes')).toBeTruthy();
+    expect(getByText('Mis viajes')).toBeTruthy();
+    expect(getByText('Mensajes')).toBeTruthy();
+    expect(getByText('Perfil')).toBeTruthy();
+    expect(queryByText('Mis reservas')).toBeNull();
   });
 
-  it('usa una única píldora persistente debajo de la pestaña seleccionada', () => {
-    const { getAllByTestId, getByTestId } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
+  it('mantiene cápsula de 68px y capas hermanas en orden A, B, C', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'home', esConductor: false, onCambiar: jest.fn(),
     });
 
-    expect(getAllByTestId('indicador-pestana')).toHaveLength(1);
-    expect(getByTestId('indicador-pestana')).toBeTruthy();
+    const barra = getByTestId('barra-pestanas');
+    const pildora = getByTestId('indicador-pestana');
+    const contenido = getByTestId('barra-pestanas-contenido');
+    const estiloBarra = StyleSheet.flatten(barra.props.style);
+    const estiloPildora = StyleSheet.flatten(pildora.props.style);
+
+    expect(estiloBarra.height).toBe(68);
+    expect(estiloBarra.borderRadius).toBe(36);
+    expect(estiloBarra.marginHorizontal).toBe(14);
+    expect(pildora.props.children).toBeUndefined();
+
+    const hijos = React.Children.toArray(
+      barra.props.children,
+    ) as Array<React.ReactElement<{ testID?: string }>>;
+
+    expect(hijos).toHaveLength(3);
+    expect(hijos[0].props.testID).toBe('barra-pestanas-fondo');
+    expect(hijos[1].props.testID).toBe('indicador-pestana');
+    expect(hijos[2].props.testID).toBe('barra-pestanas-contenido');
+
+    expect(estiloPildora.height).toBe(60);
+    expect(estiloPildora.borderRadius).toBe(30);
+    expect(contenido.props.style).toBeDefined();
+  });
+
+  it('no aplica escalas ni transformaciones al contenido, iconos o textos', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'home', esConductor: false, onCambiar: jest.fn(),
+    });
+
+    const contenido = StyleSheet.flatten(getByTestId('barra-pestanas-contenido').props.style);
+    const pestana = StyleSheet.flatten(getByTestId('pestana-home').props.style);
+    const icono = getByTestId('icono-pestana-home');
+    const texto = StyleSheet.flatten(getByTestId('texto-pestana-home').props.style);
+
+    expect(contenido.transform).toBeUndefined();
+    expect(pestana.transform).toBeUndefined();
+    expect(icono.props.width).toBe(24);
+    expect(icono.props.height).toBe(24);
+    expect(texto.transform).toBeUndefined();
+  });
+
+  it('el destino activo deriva de la ruta y no de una selección local', () => {
+    const onCambiar = jest.fn();
+    const { getByRole, rerender } = renderTabBar({
+      activa: 'home', esConductor: false, onCambiar,
+    });
+
+    fireEvent.press(getByRole('tab', { name: 'Mis reservas' }));
+    expect(onCambiar).toHaveBeenCalledWith('reservas');
+    expect(getByRole('tab', { name: 'Viajes' }).props.accessibilityState.selected).toBe(true);
+    expect(getByRole('tab', { name: 'Mis reservas' }).props.accessibilityState.selected).toBe(false);
+
+    rerender(
+      <SafeAreaProvider initialMetrics={metricasIniciales}>
+        <TabBar activa="reservas" esConductor={false} onCambiar={onCambiar} />
+      </SafeAreaProvider>,
+    );
+
+    expect(getByRole('tab', { name: 'Viajes' }).props.accessibilityState.selected).toBe(false);
+    expect(getByRole('tab', { name: 'Mis reservas' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('permite navegar en orden rápido por los cuatro destinos sin estado paralelo', () => {
+    const onCambiar = jest.fn();
+    const { getByRole, rerender } = renderTabBar({
+      activa: 'home', esConductor: false, onCambiar,
+    });
+
+    const destinos = [
+      ['Mis reservas', 'reservas'],
+      ['Mensajes', 'mensajes'],
+      ['Perfil', 'perfil'],
+      ['Viajes', 'home'],
+    ] as const;
+
+    destinos.forEach(([nombre, id]) => {
+      fireEvent.press(getByRole('tab', { name: nombre }));
+      rerender(
+        <SafeAreaProvider initialMetrics={metricasIniciales}>
+          <TabBar activa={id} esConductor={false} onCambiar={onCambiar} />
+        </SafeAreaProvider>,
+      );
+      expect(getByRole('tab', { name: nombre }).props.accessibilityState.selected).toBe(true);
+    });
+
+    expect(onCambiar.mock.calls.map(llamada => llamada[0])).toEqual([
+      'reservas', 'mensajes', 'perfil', 'home',
+    ]);
   });
 
   it('mide la pestaña enfocada para el recorrido inicial', () => {
@@ -99,66 +200,34 @@ describe('TabBar Liquid Glass', () => {
       nativeEvent: { layout: { x: 0, y: 700, width: 390, height: 68 } },
     });
     fireEvent(getByRole('tab', { name: 'Mensajes' }), 'layout', {
-      nativeEvent: { layout: { x: 190, y: 4, width: 92, height: 58 } },
+      nativeEvent: { layout: { x: 190, y: 4, width: 92, height: 60 } },
     });
 
     expect(onMedirPestanaTour).toHaveBeenLastCalledWith('mensajes', {
-      x: 190, y: 704, width: 92, height: 58,
+      x: 190, y: 704, width: 92, height: 60,
     });
   });
 
-  it('mantiene el texto alineado debajo del icono', () => {
+  it('mantiene icono y etiqueta centrados dentro de cada columna', () => {
     const { getByTestId } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar: jest.fn(),
+      activa: 'home', esConductor: false, onCambiar: jest.fn(),
     });
 
     const burbuja = StyleSheet.flatten(getByTestId('burbuja-pestana-home').props.style);
     const etiqueta = StyleSheet.flatten(getByTestId('etiqueta-pestana-home').props.style);
+    expect(burbuja.width).toBe(42);
     expect(burbuja.height).toBe(28);
     expect(etiqueta.minHeight).toBe(16);
-  });
-
-  it('presenta los destinos contextuales del conductor sin agregar pestañas', () => {
-    const { getAllByRole, getByText, queryByText } = renderTabBar({
-      activa: 'home',
-      esConductor: true,
-      onCambiar: jest.fn(),
-    });
-
-    expect(getAllByRole('tab')).toHaveLength(4);
-    expect(getByText('Viajes')).toBeTruthy();
-    expect(getByText('Mis viajes')).toBeTruthy();
-    expect(getByText('Mensajes')).toBeTruthy();
-    expect(getByText('Perfil')).toBeTruthy();
-    expect(queryByText('Mis reservas')).toBeNull();
-    expect(queryByText('Atajos')).toBeNull();
   });
 
   it('permite abrir Perfil desde la navegación del conductor', () => {
     const onCambiar = jest.fn();
     const { getByRole } = renderTabBar({
-      activa: 'home',
-      esConductor: true,
-      onCambiar,
+      activa: 'home', esConductor: true, onCambiar,
     });
 
     fireEvent.press(getByRole('tab', { name: 'Perfil' }));
     expect(onCambiar).toHaveBeenCalledWith('perfil');
-  });
-
-  it('cambia de sección y conserva el estado accesible de la pestaña', () => {
-    const onCambiar = jest.fn();
-    const { getByRole } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar,
-    });
-
-    fireEvent.press(getByRole('tab', { name: 'Mis reservas' }));
-    expect(onCambiar).toHaveBeenCalledWith('reservas');
-    expect(getByRole('tab', { name: 'Viajes' }).props.accessibilityState?.selected).toBe(true);
   });
 
   it('anuncia badges de mensajes y reservas pendientes', () => {
@@ -178,10 +247,7 @@ describe('TabBar Liquid Glass', () => {
     const onCambiar = jest.fn();
     const onVolverArriba = jest.fn();
     const { getByRole } = renderTabBar({
-      activa: 'home',
-      esConductor: false,
-      onCambiar,
-      onVolverArriba,
+      activa: 'home', esConductor: false, onCambiar, onVolverArriba,
     });
 
     const viajes = getByRole('tab', { name: 'Viajes' });

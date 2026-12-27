@@ -24,6 +24,7 @@ const datosValidos: DatosPublicacionViaje = {
   origenEvento: null,
   destinoEvento: null,
   tipoVehiculo: 'auto',
+  vehiculoId: 'vehiculo-1',
   asientos: '4',
   asientosNoDisponibles: [],
   precio: '2800',
@@ -83,6 +84,7 @@ describe('usePublicarViaje', () => {
       fecha_salida: '2099-11-24T18:30:00-03:00',
       origen: 'Bell Ville',
       destino: 'Villa María',
+      vehiculo_id: 'vehiculo-1',
       asientos_totales: 4,
       precio_por_asiento: 2800,
     }));
@@ -133,6 +135,22 @@ describe('usePublicarViaje', () => {
     expect(result.current.erroresCampos.fecha).toBeTruthy();
     expect(result.current.erroresCampos.precio).toBeTruthy();
     expect(onPasoConError).toHaveBeenCalledWith(1);
+  });
+
+  it('exige elegir un vehículo antes de validar y enviar la publicación', async () => {
+    const datos = { ...datosValidos, vehiculoId: null };
+    const { result, publicarViaje, onPasoConError } = preparar(datos);
+    let valido = true;
+
+    act(() => { valido = result.current.validarPaso(2); });
+    expect(valido).toBe(false);
+    expect(result.current.erroresCampos.vehiculo).toMatch(/elegí el vehículo/i);
+
+    await act(async () => result.current.publicar());
+
+    expect(publicarViaje).not.toHaveBeenCalled();
+    expect(result.current.erroresCampos.vehiculo).toBeTruthy();
+    expect(onPasoConError).toHaveBeenCalledWith(2);
   });
 
   it('evita publicar dos veces mientras la primera solicitud sigue pendiente', async () => {

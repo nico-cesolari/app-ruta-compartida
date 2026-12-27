@@ -18,6 +18,7 @@ interface Props {
   vehiculosRegistrados: VehiculoConductorDto[];
   vehiculoSeleccionadoId: string | null;
   onSeleccionarVehiculo: (id: string) => void;
+  errorVehiculo?: string;
   tipoVehiculo: TipoVehiculo;
   asientos: string;
   errorAsientos?: string;
@@ -45,17 +46,19 @@ export function PasoVehiculoPrecioPublicacion(props: Props) {
   const vehiculoSeleccionado = props.vehiculosRegistrados.find(vehiculo => vehiculo.id === props.vehiculoSeleccionadoId);
   const tipoVehiculoReal = detectarTipoVehiculo([props.tipoVehiculo, vehiculoSeleccionado?.marca_modelo].filter(Boolean).join(' '));
   const nombreTipoVehiculo = tipoVehiculoReal === 'camion' ? 'Camión' : tipoVehiculoReal === 'transporte' ? 'Colectivo' : tipoVehiculoReal === 'utilitario' ? 'Utilitario / van' : 'Auto';
+  const controlesDeshabilitados = props.deshabilitado || !vehiculoSeleccionado;
   return (
     <>
       <SelectorVehiculoRegistradoPublicacion
         vehiculos={props.vehiculosRegistrados}
         seleccionadoId={props.vehiculoSeleccionadoId}
         onSeleccionar={props.onSeleccionarVehiculo}
+        error={props.errorVehiculo}
         deshabilitado={props.deshabilitado}
       />
       <View style={styles.tipoVehiculo}>
         <Text style={styles.tipoEtiqueta}>Categoría del vehículo</Text>
-        <Text style={styles.tipoNombre}>{nombreTipoVehiculo}</Text>
+        <Text style={styles.tipoNombre}>{vehiculoSeleccionado ? nombreTipoVehiculo : 'Elegí un vehículo para continuar'}</Text>
       </View>
       <SelectorAsientosPublicacion
         asientos={props.asientos}
@@ -66,7 +69,7 @@ export function PasoVehiculoPrecioPublicacion(props: Props) {
         onCambiarAsientos={props.onAsientosChange}
         onCambiarNoDisponibles={props.onAsientosNoDisponiblesChange}
         onCampoEnfocado={props.onCampoEnfocado}
-        deshabilitado={props.deshabilitado}
+        deshabilitado={controlesDeshabilitados}
       />
       <PrecioYMediosPagoPublicacion
         precio={props.precio}
@@ -82,7 +85,7 @@ export function PasoVehiculoPrecioPublicacion(props: Props) {
         metodosSeleccionados={props.metodosPagoSeleccionados}
         errorPago={props.errorPago}
         onAlternarMetodo={props.onAlternarMetodoPago}
-        deshabilitado={props.deshabilitado}
+        deshabilitado={controlesDeshabilitados}
       />
     </>
   );

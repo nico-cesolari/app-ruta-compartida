@@ -2526,12 +2526,12 @@ const estilosAlerta = StyleSheet.create({
   filtroFecha: {
     flex: 1,
     minWidth: 0,
-    minHeight: 56,
+    minHeight: 60,
     justifyContent: 'center',
-    gap: 3,
+    gap: 4,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -2576,12 +2576,12 @@ const estilosAlerta = StyleSheet.create({
     lineHeight: 17,
   },
   tarjetaGrupo: {
-    padding: spacing.md,
-    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   tarjetaGrupoPresionada: {
     opacity: 0.84,
@@ -2679,24 +2679,24 @@ const estilosAlerta = StyleSheet.create({
 
   // Alertas individuales del pasajero.
   tarjetaAlerta: {
-    padding: spacing.md,
-    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   cabeceraAlerta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   iconoRuta: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 13,
+    borderRadius: 15,
     backgroundColor: colors.primarySoft,
   },
   titulosAlerta: {
@@ -2717,14 +2717,14 @@ const estilosAlerta = StyleSheet.create({
     textTransform: 'capitalize',
   },
   badgeEstado: {
-    minHeight: 28,
+    minHeight: 30,
     justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
   badge_activa: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.primarySoftSurface,
     borderColor: colors.primarySoftBorder,
   },
   badge_cancelada: {

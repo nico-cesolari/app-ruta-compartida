@@ -101,3 +101,4 @@ backend/data/chat-media/
 
 # Credenciales de Firebase (push Android)
 google-services.json
+.github/CODEOWNERS

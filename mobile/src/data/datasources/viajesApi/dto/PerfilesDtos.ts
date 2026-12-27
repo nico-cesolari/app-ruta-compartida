@@ -14,7 +14,8 @@ export interface VehiculoConductorDto {
   estado: 'activo' | 'baja';
   /** Solo los vehículos con patente verificada pueden publicarse. */
   estado_patente?: 'verificada' | 'pendiente_verificacion';
-  es_principal: boolean;
+  /** @deprecated Campo legado; la app no utiliza vehículos predeterminados. */
+  es_principal?: boolean;
   creado: string;
   actualizado: string;
   revision: number;

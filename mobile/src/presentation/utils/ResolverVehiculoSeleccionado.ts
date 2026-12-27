@@ -4,20 +4,19 @@ import type { VehiculoConductorDto } from '../../data/datasources/ViajesApi';
 /** Solo una unidad activa y con patente verificada puede asociarse a una publicación. */
 export function vehiculoDisponibleParaPublicar(vehiculo: VehiculoConductorDto): boolean {
   return vehiculo.estado === 'activo'
-    && vehiculo.estado_patente !== 'pendiente_verificacion';
+    && vehiculo.estado_patente === 'verificada';
 }
 
 /**
- * Conserva el vehículo elegido mientras siga habilitado para publicar.
- * Si dejó de estar disponible, prioriza el principal y luego el primer vehículo apto.
+ * Conserva exclusivamente la elección explícita del conductor para esta publicación.
+ * No existe una unidad predeterminada ni se elige la primera de la lista como alternativa.
  */
 export function resolverVehiculoSeleccionado(
   vehiculos: VehiculoConductorDto[],
   vehiculoPreferidoId: string | null,
 ): VehiculoConductorDto | null {
-  const disponibles = vehiculos.filter(vehiculoDisponibleParaPublicar);
-  return disponibles.find(vehiculo => vehiculo.id === vehiculoPreferidoId)
-    ?? disponibles.find(vehiculo => vehiculo.es_principal)
-    ?? disponibles[0]
-    ?? null;
+  if (!vehiculoPreferidoId) return null;
+  return vehiculos.find(vehiculo =>
+    vehiculo.id === vehiculoPreferidoId && vehiculoDisponibleParaPublicar(vehiculo),
+  ) ?? null;
 }

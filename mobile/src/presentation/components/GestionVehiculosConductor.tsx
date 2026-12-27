@@ -1,5 +1,5 @@
 // Archivo: mobile/src/presentation/components/GestionVehiculosConductor.tsx
-/** Gestiona la flota del conductor: alta, edición, principal y baja lógica. */
+/** Gestiona la flota del conductor: alta, edición y baja lógica. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ManijaPanelInferior } from './ManijaPanelInferior';
@@ -136,10 +136,9 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
     };
   }, [cargar]);
 
-  // El vehículo principal siempre queda primero, incluso después de buscar o actualizar la flota.
+  // Conserva el orden de la flota sin establecer jerarquías entre unidades.
   const activos = vehiculos
     .filter(vehiculo => vehiculo.estado === 'activo')
-    .sort((a, b) => Number(b.es_principal) - Number(a.es_principal));
   const consultaFlota = busquedaFlota.trim()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -383,22 +382,6 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
     }
   };
 
-  const establecerPrincipal = async (vehiculo: VehiculoConductorDto) => {
-    if (actualizandoRef.current) return;
-    actualizandoRef.current = true;
-    setActualizando(true);
-    try {
-      const actualizado = await servicios.establecerVehiculoPrincipal(vehiculo.id);
-      onFlotaCambiada?.(actualizado);
-      await cargar(true);
-    } catch (error) {
-      Alert.alert('No se pudo cambiar el vehículo principal', mensajeError(error));
-    } finally {
-      actualizandoRef.current = false;
-      if (montadoRef.current) setActualizando(false);
-    }
-  };
-
   const confirmarBaja = (vehiculo: VehiculoConductorDto) => {
     Alert.alert(
       'Dar de baja el vehículo',
@@ -437,23 +420,22 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
           key={vehiculo.id}
           accessibilityRole="button"
           accessibilityLabel={`Ver ${vehiculo.marca_modelo}, ${vehiculo.patente}`}
-          accessibilityHint="Abre las opciones para editar, elegir como principal o dar de baja el vehículo."
+          accessibilityHint="Abre las opciones para ver, editar o dar de baja el vehículo."
           onPress={() => setVehiculoDetalle(vehiculo)}
           style={({ pressed }) => [styles.filaListaVehiculo, pressed && styles.filaListaVehiculoPresionada]}
         >
           <View style={styles.miniaturaListaVehiculo}>
-            <AutoLineaVehiculo />
+            {vehiculo.foto_vehiculo ? (
+              <Image source={{ uri: vehiculo.foto_vehiculo }} style={styles.fotoListaVehiculo} resizeMode="cover" />
+            ) : (
+              <IconoVehiculo tipo={vehiculo.tipo_vehiculo} tamano={25} color={colors.primaryDark} />
+            )}
           </View>
           <View style={styles.datosListaVehiculo}>
             <View style={styles.tituloListaVehiculo}>
               <Text style={styles.nombreListaVehiculo} numberOfLines={1}>
                 {vehiculo.marca_modelo}
               </Text>
-              {vehiculo.es_principal ? (
-                <View style={styles.chipPrincipalLista}>
-                  <Text style={styles.textoChipPrincipalLista}>Principal</Text>
-                </View>
-              ) : null}
             </View>
             <Text style={styles.detalleListaVehiculo} numberOfLines={1}>
               {formatearPatente(vehiculo.patente)} · {vehiculo.color?.trim() || 'Color no indicado'} · {vehiculo.anio}
@@ -467,10 +449,7 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
     return (
       <View
         key={vehiculo.id}
-        style={[
-          styles.tarjetaVehiculo,
-          vehiculo.es_principal && styles.tarjetaVehiculoPrincipal,
-        ]}
+        style={styles.tarjetaVehiculo}
       >
         {vehiculo.foto_vehiculo ? (
           <Image source={{ uri: vehiculo.foto_vehiculo }} style={styles.fotoVehiculo} resizeMode="cover" accessibilityLabel={`Foto de ${vehiculo.marca_modelo}`} />
@@ -482,12 +461,6 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
         <View style={styles.detalleVehiculo}>
           <View style={styles.tituloFila}>
             <Text style={styles.nombreVehiculo} numberOfLines={1}>{vehiculo.marca_modelo}</Text>
-            {vehiculo.es_principal ? (
-              <View style={styles.principalChip}>
-                <Icono nombre="star" tamano={11} color={colors.primaryDark} />
-                <Text style={styles.principalTexto}>Principal</Text>
-              </View>
-            ) : null}
           </View>
           <Text style={styles.metaVehiculo}>
             {vehiculo.tipo_vehiculo === 'auto'
@@ -508,12 +481,6 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
               <Icono nombre="edit-2" tamano={14} color={colors.primaryDark} />
               <Text style={styles.accionTexto}>Editar</Text>
             </Pressable>
-            {!vehiculo.es_principal ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={`Elegir ${vehiculo.marca_modelo} como principal`} onPress={() => { void establecerPrincipal(vehiculo); }} disabled={actualizando} accessibilityState={{ disabled: actualizando }} style={({ pressed }) => [styles.accionTocable, pressed && styles.accionTocablePresionada, actualizando && styles.accionTocableDeshabilitada]}>
-                <Icono nombre="star" tamano={14} color={colors.textMuted} />
-                <Text style={styles.accionTexto}>Hacer principal</Text>
-              </Pressable>
-            ) : null}
             <Pressable accessibilityRole="button" accessibilityLabel={`Dar de baja ${vehiculo.marca_modelo}`} onPress={() => confirmarBaja(vehiculo)} disabled={actualizando} accessibilityState={{ disabled: actualizando }} style={({ pressed }) => [styles.accionTocable, styles.accionTocablePeligro, pressed && styles.accionTocablePresionada, actualizando && styles.accionTocableDeshabilitada]}>
               <Icono nombre="trash-2" tamano={14} color={colors.danger} />
               <Text style={[styles.accionTexto, styles.accionPeligro]}>Dar de baja</Text>
@@ -528,6 +495,36 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
     <View style={disenoLista ? styles.contenedorLista : styles.contenedor}>
       {disenoLista ? (
         <View style={styles.listaVehiculosNueva}>
+          <View style={styles.encabezado}>
+            <View style={styles.encabezadoTextos}>
+              <Text style={styles.tituloSeccion}>Tu flota</Text>
+              <Text style={styles.subtituloSeccion}>
+                {activos.length} {activos.length === 1 ? 'vehículo activo' : 'vehículos activos'} · elegís uno al publicar
+              </Text>
+            </View>
+          </View>
+          {mostrarBusquedaFlota ? (
+            <View style={styles.busquedaFlota}>
+              <Icono nombre="search" tamano={17} color={colors.textMuted} />
+              <TextInput
+                value={busquedaFlota}
+                onChangeText={setBusquedaFlota}
+                placeholder="Modelo, patente, color o año"
+                placeholderTextColor={colors.textMuted}
+                style={styles.inputBusquedaFlota}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                returnKeyType="search"
+                maxLength={60}
+                accessibilityLabel="Buscar vehículo por modelo, patente, color o año"
+              />
+              {busquedaFlota.length > 0 ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Limpiar búsqueda de vehículos" hitSlop={8} onPress={() => setBusquedaFlota('')} style={styles.limpiarBusquedaFlota}>
+                  <Icono nombre="x-circle" tamano={17} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
           {cargando ? (
             <ActivityIndicator color={colors.primaryAction} style={styles.indicadorLista} />
           ) : errorCarga && vehiculos.length === 0 ? (
@@ -538,24 +535,37 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
           ) : (
             <>
               {vehiculosFiltrados.map(renderVehiculo)}
-              {!vehiculosFiltrados.length && (
+              {!vehiculosFiltrados.length && activos.length > 0 && consultaFlota ? (
+                <View style={styles.vacioBusqueda}>
+                  <Text style={styles.vacioTitulo}>No encontramos vehículos</Text>
+                  <Text style={styles.vacioDetalle}>Probá con otro modelo o patente.</Text>
+                  <BotonAccion label="Limpiar búsqueda" variante="secundario" compacto onPress={() => setBusquedaFlota('')} />
+                </View>
+              ) : !vehiculosFiltrados.length ? (
                 <Text style={styles.textoSinVehiculos}>Todavía no tenés vehículos registrados.</Text>
-              )}
+              ) : null}
             </>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Agregar vehículo"
-            onPress={abrirAlta}
-            disabled={actualizando}
-            accessibilityState={{ disabled: actualizando }}
-            style={({ pressed }) => [styles.filaAgregarVehiculo, pressed && styles.filaAgregarVehiculoPresionada]}
-          >
-            <View style={styles.circuloAgregarVehiculo}>
-              <Icono nombre="plus" tamano={19} color={colors.primaryAction} />
+          {puedeAsociar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Agregar vehículo"
+              onPress={abrirAlta}
+              disabled={actualizando}
+              accessibilityState={{ disabled: actualizando }}
+              style={({ pressed }) => [styles.filaAgregarVehiculo, pressed && styles.filaAgregarVehiculoPresionada]}
+            >
+              <View style={styles.circuloAgregarVehiculo}>
+                <Icono nombre="plus" tamano={19} color={colors.primaryAction} />
+              </View>
+              <Text style={styles.textoAgregarVehiculo}>Agregar vehículo</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.avisoRol} accessibilityRole="text">
+              <Icono nombre="car-front" tamano={17} color={colors.primaryDark} />
+              <Text style={styles.avisoRolTexto}>Habilitá el rol Conductor para agregar o modificar vehículos.</Text>
             </View>
-            <Text style={styles.textoAgregarVehiculo}>Agregar vehículo</Text>
-          </Pressable>
+          )}
           {actualizando ? <ActivityIndicator color={colors.primaryAction} style={styles.indicadorActualizacionLista} /> : null}
         </View>
       ) : null}
@@ -699,18 +709,17 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
             <>
               <View style={styles.resumenDetalleVehiculo}>
                 <View style={styles.miniaturaDetalleVehiculo}>
-                  <AutoLineaVehiculo tamano={68} />
+                  {vehiculoDetalle.foto_vehiculo ? (
+                    <Image source={{ uri: vehiculoDetalle.foto_vehiculo }} style={styles.fotoDetalleVehiculo} resizeMode="cover" />
+                  ) : (
+                    <IconoVehiculo tipo={vehiculoDetalle.tipo_vehiculo} tamano={36} color={colors.primaryDark} />
+                  )}
                 </View>
                 <View style={styles.datosDetalleVehiculo}>
                   <Text style={styles.nombreDetalleVehiculo}>{vehiculoDetalle.marca_modelo}</Text>
                   <Text style={styles.metaDetalleVehiculo}>
                     {formatearPatente(vehiculoDetalle.patente)} · {vehiculoDetalle.color?.trim() || 'Color no indicado'} · {vehiculoDetalle.anio}
                   </Text>
-                  {vehiculoDetalle.es_principal ? (
-                    <View style={styles.chipPrincipalLista}>
-                      <Text style={styles.textoChipPrincipalLista}>Principal</Text>
-                    </View>
-                  ) : null}
                 </View>
               </View>
               <Pressable
@@ -726,22 +735,6 @@ export function GestionVehiculosConductor({ servicios, puedeAsociar, onFlotaCamb
                 <Text style={styles.textoAccionDetalle}>Editar vehículo</Text>
                 <Icono nombre="chevron-right" tamano={18} color={colors.textMuted} />
               </Pressable>
-              {!vehiculoDetalle.es_principal ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    const seleccionado = vehiculoDetalle;
-                    setVehiculoDetalle(null);
-                    void establecerPrincipal(seleccionado);
-                  }}
-                  disabled={actualizando}
-                  style={styles.accionDetalleVehiculo}
-                >
-                  <Icono nombre="star" tamano={18} color={colors.ink} />
-                  <Text style={styles.textoAccionDetalle}>Marcar como principal</Text>
-                  <Icono nombre="chevron-right" tamano={18} color={colors.textMuted} />
-                </Pressable>
-              ) : null}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -1173,6 +1166,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  fotoListaVehiculo: {
+    width: 72,
+    height: 60,
+    borderRadius: 12,
+  },
   datosListaVehiculo: {
     flex: 1,
     minWidth: 0,
@@ -1190,19 +1188,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '700',
     flexShrink: 1,
-  },
-  chipPrincipalLista: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.primaryAction,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  textoChipPrincipalLista: {
-    color: colors.onPrimary,
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '600',
   },
   detalleListaVehiculo: {
     color: colors.textMuted,
@@ -1304,6 +1289,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  fotoDetalleVehiculo: {
+    width: 88,
+    height: 72,
+    borderRadius: 8,
+  },
   datosDetalleVehiculo: {
     flex: 1,
     minWidth: 0,
@@ -1383,10 +1373,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  tarjetaVehiculoPrincipal: {
-    borderColor: colors.primarySoftBorder,
-    backgroundColor: colors.primarySoftSurface,
-  },
   fotoVehiculo: {
     width: 96,
     height: 100,
@@ -1404,18 +1390,6 @@ const styles = StyleSheet.create({
   detalleVehiculo: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 6, paddingVertical: 2 },
   tituloFila: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   nombreVehiculo: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800', flexShrink: 1 },
-  principalChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primarySoftBorder,
-  },
-  principalTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '800', letterSpacing: 0.2 },
   bajaChip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.neutralSoftBg },
   bajaTexto: { color: colors.textMuted, fontSize: 11, fontWeight: '800' },
   metaVehiculo: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },

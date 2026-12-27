@@ -337,7 +337,7 @@ export function HabilitacionConductorScreen({
       >
         <Encabezado
           titulo="Habilitación de conductor"
-          subtitulo="Revisá los requisitos para activar y mantener el rol Conductor."
+          subtitulo="La habilitación es personal. Los vehículos se administran por separado."
           onVolver={onVolver}
         />
 

@@ -43,7 +43,10 @@ export function usePublicarViaje({
     const errores = paso === 1
       ? validarRutaPublicacion(datos)
       : paso === 2
-        ? validarPrecioPublicacion(datos)
+        ? {
+          ...validarPrecioPublicacion(datos),
+          ...(!datos.vehiculoId ? { vehiculo: 'Elegí el vehículo que vas a utilizar en este viaje.' } : {}),
+        }
         : validarCondicionesPublicacion({
           aceptaMascotas: datos.aceptaMascotas,
           condicionesMascotas: datos.condicionesMascotas,
@@ -80,12 +83,15 @@ export function usePublicarViaje({
         condicionesBebes: datos.condicionesBebes,
       },
     );
-    setErroresCampos(errores);
+    const erroresConVehiculo = datos.vehiculoId
+      ? errores
+      : { ...errores, vehiculo: 'Elegí el vehículo que vas a utilizar en este viaje.' };
+    setErroresCampos(erroresConVehiculo);
 
-    if (Object.keys(errores).length > 0) {
-      if (['fecha', 'hora', 'origen', 'destino'].some(clave => Boolean(errores[clave]))) {
+    if (Object.keys(erroresConVehiculo).length > 0) {
+      if (['fecha', 'hora', 'origen', 'destino'].some(clave => Boolean(erroresConVehiculo[clave]))) {
         onPasoConError(1);
-      } else if (['asientos', 'precio', 'pago'].some(clave => Boolean(errores[clave]))) {
+      } else if (['asientos', 'precio', 'pago', 'vehiculo'].some(clave => Boolean(erroresConVehiculo[clave]))) {
         onPasoConError(2);
       } else {
         onPasoConError(3);
