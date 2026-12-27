@@ -1060,11 +1060,10 @@ export function HomeScreen({
     void recargar(undefined, true);
   }, [recargar]);
 
-  const mostrarBotonPublicarConductor = modoActivo === 'conductor' && esConductor && !busquedaAbierta;
   const contenidoListaInicio = useMemo(() => [
     styles.lista,
-    { paddingBottom: spacing.xl + 104 + insets.bottom + (mostrarBotonPublicarConductor ? 76 : 0) },
-  ], [insets.bottom, mostrarBotonPublicarConductor]);
+    { paddingBottom: spacing.xl + 104 + insets.bottom },
+  ], [insets.bottom]);
 
 
 
@@ -1596,48 +1595,6 @@ export function HomeScreen({
       />
 
       </KeyboardAvoidingView>
-      {mostrarBotonPublicarConductor ? (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: 'absolute',
-            left: spacing.md,
-            right: spacing.md,
-            bottom: Math.max(insets.bottom - 14, spacing.sm) + 76,
-            zIndex: 35,
-          }}
-        >
-          <Pressable
-            testID="driver-home-publish-trip"
-            accessibilityRole="button"
-            accessibilityLabel={t('home.publishTripAction')}
-            accessibilityHint="Abre el formulario para publicar un viaje."
-            onPress={onPublicarViaje}
-            style={({ pressed }) => ({
-              minHeight: 54,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: spacing.sm,
-              paddingHorizontal: spacing.md,
-              borderRadius: radius.lg,
-              backgroundColor: colors.primaryAction,
-              opacity: pressed ? 0.86 : 1,
-              shadowColor: colors.ink,
-              shadowOffset: { width: 0, height: 3 },
-              shadowOpacity: 0.12,
-              shadowRadius: 8,
-              elevation: 4,
-            })}
-          >
-            <Icono nombre="plus" tamano={19} color={colors.onPrimary} />
-            <Text style={{ flex: 1, color: colors.onPrimary, fontSize: 14, fontWeight: '800' }}>
-              {t('home.publishTripAction')}
-            </Text>
-            <Icono nombre="arrow-right" tamano={18} color={colors.onPrimary} />
-          </Pressable>
-        </View>
-      ) : null}
       <ModalesInicio
         secuenciaOrigenActiva={secuenciaOrigenActiva}
         selectorLocalidadAbierto={localidadEditando !== null}
