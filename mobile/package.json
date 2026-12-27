@@ -57,7 +57,7 @@
     "expo-web-browser": "~58.1.0",
     "lucide-react-native": "^1.55.0",
     "react": "19.3.0",
-    "react-native": "0.88.2",
+    "react-native": "0.89.1",
     "react-native-image-viewing": "^0.2.2",
     "react-native-maps": "1.29.11",
     "react-native-nitro-google-auth": "^0.5.0",
