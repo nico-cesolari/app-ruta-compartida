@@ -4,9 +4,10 @@
  * La ruta activa es la única fuente de verdad para selección e indicador.
  * Las tres capas visuales son hermanas: fondo, píldora transitoria y contenido.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import {
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
@@ -84,10 +85,11 @@ export function calcularGeometriaPildora(anchoBarra: number, indice: number) {
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedText = Animated.Text;
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
 
-/** Un solo SVG por pestaña: el estado cambia el relleno/color, no el dibujo. */
+/** Un único SVG por pestaña: el estado cambia el relleno y el color, no la silueta. */
 function IconoPestana({
   tipo,
   activo,
@@ -98,6 +100,9 @@ function IconoPestana({
   testID: string;
 }) {
   const progreso = useSharedValue(activo ? 1 : 0);
+  const idSvg = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const mascaraPin = `rc-pin-${idSvg}`;
+  const mascaraTicket = `rc-ticket-${idSvg}`;
 
   useEffect(() => {
     progreso.value = withTiming(activo ? 1 : 0, { duration: 150 });
@@ -112,7 +117,7 @@ function IconoPestana({
     fillOpacity: progreso.value,
   }));
 
-  const propsTrazoAnimadas = useAnimatedProps(() => ({
+  const propsDetalle = useAnimatedProps(() => ({
     stroke: interpolateColor(
       progreso.value,
       [0, 1],
@@ -130,22 +135,49 @@ function IconoPestana({
       accessible={false}
     >
       {tipo === 'pin' ? (
-        <AnimatedPath
-          d="M12 21s-7.25-6.15-7.25-11.2a7.25 7.25 0 1 1 14.5 0C19.25 14.85 12 21 12 21Z M12 13a3.15 3.15 0 1 0 0-6.3A3.15 3.15 0 0 0 12 13Z"
-          fill={activo ? COLOR_ACTIVO : 'none'}
-          fillRule="evenodd"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          animatedProps={propsAnimadas}
-        />
+        <>
+          <Defs>
+            <Mask
+              id={mascaraPin}
+              x="0"
+              y="0"
+              width="24"
+              height="24"
+              maskUnits="userSpaceOnUse"
+            >
+              <Rect x="0" y="0" width="24" height="24" fill="#FFFFFF" />
+              <Circle cx="12" cy="10" r="3" fill="#000000" />
+            </Mask>
+          </Defs>
+          <AnimatedPath
+            testID={`${testID}-silueta`}
+            d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0Z"
+            fill={COLOR_ACTIVO}
+            mask={activo ? `url(#${mascaraPin})` : undefined}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animatedProps={propsAnimadas}
+          />
+          {!activo ? (
+            <AnimatedCircle
+              testID={`${testID}-detalle`}
+              cx="12"
+              cy="10"
+              r="3"
+              fill="none"
+              strokeWidth={2}
+              animatedProps={propsDetalle}
+            />
+          ) : null}
+        </>
       ) : null}
 
       {tipo === 'ticket' ? (
         <>
           <Defs>
             <Mask
-              id="ticket-cutouts-mask"
+              id={mascaraTicket}
               x="0"
               y="0"
               width="24"
@@ -154,97 +186,93 @@ function IconoPestana({
             >
               <Rect x="0" y="0" width="24" height="24" fill="#FFFFFF" />
               <Path
-                d="M12 7.4v9.2"
+                d="M13 5v2M13 11v2M13 17v2"
+                fill="none"
                 stroke="#000000"
-                strokeWidth={2.1}
-                strokeDasharray="1.2 2.1"
+                strokeWidth={2.2}
                 strokeLinecap="round"
               />
             </Mask>
           </Defs>
           <AnimatedPath
-            d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v3a3 3 0 0 0 0 6v3a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18v-3a3 3 0 0 0 0-6V6A1.5 1.5 0 0 1 5 4.5Z"
-            fill={activo ? COLOR_ACTIVO : 'none'}
-            fillRule="evenodd"
-            mask={activo ? 'url(#ticket-cutouts-mask)' : undefined}
-            strokeWidth={1.8}
+            testID={`${testID}-silueta`}
+            d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"
+            fill={COLOR_ACTIVO}
+            mask={activo ? `url(#${mascaraTicket})` : undefined}
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
             animatedProps={propsAnimadas}
           />
           {!activo ? (
             <AnimatedPath
-              d="M12 7.4v9.2"
+              testID={`${testID}-detalle`}
+              d="M13 5v2M13 11v2M13 17v2"
               fill="none"
-              strokeWidth={1.8}
-              strokeDasharray="1.2 2.1"
+              strokeWidth={2}
               strokeLinecap="round"
-              animatedProps={propsTrazoAnimadas}
+              animatedProps={propsDetalle}
             />
           ) : null}
+        </>
+      ) : null}
+
+      {tipo === 'globo' ? (
+        <AnimatedPath
+          testID={`${testID}-silueta`}
+          d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"
+          fill={COLOR_ACTIVO}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          animatedProps={propsAnimadas}
+        />
+      ) : null}
+
+      {tipo === 'persona' ? (
+        <>
+          <AnimatedPath
+            testID={`${testID}-silueta`}
+            d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+            fill={COLOR_ACTIVO}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animatedProps={propsAnimadas}
+          />
+          <AnimatedCircle
+            testID={`${testID}-cabeza`}
+            cx="12"
+            cy="7"
+            r="4"
+            fill={COLOR_ACTIVO}
+            strokeWidth={2}
+            animatedProps={propsAnimadas}
+          />
         </>
       ) : null}
 
       {tipo === 'navegacion' ? (
-        <AnimatedPath
-          d="M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8ZM13.7 20.4l-2.6-7.5"
-          fill={activo ? COLOR_ACTIVO : 'none'}
-          fillRule="evenodd"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          animatedProps={propsAnimadas}
-        />
-      ) : null}
-
-      {tipo === 'globo' ? (
         <>
-          <Defs>
-            <Mask
-              id="globo-cutouts-mask"
-              x="0"
-              y="0"
-              width="24"
-              height="24"
-              maskUnits="userSpaceOnUse"
-            >
-              <Rect x="0" y="0" width="24" height="24" fill="#FFFFFF" />
-              <Circle cx="8" cy="11.5" r="1.05" fill="#000000" />
-              <Circle cx="12" cy="11.5" r="1.05" fill="#000000" />
-              <Circle cx="16" cy="11.5" r="1.05" fill="#000000" />
-            </Mask>
-          </Defs>
           <AnimatedPath
-            d="M20.3 11.4a8.25 8.25 0 0 1-8.25 8.25 8.4 8.4 0 0 1-3.45-.74L4 20l1.22-4.12a8.2 8.2 0 1 1 15.08-4.48Z"
-            fill={activo ? COLOR_ACTIVO : 'none'}
-            mask={activo ? 'url(#globo-cutouts-mask)' : undefined}
-            strokeWidth={1.8}
+            testID={`${testID}-silueta`}
+            d="M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8Z"
+            fill={COLOR_ACTIVO}
+            fillRule="evenodd"
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
             animatedProps={propsAnimadas}
           />
-          {!activo ? (
-            <AnimatedPath
-              d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"
-              fill="none"
-              strokeWidth={2.2}
-              strokeLinecap="round"
-              animatedProps={propsTrazoAnimadas}
-            />
-          ) : null}
+          <AnimatedPath
+            d="M13.7 20.4 11.1 12.9 20.5 3.5"
+            fill="none"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animatedProps={propsDetalle}
+          />
         </>
-      ) : null}
-
-      {tipo === 'persona' ? (
-        <AnimatedPath
-          d="M12 12.4a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2ZM4.3 20.5a7.7 7.7 0 0 1 15.4 0v.2H4.3v-.2Z"
-          fill={activo ? COLOR_ACTIVO : 'none'}
-          fillRule="evenodd"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          animatedProps={propsAnimadas}
-        />
       ) : null}
     </Svg>
   );
@@ -328,6 +356,21 @@ export function TabBar({
   const indiceActivo = pestanas.findIndex(elemento => elemento.id === activa);
   const geometriaActiva = calcularGeometriaPildora(anchoMedido, indiceActivo);
   const { anchoColumna, ancho: anchoReposo, centro: centroActivo } = geometriaActiva;
+  const [indiceBajoDedo, setIndiceBajoDedo] = useState<number | null>(null);
+  const barraRef = useRef<View | null>(null);
+  const barraXEnVentanaRef = useRef(0);
+  const anchoBarraMedidaRef = useRef(0);
+  const gestoActivoRef = useRef(false);
+  const indiceActivoRef = useRef(indiceActivo);
+  const centroActivoRef = useRef(centroActivo);
+  const anchoReposoRef = useRef(anchoReposo);
+  const pestanasRef = useRef(pestanas);
+  const onCambiarRef = useRef(onCambiar);
+  indiceActivoRef.current = indiceActivo;
+  centroActivoRef.current = centroActivo;
+  anchoReposoRef.current = anchoReposo;
+  pestanasRef.current = pestanas;
+  onCambiarRef.current = onCambiar;
 
   // Valores animables de geometría, nunca una segunda selección de pestaña.
   const centroPildora = useSharedValue(0);
@@ -341,6 +384,7 @@ export function TabBar({
   // La ruta activa determina el centro. Los shared values solo representan el
   // movimiento en curso, de modo que una nueva ruta continúa desde la posición actual.
   useEffect(() => {
+    if (gestoActivoRef.current) return;
     if (anchoMedido <= 0 || indiceActivo < 0 || anchoReposo <= 0) return;
 
     const centroObjetivo = centroActivo;
@@ -443,10 +487,106 @@ export function TabBar({
     transform: [{ translateX: centroPildora.value - anchoPildora.value / 2 }],
   }));
 
+  const ultimoToquePestanaRef = useRef<{ id: TabId; momento: number } | null>(null);
+  const seguirDedoRef = useRef<(xVentana: number, velocidadX?: number) => number | null>(() => null);
+  const finalizarGestoRef = useRef<(indice: number | null, cancelado: boolean) => void>(() => {});
+
+  const seguirDedo = useCallback((xVentana: number, velocidadX = 0) => {
+    const ancho = anchoBarraMedidaRef.current;
+    if (ancho <= 0) return null;
+
+    const anchoInterior = ancho - PADDING_INTERNO * 2;
+    const columna = anchoInterior / CANTIDAD_PESTANAS;
+    const xLocal = Math.max(
+      PADDING_INTERNO + columna / 2,
+      Math.min(ancho - PADDING_INTERNO - columna / 2, xVentana - barraXEnVentanaRef.current),
+    );
+    const indice = Math.max(
+      0,
+      Math.min(CANTIDAD_PESTANAS - 1, Math.floor((xLocal - PADDING_INTERNO) / columna)),
+    );
+    const estiramientoVelocidad = Math.min(Math.abs(velocidadX) * 0.035, columna * 0.35);
+
+    cancelAnimation(centroPildora);
+    cancelAnimation(anchoPildora);
+    cancelAnimation(opacidadPildora);
+    centroPildora.value = xLocal;
+    anchoPildora.value = columna * 1.14 + estiramientoVelocidad;
+    opacidadPildora.value = 1;
+    setIndiceBajoDedo(indice);
+    return indice;
+  }, [centroPildora, anchoPildora, opacidadPildora]);
+  seguirDedoRef.current = seguirDedo;
+
+  const finalizarGesto = useCallback((indiceRecibido: number | null, cancelado: boolean) => {
+    if (!gestoActivoRef.current) return;
+    gestoActivoRef.current = false;
+    setIndiceBajoDedo(null);
+
+    const indiceDestino = cancelado ? indiceActivoRef.current : indiceRecibido;
+    const elementoDestino = indiceDestino === null ? null : pestanasRef.current[indiceDestino];
+    const ancho = anchoBarraMedidaRef.current;
+    const columna = (ancho - PADDING_INTERNO * 2) / CANTIDAD_PESTANAS;
+    const centroDestino = PADDING_INTERNO + columna * ((indiceDestino ?? indiceActivoRef.current) + 0.5);
+    const anchoDestino = Math.max(0, columna - 8);
+
+    if (
+      !cancelado &&
+      elementoDestino &&
+      elementoDestino.id !== pestanasRef.current[indiceActivoRef.current]?.id
+    ) {
+      onCambiarRef.current(elementoDestino.id);
+      return;
+    }
+
+    cancelAnimation(centroPildora);
+    cancelAnimation(anchoPildora);
+    cancelAnimation(opacidadPildora);
+    cancelAnimation(escalaFondo);
+    centroPildora.value = withSpring(centroDestino, RESORTE);
+    anchoPildora.value = withSpring(anchoDestino, RESORTE);
+    opacidadPildora.value = withDelay(400, withTiming(0, { duration: 200 }));
+    escalaFondo.value = withSpring(1, RESORTE);
+  }, [centroPildora, anchoPildora, opacidadPildora, escalaFondo]);
+  finalizarGestoRef.current = finalizarGesto;
+
+  const panResponderRef = useRef<ReturnType<typeof PanResponder.create> | null>(null);
+  if (!panResponderRef.current) {
+    panResponderRef.current = PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_evento, gesto) => (
+        Math.abs(gesto.dx) >= 8 && Math.abs(gesto.dx) > Math.abs(gesto.dy) * 1.15
+      ),
+      onPanResponderGrant: (_evento, gesto) => {
+        gestoActivoRef.current = true;
+        ultimoToquePestanaRef.current = null;
+        cancelAnimation(centroPildora);
+        cancelAnimation(anchoPildora);
+        cancelAnimation(opacidadPildora);
+        cancelAnimation(escalaFondo);
+        escalaFondo.value = withTiming(1.03, { duration: 100 });
+        if (opacidadPildora.value < 0.05) {
+          centroPildora.value = centroActivoRef.current;
+          anchoPildora.value = anchoReposoRef.current;
+        }
+        seguirDedoRef.current(gesto.moveX, gesto.vx);
+      },
+      onPanResponderMove: (_evento, gesto) => {
+        if (gestoActivoRef.current) seguirDedoRef.current(gesto.moveX, gesto.vx);
+      },
+      onPanResponderRelease: (_evento, gesto) => {
+        const indice = seguirDedoRef.current(gesto.moveX, gesto.vx);
+        finalizarGestoRef.current(indice, false);
+      },
+      onPanResponderTerminate: () => {
+        finalizarGestoRef.current(null, true);
+      },
+      onPanResponderTerminationRequest: () => false,
+    });
+  }
+
   const layoutBarraTourRef = useRef<LayoutRectangle | null>(null);
   const layoutsPestanasTourRef = useRef<Partial<Record<TabId, LayoutRectangle>>>({});
-  const ultimoToquePestanaRef = useRef<{ id: TabId; momento: number } | null>(null);
-
   const notificarMedicionTour = useCallback((id: TabId) => {
     if (id !== pestanaObjetivoTour || !onMedirPestanaTour) return;
     const barra = layoutBarraTourRef.current;
@@ -493,14 +633,18 @@ export function TabBar({
   // comprime ni escala el contenedor ni el contenido: así el texto sigue nítido.
   void compacta;
 
-  const desenfoqueDisponible = Platform.OS === 'ios' || Boolean(blurTarget);
-
   return (
     <View
+      ref={barraRef}
+      {...panResponderRef.current.panHandlers}
       testID="barra-pestanas"
       onLayout={evento => {
         layoutBarraTourRef.current = evento.nativeEvent.layout;
+        anchoBarraMedidaRef.current = evento.nativeEvent.layout.width;
         setAnchoMedido(evento.nativeEvent.layout.width);
+        barraRef.current?.measureInWindow(x => {
+          barraXEnVentanaRef.current = x;
+        });
         if (pestanaObjetivoTour) notificarMedicionTour(pestanaObjetivoTour);
       }}
       style={[
@@ -515,7 +659,7 @@ export function TabBar({
       <AnimatedBlurView
         testID="barra-pestanas-fondo"
         pointerEvents="none"
-        intensity={30}
+        intensity={18}
         tint="light"
         blurTarget={blurTarget}
         blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
@@ -524,9 +668,7 @@ export function TabBar({
           StyleSheet.absoluteFill,
           styles.fondoVidrio,
           {
-            backgroundColor: desenfoqueDisponible
-              ? 'rgba(251,249,247,0.8)'
-              : 'rgba(251,249,247,0.96)',
+            backgroundColor: 'rgba(251,249,247,0.65)',
           },
           estiloFondoAnimado,
         ]}
@@ -547,8 +689,11 @@ export function TabBar({
           styles.contenidoBarra,
         ]}
       >
-        {pestanas.map(elemento => {
+        {pestanas.map((elemento, indice) => {
           const esActiva = activa === elemento.id;
+          const esActivaVisual = indiceBajoDedo === null
+            ? esActiva
+            : indiceBajoDedo === indice;
           const tieneMensajes = elemento.id === 'mensajes' && chatsNoLeidos > 0;
           const tieneReservas =
             (elemento.id === 'reservas' || elemento.id === 'mis-viajes') &&
@@ -586,7 +731,7 @@ export function TabBar({
                 >
                   <IconoPestana
                     tipo={elemento.icono}
-                    activo={esActiva}
+                    activo={esActivaVisual}
                     testID={`icono-pestana-${elemento.id}`}
                   />
 
@@ -607,7 +752,7 @@ export function TabBar({
                 >
                   <EtiquetaPestana
                     texto={elemento.etiqueta}
-                    activa={esActiva}
+                    activa={esActivaVisual}
                     testID={`texto-pestana-${elemento.id}`}
                   />
                 </View>

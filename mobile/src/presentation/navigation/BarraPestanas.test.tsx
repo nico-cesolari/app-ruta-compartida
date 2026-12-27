@@ -96,6 +96,7 @@ describe('TabBar — navegación Liquid Glass', () => {
     });
 
     const barra = getByTestId('barra-pestanas');
+    const fondo = getByTestId('barra-pestanas-fondo');
     const pildora = getByTestId('indicador-pestana');
     const contenido = getByTestId('barra-pestanas-contenido');
     const estiloBarra = StyleSheet.flatten(barra.props.style);
@@ -104,6 +105,8 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(estiloBarra.height).toBe(68);
     expect(estiloBarra.borderRadius).toBe(36);
     expect(estiloBarra.marginHorizontal).toBe(14);
+    expect(fondo.props.intensity).toBe(18);
+    expect(StyleSheet.flatten(fondo.props.style).backgroundColor).toBe('rgba(251,249,247,0.65)');
     expect(pildora.props.children).toBeUndefined();
 
     const hijos = React.Children.toArray(
