@@ -6,9 +6,6 @@ import React, {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
 } from 'react';
 import {
   BackHandler,
@@ -18,16 +15,12 @@ import {
   StyleSheet,
   View,
   type LayoutRectangle,
-  type StyleProp,
-  type ViewStyle,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { BlurTargetView, BlurView } from 'expo-blur';
-import MaskedViewNativo from '@react-native-masked-view/masked-view';
-import { LinearGradient } from 'expo-linear-gradient';
+import { BlurTargetView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '../../core/theme/theme';
+import { colors } from '../../core/theme/theme';
 import { iniciarIntervaloEnPrimerPlano } from '../../core/lifecycle/iniciarIntervaloEnPrimerPlano';
 import type { Ride } from '../../modules/viajes';
 import type { RolViajes } from '../../data/datasources/ViajesApi';
@@ -66,12 +59,6 @@ import { crearPasosTourInicial, CLAVE_TOUR_INICIAL_COMPLETADO } from '../utils/t
 /** Tiempo mínimo que se ve el splash para que la animación se aprecie. */
 const SPLASH_MINIMO_MS = 700;
 
-const MaskedView = MaskedViewNativo as unknown as ComponentType<{
-  style?: StyleProp<ViewStyle>;
-  maskElement: ReactElement;
-  children?: ReactNode;
-  androidRenderingMode?: 'hardware' | 'software';
-}>;
 /** Mantiene el splash por encima de la aplicación hasta completar el fundido. */
 //const MANTENER_SPLASH_VISIBLE = true; //PROBAR PANTALLA DE CARGA
 
@@ -112,18 +99,8 @@ function AppNavigatorContenido({
 }: {
   onPreparado: () => void;
 }) {
-  const insets = useSafeAreaInsets();
-
   // El destino de desenfoque contiene únicamente las pantallas, nunca la navegación.
   const blurTargetRef = useRef<React.ComponentRef<typeof View> | null>(null);
-
-  // Debe coincidir con el marginBottom aplicado por TabBar.
-  const margenInferiorBarra = Math.max(insets.bottom - 14, spacing.sm);
-  const alturaFranjaInferior = margenInferiorBarra + 20;
-
-  // expo-blur tiene soporte nativo para iOS y Android en este SDK.
-  const desenfoqueDisponible =
-    Platform.OS === 'ios' || Platform.OS === 'android';
 
   const {
     usuario,
@@ -166,6 +143,9 @@ function AppNavigatorContenido({
 
   // Las pestañas se montan al visitarlas y permanecen vivas al cambiar de sección.
   const [pestanasMontadas, setPestanasMontadas] = useState<TabId[]>(['home']);
+  const [barraCompacta, setBarraCompacta] = useState(false);
+  const barraCompactaRef = useRef(false);
+  const desplazamientoHomeRef = useRef(0);
   const [chatsNoLeidos, setChatsNoLeidos] = useState(0);
   const [reservasPendientes, setReservasPendientes] = useState(0);
   const [chatAbierto, setChatAbierto] = useState(false);
@@ -658,9 +638,23 @@ function AppNavigatorContenido({
     };
   }, [usuario?.googleId, conectado, esConductor]);
 
+  const actualizarDesplazamientoHome = useCallback((desplazamiento: number) => {
+    desplazamientoHomeRef.current = Math.max(0, desplazamiento);
+    const compacto = barraCompactaRef.current
+      ? desplazamientoHomeRef.current > 24
+      : desplazamientoHomeRef.current > 52;
+    if (compacto !== barraCompactaRef.current) {
+      barraCompactaRef.current = compacto;
+      setBarraCompacta(compacto);
+    }
+  }, []);
+
   const seleccionarPestana = useCallback((id: TabId) => {
     setPestanasMontadas(actuales => actuales.includes(id) ? actuales : [...actuales, id]);
     setPestana(id);
+    const compacto = id === 'home' && desplazamientoHomeRef.current > 52;
+    barraCompactaRef.current = compacto;
+    setBarraCompacta(compacto);
   }, []);
 
   const pasosTourInicial = useMemo(() => crearPasosTourInicial(esConductor), [esConductor]);
@@ -1157,6 +1151,7 @@ function AppNavigatorContenido({
               solicitudVolverArriba={solicitudVolverArribaHome}
               inicioEntradaHome={inicioEntradaHome}
               onDatosInicialesListos={marcarDatosInicioListos}
+              onScrollNavegacion={actualizarDesplazamientoHome}
             />
           </View>
         ) : null}
@@ -1241,67 +1236,11 @@ function AppNavigatorContenido({
         ) : null}
       </BlurTargetView>
 
-      {/* Franja translúcida inferior: queda sobre el contenido y debajo de TabBar. */}
-      {!chatAbierto && !sub && !subChat && !tecladoVisible ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.franjaDesenfocada,
-            { height: alturaFranjaInferior },
-          ]}
-        >
-          <MaskedView
-            style={StyleSheet.absoluteFill}
-            androidRenderingMode="software"
-            maskElement={
-              <LinearGradient
-                colors={[
-                  'transparent',
-                  'rgba(0,0,0,0.35)',
-                  '#000000',
-                ]}
-                locations={[0, 0.55, 1]}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
-            }
-          >
-            <View style={StyleSheet.absoluteFill}>
-              <BlurView
-                pointerEvents="none"
-                blurTarget={blurTargetRef}
-                intensity={85}
-                tint="light"
-                blurMethod={
-                  Platform.OS === 'android'
-                    ? 'dimezisBlurView'
-                    : undefined
-                }
-                blurReductionFactor={1}
-                style={StyleSheet.absoluteFill}
-              />
-
-              <View
-                pointerEvents="none"
-                style={[
-                  StyleSheet.absoluteFill,
-                  {
-                    backgroundColor: desenfoqueDisponible
-                      ? 'rgba(255,255,255,0.60)'
-                      : 'rgba(255,255,255,0.97)',
-                  },
-                ]}
-              />
-            </View>
-          </MaskedView>
-        </View>
-      ) : null}
-
       {!chatAbierto && !sub && !subChat && !tecladoVisible ? (
         <View pointerEvents="box-none" style={styles.contenedorBarraPestanas}>
           <TabBar
             blurTarget={blurTargetRef}
+            compacta={pestana === 'home' && barraCompacta}
             activa={pestana}
             esConductor={esConductor}
             onCambiar={cambiarPestana}
@@ -1381,15 +1320,6 @@ const styles = StyleSheet.create({
 
   contenido: {
     flex: 1,
-  },
-
-  franjaDesenfocada: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 25,
-    elevation: 25,
   },
 
   contenedorBarraPestanas: {

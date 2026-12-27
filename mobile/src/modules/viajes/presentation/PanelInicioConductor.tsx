@@ -98,26 +98,31 @@ export function PanelInicioConductor({
             pressed && styles.tarjetaPresionada,
           ]}
         >
-          <View style={styles.textosSolicitud}>
-            <Text
-              style={styles.tituloAccion}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.78}
-            >
-              {t('home.driverRequestsCardTitle')}
-            </Text>
-            <Text
-              style={[
-                styles.subtituloAccion,
-                puedeMostrarEstadoSolicitudes && totalPendientes > 0 && styles.subtituloPendiente,
-              ]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.72}
-            >
-              {textoSolicitudes}
-            </Text>
+          <View style={styles.solicitudesContenido}>
+            <View testID="driver-home-requests-icon" style={styles.solicitudesIcono}>
+              <Icono nombre="inbox" tamano={22} color={colors.primaryDark} />
+            </View>
+            <View style={styles.textosSolicitud}>
+              <Text
+                style={styles.tituloAccion}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.78}
+              >
+                {t('home.driverRequestsCardTitle')}
+              </Text>
+              <Text
+                style={[
+                  styles.subtituloAccion,
+                  puedeMostrarEstadoSolicitudes && totalPendientes > 0 && styles.subtituloPendiente,
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
+              >
+                {textoSolicitudes}
+              </Text>
+            </View>
           </View>
         </Pressable>
       </View>
@@ -190,6 +195,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   textosAccion: { minWidth: 0, justifyContent: 'flex-end', gap: 4 },
+  solicitudesContenido: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  solicitudesIcono: {
+    width: 42,
+    height: 42,
+    flexShrink: 0,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   textosSolicitud: { flex: 1, minWidth: 0, justifyContent: 'center', gap: spacing.sm },
   tituloAccion: {
     color: colors.ink,

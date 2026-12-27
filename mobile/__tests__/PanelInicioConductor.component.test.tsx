@@ -34,6 +34,7 @@ describe('PanelInicioConductor', () => {
     expect(screen.queryByText('3 pendientes')).toBeNull();
     expect(screen.queryByText('3')).toBeNull();
     expect(screen.getByTestId('driver-home-publish-plus-circle')).toBeTruthy();
+    expect(screen.getByTestId('driver-home-requests-icon')).toBeTruthy();
     expect(screen.getByText('Publicar viaje').props.numberOfLines).toBe(1);
     expect(screen.getByText('Mis solicitudes').props.numberOfLines).toBe(1);
   });

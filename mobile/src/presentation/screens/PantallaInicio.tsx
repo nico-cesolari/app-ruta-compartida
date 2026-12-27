@@ -114,6 +114,7 @@ interface Props {
   solicitudVolverArriba?: number;
   inicioEntradaHome: number | null;
   onDatosInicialesListos: () => void;
+  onScrollNavegacion?: (desplazamiento: number) => void;
 }
 
 const ELEMENTOS_POR_PAGINA_RESULTADOS = 10;
@@ -152,6 +153,7 @@ export function HomeScreen({
   solicitudVolverArriba = 0,
   inicioEntradaHome,
   onDatosInicialesListos,
+  onScrollNavegacion,
 }: Props) {
   const { alertar, renderDialogo, renderToast } = useDialogosAplicacion();
   const { t } = useIdioma();
@@ -203,26 +205,6 @@ export function HomeScreen({
   });
 
   const datosInicialesNotificadosRef = useRef(false);
-
-  // Espera a que terminen las consultas esenciales antes de descubrir Home.
-  useEffect(() => {
-    if (
-      !activaPantalla ||
-      cargando ||
-      rolesCargando ||
-      datosInicialesNotificadosRef.current
-    ) {
-      return;
-    }
-
-    datosInicialesNotificadosRef.current = true;
-    onDatosInicialesListos();
-  }, [
-    activaPantalla,
-    cargando,
-    rolesCargando,
-    onDatosInicialesListos,
-  ]);
 
   const obtenerSolicitudesUsuario = servicios.obtenerSolicitudesUsuario;
   const {
@@ -559,6 +541,31 @@ export function HomeScreen({
     activaPantalla,
     obtenerResumen: servicios.obtenerResumenConductor,
   });
+
+  // Home no se descubre hasta tener viajes, permisos, reservas del usuario y resumen del conductor.
+  useEffect(() => {
+    if (
+      !activaPantalla ||
+      cargando ||
+      rolesCargando ||
+      cargandoSolicitudesUsuario ||
+      (esConductor && cargandoResumenConductor) ||
+      datosInicialesNotificadosRef.current
+    ) {
+      return;
+    }
+
+    datosInicialesNotificadosRef.current = true;
+    onDatosInicialesListos();
+  }, [
+    activaPantalla,
+    cargando,
+    rolesCargando,
+    cargandoSolicitudesUsuario,
+    esConductor,
+    cargandoResumenConductor,
+    onDatosInicialesListos,
+  ]);
 
   const sacudir = useCallback((valor: Animated.Value) => {
     valor.setValue(0);
@@ -1199,6 +1206,7 @@ export function HomeScreen({
         directionalLockEnabled
         removeClippedSubviews={false}
         scrollEventThrottle={16}
+        onScroll={evento => onScrollNavegacion?.(evento.nativeEvent.contentOffset.y)}
         keyExtractor={viaje => `${cicloAnimacionBusqueda}:${viaje.id}`}
         extraData={cicloAnimacionBusqueda}
         renderItem={renderViaje}

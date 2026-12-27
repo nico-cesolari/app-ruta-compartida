@@ -5,14 +5,17 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Animated,
   Easing,
   StyleSheet,
   useWindowDimensions,
+  View,
 } from 'react-native';
 
 import { TRANSICION_CORTINA as CONFIG } from
   '../../animations/transicionCortina.config';
+import { colors } from '../../../core/theme/theme';
 
 // Deben coincidir con el `tamano` que se le pasa a LogoPin (48).
 const ANCHO_MARCA = 48;
@@ -40,7 +43,6 @@ export function CortinaDeColor({
 
   const [preferenciaLista, setPreferenciaLista] = useState(false);
   const [popCompleto, setPopCompleto] = useState(false);
-  const [esperaAgotada, setEsperaAgotada] = useState(false);
   const [puedeContinuar, setPuedeContinuar] = useState(false);
 
   const reducirMovimiento = useRef(false);
@@ -98,10 +100,10 @@ export function CortinaDeColor({
       return;
     }
 
-    if (datosListos || esperaAgotada) {
+    if (datosListos) {
       setPuedeContinuar(true);
     }
-  }, [visible, datosListos, esperaAgotada]);
+  }, [visible, datosListos]);
 
   // 1) Pop del pin, una sola vez.
   useEffect(() => {
@@ -109,15 +111,12 @@ export function CortinaDeColor({
       transicionIniciada.current = false;
       homeIniciadoRef.current = false;
       setPopCompleto(false);
-      setEsperaAgotada(false);
       return;
     }
 
     if (!preferenciaLista) return;
 
     transicionIniciada.current = false;
-    setEsperaAgotada(false);
-
     opacidadCapa.setValue(1);
     escalaCirculo.setValue(0);
 
@@ -168,49 +167,6 @@ export function CortinaDeColor({
     escalaCirculo,
   ]);
 
-  // Continúa aunque Home no termine de preparar sus datos.
-  useEffect(() => {
-    if (!visible || !popCompleto || puedeContinuar) return;
-
-    const temporizador = setTimeout(
-      () => setEsperaAgotada(true),
-      CONFIG.esperaMaximaDatos,
-    );
-
-    return () => clearTimeout(temporizador);
-  }, [visible, popCompleto, puedeContinuar]);
-
-  // Mientras espera a Home, el pin "respira".
-  useEffect(() => {
-    if (
-      !visible ||
-      !popCompleto ||
-      puedeContinuar ||
-      reducirMovimiento.current
-    ) {
-      return;
-    }
-
-    const respiracion = Animated.loop(
-      Animated.sequence([
-        Animated.timing(escalaMarca, {
-          toValue: CONFIG.escalaRespiracion,
-          duration: CONFIG.duracionRespiracion,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(escalaMarca, {
-          toValue: CONFIG.escalaFinalMarca,
-          duration: CONFIG.duracionRespiracion,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-
-    respiracion.start();
-    return () => respiracion.stop();
-  }, [visible, popCompleto, puedeContinuar, escalaMarca]);
   // 2) Expansión de la cortina y 3) disolución sobre Home (solapadas).
   // Ejecuta la transición y garantiza su finalización aunque se interrumpa.
   useEffect(() => {
@@ -348,6 +304,7 @@ export function CortinaDeColor({
 
   const centroX = width / 2;
   const centroY = height * CONFIG.centroMarcaVertical;
+  const esperandoDatos = popCompleto && !puedeContinuar;
 
   const radio = Math.max(
     Math.hypot(centroX, centroY),
@@ -388,13 +345,24 @@ export function CortinaDeColor({
             top: centroY - ALTO_MARCA * CENTRO_CABEZA_MARCA,
             width: ANCHO_MARCA,
             height: ALTO_MARCA,
-            opacity: opacidadMarca,
+            opacity: esperandoDatos ? 0 : opacidadMarca,
             transform: [{ scale: escalaMarca }],
           },
         ]}
       >
         {marca}
       </Animated.View>
+      {esperandoDatos ? (
+        <View
+          pointerEvents="none"
+          testID="cortina-indicador-carga"
+          accessibilityRole="progressbar"
+          accessibilityLabel="Cargando los datos iniciales"
+          style={styles.indicadorCargaCentro}
+        >
+          <ActivityIndicator size="large" color={colors.primaryDark} />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -413,6 +381,13 @@ const styles = StyleSheet.create({
     backgroundColor: CONFIG.colorCortina,
     zIndex: 1,
     elevation: 1,
+  },
+  indicadorCargaCentro: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+    elevation: 5,
   },
   marca: {
     position: 'absolute',
