@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { TabBar, calcularGeometriaPildora } from './BarraPestanas';
+import { TabBar, calcularGeometriaPildora } from './TabBar';
 
 jest.mock('../context/IdiomaContext', () => ({
   useIdioma: () => ({
@@ -102,9 +102,11 @@ describe('TabBar — navegación Liquid Glass', () => {
     const estiloBarra = StyleSheet.flatten(barra.props.style);
     const estiloPildora = StyleSheet.flatten(pildora.props.style);
 
-    expect(estiloBarra.height).toBe(68);
-    expect(estiloBarra.borderRadius).toBe(36);
-    expect(estiloBarra.marginHorizontal).toBe(14);
+    expect(estiloBarra.height).toBe(64);
+    expect(estiloBarra.borderRadius).toBe(32);
+    expect(StyleSheet.flatten(getByTestId('barra-pestanas-tinte').props.style).backgroundColor).toBe('rgba(251,249,247,0.65)');
+    expect(estiloPildora.height).toBe(56);
+    expect(estiloPildora.borderRadius).toBe(28);
     expect(fondo.props.intensity).toBe(18);
     expect(StyleSheet.flatten(fondo.props.style).backgroundColor).toBe('rgba(251,249,247,0.65)');
     expect(pildora.props.children).toBeUndefined();
@@ -135,8 +137,8 @@ describe('TabBar — navegación Liquid Glass', () => {
 
     expect(contenido.transform).toBeUndefined();
     expect(pestana.transform).toBeUndefined();
-    expect(icono.props.width).toBe(24);
-    expect(icono.props.height).toBe(24);
+    expect(icono.props.width).toBe(32);
+    expect(icono.props.height).toBe(32);
     expect(texto.transform).toBeUndefined();
   });
 

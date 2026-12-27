@@ -15,7 +15,8 @@ export const styles = StyleSheet.create({
   textoOrigenTexto: { flex: 1, minWidth: 0 },
   filaRutaDestinoActiva: { backgroundColor: colors.primaryTint, borderWidth: 0, borderRadius: 12 },
   anuncioOrigen: { position: 'absolute', opacity: 0, width: 1, height: 1 },
-  lista: { flexGrow: 1, paddingBottom: spacing.xl },
+  lista: { flexGrow: 1, paddingBottom: spacing.xl, paddingHorizontal: spacing.md },
+  listaSangrada: { flex: 1, minHeight: 0, marginHorizontal: -spacing.md },
 
   // Contenedor único de los bloques del buscador.
   // Contenedor único de los bloques del buscador.

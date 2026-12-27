@@ -48,7 +48,7 @@ import { SinConexion } from '../screens/PantallaSinConexion';
 import { PantallaActualizacionDisponible } from '../screens/PantallaActualizacionDisponible';
 import { RecuperarContrasenaScreen } from '../screens/PantallaRecuperarContrasena';
 import { RestablecerContrasenaScreen } from '../screens/PantallaRestablecerContrasena';
-import { TabBar, TabId } from './BarraPestanas';
+import { TabBar, TabId } from './TabBar';
 import { decodificarSegmentoDeepLink } from '../../core/utils/deepLinks';
 import { leerIdsDeepLinkViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
 import type { BorradorAlertaRuta, EntradaReserva, Subpantalla, VistaAuth } from './TiposNavegacion';

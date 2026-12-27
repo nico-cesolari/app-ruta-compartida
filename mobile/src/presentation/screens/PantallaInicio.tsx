@@ -1191,7 +1191,7 @@ export function HomeScreen({
       >
       <FlatList
         ref={listaInicioRef}
-        style={styles.flex}
+        style={styles.listaSangrada} 
         data={ busquedaAbierta
           && resultadosCorrespondenALaBusqueda
           ? viajesPaginaActual

@@ -68,6 +68,9 @@ export function SelectorModoViaje({
   const bordeIzquierdo = useRef(new Animated.Value(0)).current;
   const bordeDerecho = useRef(new Animated.Value(0)).current;
 
+  const presion = useRef(new Animated.Value(0)).current;
+  const inflar = (valor: number) =>
+    Animated.spring(presion, { toValue: valor, speed: 30, bounciness: 10, useNativeDriver: false }).start();
   const progresoTextoPasajero = useRef(
     new Animated.Value(modoActivo === 'pasajero' ? 1 : 0),
   ).current;
@@ -329,6 +332,7 @@ export function SelectorModoViaje({
                   left: bordeIzquierdo,
                   right: bordeDerecho,
                   opacity: indicadorListo ? 1 : 0,
+                  transform: [{ scale: presion.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }],
                 },
               ]}
             />
@@ -372,7 +376,8 @@ export function SelectorModoViaje({
                 }}
                 disabled={cargando}
                 hitSlop={4}
-                onPressIn={() => seleccionar(opcion.modo)}
+                onPressIn={() => { inflar(1); seleccionar(opcion.modo); }}
+                onPressOut={() => inflar(0)}
                 style={({ pressed }) => [
                   styles.opcion,
                   pressed &&
@@ -386,7 +391,7 @@ export function SelectorModoViaje({
                   color={
                     seleccionado
                       ? colors.onPrimary
-                      : colors.textMuted
+                      : colors.ink
                   }
                 />
 
@@ -417,7 +422,7 @@ export function SelectorModoViaje({
                     color={
                       seleccionado
                         ? colors.onPrimary
-                        : colors.textMuted
+                        : colors.ink
                     }
                   />
                 ) : null}
@@ -431,38 +436,41 @@ export function SelectorModoViaje({
 }
 
 const styles = StyleSheet.create({
-  grupo: {
-    width: '100%',
-    alignItems: 'flex-start',
-    marginBottom: 0,
-  },
+  grupo: { width: '100%', alignItems: 'stretch', marginBottom: 0 },
 
   contenedor: {
-    width: dimensions.roleSelectorWidth,
-    maxWidth: '100%',
-    alignSelf: 'flex-start',
-    padding: spacing.xs,
+    width: '100%',
+    alignSelf: 'stretch',
+    padding: 5,
     borderRadius: radius.pill,
-    backgroundColor: colors.primarySoftSurface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    backgroundColor: '#EDE5DD',
+    boxShadow: 'inset 0px 2px 5px rgba(90,50,20,0.14)',
   },
-
-  track: {
-    position: 'relative',
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: spacing.sm,
+  fondos: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, flexDirection: 'row', gap: spacing.sm },
+  fondoBoton: {
+    flex: 1,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    boxShadow: '0px 2px 6px rgba(60,40,25,0.14), inset 0px 2px 3px rgba(255,255,255,0.9)',
   },
-
   pildoraActiva: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    zIndex: 0,
     borderRadius: radius.pill,
     backgroundColor: colors.primaryAction,
-    ...shadow.card,
+    boxShadow:
+      '0px 5px 12px rgba(166,90,36,0.38), inset 0px 3px 5px rgba(255,255,255,0.35), ' +
+      'inset 0px -4px 7px rgba(80,35,0,0.28)',
+  },
+  track: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 0, // cada opción ocupa justo la mitad
+    borderRadius: radius.pill,
+    backgroundColor: '#E6E1DC', // gris cálido: opción apagada
+    boxShadow: 'inset 0px 2px 4px rgba(60,40,25,0.10)',
   },
 
   opcion: {
