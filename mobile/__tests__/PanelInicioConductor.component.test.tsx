@@ -30,8 +30,12 @@ describe('PanelInicioConductor', () => {
     expect(screen.getByText('Publicar viaje')).toBeTruthy();
     expect(screen.getByText('Ofrecé un viaje')).toBeTruthy();
     expect(screen.getByText('Mis solicitudes')).toBeTruthy();
-    expect(screen.getByText('3 pendientes')).toBeTruthy();
-    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByText('Esperan tu respuesta')).toBeTruthy();
+    expect(screen.queryByText('3 pendientes')).toBeNull();
+    expect(screen.queryByText('3')).toBeNull();
+    expect(screen.getByTestId('driver-home-publish-plus-circle')).toBeTruthy();
+    expect(screen.getByText('Publicar viaje').props.numberOfLines).toBe(1);
+    expect(screen.getByText('Mis solicitudes').props.numberOfLines).toBe(1);
   });
 
   it('abre la publicación desde la primera tarjeta', () => {
@@ -61,8 +65,9 @@ describe('PanelInicioConductor', () => {
   it('muestra cero solicitudes cuando el resumen completo no tiene pendientes', () => {
     render(<PanelInicioConductor {...crearProps({ solicitudesPendientes: 0 })} />);
 
-    expect(screen.getByText('0 pendientes')).toBeTruthy();
-    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.getByText('Sin solicitudes')).toBeTruthy();
+    expect(screen.queryByText('0 pendientes')).toBeNull();
+    expect(screen.queryByText('0')).toBeNull();
   });
 
   it('mantiene el acceso y muestra el estado de carga al consultar el resumen', () => {
