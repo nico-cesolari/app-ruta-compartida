@@ -2,7 +2,7 @@
 -r requirements.txt
 
 # Pruebas, propiedades y contratos de arquitectura del backend.
-pytest>=8,<9
+pytest>=9.2.0,<10
 pytest-cov>=5,<7
 hypothesis>=6.120,<7
 ruff>=0.9,<1
