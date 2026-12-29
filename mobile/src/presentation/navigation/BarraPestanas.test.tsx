@@ -79,6 +79,20 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(queryByText('+')).toBeNull();
   });
 
+  it('usa una casita en la pestaña Viajes en lugar del pin de ubicación', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'reservas', esConductor: false, onCambiar: jest.fn(),
+    });
+
+    const silueta = getByTestId('icono-pestana-home-silueta');
+    const detalle = getByTestId('icono-pestana-home-detalle');
+
+    expect(silueta.props.d).toBe(
+      'M12 2.5c-.7 0-1.4.25-1.9.7L3.65 8.95a3 3 0 0 0-1.05 2.3v7.2A3.55 3.55 0 0 0 6.15 22h11.7a3.55 3.55 0 0 0 3.55-3.55v-7.2a3 3 0 0 0-1.05-2.3L13.9 3.2c-.5-.45-1.2-.7-1.9-.7Z',
+    );
+    expect(detalle.props.d).toBe('M8.5 15.5h7');
+  });
+
   it('conserva los cuatro destinos contextuales del conductor', () => {
     const { getAllByRole, getByText, queryByText } = renderTabBar({
       activa: 'home', esConductor: true, onCambiar: jest.fn(),

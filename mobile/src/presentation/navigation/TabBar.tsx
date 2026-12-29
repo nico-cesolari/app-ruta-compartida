@@ -36,7 +36,7 @@ interface Props {
   compacta?: boolean;
 }
 
-type TipoIcono = 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona';
+type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona';
 
 const COLOR_ACTIVO = '#A65A24';
 const COLOR_INACTIVO = '#6B6B76';
@@ -66,6 +66,10 @@ export function calcularGeometriaPildora(anchoBarra: number, indice: number) {
 
 /** forma: se rellena. detalle: queda calado cuando el ícono está relleno. */
 const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: boolean }> = {
+  home: {
+    forma: 'M12 2.5c-.7 0-1.4.25-1.9.7L3.65 8.95a3 3 0 0 0-1.05 2.3v7.2A3.55 3.55 0 0 0 6.15 22h11.7a3.55 3.55 0 0 0 3.55-3.55v-7.2a3 3 0 0 0-1.05-2.3L13.9 3.2c-.5-.45-1.2-.7-1.9-.7Z',
+    detalle: 'M8.5 15.5h7',
+  },
   pin: {
     forma: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0Z',
     detalle: 'M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
@@ -146,7 +150,7 @@ export function TabBar({
   const reducir = usePreferenciaMovimientoReducido() !== false;
 
   const pestanas = useMemo<{ id: TabId; etiqueta: string; icono: TipoIcono }[]>(() => [
-    { id: 'home', etiqueta: t('nav.trips'), icono: 'pin' },
+    { id: 'home', etiqueta: t('nav.trips'), icono: 'home' },
     esConductor
       ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'navegacion' }
       : { id: 'reservas', etiqueta: t('nav.reservations'), icono: 'ticket' },
