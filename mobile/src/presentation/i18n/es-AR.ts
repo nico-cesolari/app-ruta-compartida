@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/i18n/es-AR.ts
 /** Catálogo base en español argentino. Es la fuente de las claves disponibles. */
 export const traduccionesEsAr = {
-    'nav.trips': 'Viajes',
+    'nav.trips': 'Inicio',
     'nav.reservations': 'Mis reservas',
     'nav.myTrips': 'Mis viajes',
     'nav.messages': 'Mensajes',
