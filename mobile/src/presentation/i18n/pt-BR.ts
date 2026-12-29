@@ -3,7 +3,7 @@ import type { DiccionarioIdioma } from './tipos';
 
 /** Traduções em português brasileiro com as mesmas chaves do catálogo base. */
 export const traduccionesPtBr = {
-    'nav.trips': 'Viagens',
+    'nav.trips': 'Início',
     'nav.reservations': 'Minhas reservas',
     'nav.myTrips': 'Minhas viagens',
     'nav.messages': 'Mensagens',
