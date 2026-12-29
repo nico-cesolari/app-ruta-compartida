@@ -3,7 +3,7 @@ import type { DiccionarioIdioma } from './tipos';
 
 /** English translations, checked against the Spanish keys at compile time. */
 export const traduccionesEn = {
-    'nav.trips': 'Trips',
+    'nav.trips': 'Home',
     'nav.reservations': 'My bookings',
     'nav.myTrips': 'My trips',
     'nav.messages': 'Messages',
