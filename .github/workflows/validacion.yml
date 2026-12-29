@@ -37,6 +37,9 @@ jobs:
         run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
       - name: Verificar sintaxis de todo el backend
         run: python -m compileall -q backend
+      - name: Probar publicación múltiple, reserva automática y rutas alternativas
+        working-directory: backend
+        run: python -m pytest test_publicacion_lote_y_reserva_automatica.py test_proveedor_rutas.py test_busqueda_viajes_modular.py -q
       - name: Verificar sintaxis de scripts de desarrollo
         run: bash -n preparar_entorno.sh iniciar_todo.sh dev.sh backend/start_api.sh scripts/configurar_secretos_locales.sh scripts/migrar_a_repo_nuevo.sh
       - name: Verificar sintaxis del cargador de entorno local
@@ -185,6 +188,8 @@ jobs:
         id: jest
         continue-on-error: true
         working-directory: mobile
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm test
       - name: Configurar Java 17 para Android
         uses: actions/setup-java@v6
@@ -196,7 +201,7 @@ jobs:
         with:
           packages: ""
       - name: Instalar SDK requerido por React Native 0.88
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
       - name: Compilar código Kotlin y proyecto Android
         id: android_native
         continue-on-error: true

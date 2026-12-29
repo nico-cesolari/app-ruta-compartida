@@ -20,7 +20,7 @@ export interface Ride {
   conductorVerificado?: boolean;
   conductorViajes?: number;
   vehiculoMarcaModelo?: string | null;
-  tipoVehiculo?: 'auto' | 'colectivo' | 'trafic' | null;
+  tipoVehiculo?: 'auto' | 'colectivo' | 'trafic' | 'camion' | null;
   vehiculoAnio?: number | null;
   vehiculoColor?: string | null;
   /** Variante del vehículo congelada al publicar el viaje. */
@@ -43,6 +43,8 @@ export interface Ride {
   puntoEncuentro?: string | null;
   origen: string;
   destino: string;
+  /** Localidades intermedias en el orden real del recorrido. */
+  paradas?: string[];
   salida: string;
   fechaSalidaISO?: string;
   /** Duración estimada de la ruta en minutos, si la informa la API. */
@@ -58,6 +60,7 @@ export interface Ride {
   monedaSimbolo?: string;
   monedaDecimales?: number;
   aceptaPaquetes: boolean;
+  aceptaEquipaje?: boolean;
   aceptaMascotas?: boolean;
   condicionesMascotas?: string | null;
   aceptaBebes?: boolean;

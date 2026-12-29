@@ -3,6 +3,7 @@
  * para que sirve? Presenta la cuenta, los accesos y las preferencias personales.
  * que hace? Resume la identidad, muestra el rol activo y agrupa las acciones por contexto.
  */
+import Constants from 'expo-constants';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
@@ -13,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { DialogoAplicacion } from '../components/DialogoAplicacion';
 import { colors, dimensions, fontSize, radius, reservationColors, shadow, spacing } from '../../core/theme/theme';
 import { Avatar } from '../components/Avatar';
@@ -29,15 +31,18 @@ interface Props {
   onConfiguracion: () => void;
   onNotificaciones: () => void;
   onAyuda: () => void;
+  onRoles: () => void;
   solicitudVolverArriba?: number;
 }
 
 interface PropsFila {
   icono: NombreIcono;
+  iconoPersonalizado?: React.ReactNode;
   titulo: string;
   subtitulo: string;
   onPress?: () => void;
   derecha?: React.ReactNode;
+  tituloDerecha?: React.ReactNode;
   ultima?: boolean;
   advertencia?: boolean;
   /** Información adicional visible junto a la fila y que debe anunciar el lector de pantalla. */
@@ -47,10 +52,12 @@ interface PropsFila {
 /** Presenta una opción con objetivo táctil amplio y jerarquía de dos niveles. */
 function Fila({
   icono,
+  iconoPersonalizado,
   titulo,
   subtitulo,
   onPress,
   derecha,
+  tituloDerecha,
   ultima = false,
   advertencia = false,
   detalleAccesible,
@@ -59,12 +66,21 @@ function Fila({
   const contenido = (
     <>
       <View style={[styles.filaIcono, advertencia && styles.filaIconoPeligro]}>
-        <Icono nombre={icono} tamano={19} color={advertencia ? colors.danger : colors.primaryDark} />
+        {iconoPersonalizado ?? (
+          <Icono
+            nombre={icono}
+            tamano={19}
+            color={advertencia ? colors.danger : colors.primaryDark}
+          />
+        )}
       </View>
       <View style={styles.filaTextos}>
-        <Text style={[styles.filaTitulo, advertencia && styles.filaTituloPeligro]} numberOfLines={2}>
-          {titulo}
-        </Text>
+        <View style={styles.filaTituloFila}>
+          <Text style={[styles.filaTitulo, advertencia && styles.filaTituloPeligro]} numberOfLines={tituloDerecha ? 1 : 2}>
+            {titulo}
+          </Text>
+          {tituloDerecha ?? null}
+        </View>
         <Text style={styles.filaSubtitulo} numberOfLines={1}>{subtitulo}</Text>
       </View>
       {derecha ?? (onPress ? <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} /> : null)}
@@ -108,6 +124,7 @@ export function ProfileScreen({
   onConfiguracion,
   onNotificaciones,
   onAyuda,
+  onRoles,
   solicitudVolverArriba = 0,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -120,6 +137,7 @@ export function ProfileScreen({
   const [cerrandoSesion, setCerrandoSesion] = useState(false);
   const [errorCierreSesion, setErrorCierreSesion] = useState<string | null>(null);
   const [errorIdiomaVisible, setErrorIdiomaVisible] = useState(false);
+  const [seccionActiva, setSeccionActiva] = useState<'sobre-vos' | 'cuenta'>('sobre-vos');
   const { reiniciarAnimacionesEntrada } = useEntradaSplash();
 
   useEffect(() => {
@@ -153,7 +171,6 @@ export function ProfileScreen({
     { titulo: 'Nombre', icono: 'user' as const, completo: Boolean(usuario.nombre?.trim()) },
     { titulo: 'Foto de perfil', icono: 'camera' as const, completo: Boolean(usuario.foto) },
     { titulo: 'Teléfono', icono: 'phone' as const, completo: Boolean(usuario.telefono?.trim()) },
-    { titulo: 'Ciudad', icono: 'map-pin' as const, completo: Boolean(usuario.ciudad?.trim()) },
     { titulo: 'Sobre mí', icono: 'file-text' as const, completo: Boolean(usuario.bio?.trim()) },
   ];
   const camposPerfilCompletos = camposChecklist.filter(campo => campo.completo).length;
@@ -180,6 +197,35 @@ export function ProfileScreen({
             <Text style={styles.volverAtajosTexto}>Volver a Tus atajos</Text>
           </Pressable>
         ) : null}
+        <View style={styles.selectorSecciones} accessibilityRole="tablist">
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: seccionActiva === 'sobre-vos' }}
+            onPress={() => setSeccionActiva('sobre-vos')}
+            style={styles.selectorPestana}
+          >
+            <Text style={[
+              styles.selectorPestanaTexto,
+              seccionActiva === 'sobre-vos' && styles.selectorPestanaTextoActiva,
+            ]}>Sobre vos</Text>
+            {seccionActiva === 'sobre-vos' ? <View style={styles.selectorIndicador} /> : null}
+          </Pressable>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: seccionActiva === 'cuenta' }}
+            onPress={() => setSeccionActiva('cuenta')}
+            style={styles.selectorPestana}
+          >
+            <Text style={[
+              styles.selectorPestanaTexto,
+              seccionActiva === 'cuenta' && styles.selectorPestanaTextoActiva,
+            ]}>Cuenta</Text>
+            {seccionActiva === 'cuenta' ? <View style={styles.selectorIndicador} /> : null}
+          </Pressable>
+        </View>
+
+        {seccionActiva === 'sobre-vos' ? (
+          <>
         <View style={styles.cabecera}>
           <View style={styles.avatarContenedor}>
             <View style={styles.avatarMarco}>
@@ -197,13 +243,6 @@ export function ProfileScreen({
           </View>
 
           <Text style={styles.nombre} numberOfLines={1}>{usuario.nombre}</Text>
-
-          <View style={styles.emailNormalFila} accessibilityLabel={presentacionCorreo.esCorreoPrivadoApple ? 'Cuenta de Apple' : `${t('profile.emailAccessibility')}: ${presentacionCorreo.valorVisible}`}>
-            <Icono nombre="mail" tamano={14} color={colors.textMuted} />
-            <Text style={styles.emailNormal} selectable={false}>
-              {presentacionCorreo.valorVisible}
-            </Text>
-          </View>
 
           {usuario.ciudad ? (
             <View style={styles.ciudad}>
@@ -280,15 +319,84 @@ export function ProfileScreen({
               </Pressable>
             ) : null}
           </View>
-        </View>
+            </View>
+            <Text accessibilityRole="header" style={styles.seccion}>Tu perfil</Text>
+            <View style={styles.grupo}>
+          <Fila icono="edit-2" titulo={t("profile.edit")} subtitulo={t("profile.editSubtitle")} onPress={onEditar} />
+          <Fila
+            icono="user-check"
+            titulo="Roles y permisos"
+            subtitulo="Activá o desactivá Conductor"
+            onPress={onRoles}
+          />
+          <Fila
+            icono="map-pin"
+            iconoPersonalizado={
+              <Svg width={27} height={27} viewBox="0 0 24 24" fill="none">
+                {/* Asa superior */}
+                <Path
+                  d="M9 7V5.2a3 3 0 0 1 6 0V7"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
 
-        <Text accessibilityRole="header" style={styles.seccion}>{t('profile.account')}</Text>
-        <View style={styles.grupo}>
-          <Fila icono="edit-2" titulo={t("profile.edit")} subtitulo={t("profile.editSubtitle")} onPress={onEditar} ultima />
-        </View>
+                {/* Cuerpo de la mochila */}
+                <Path
+                  d="M8.5 7h7A3.5 3.5 0 0 1 19 10.5v7a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 17.5v-7A3.5 3.5 0 0 1 8.5 7Z"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
 
-        <Text accessibilityRole="header" style={styles.seccion}>{t("profile.preferences")}</Text>
-        <View style={styles.grupo}>
+                {/* Bolsillo frontal */}
+                <Path
+                  d="M8 12.5h8v4a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 16.5v-4Z"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Cierre del bolsillo */}
+                <Path
+                  d="M10 12.5v1.2h4v-1.2"
+                  stroke={colors.primaryDark}
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            }
+            titulo="Modo mochilero"
+            subtitulo="Disponible después del lanzamiento"
+            tituloDerecha={
+              <View style={styles.etiquetaProximamente}>
+                <Text style={styles.etiquetaProximamenteTexto}>PRÓXIMAMENTE</Text>
+              </View>
+            }
+            detalleAccesible="Función no disponible hasta después del lanzamiento."
+            ultima
+          />
+            </View>
+          </>
+        ) : null}
+
+        {seccionActiva === 'cuenta' ? (
+          <>
+            <Text accessibilityRole="header" style={styles.seccion}>Datos de acceso</Text>
+            <View style={styles.grupo}>
+              <Fila
+                icono="mail"
+                titulo="Correo de acceso"
+                subtitulo={presentacionCorreo.valorVisible}
+                ultima
+              />
+            </View>
+            <Text accessibilityRole="header" style={styles.seccion}>{t("profile.preferences")}</Text>
+            <View style={styles.grupo}>
           <Fila icono="bell" titulo={t("profile.notificationPreferences")} subtitulo={t("profile.notificationPreferencesSubtitle")} onPress={onNotificaciones} />
           <Fila
             icono="globe"
@@ -305,7 +413,6 @@ export function ProfileScreen({
             onPress={onConfiguracion}
             ultima
           />
-
         </View>
 
         <Text accessibilityRole="header" style={styles.seccion}>{t("profile.support")}</Text>
@@ -329,7 +436,9 @@ export function ProfileScreen({
           <Icono nombre="chevron-right" tamano={19} color={reservationColors.danger} />
         </Pressable>
 
-        <Text style={styles.version}>Ruta Compartida · Versión 1.0.0</Text>
+            <Text style={styles.version}>Ruta Compartida · Versión {Constants.expoConfig?.version ?? '—'}</Text>
+          </>
+        ) : null}
       </ScrollView>
 
       <Modal
@@ -408,6 +517,42 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
+  },
+  selectorSecciones: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xl,
+    minHeight: 48,
+    paddingHorizontal: spacing.xs,
+    marginBottom: spacing.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  selectorPestana: {
+    minHeight: 48,
+    minWidth: 88,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+    position: 'relative',
+  },
+  selectorPestanaTexto: {
+    color: colors.textMuted,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  selectorPestanaTextoActiva: {
+    color: colors.ink,
+    fontWeight: '800',
+  },
+  selectorIndicador: {
+    position: 'absolute',
+    bottom: -1,
+    left: spacing.sm,
+    right: spacing.sm,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: colors.primaryAction,
   },
   volverAtajos: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs, marginBottom: spacing.xs },
   volverAtajosTexto: { color: colors.primaryDark, fontSize: 13, fontWeight: '700' },
@@ -491,8 +636,6 @@ const styles = StyleSheet.create({
   perfilProgresoRelleno: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primaryAction },
   perfilProgresoAccion: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.xs },
   perfilProgresoAccionTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
-  perfilProgresoCompleto: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  perfilProgresoCompletoTexto: { flex: 1, color: colors.success, fontSize: 11, lineHeight: 15, fontWeight: '600' },
   seccion: {
     fontSize: 12,
     fontWeight: '800',
@@ -534,7 +677,8 @@ const styles = StyleSheet.create({
   },
   filaIconoPeligro: { backgroundColor: colors.dangerBg },
   filaTextos: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
-  filaTitulo: { color: colors.ink, fontSize: 15, lineHeight: 21, fontWeight: '700', letterSpacing: -0.1 },
+  filaTituloFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minWidth: 0 },
+  filaTitulo: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, lineHeight: 21, fontWeight: '700', letterSpacing: -0.1 },
   filaTituloPeligro: { color: colors.danger },
   filaSubtitulo: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   etiquetaIdioma: {
@@ -549,6 +693,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   etiquetaIdiomaTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '800', letterSpacing: 0.4 },
+  etiquetaProximamente: {
+    minHeight: 28,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primarySoftBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  etiquetaProximamenteTexto: {
+    color: colors.primaryDark,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.35,
+  },
   fondoModalIdioma: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg, backgroundColor: colors.overlay },
   modalIdioma: { width: '100%', maxWidth: 360, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, gap: spacing.sm, ...shadow.raised },
   modalIdiomaTitulo: { color: colors.ink, fontSize: fontSize.lg, fontWeight: '800', marginBottom: spacing.xs },
@@ -574,6 +734,5 @@ const styles = StyleSheet.create({
   },
   cerrarSesionTextos: { flex: 1, minWidth: 0, gap: 2 },
   cerrarSesionTitulo: { color: reservationColors.danger, fontSize: 16, fontWeight: '800' },
-  cerrarSesionSubtitulo: { color: colors.textMuted, fontSize: 14, lineHeight: 19 },
   version: { color: colors.textMuted, fontSize: 13, textAlign: 'center', marginTop: spacing.md },
 });

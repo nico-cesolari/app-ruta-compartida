@@ -28,6 +28,9 @@ interface Props {
   reintentarPaquetes: () => void;
   cargando: boolean;
   datosInicialesCargados: boolean;
+  tituloForzado?: string;
+  subtituloForzado?: string;
+  mostrarVolverEnTab?: boolean;
 }
 
 /** Encabezado de reservas, errores recuperables y carga inicial. */
@@ -46,44 +49,47 @@ export function CabeceraReservas({
   reintentarPaquetes,
   cargando,
   datosInicialesCargados,
+  tituloForzado,
+  subtituloForzado,
+  mostrarVolverEnTab = false,
 }: Props) {
   const { t } = useIdioma();
   const { oscuro } = useTema();
   const paleta = obtenerColoresSolicitudes(oscuro);
 
-  const titulo = modoConductor
+  const tituloBase = modoConductor
     ? detalleConductorAbierto
       ? detalleConductorVista === 'confirmados'
         ? 'Confirmados'
         : detalleConductorVista === 'rechazadas'
           ? 'Solicitudes rechazadas'
           : 'Solicitud'
-      : 'Solicitudes'
+      : 'Solicitudes recibidas'
     : vista === 'recibidas'
       ? t('home.receivedRequestsTitle')
-      : dentroTab
-        ? t('home.myReservationsTitle')
-        : t('home.myReservationsAndShipmentsTitle');
+      : t('home.myReservationsTitle');
 
-  const subtitulo = modoConductor
+  const subtituloBase = modoConductor
     ? detalleConductorAbierto
       ? detalleConductorVista === 'confirmados'
         ? 'Pasajeros que viajan en este recorrido.'
         : detalleConductorVista === 'rechazadas'
           ? 'Solicitudes que rechazaste.'
           : 'Pasajeros, horarios y puntos de encuentro.'
-      : 'Respondé a quienes quieren viajar con vos'
+      : 'Administrá las solicitudes de pasajeros para tus viajes.'
     : vista === 'recibidas'
       ? t('home.receivedRequestsSubtitle')
-      : !dentroTab
-        ? t('home.myReservationsAndShipmentsSubtitle')
-        : t('home.myReservationsSubtitle');
+      : t('home.myReservationsHeaderSubtitle');
+
+  const titulo = tituloForzado ?? tituloBase;
+  const subtitulo = subtituloForzado ?? subtituloBase;
 
   return (
     <>
       <Encabezado
         titulo={titulo}
         subtitulo={subtitulo}
+        margenInferior={!modoConductor && vista === 'mias' ? 28 : undefined}
         colorTitulo={modoConductor ? paleta.textPrimary : undefined}
         colorSubtitulo={modoConductor ? paleta.textSecondary : undefined}
         colorFondoVolver={modoConductor ? paleta.surface : undefined}
@@ -91,7 +97,7 @@ export function CabeceraReservas({
         onVolver={
           modoConductor && detalleConductorAbierto
             ? onVolver
-            : !dentroTab
+            : (!dentroTab || mostrarVolverEnTab)
               ? onVolver
               : undefined
         }
@@ -139,3 +145,5 @@ export function CabeceraReservas({
     </>
   );
 }
+
+

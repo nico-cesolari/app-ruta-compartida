@@ -2,6 +2,7 @@
 import React from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../../../core/theme/design-system';
+import { SkeletonFrame } from '../../../../presentation/components/SkeletonFrame';
 
 interface Props {
   testID?: string;
@@ -20,7 +21,7 @@ function Bloque({
 }
 
 /** Placeholder alineado con la tarjeta real: estado, fecha, ruta, seguimiento y conductor. */
-export function SkeletonTarjetaReserva({ testID = 'skeleton-tarjeta-reserva' }: Props) {
+function TarjetaReservaPlaceholder({ testID = 'skeleton-tarjeta-reserva' }: Props) {
   return (
     <View
       testID={testID}
@@ -69,6 +70,14 @@ export function SkeletonTarjetaReserva({ testID = 'skeleton-tarjeta-reserva' }: 
   );
 }
 
+export function SkeletonTarjetaReserva(props: Props) {
+  return (
+    <SkeletonFrame etiqueta="Cargando reserva">
+      <TarjetaReservaPlaceholder {...props} />
+    </SkeletonFrame>
+  );
+}
+
 interface ListaProps {
   cantidad?: number;
 }
@@ -77,11 +86,13 @@ interface ListaProps {
 export function SkeletonListaReservas({ cantidad = 2 }: ListaProps) {
   const total = Number.isFinite(cantidad) ? Math.max(1, Math.min(4, Math.floor(cantidad))) : 2;
   return (
-    <View style={styles.lista}>
-      {Array.from({ length: total }, (_, indice) => (
-        <SkeletonTarjetaReserva key={indice} testID={`skeleton-tarjeta-reserva-${indice + 1}`} />
-      ))}
-    </View>
+    <SkeletonFrame etiqueta="Cargando reservas">
+      <View style={styles.lista}>
+        {Array.from({ length: total }, (_, indice) => (
+          <TarjetaReservaPlaceholder key={indice} testID={`skeleton-tarjeta-reserva-${indice + 1}`} />
+        ))}
+      </View>
+    </SkeletonFrame>
   );
 }
 

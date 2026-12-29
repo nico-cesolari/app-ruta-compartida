@@ -29,6 +29,13 @@ describe('convertirErrorGoogle', () => {
     expect(error.message).toContain('Agregá una cuenta');
   });
 
+
+  it('explains when iOS has no active window to present Google sign-in', () => {
+    const error = convertirErrorGoogle({ code: 'NO_ACTIVE_WINDOW', message: 'No active window' });
+    expect(error.code).toBe('VALIDACION');
+    expect(error.message).toContain('Ruta Compartida no estaba activa');
+  });
+
   it('handles Play Services update and availability failures', () => {
     const error = convertirErrorGoogle({
       code: 'PLAY_SERVICES_UPDATE_REQUIRED',

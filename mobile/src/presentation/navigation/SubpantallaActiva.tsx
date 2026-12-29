@@ -4,8 +4,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../core/theme/theme';
 import type { EntradaReserva, Subpantalla } from './TiposNavegacion';
-import { TabBar } from './BarraPestanas';
-import type { TabId } from './BarraPestanas';
+import { TabBar } from './TabBar';
+import type { TabId } from './TabBar';
 import { EditarPerfilScreen } from '../screens/PantallaEditarPerfil';
 import { ProfileScreen } from '../screens/PantallaPerfil';
 import { MetodosPagoScreen } from '../screens/PantallaMetodosPago';
@@ -77,16 +77,32 @@ export function SubpantallaActiva({
           onConfiguracion={() => onCambiarSub({ tipo: 'configuracion' })}
           onNotificaciones={() => onCambiarSub({ tipo: 'preferenciasNotificaciones' })}
           onAyuda={() => onCambiarSub({ tipo: 'ayudaSoporte' })}
+          onRoles={() => onCambiarSub({ tipo: 'roles' })}
         />
       );
+
     case 'editarPerfil':
-      return <EditarPerfilScreen onVolver={onCerrar} />;
+      return (
+        <EditarPerfilScreen
+          onVolver={() => {
+            if (sub.volverA === 'habilitacionConductor') {
+              onCambiarSub({ tipo: 'habilitacionConductor' });
+              return;
+            }
+            onCerrar();
+          }}
+        />
+      );
+
     case 'configuracion':
       return <ConfiguracionScreen onVolver={onCerrar} />;
+
     case 'ayudaSoporte':
       return <AyudaSoporteScreen onVolver={onCerrar} />;
+
     case 'pagos':
       return <MetodosPagoScreen onVolver={onCerrar} finalidad={sub.finalidad ?? 'pago'} />;
+
     case 'paquete':
       return (
         <SolicitarPaqueteScreen
@@ -98,10 +114,27 @@ export function SubpantallaActiva({
           }}
         />
       );
+
     case 'misPaquetes':
-      return <PaquetesScreen onVolver={onCerrar} />;
+      return (
+        <PaquetesScreen
+          onVolver={onCerrar}
+          onBuscarViajes={() => {
+            onCambiarSub(null);
+            seleccionarPestana('home');
+          }}
+        />
+      );
+
     case 'solicitudesViaje':
-      return <SolicitudesViajeScreen onVolver={onCerrar} esConductor={esConductor} />;
+      return (
+        <SolicitudesViajeScreen
+          onVolver={onCerrar}
+          esConductor={esConductor}
+          borradorInicial={sub.borrador}
+        />
+      );
+
     case 'publicar':
       return (
         <PublicarViajeScreen
@@ -112,6 +145,7 @@ export function SubpantallaActiva({
           }}
         />
       );
+
     case 'reservas':
       return (
         <ReservasScreen
@@ -126,6 +160,7 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'mensajes':
       return (
         <MensajesScreen
@@ -139,10 +174,13 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'actividades':
       return <ActividadesScreen onVolver={onCerrar} />;
+
     case 'preferenciasNotificaciones':
       return <PreferenciasNotificacionesScreen onVolver={onCerrar} />;
+
     case 'notificaciones':
       return (
         <ErrorBoundaryNotificaciones onVolver={onCerrar}>
@@ -157,25 +195,39 @@ export function SubpantallaActiva({
           />
         </ErrorBoundaryNotificaciones>
       );
+
     case 'roles':
       return (
         <RolesScreen
           onVolver={onCerrar}
           onRolesActualizados={onRolesActualizados}
+          onHabilitarConductor={() => onCambiarSub({ tipo: 'habilitacionConductor' })}
         />
       );
+
     case 'habilitacionConductor':
       return (
         <HabilitacionConductorScreen
           onVolver={onCerrar}
-          onVerDocumentos={() => onCambiarSub({ tipo: 'misDocumentos' })}
+          onVerDocumentos={() => onCambiarSub({ tipo: 'misDocumentos', volverA: 'habilitacionConductor' })}
+          onCompletarPerfil={() => onCambiarSub({ tipo: 'editarPerfil', volverA: 'habilitacionConductor' })}
           onVerMisViajes={onVerMisViajes}
           onRolesActualizados={onRolesActualizados}
         />
       );
 
     case 'misDocumentos':
-      return <MisDocumentosScreen onVolver={onCerrar} />;
+      return (
+        <MisDocumentosScreen
+          onVolver={() => {
+            if (sub.volverA === 'habilitacionConductor') {
+              onCambiarSub({ tipo: 'habilitacionConductor' });
+              return;
+            }
+            onCerrar();
+          }}
+        />
+      );
 
     case 'vehiculos':
       return (
@@ -184,6 +236,7 @@ export function SubpantallaActiva({
           puedeAsociar={roles.includes('conductor')}
         />
       );
+
     case 'amigos':
       return (
         <AmigosScreen
@@ -193,6 +246,7 @@ export function SubpantallaActiva({
           servicios={serviciosAmigos}
         />
       );
+
     case 'eventos':
       return (
         <EventosScreen
@@ -205,6 +259,7 @@ export function SubpantallaActiva({
           })}
         />
       );
+
     case 'perfilPublico':
       return (
         <PerfilPublicoScreen
@@ -217,6 +272,7 @@ export function SubpantallaActiva({
           })}
         />
       );
+
     case 'seguimiento':
       return (
         <SeguimientoViajeScreen
@@ -229,8 +285,10 @@ export function SubpantallaActiva({
           onAbrirPerfilPublico={usuarioId => onCambiarSub({ tipo: 'perfilPublico', usuarioId })}
         />
       );
+
     case 'reservaConfirmada': {
       const solicitud = sub.solicitud;
+
       return (
         <View style={styles.raiz}>
           <View style={styles.flexible}>
@@ -247,6 +305,7 @@ export function SubpantallaActiva({
               }}
             />
           </View>
+
           <TabBar
             activa={activa}
             // La confirmación corresponde a una solicitud como pasajero aunque tenga rol conductor.
@@ -260,6 +319,7 @@ export function SubpantallaActiva({
         </View>
       );
     }
+
     default: {
       const subpantallaNoValida: never = sub;
       return subpantallaNoValida;

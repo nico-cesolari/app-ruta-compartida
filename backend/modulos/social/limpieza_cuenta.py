@@ -5,6 +5,16 @@ from __future__ import annotations
 import sqlite3
 
 
+def eliminar_conversaciones_amigos_de_cuenta(
+    con: sqlite3.Connection, usuario_id: str
+) -> None:
+    """Elimina conversaciones propiedad de Social para el ciclo de vida de la cuenta."""
+    con.execute(
+        "DELETE FROM conversaciones_amigos WHERE usuario_1_id = ? OR usuario_2_id = ?",
+        (usuario_id, usuario_id),
+    )
+
+
 def eliminar_datos_de_cuenta(con: sqlite3.Connection, usuario_id: str) -> None:
     _eliminar_bloqueos(con, usuario_id)
     _eliminar_amistades(con, usuario_id)

@@ -1,3 +1,4 @@
+/* Archivo: mobile/src/presentation/components/VisaInicio.tsx */
 /** Presenta el splash de Ruta Compartida durante la preparación de la app. */
 import React, { useEffect, useRef } from 'react';
 import {

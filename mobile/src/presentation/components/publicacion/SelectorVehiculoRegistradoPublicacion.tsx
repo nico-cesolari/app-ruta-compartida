@@ -1,130 +1,82 @@
 // Archivo: mobile/src/presentation/components/publicacion/SelectorVehiculoRegistradoPublicacion.tsx
-/** Selecciona cuál de los vehículos propios se utilizará en el viaje. */
+/** Resume el vehículo elegido y permite abrir Mis vehículos para cambiarlo. */
 import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
 import type { VehiculoConductorDto } from '../../../data/datasources/ViajesApi';
 import { Icono } from '../Icono';
 import { IconoVehiculo } from '../IconoVehiculo';
-import { vehiculoDisponibleParaPublicar } from '../../utils/ResolverVehiculoSeleccionado';
 
 interface Props {
-  vehiculos: VehiculoConductorDto[];
-  seleccionadoId: string | null;
-  onSeleccionar: (id: string) => void;
+  seleccionado: VehiculoConductorDto | null;
+  onAbrirSelector: () => void;
+  error?: string | null;
+  reintentando?: boolean;
+  onReintentar?: () => void;
   deshabilitado?: boolean;
 }
 
 export function SelectorVehiculoRegistradoPublicacion({
-  vehiculos,
-  seleccionadoId,
-  onSeleccionar,
+  seleccionado,
+  onAbrirSelector,
+  error,
+  reintentando = false,
+  onReintentar,
   deshabilitado = false,
 }: Props) {
-  const activos = vehiculos.filter(vehiculo => vehiculo.estado === 'activo');
   return (
     <View style={styles.contenedor}>
-      <Text style={styles.titulo}>¿Con cuál de tus vehículos vas a viajar?</Text>
-      <Text style={styles.ayuda}>Cada publicación queda asociada al vehículo elegido.</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.opciones}
-        accessibilityRole="radiogroup"
-        accessibilityLabel="Vehículos disponibles para publicar"
+      <Text style={styles.titulo}>Elegí el vehículo con el que viajás</Text>
+      {seleccionado ? (
+        <View style={styles.vehiculo}>
+          <View style={styles.miniatura}>
+            {seleccionado.foto_vehiculo ? (
+              <Image source={{ uri: seleccionado.foto_vehiculo }} style={styles.foto} resizeMode="cover" />
+            ) : (
+              <IconoVehiculo tipo={seleccionado.tipo_vehiculo} tamano={28} color={colors.primaryDark} />
+            )}
+          </View>
+          <View style={styles.datos}>
+            <Text style={styles.nombre} numberOfLines={1}>{seleccionado.marca_modelo}</Text>
+            <Text style={styles.detalle}>{seleccionado.patente}</Text>
+          </View>
+          <Icono nombre="check-circle" tamano={19} color={colors.primaryDark} />
+        </View>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={seleccionado ? 'Cambiar vehículo' : 'Seleccionar vehículo'}
+        disabled={deshabilitado}
+        onPress={onAbrirSelector}
+        style={({ pressed }) => [styles.boton, deshabilitado && styles.deshabilitado, pressed && !deshabilitado && styles.presionado]}
       >
-        {activos.map(vehiculo => {
-          const disponible = vehiculoDisponibleParaPublicar(vehiculo);
-          const seleccionado = disponible && seleccionadoId === vehiculo.id;
-          return (
-            <Pressable
-              key={vehiculo.id}
-              accessibilityRole="radio"
-              accessibilityLabel={`${vehiculo.marca_modelo}${vehiculo.version?.trim() ? `, versión ${vehiculo.version.trim()}` : ''}, patente ${vehiculo.patente}${disponible ? '' : ', patente pendiente de verificación, no disponible para publicar'}`}
-              accessibilityState={{ selected: seleccionado, disabled: deshabilitado || !disponible }}
-              onPress={() => onSeleccionar(vehiculo.id)}
-              disabled={deshabilitado || !disponible}
-              style={({ pressed }) => [
-                styles.tarjeta,
-                seleccionado && styles.tarjetaActiva,
-                !disponible && styles.tarjetaNoDisponible,
-                pressed && styles.tarjetaPresionada,
-              ]}
-            >
-              {vehiculo.foto_vehiculo ? (
-                <Image source={{ uri: vehiculo.foto_vehiculo }} style={styles.foto} />
-              ) : (
-                <View style={styles.fotoRespaldo}>
-                  <IconoVehiculo tipo={vehiculo.tipo_vehiculo} tamano={25} color={colors.primaryDark} />
-                </View>
-              )}
-              <View style={styles.datos}>
-                <View style={styles.filaTitulo}>
-                  <Text style={[styles.nombre, seleccionado && styles.nombreActivo]} numberOfLines={1}>
-                    {vehiculo.marca_modelo}
-                  </Text>
-                  {seleccionado ? <Icono nombre="check-circle" tamano={17} color={colors.primary} /> : null}
-                </View>
-                <Text style={styles.patente}>{vehiculo.patente}</Text>
-                <Text style={styles.meta}>
-                  {vehiculo.tipo_vehiculo === 'auto' ? 'Auto' : vehiculo.tipo_vehiculo === 'colectivo' ? 'Colectivo' : 'Trafic / van'}
-                  {' · '}{vehiculo.anio} · {vehiculo.color || 'Color no indicado'}
-                </Text>
-                {vehiculo.version?.trim() ? (
-                  <Text style={styles.meta} numberOfLines={1}>Versión · {vehiculo.version.trim()}</Text>
-                ) : null}
-                {vehiculo.es_principal ? <Text style={styles.principal}>Vehículo principal</Text> : null}
-                {!disponible ? (
-                  <Text style={styles.patentePendiente}>
-                    Patente pendiente de verificación · No habilitado para publicar
-                  </Text>
-                ) : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      {activos.length === 0 ? (
-        <Text style={styles.estadoVacio}>
-          No tenés vehículos activos. Agregá uno desde Tus atajos → Mis vehículos para poder publicar.
-        </Text>
-      ) : !activos.some(vehiculoDisponibleParaPublicar) ? (
-        <Text style={styles.estadoVacio}>
-          Tus vehículos activos todavía no están habilitados. Verificá la patente para poder publicar.
-        </Text>
+        <Icono nombre="car-front" tamano={17} color={colors.onPrimary} />
+        <Text style={styles.botonTexto}>{seleccionado ? 'Cambiar vehículo' : 'Seleccionar vehículo'}</Text>
+      </Pressable>
+      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
+      {error && onReintentar ? (
+        <Pressable accessibilityRole="button" disabled={reintentando} onPress={onReintentar} style={styles.reintentar}>
+          <Text style={styles.reintentarTexto}>{reintentando ? 'Actualizando…' : 'Reintentar'}</Text>
+        </Pressable>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { marginBottom: spacing.md },
-  titulo: { color: colors.ink, fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  ayuda: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginBottom: spacing.sm },
-  estadoVacio: { color: colors.textMuted, fontSize: 12, lineHeight: 18, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.neutralSoftBg },
-  opciones: { gap: spacing.sm, paddingRight: spacing.sm, paddingBottom: spacing.xs },
-  tarjeta: {
-    width: 230,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  tarjetaActiva: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  tarjetaNoDisponible: { backgroundColor: colors.background, borderColor: colors.border, opacity: 0.78 },
-  tarjetaPresionada: { opacity: 0.82 },
-  foto: { width: 66, height: 62, borderRadius: radius.sm, backgroundColor: colors.background },
-  fotoRespaldo: { width: 66, height: 62, borderRadius: radius.sm, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
-  datos: { flex: 1, minWidth: 0, gap: 2 },
-  filaTitulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
-  nombre: { flex: 1, color: colors.ink, fontSize: 12, fontWeight: '800' },
-  nombreActivo: { color: colors.primaryDark },
-  patente: { color: colors.ink, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  meta: { color: colors.textMuted, fontSize: 10 },
-  principal: { color: colors.primaryDark, fontSize: 9, fontWeight: '700' },
-  patentePendiente: { color: colors.warning, fontSize: 9, lineHeight: 13, fontWeight: '700', marginTop: 3 },
+  contenedor: { gap: spacing.sm, marginBottom: spacing.md },
+  titulo: { color: colors.ink, fontSize: 16, lineHeight: 21, fontWeight: '800' },
+  vehiculo: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  miniatura: { width: 52, height: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.neutralSoftBg, overflow: 'hidden' },
+  foto: { width: '100%', height: '100%' },
+  datos: { flex: 1, minWidth: 0, gap: 3 },
+  nombre: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
+  detalle: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  boton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.primaryAction },
+  botonTexto: { color: colors.onPrimary, fontSize: 14, fontWeight: '800' },
+  deshabilitado: { opacity: 0.55 },
+  presionado: { opacity: 0.82 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  reintentar: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
+  reintentarTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
 });

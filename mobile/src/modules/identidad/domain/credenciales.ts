@@ -14,7 +14,7 @@ export function esContrasenaValida(contrasena: string): boolean {
 
 export function errorCorreo(correo: string): string | undefined {
   if (correo.trim().length === 0) return 'Falta ingresar tu correo electrónico.';
-  return esCorreoValido(correo) ? undefined : 'El correo no es válido (ej: nombre@correo.com).';
+  return esCorreoValido(correo) ? undefined : 'Ingresá un correo válido';
 }
 
 /** No acepta espacios en ningún flujo; el largo mínimo se exige al crear/restablecer la clave. */

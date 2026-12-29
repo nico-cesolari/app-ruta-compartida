@@ -2,6 +2,7 @@
 import React from 'react';
 import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
+import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 
 interface Props {
   titulo: string;
@@ -51,7 +52,7 @@ export function CondicionAcompanantePublicacion({
         <View style={styles.detalle}>
           <TextInput
             value={condiciones}
-            onChangeText={onCambiarCondiciones}
+            onChangeText={valor => onCambiarCondiciones(limitarCaracteresUnicode(valor, 300))}
             placeholder={placeholder}
             placeholderTextColor={colors.textMuted}
             multiline

@@ -1,6 +1,6 @@
 // Archivo: mobile/src/presentation/utils/tourInicial.ts
 /** Define el recorrido inicial según el área principal disponible para la cuenta. */
-import type { TabId } from '../navigation/BarraPestanas';
+import type { TabId } from '../navigation/TabBar';
 
 export interface PasoTourInicial {
   pestana: TabId;

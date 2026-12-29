@@ -167,8 +167,7 @@ def normalizar_pasajeros(
             raise ErrorReglaViaje(
                 "dato_invalido", "El pasajero seleccionado no existe.",
             )
-        # RN-041: Solo se pueden incluir como acompañantes a otras cuentas
-        # que mantengan una amistad activa con quien reserva.
+        # RN-041: Solo se pueden incluir acompañantes de otras cuentas con amistad activa.
         if usuario_id != propietario_id and usuario_id not in amigos:
             raise ErrorReglaViaje(
                 "sin_permiso",

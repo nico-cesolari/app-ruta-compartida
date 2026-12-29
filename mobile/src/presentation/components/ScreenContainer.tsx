@@ -10,6 +10,8 @@ interface Props {
   children: React.ReactNode;
   edges?: Edge[];
   sinPadding?: boolean;
+  paddingTop?: number;
+  sinPaddingInferior?: boolean;
   fondo?: string;
   degradado?: [string, string];
   alturaDegradado?: number;
@@ -20,9 +22,11 @@ export function ScreenContainer({
   children,
   edges = ['top', 'left', 'right'],
   sinPadding = false,
+  sinPaddingInferior = true,
   fondo,
   degradado,
   alturaDegradado = 260,
+  paddingTop,
 }: Props) {
   const { width } = useWindowDimensions();
   const pantallaAmplia = width >= 700;
@@ -53,6 +57,8 @@ export function ScreenContainer({
             styles.contenido,
             pantallaAmplia && styles.contenidoAmplio,
             sinPadding && styles.contenidoSinPadding,
+            sinPaddingInferior && styles.contenidoSinPaddingInferior,
+            paddingTop !== undefined ? { paddingTop } : null,
           ]}
         >
           {children}
@@ -89,5 +95,8 @@ const styles = StyleSheet.create({
   },
   contenidoSinPadding: {
     padding: 0,
+  },
+  contenidoSinPaddingInferior: {
+    paddingBottom: 0,
   },
 });

@@ -9,8 +9,10 @@ import { FormularioRutaInicio } from './FormularioRutaInicio';
 import { BusquedasRecientesInicio } from './BusquedasRecientesInicio';
 import { ResultadosViajesInicio } from './ResultadosViajesInicio';
 import { AccesoBusquedaInicio } from './AccesoBusquedaInicio';
+import { IconoFiltros } from './IconoFiltros';
+import { busqueda } from '../../styles/BusquedaPasajero.styles';
 import { useIdioma } from '../../context/IdiomaContext';
-import { AccionBusquedaViajes } from '../../../modules/viajes/presentation/AccionBusquedaViajes';
+import { AccionBusquedaViajes } from '../../../modules/viajes';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';
 
 type Props = {
@@ -68,88 +70,98 @@ export function ContenidoPasajeroInicio({
   return (
     <>
       {busquedaAbierta && (
-        <ReanimatedAnimated.View entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}>
+        <ReanimatedAnimated.View
+          entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}
+          style={styles.contenedorBuscador}
+        >
+        <View style={[styles.filaMasFiltros, busqueda.filaFiltros]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Regresar"
-            accessibilityHint="Cierra el buscador y vuelve a los atajos."
-            onPress={onCerrarBusqueda}
-            style={({ pressed }) => [stylesRegresar.boton, pressed && stylesRegresar.presionado]}
+            accessibilityState={{ expanded: filtros.masFiltros }}
+            accessibilityLabel={
+              filtros.masFiltros
+                ? 'Ocultar filtros'
+                : filtros.cantidadActivos > 0
+                  ? `Mostrar filtros. ${filtros.cantidadActivos} activos`
+                  : 'Mostrar filtros'
+            }
+            accessibilityHint="Permite ajustar los criterios opcionales del viaje."
+            hitSlop={6}
+            onPress={filtros.onAlternar}
+            style={({ pressed }) => [
+              styles.masFiltrosBoton,
+              busqueda.botonFiltros,
+              filtros.masFiltros && styles.masFiltrosBotonActivo,
+              pressed && styles.masFiltrosBotonPresionado,
+            ]}
           >
-            <Icono nombre="chevron-left" tamano={17} color={colors.primaryDark} />
-            <Text style={stylesRegresar.texto}>Regresar</Text>
+            <IconoFiltros />
+
+            <Text
+              style={[
+                styles.masFiltrosTexto,
+                busqueda.textoFiltros,
+                filtros.masFiltros && styles.masFiltrosTextoActivo,
+              ]}
+            >
+              Filtros
+            </Text>
+
+            {filtros.cantidadActivos > 0 && (
+              <View style={styles.masFiltrosContador}>
+                <Text style={styles.masFiltrosContadorTexto}>
+                  {filtros.cantidadActivos}
+                </Text>
+              </View>
+            )}
+
+            <Icono
+              nombre={filtros.masFiltros ? 'chevron-up' : 'chevron-down'}
+              tamano={16}
+              color={colors.ink}
+            />
           </Pressable>
 
-          <View style={styles.filtros}>
-            <View style={styles.filaMasFiltros}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: filtros.masFiltros }}
-                accessibilityLabel={filtros.masFiltros
-                  ? t('home.hideMoreFilters')
-                  : filtros.cantidadActivos > 0
-                    ? t('home.moreFiltersActive').replace('{count}', String(filtros.cantidadActivos))
-                    : t('home.showMoreFilters')}
-                hitSlop={6}
-                accessibilityHint={filtros.masFiltros
-                  ? 'Oculta los criterios opcionales de búsqueda.'
-                  : 'Permite ajustar horario, precio, vehículo, mascotas, paquetes y eventos.'}
-                onPress={filtros.onAlternar}
-                style={({ pressed }) => [
-                  styles.masFiltrosBoton,
-                  (filtros.masFiltros || filtros.cantidadActivos > 0) && styles.masFiltrosBotonActivo,
-                  pressed && styles.masFiltrosBotonPresionado,
-                ]}
-              >
-                <Icono nombre="sliders" tamano={16} color={colors.primaryDark} />
-                <Text style={[
-                  styles.masFiltrosTexto,
-                  (filtros.masFiltros || filtros.cantidadActivos > 0) && styles.masFiltrosTextoActivo,
-                ]}>
-                  {t('home.moreFilters')}
-                </Text>
-                {filtros.cantidadActivos > 0 && (
-                  <View style={styles.masFiltrosContador}>
-                    <Text style={styles.masFiltrosContadorTexto}>{filtros.cantidadActivos}</Text>
-                  </View>
-                )}
-                <Icono nombre={filtros.masFiltros ? 'chevron-up' : 'chevron-down'} tamano={15} color={colors.primaryDark} />
-              </Pressable>
+          {filtros.hayFiltrosParaBorrar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Limpiar filtros"
+              onPress={filtros.onLimpiar}
+              style={({ pressed }) => [
+                styles.limpiarFiltrosBoton,
+                busqueda.botonLimpiar,
+                pressed && styles.limpiarFiltrosBotonPresionado,
+              ]}
+            >
+              <Text style={[styles.limpiarFiltrosTexto, busqueda.textoLimpiar]}>
+                {t('home.clear')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
 
-              {filtros.hayFiltrosParaBorrar && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.clearFilters')}
-                  onPress={filtros.onLimpiar}
-                  style={({ pressed }) => [
-                    styles.limpiarFiltrosBoton,
-                    pressed && styles.limpiarFiltrosBotonPresionado,
-                  ]}
-                >
-                  <Text style={styles.limpiarFiltrosTexto}>{t('home.clear')}</Text>
-                </Pressable>
-              )}
-            </View>
+          {/* Formulario completo: ruta, fecha y pasajeros. */}
+          <FormularioRutaInicio {...formulario} />
 
-            <FormularioRutaInicio {...formulario} />
-
-            {(ruta.destinosIguales || ruta.rechazada) && (
-              <ReanimatedAnimated.View
-                entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}
-                style={styles.errorRuta}
-              >
-                <Icono nombre="alert-circle" tamano={17} color={colors.danger} />
-                <Text style={styles.errorRutaTexto}>
-                  {ruta.rechazada
-                    ? t('home.sameLocalityError')
-                    : t('home.distinctEndpointsError')}
-                </Text>
-              </ReanimatedAnimated.View>
-            )}
-          </View>
+          {(ruta.destinosIguales || ruta.rechazada) && (
+            <ReanimatedAnimated.View
+              entering={reducirMovimiento === false ? FadeIn.duration(180) : undefined}
+              style={styles.errorRuta}
+            >
+              <Icono
+                nombre="alert-circle"
+                tamano={17}
+                color={colors.danger}
+              />
+              <Text style={styles.errorRutaTexto}>
+                {ruta.rechazada
+                  ? t('home.sameLocalityError')
+                  : t('home.distinctEndpointsError')}
+              </Text>
+            </ReanimatedAnimated.View>
+          )}
         </ReanimatedAnimated.View>
       )}
-
       {!soloBuscador && (
         <>
           {/* La tarjeta permanece montada mientras se utiliza el buscador. */}
@@ -204,12 +216,6 @@ export function ContenidoPasajeroInicio({
     </>
   );
 }
-
-const stylesRegresar = StyleSheet.create({
-  boton: { minHeight: 36, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: spacing.xs, marginBottom: spacing.xs, borderRadius: radius.md },
-  presionado: { opacity: 0.68, transform: [{ translateX: -2 }] },
-  texto: { color: colors.primaryDark, fontSize: 13, lineHeight: 18, fontWeight: '700' },
-});
 
 const stylesAtajos = StyleSheet.create({
   eventos: {

@@ -9,6 +9,7 @@ import pytest
 from modulos.viajes.servicio_publicacion import (
     ErrorPublicacion,
     _normalizar_paradas,
+    _preparar_asientos,
     _validar_asientos_iniciales,
     _validar_condiciones,
     _validar_capacidad_vehiculo,
@@ -65,6 +66,44 @@ def test_asientos_iniciales_invalidos_se_exponen_como_error_publicacion(asientos
     layout = [{"id": "front_right", "rol": "pasajero"}]
     with pytest.raises(ErrorPublicacion):
         _validar_asientos_iniciales(layout, asientos)
+
+
+def test_preparar_asientos_resta_los_ocupados_y_no_disponibles():
+    from modulos.viajes.asientos import generar_layout_asientos
+
+    layout = generar_layout_asientos(4, "auto")
+    pasajeros = [asiento["id"] for asiento in layout if asiento["rol"] == "pasajero"]
+    body = SimpleNamespace(
+        tipo_vehiculo="auto",
+        asientos_totales=4,
+        layout_asientos=layout,
+        asientos_no_disponibles=[pasajeros[0]],
+        asientos_ocupados_conductor=[pasajeros[1]],
+    )
+
+    resultado_layout, no_disponibles, ocupados, disponibles, _estado = _preparar_asientos(body, "auto")
+
+    assert len([asiento for asiento in resultado_layout if asiento["rol"] == "pasajero"]) == 4
+    assert no_disponibles == [pasajeros[0]]
+    assert ocupados == [pasajeros[1]]
+    assert disponibles == 2
+
+
+def test_preparar_asientos_rechaza_un_asiento_duplicado_en_dos_estados():
+    from modulos.viajes.asientos import generar_layout_asientos
+
+    layout = generar_layout_asientos(4, "auto")
+    asiento = next(item["id"] for item in layout if item["rol"] == "pasajero")
+    body = SimpleNamespace(
+        tipo_vehiculo="auto",
+        asientos_totales=4,
+        layout_asientos=layout,
+        asientos_no_disponibles=[asiento],
+        asientos_ocupados_conductor=[asiento],
+    )
+
+    with pytest.raises(ErrorPublicacion, match="deshabilitado y ocupado"):
+        _preparar_asientos(body, "auto")
 
 
 def test_parada_invalida_se_expone_como_error_publicacion():

@@ -8,6 +8,8 @@ interface Props {
   placeholder: string;
   accessibilityLabel: string;
   permitirDecimales?: boolean;
+  maxDecimales?: number;
+  modoCentavos?: boolean;
   deshabilitado?: boolean;
   onCampoEnfocado?: (target: number) => void;
   onChange: (valor: string) => void;
@@ -19,20 +21,37 @@ export function CampoNumeroPublicacion({
   placeholder,
   accessibilityLabel,
   permitirDecimales = false,
+  maxDecimales = 2,
+  modoCentavos = false,
   deshabilitado = false,
   onCampoEnfocado,
   onChange,
 }: Props) {
   const cambiarValor = (texto: string) => {
-    if (!permitirDecimales) {
-      onChange(texto.replace(/[^0-9]/g, ''));
+    if (modoCentavos) {
+      const digitos = texto.replace(/\D/g, '').slice(0, 12);
+      if (!digitos) {
+        onChange('');
+        return;
+      }
+      const decimales = Math.max(0, Math.min(2, Math.floor(maxDecimales)));
+      onChange((Number(digitos) / (10 ** decimales)).toFixed(decimales));
       return;
     }
+
+    if (!permitirDecimales) {
+      onChange(texto.replace(/[^0-9]/g, '').slice(0, 10));
+      return;
+    }
+
     const normalizado = texto.replace(',', '.').replace(/[^0-9.]/g, '');
     const separador = normalizado.indexOf('.');
-    onChange(separador < 0
-      ? normalizado
-      : normalizado.slice(0, separador + 1) + normalizado.slice(separador + 1).replace(/\./g, ''));
+    const limite = Math.max(0, Math.min(2, Math.floor(maxDecimales)));
+    const enteros = (separador < 0 ? normalizado : normalizado.slice(0, separador)).slice(0, 10);
+    const fraccion = separador < 0
+      ? ''
+      : normalizado.slice(separador + 1).replace(/\./g, '').slice(0, limite);
+    onChange(separador < 0 ? enteros : `${enteros}.${fraccion}`);
   };
 
   return (
@@ -43,7 +62,8 @@ export function CampoNumeroPublicacion({
       editable={!deshabilitado}
       placeholder={placeholder}
       placeholderTextColor={colors.textMuted}
-      keyboardType={permitirDecimales ? 'decimal-pad' : 'numeric'}
+      keyboardType={modoCentavos ? 'number-pad' : permitirDecimales ? 'decimal-pad' : 'numeric'}
+      selection={modoCentavos ? { start: value.length, end: value.length } : undefined}
       style={styles.input}
       accessibilityLabel={accessibilityLabel}
     />
@@ -51,5 +71,5 @@ export function CampoNumeroPublicacion({
 }
 
 const styles = StyleSheet.create({
-  input: { borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, lineHeight: 20, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.ink, marginBottom: spacing.md, minHeight: 54 },
+  input: { flex: 1, minWidth: 0, borderRadius: radius.md, backgroundColor: colors.surface, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm, fontSize: 29, lineHeight: 36, fontWeight: '900', fontVariant: ['tabular-nums'], color: colors.ink, minHeight: 64, textAlignVertical: 'center', includeFontPadding: false },
 });

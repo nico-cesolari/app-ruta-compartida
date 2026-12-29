@@ -4,6 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { colors } from '../../../core/theme/theme';
 import { Icono } from '../Icono';
 import { styles } from '../../styles/PantallaMensajes.styles';
+import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 
 interface Props {
   valor: string;
@@ -32,11 +33,10 @@ export function BusquedaConversacionesChat({
       <Icono nombre="search" tamano={18} color={coloresPersonalizados?.textSecondary ?? colors.textMuted} />
       <TextInput
         value={valor}
-        onChangeText={onCambiar}
+        onChangeText={valor => onCambiar(limitarCaracteresUnicode(valor, 100))}
         placeholder={placeholder}
         placeholderTextColor={coloresPersonalizados?.textSecondary ?? colors.textMuted}
         returnKeyType="search"
-        maxLength={100}
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel={accessibilityLabel}

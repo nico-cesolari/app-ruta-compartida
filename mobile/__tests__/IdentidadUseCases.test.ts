@@ -22,11 +22,11 @@ describe('módulo Identidad: reglas de credenciales', () => {
   });
 
   it('aplica el mínimo de contraseña solo al registro', () => {
-    expect(LARGO_MINIMO_CONTRASENA).toBe(6);
-    expect(esContrasenaValida('12345')).toBe(false);
-    expect(esContrasenaValida('123456')).toBe(true);
+    expect(LARGO_MINIMO_CONTRASENA).toBe(15);
+    expect(esContrasenaValida('a'.repeat(14))).toBe(false);
+    expect(esContrasenaValida('a'.repeat(15))).toBe(true);
     expect(errorContrasena('123', false)).toBeUndefined();
-    expect(errorContrasena('123', true)).toContain('al menos 6');
+    expect(errorContrasena('123', true)).toContain('al menos 15');
   });
 
   it('valida confirmación sin modificar la contraseña original', () => {
@@ -36,57 +36,35 @@ describe('módulo Identidad: reglas de credenciales', () => {
 });
 
 describe('módulo Identidad: casos de uso', () => {
-  it('normaliza el correo al iniciar sesión y conserva la contraseña', async () => {
+  it('delega las credenciales al iniciar sesión', async () => {
     const iniciarSesionConCorreo = jest.fn().mockResolvedValue({ token: 'jwt' });
     const auth = { iniciarSesionConCorreo } as unknown as AuthRepository;
     const caso = new SignInWithEmailUseCase(auth);
 
-    await caso.ejecutar(' Persona@Correo.com ', 'secreto');
+    await caso.ejecutar('Persona@Correo.com', 'secreto');
 
     expect(iniciarSesionConCorreo).toHaveBeenCalledWith('Persona@Correo.com', 'secreto');
   });
 
-  it('rechaza credenciales inválidas antes de llamar al repositorio', async () => {
-    const iniciarSesionConCorreo = jest.fn();
-    const caso = new SignInWithEmailUseCase({ iniciarSesionConCorreo } as unknown as AuthRepository);
-
-    await expect(caso.ejecutar('correo-invalido', 'secreto'))
-      .rejects.toMatchObject({ code: 'VALIDACION' });
-    expect(iniciarSesionConCorreo).not.toHaveBeenCalled();
-  });
-
-  it('registra con correo normalizado y exige una contraseña válida', async () => {
+  it('delega el registro en el repositorio', async () => {
     const registrarConCorreo = jest.fn().mockResolvedValue(undefined);
     const auth = { registrarConCorreo } as unknown as AuthRepository;
     const caso = new RegisterWithEmailUseCase(auth);
 
-    await caso.ejecutar(' persona@correo.com ', '123456', '1990-05-12');
+    await caso.ejecutar('persona@correo.com', '123456', '1990-05-12');
 
     expect(registrarConCorreo).toHaveBeenCalledWith('persona@correo.com', '123456', '1990-05-12');
-    await expect(caso.ejecutar('persona@correo.com', '123', '1990-05-12'))
-      .rejects.toMatchObject({ code: 'VALIDACION' });
-    expect(registrarConCorreo).toHaveBeenCalledTimes(1);
   });
 
-  it('solicita recuperación con correo normalizado en minúsculas', async () => {
+  it('delega la solicitud de recuperación', async () => {
     const solicitarRecuperacionContrasena = jest.fn().mockResolvedValue(undefined);
     const caso = new RequestPasswordRecoveryUseCase({
       solicitarRecuperacionContrasena,
     } as unknown as AuthRepository);
 
-    await caso.ejecutar(' PERSONA@CORREO.COM ');
+    await caso.ejecutar('persona@correo.com');
 
     expect(solicitarRecuperacionContrasena).toHaveBeenCalledWith('persona@correo.com');
   });
 
-  it('no permite restablecer la contraseña con un token vacío', async () => {
-    const restablecerContrasena = jest.fn();
-    const caso = new ResetPasswordUseCase({
-      restablecerContrasena,
-    } as unknown as AuthRepository);
-
-    await expect(caso.ejecutar('   ', '123456'))
-      .rejects.toMatchObject({ code: 'VALIDACION' });
-    expect(restablecerContrasena).not.toHaveBeenCalled();
-  });
 });

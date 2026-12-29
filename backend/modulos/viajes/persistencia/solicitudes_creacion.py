@@ -118,8 +118,8 @@ def insertar_solicitud(con: sqlite3.Connection, datos: dict[str, Any]) -> None:
            VALUES (:id, :viaje_id, :pasajero_id, :cantidad_asientos, :motivo_viaje, :detalle_motivo_viaje, :asientos_ids,
             :metodo_pago, :pasajeros_json, :viaja_con_mascota, :cantidad_mascotas,
             :detalle_mascotas, :viaja_con_bebe, :cantidad_bebes, :detalle_bebes,
-            :confirmo_condiciones_bebe, 'pendiente', :creado, :actualizado)""",
-        datos,
+            :confirmo_condiciones_bebe, :estado, :creado, :actualizado)""",
+        {**{"estado": "pendiente"}, **datos},
     )
 
 

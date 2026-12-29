@@ -7,6 +7,7 @@ export interface BorradorVehiculo {
   version: string;
   identificacionLegada: string | null;
   tipoVehiculo: string;
+  asientosPasajeros?: string;
   anio: string;
   patente: string;
   color: string;
@@ -24,6 +25,7 @@ export function hayCambiosFormularioVehiculo(
     || inicial.version.trim() !== actual.version.trim()
     || inicial.identificacionLegada !== actual.identificacionLegada
     || inicial.tipoVehiculo !== actual.tipoVehiculo
+    || (inicial.asientosPasajeros ?? '') !== (actual.asientosPasajeros ?? '')
     || inicial.anio.trim() !== actual.anio.trim()
     || inicial.patente.replace(/[^A-Z0-9]/gi, '').toUpperCase()
       !== actual.patente.replace(/[^A-Z0-9]/gi, '').toUpperCase()

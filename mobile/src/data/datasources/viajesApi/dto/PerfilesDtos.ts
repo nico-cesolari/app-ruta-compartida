@@ -5,7 +5,8 @@ export interface VehiculoConductorDto {
   marca?: string | null;
   modelo?: string | null;
   version?: string | null;
-  tipo_vehiculo: 'auto' | 'colectivo' | 'trafic';
+  tipo_vehiculo: 'auto' | 'colectivo' | 'trafic' | 'camion';
+  asientos_pasajeros?: number;
   anio: number;
   patente: string;
   color: string;
@@ -13,7 +14,8 @@ export interface VehiculoConductorDto {
   estado: 'activo' | 'baja';
   /** Solo los vehículos con patente verificada pueden publicarse. */
   estado_patente?: 'verificada' | 'pendiente_verificacion';
-  es_principal: boolean;
+  /** @deprecated Campo legado; la app no utiliza vehículos predeterminados. */
+  es_principal?: boolean;
   creado: string;
   actualizado: string;
   revision: number;
@@ -25,7 +27,8 @@ export interface PerfilConductorDto {
   marca?: string | null;
   modelo?: string | null;
   version?: string | null;
-  tipo_vehiculo?: 'auto' | 'colectivo' | 'trafic';
+  tipo_vehiculo?: 'auto' | 'colectivo' | 'trafic' | 'camion';
+  asientos_pasajeros?: number;
   anio: number;
   patente: string;
   color: string;
@@ -56,6 +59,10 @@ export interface PerfilPublicoDto {
   valoracion_promedio?: number | null;
   cantidad_calificaciones: number;
   resenas: ResenaPublicaDto[];
+  mochilero?: {
+    insignia_visible: boolean;
+    destinos_visitados: { id: string; nombre: string; localidad: string; provincia: string }[];
+  } | null;
   vehiculo?: {
     marca_modelo: string;
     version?: string | null;

@@ -1,13 +1,11 @@
 # Archivo: backend/test_mensajeria_persistencia_compatibilidad.py
 """Verifica compatibilidad de las fachadas de persistencia de Mensajería."""
 
-from modulos.mensajeria import (
-    repositorio_adjuntos as compatibilidad_adjuntos,
-    repositorio_conversaciones as compatibilidad_conversaciones,
-    repositorio_mensajes as compatibilidad_mensajes,
-    repositorio_ubicaciones as compatibilidad_ubicaciones,
-)
-from compartido.esquemas.mensajeria import (
+from modulos.mensajeria import repositorio_ubicaciones as compatibilidad_ubicaciones
+import modulos.mensajeria.persistencia.adjuntos as compatibilidad_adjuntos
+import modulos.mensajeria.persistencia.conversaciones as compatibilidad_conversaciones
+import modulos.mensajeria.persistencia.mensajes as compatibilidad_mensajes
+from modulos.mensajeria.persistencia.esquema import (
     SQL_CREAR_INDICE_UBICACION_CHAT,
     SQL_CREAR_MENSAJES_UBICACION_CHAT,
     SQL_CREAR_SESIONES_UBICACION_CHAT,

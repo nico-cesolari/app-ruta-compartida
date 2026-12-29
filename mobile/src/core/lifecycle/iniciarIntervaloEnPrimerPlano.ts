@@ -40,7 +40,7 @@ export function iniciarIntervaloEnPrimerPlano(
   const sincronizarEstado = (estado: AppStateStatus | null): void => {
     if (!vigente) return;
 
-    if (estado === 'active' || estado === null) {
+    if (estado !== 'background' && estado !== 'inactive') {
       ejecutar();
       if (temporizador === null) {
         temporizador = setInterval(ejecutar, intervaloMs);

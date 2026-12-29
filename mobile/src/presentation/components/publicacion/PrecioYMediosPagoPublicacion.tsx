@@ -7,9 +7,7 @@ import { SelectorMetodosPagoPublicacion } from './SelectorMetodosPagoPublicacion
 interface Props {
   precio: string;
   monedaCodigo: string;
-  monedaNombre: string;
   monedaDecimales: number;
-  incrementoPrecio: number;
   errorPrecio?: string;
   onPrecioChange: (valor: string) => void;
   consultandoReferencia: boolean;
@@ -21,16 +19,13 @@ interface Props {
   deshabilitado?: boolean;
 }
 
-/** Compone el precio individual y los medios de pago aceptados. */
 export function PrecioYMediosPagoPublicacion(props: Props) {
   return (
     <>
       <PrecioPorAsientoPublicacion
         precio={props.precio}
         monedaCodigo={props.monedaCodigo}
-        monedaNombre={props.monedaNombre}
         monedaDecimales={props.monedaDecimales}
-        incrementoPrecio={props.incrementoPrecio}
         error={props.errorPrecio}
         consultandoReferencia={props.consultandoReferencia}
         referencia={props.referencia}

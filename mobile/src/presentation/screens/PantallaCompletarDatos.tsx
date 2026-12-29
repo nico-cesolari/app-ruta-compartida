@@ -75,6 +75,7 @@ interface CampoDatoProps {
   placeholder: string;
   valor: string;
   ayuda: string;
+  ayudaIcono?: NombreIcono;
   error?: string;
   valido: boolean;
   editable: boolean;
@@ -144,6 +145,7 @@ function CampoDato({
   placeholder,
   valor,
   ayuda,
+  ayudaIcono,
   error,
   valido,
   editable,
@@ -227,7 +229,14 @@ function CampoDato({
           </Text>
         </View>
       ) : ayuda ? (
-        <Text style={styles.ayuda}>{ayuda}</Text>
+        ayudaIcono ? (
+          <View style={styles.filaAyuda}>
+            <Icono nombre={ayudaIcono} tamano={15} color={PALETA.secundario} />
+            <Text style={styles.ayuda}>{ayuda}</Text>
+          </View>
+        ) : (
+          <Text style={styles.ayuda}>{ayuda}</Text>
+        )
       ) : null}
     </View>
   );
@@ -449,13 +458,6 @@ export function CompletarDatosScreen({
       fondo="#F6F7FB"
     >
       <View style={styles.pantalla}>
-        {onVolver ? (
-          <BotonVolver
-            onPress={onVolver}
-            style={styles.volver}
-          />
-        ) : null}
-
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
@@ -478,7 +480,18 @@ export function CompletarDatosScreen({
             }}
           >
             <View style={styles.encabezado}>
-              <View style={styles.espacioEncabezado} />
+              {onVolver ? (
+                <BotonVolver
+                  onPress={onVolver}
+                  style={styles.volver}
+                />
+              ) : (
+                <View style={styles.espacioEncabezado} />
+              )}
+              <View style={styles.encabezadoTextos}>
+                <Text style={styles.encabezadoTitulo}>Creá tu cuenta</Text>
+                <Text style={styles.encabezadoSubtitulo}>Unite a Ruta Compartida.</Text>
+              </View>
             </View>
             <View style={styles.indicadorAlineado}>
               <IndicadorProgresoRegistro
@@ -556,6 +569,7 @@ export function CompletarDatosScreen({
                 placeholder="DD/MM/AAAA"
                 valor={fecha}
                 ayuda="Tenés que tener al menos 16 años."
+                ayudaIcono="info"
                 error={errorFecha}
                 valido={fechaValida}
                 editable={!guardando}
@@ -638,14 +652,34 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
+    gap: 10,
   },
   espacioEncabezado: {
     width: 48,
     height: 48,
   },
+  encabezadoTextos: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+    gap: 1,
+  },
+  encabezadoTitulo: {
+    color: PALETA.titulo,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '700',
+  },
+  encabezadoSubtitulo: {
+    color: PALETA.secundario,
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '400',
+  },
   marca: {
     alignItems: 'center',
+    marginTop: 16,
     marginBottom: 32,
   },
   titulo: {
@@ -695,11 +729,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '400',
   },
+  filaAyuda: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 6,
+  },
   ayuda: {
+    flex: 1,
     color: PALETA.secundario,
     fontSize: 13,
     lineHeight: 18,
-    marginTop: 6,
   },
   mensajeError: {
     flexDirection: 'row',
@@ -729,12 +769,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   volver: {
-    position: 'absolute',
-    top: 8,
-    left: 4,
-    zIndex: 10,
+    marginLeft: -20,
+    alignSelf: 'flex-start',
   },
   indicadorAlineado: {
     marginHorizontal: -24,
+    marginTop: 12,
   },
 });

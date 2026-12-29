@@ -24,7 +24,7 @@ from modulos.viajes.modelos import PasajeroBody, SolicitudBody
 from modulos.viajes.utilidades import ahora_iso, normalizar_metodos_pago
 from modulos.viajes.persistencia import solicitudes_creacion as repositorio
 from modulos.viajes.persistencia import solicitudes as repositorio_reservas
-from modulos.viajes.api import exigir_sin_bloqueo
+from modulos.viajes.casos_uso.bloqueos import exigir_sin_bloqueo
 from modulos.viajes.errores import ErrorReglaViaje
 from modulos.viajes.politicas_solapamiento import (
     identidades_reserva_existente as _identidades_reserva_existente,
@@ -105,7 +105,7 @@ class GestorCreacionSolicitud:
             _validar_superposicion(con, viaje, pasajeros, identidades_hash)
             fila = _guardar_solicitud(
                 con, viaje, body, usuario, solicitud_id, asientos, pasajeros,
-                metodo, detalles,
+                metodo, detalles, reserva_automatica=bool(dict(viaje).get("reserva_automatica", 0)),
             )
             if clave_hash and huella:
                 repositorio.registrar_idempotencia(
@@ -235,7 +235,7 @@ def _elegir_asientos(con, viaje, body: SolicitudBody) -> list[str]:
     capacidad = int(estado["asientos_disponibles"])
     # RN-022: La cantidad solicitada no puede superar los asientos actualmente disponibles.
     if body.cantidad_asientos > capacidad:
-        detalle = f"Quedan {capacidad} asientos disponibles contando asientos ocupados, bloqueados y solicitudes pendientes."
+        detalle = f"Quedan {capacidad} lugares disponibles considerando lugares ocupados, bloqueados y solicitudes pendientes."
         raise ErrorSolicitudCreacion(409, detalle)
     elegidos = body.asientos_ids if body.asientos_ids is not None else [
         seat_id for seat_id in ids if seat_id not in bloqueados
@@ -410,10 +410,12 @@ def _rechazar_coincidencia(
 
 def _guardar_solicitud(
     con, viaje, body, usuario, solicitud_id, asientos, pasajeros, metodo, detalles,
+    *, reserva_automatica: bool = False,
 ):
     creado = ahora_iso()
     datos = _datos_solicitud(
-        viaje, body, usuario, solicitud_id, asientos, pasajeros, metodo, detalles, creado
+        viaje, body, usuario, solicitud_id, asientos, pasajeros, metodo, detalles, creado,
+        reserva_automatica=reserva_automatica,
     )
     repositorio.insertar_solicitud(con, datos)
     try:
@@ -430,12 +432,16 @@ def _guardar_solicitud(
     )
     sincronizar_disponibilidad_viaje(con, viaje["id"])
     _asegurar_conversacion(con, viaje, usuario["google_id"], creado)
-    _notificar_solicitud_creada(con, viaje, body, usuario, solicitud_id, detalles)
+    if reserva_automatica:
+        _notificar_reserva_automatica(con, viaje, body, usuario, solicitud_id)
+    else:
+        _notificar_solicitud_creada(con, viaje, body, usuario, solicitud_id, detalles)
     return repositorio.obtener_solicitud(con, solicitud_id)
 
 
 def _datos_solicitud(
     viaje, body, usuario, solicitud_id, asientos, pasajeros, metodo, detalles, creado,
+    *, reserva_automatica: bool = False,
 ) -> dict[str, Any]:
     return {
         "id": solicitud_id, "viaje_id": viaje["id"],
@@ -452,7 +458,32 @@ def _datos_solicitud(
         "detalle_bebes": detalles["detalle_bebes"],
         "confirmo_condiciones_bebe": int(body.viaja_con_bebe and body.confirmo_condiciones_bebe),
         "creado": creado, "actualizado": creado,
+        "estado": "aceptada" if reserva_automatica else "pendiente",
     }
+
+
+def _notificar_reserva_automatica(con, viaje, body, usuario, solicitud_id: str) -> None:
+    """Confirma y notifica la reserva sin generar una tarea pendiente para el conductor."""
+    cantidad = _texto_asientos(body.cantidad_asientos)
+    nombre_pasajero = usuario.get("nombre") or "Un pasajero"
+    ruta = f"{viaje['origen']} → {viaje['destino']}"
+    notificar(
+        con, usuario["google_id"], "reserva_aceptada", "Reserva confirmada",
+        f"Tu reserva de {cantidad} quedó confirmada automáticamente para {ruta}.",
+        "solicitud", solicitud_id,
+    )
+    notificar(
+        con, viaje["conductor_id"], "reserva_aceptada", "Nueva reserva confirmada",
+        f"{nombre_pasajero} reservó {cantidad}. La confirmación fue automática.",
+        "solicitud", solicitud_id,
+    )
+    detalle = f"{ruta} · {cantidad}"
+    registrar_actividad(
+        con, usuario["google_id"], "reserva_aceptada", "Tu reserva fue confirmada", detalle, solicitud_id,
+    )
+    registrar_actividad(
+        con, viaje["conductor_id"], "reserva_aceptada", "Recibiste una reserva confirmada", detalle, solicitud_id,
+    )
 
 
 def _asegurar_conversacion(con, viaje, uid: str, creado: str) -> None:

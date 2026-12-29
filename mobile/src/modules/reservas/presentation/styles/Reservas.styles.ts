@@ -195,7 +195,7 @@ export const styles = StyleSheet.create({
     gap: 1, paddingHorizontal: spacing.sm, backgroundColor: colors.warningBg,
   },
   panelSolicitudesIndicadorVacio: { backgroundColor: colors.successBg },
-  panelSolicitudesIndicadorEtiqueta: { color: colors.warning, fontSize: 8, lineHeight: 11, fontWeight: '800', letterSpacing: 0.8 },
+  panelSolicitudesIndicadorEtiqueta: { color: colors.warning, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.8 },
   panelSolicitudesCantidad: { color: colors.warning, fontSize: 19, lineHeight: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   panelSolicitudesCantidadVacia: { color: colors.success },
   filtrosSolicitudes: { flexDirection: 'row', flexWrap: 'nowrap', gap: spacing.xs },

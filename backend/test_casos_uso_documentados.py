@@ -14,7 +14,7 @@ PATRON_METODO = re.compile(r"^(\s*)(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(")
 
 def _leer_catalogo() -> list[str]:
     documento = (
-        RAIZ.parent / "docs" / "ESPECIFICACION_FUNCIONAL_Y_TECNICA.md"
+        RAIZ.parent / "docs" / "producto" / "especificacion-funcional-y-tecnica.md"
     ).read_text(encoding="utf-8")
     return PATRON_CATALOGO.findall(documento)
 

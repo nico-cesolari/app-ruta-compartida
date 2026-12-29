@@ -46,6 +46,12 @@ export function convertirErrorGoogle(error: ErrorGoogleProveedor): AppError {
       'SERVIDOR',
     );
   }
+  if (error.code === 'NO_ACTIVE_WINDOW') {
+    return new AppError(
+      'No se pudo abrir Google porque Ruta Compartida no estaba activa. Volvé a la app e intentá nuevamente.',
+      'VALIDACION',
+    );
+  }
   return new AppError(
     'Google no pudo autenticar esta cuenta. Revisá la configuración OAuth y volvé a intentar.',
     'NO_AUTORIZADO',

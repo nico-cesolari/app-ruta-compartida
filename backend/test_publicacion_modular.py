@@ -11,7 +11,7 @@ from modulos.viajes.casos_uso.publicacion import (
     _datos_capacidad,
 )
 
-from modulos.viajes import repositorio_publicacion as compatibilidad_repositorio
+import modulos.viajes.persistencia.publicacion as compatibilidad_repositorio
 from modulos.viajes.persistencia import publicacion as repositorio
 
 ESQUEMA = """
@@ -336,7 +336,7 @@ def test_gestor_publicacion_fija_la_version_del_vehiculo_en_el_snapshot(monkeypa
     )
     monkeypatch.setattr(
         caso, "_preparar_asientos",
-        lambda *_args: ([], [], 4, "publicado"),
+        lambda *_args: ([], [], [], 4, "publicado"),
     )
     monkeypatch.setattr(caso, "_guardar_asientos", lambda *_args: None)
     monkeypatch.setattr(caso, "_datos_paradas", lambda *_args: [])

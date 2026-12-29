@@ -1,25 +1,23 @@
 # Archivo: backend/test_viajes_persistencia_compatibilidad.py
 """Verifica que las ubicaciones históricas de Viajes sigan siendo compatibles."""
 
-from modulos.viajes import (
-    repositorio_actividades_usuario,
-    repositorio_asientos,
-    repositorio_busqueda_viajes,
-    repositorio_calificaciones,
-    repositorio_cobros,
-    repositorio_estado_viaje,
-    repositorio_eventos,
-    repositorio_gestion_asientos,
-    repositorio_paradas,
-    repositorio_pasajeros,
-    repositorio_pasajeros_guardados,
-    repositorio_publicacion,
-    repositorio_roles_viaje,
-    repositorio_seguimiento,
-    repositorio_solicitudes,
-    repositorio_solicitudes_creacion,
-    repositorio_viajes,
-)
+from modulos.viajes import repositorio_solicitudes_creacion
+import modulos.viajes.persistencia.actividades_usuario as repositorio_actividades_usuario
+import modulos.viajes.persistencia.asientos as repositorio_asientos
+import modulos.viajes.persistencia.busqueda_viajes as repositorio_busqueda_viajes
+import modulos.viajes.persistencia.calificaciones as repositorio_calificaciones
+import modulos.viajes.persistencia.cobros as repositorio_cobros
+import modulos.viajes.persistencia.estado_viaje as repositorio_estado_viaje
+import modulos.viajes.persistencia.eventos as repositorio_eventos
+import modulos.viajes.persistencia.gestion_asientos as repositorio_gestion_asientos
+import modulos.viajes.persistencia.paradas as repositorio_paradas
+import modulos.viajes.persistencia.pasajeros as repositorio_pasajeros
+import modulos.viajes.persistencia.pasajeros_guardados as repositorio_pasajeros_guardados
+import modulos.viajes.persistencia.publicacion as repositorio_publicacion
+import modulos.viajes.persistencia.roles_viaje as repositorio_roles_viaje
+import modulos.viajes.persistencia.seguimiento as repositorio_seguimiento
+import modulos.viajes.persistencia.solicitudes as repositorio_solicitudes
+import modulos.viajes.persistencia.viajes as repositorio_viajes
 from modulos.viajes.persistencia import (
     actividades_usuario,
     asientos,

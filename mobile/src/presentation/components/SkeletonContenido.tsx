@@ -6,6 +6,7 @@
 import React from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { colors, radius, spacing } from '../../core/theme/theme';
+import { SkeletonFrame } from './SkeletonFrame';
 
 interface CantidadProps {
   cantidad?: number;
@@ -27,19 +28,7 @@ function Bloque({ ancho = '58%', alto = 11, radio = 6, style }: BloqueProps) {
 }
 
 function Carga({ etiqueta, children, style }: { etiqueta: string; children: React.ReactNode; style?: ViewStyle }) {
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={etiqueta}
-      accessibilityState={{ busy: true }}
-      style={style}
-    >
-      <View accessible={false} importantForAccessibility="no-hide-descendants">
-        {children}
-      </View>
-    </View>
-  );
+  return <SkeletonFrame etiqueta={etiqueta} style={style}>{children}</SkeletonFrame>;
 }
 
 /** Filas equivalentes a las conversaciones: avatar, nombre, última actividad y no leídos. */
@@ -324,6 +313,258 @@ export function SkeletonViajesSeleccion({ cantidad = 3 }: CantidadProps) {
   );
 }
 
+
+/** Documentos de identidad y licencia: estado, datos presentados y acción principal. */
+export function SkeletonDocumentos() {
+  return (
+    <Carga etiqueta="Cargando tus documentos" style={styles.listaDocumentos}>
+      {[0, 1].map(indice => (
+        <View key={indice} style={styles.tarjetaDocumento}>
+          <View style={styles.cabeceraDocumento}>
+            <View style={styles.iconoDocumento} />
+            <View style={styles.datosDocumento}>
+              <Bloque ancho={indice === 0 ? '66%' : '48%'} alto={14} />
+              <Bloque ancho="82%" alto={9} />
+            </View>
+            <Bloque ancho={68} alto={22} radio={11} />
+          </View>
+          <View style={styles.detalleDocumento}>
+            <Bloque ancho="42%" alto={8} />
+            <Bloque ancho="74%" alto={11} />
+            <Bloque ancho="58%" alto={9} />
+          </View>
+          <Bloque ancho={132} alto={34} radio={9} />
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+/** Preferencias de la cuenta: opciones de selección, controles y acción de guardado. */
+export function SkeletonPreferencias() {
+  return (
+    <Carga etiqueta="Cargando preferencias" style={styles.listaPreferencias}>
+      <View style={styles.tarjetaPreferencias}>
+        <Bloque ancho="48%" alto={14} />
+        <Bloque ancho="86%" alto={9} />
+        <View style={styles.opcionPreferencia}>
+          <Bloque ancho="37%" alto={11} />
+          <Bloque ancho={46} alto={25} radio={13} />
+        </View>
+        <View style={styles.opcionPreferencia}>
+          <Bloque ancho="52%" alto={11} />
+          <Bloque ancho={46} alto={25} radio={13} />
+        </View>
+      </View>
+      <View style={styles.tarjetaPreferencias}>
+        <Bloque ancho="58%" alto={14} />
+        <Bloque ancho="91%" alto={9} />
+        <View style={styles.controlRadioPreferencia}>
+          <Bloque ancho="22%" alto={9} />
+          <Bloque ancho="22%" alto={9} />
+          <Bloque ancho="22%" alto={9} />
+          <Bloque ancho="22%" alto={9} />
+        </View>
+        <Bloque ancho="100%" alto={12} />
+      </View>
+    </Carga>
+  );
+}
+
+/** Recorridos demandados y alertas individuales conservan su jerarquía visual. */
+export function SkeletonAlertasDemanda({
+  cantidad = 3,
+  modo = 'grupos',
+}: CantidadProps & { modo?: 'grupos' | 'personales' }) {
+  const elementos = cantidadSegura(cantidad, 3);
+  return (
+    <Carga
+      etiqueta={modo === 'grupos' ? 'Cargando recorridos más solicitados' : 'Cargando tus alertas'}
+      style={styles.listaAlertas}
+    >
+      {Array.from({ length: elementos }, (_, indice) => (
+        <View key={indice} style={styles.tarjetaAlerta}>
+          <View style={styles.cabeceraAlerta}>
+            <View style={styles.puntosAlerta}>
+              <View style={styles.puntoOrigenAlerta} />
+              <View style={styles.conectorAlerta} />
+              <View style={styles.puntoDestinoAlerta} />
+            </View>
+            <View style={styles.datosAlerta}>
+              <Bloque ancho={indice % 2 === 0 ? '82%' : '68%'} alto={14} />
+              <Bloque ancho="46%" alto={9} />
+            </View>
+            <Bloque ancho={58} alto={24} radio={12} />
+          </View>
+          <View style={styles.detalleAlerta}>
+            {modo === 'grupos' ? (
+              <>
+                <Bloque ancho="34%" alto={8} />
+                <Bloque ancho="72%" alto={10} />
+                <Bloque ancho="58%" alto={9} />
+              </>
+            ) : (
+              <>
+                <Bloque ancho="46%" alto={9} />
+                <Bloque ancho="68%" alto={9} />
+              </>
+            )}
+          </View>
+          <View style={styles.pieAlerta}>
+            <Bloque ancho={indice % 2 === 0 ? 114 : 92} alto={9} />
+            <Bloque ancho={22} alto={22} radio={11} />
+          </View>
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+/** Tarjetas de eventos con portada, fecha, título y localidad. */
+export function SkeletonEventos({ cantidad = 3 }: CantidadProps) {
+  const elementos = cantidadSegura(cantidad, 3);
+  return (
+    <Carga etiqueta="Cargando eventos" style={styles.listaEventos}>
+      {Array.from({ length: elementos }, (_, indice) => (
+        <View key={indice} style={styles.tarjetaEvento}>
+          <View style={styles.portadaEvento}>
+            <View style={styles.fechaEvento}>
+              <Bloque ancho={22} alto={7} />
+              <Bloque ancho={24} alto={15} />
+            </View>
+          </View>
+          <View style={styles.datosEvento}>
+            <Bloque ancho={indice % 2 === 0 ? '72%' : '58%'} alto={15} />
+            <Bloque ancho="88%" alto={10} />
+            <View style={styles.metaEvento}>
+              <Bloque ancho={94} alto={9} />
+              <Bloque ancho={72} alto={9} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+/** Vehículos registrados: fotografía/silueta, identificación, plazas y acciones. */
+export function SkeletonVehiculos({ cantidad = 2 }: CantidadProps) {
+  const elementos = cantidadSegura(cantidad, 2);
+  return (
+    <Carga etiqueta="Cargando tus vehículos" style={styles.listaVehiculos}>
+      {Array.from({ length: elementos }, (_, indice) => (
+        <View key={indice} style={styles.tarjetaVehiculo}>
+          <View style={styles.cabeceraVehiculo}>
+            <View style={styles.imagenVehiculo} />
+            <View style={styles.datosVehiculo}>
+              <Bloque ancho={indice % 2 === 0 ? '54%' : '42%'} alto={14} />
+              <Bloque ancho="80%" alto={10} />
+              <Bloque ancho="48%" alto={9} />
+            </View>
+          </View>
+          <View style={styles.datosVehiculoExtra}>
+            <Bloque ancho={84} alto={9} />
+            <Bloque ancho={68} alto={9} />
+            <Bloque ancho={76} alto={9} />
+          </View>
+          <View style={styles.pieVehiculo}>
+            <Bloque ancho={94} alto={30} radio={9} />
+            <Bloque ancho={76} alto={30} radio={9} />
+          </View>
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+/** Pantalla de seguimiento: mapa, recorrido y panel inferior, sin simular un mapa real. */
+export function SkeletonSeguimientoViaje() {
+  return (
+    <Carga etiqueta="Cargando seguimiento del viaje" style={styles.seguimiento}>
+      <View style={styles.mapaSeguimiento}>
+        <View style={styles.lineaMapaPrincipal} />
+        <View style={styles.lineaMapaSecundaria} />
+        <View style={styles.marcadorMapaOrigen} />
+        <View style={styles.marcadorMapaDestino} />
+        <View style={styles.marcadorMapaVehiculo} />
+      </View>
+      <View style={styles.panelSeguimiento}>
+        <View style={styles.cabeceraSeguimiento}>
+          <Bloque ancho="64%" alto={15} />
+          <Bloque ancho={68} alto={22} radio={11} />
+        </View>
+        <View style={styles.rutaSeguimiento}>
+          <View style={styles.puntosRutaSeguimiento}>
+            <View style={styles.puntoRutaInicio} />
+            <View style={styles.lineaRutaSeguimiento} />
+            <View style={styles.puntoRutaFin} />
+          </View>
+          <View style={styles.datosRutaSeguimiento}>
+            <Bloque ancho="78%" alto={12} />
+            <Bloque ancho="62%" alto={12} />
+            <Bloque ancho="36%" alto={8} />
+          </View>
+        </View>
+        <View style={styles.resumenSeguimiento}>
+          <Bloque ancho="28%" alto={9} />
+          <Bloque ancho="28%" alto={9} />
+          <Bloque ancho="28%" alto={9} />
+        </View>
+      </View>
+    </Carga>
+  );
+}
+
+/** Destinos de Mochileros: filas con localidad, progreso y estado de acreditación. */
+export function SkeletonDestinosMochileros({ cantidad = 3 }: CantidadProps) {
+  const elementos = cantidadSegura(cantidad, 3);
+  return (
+    <Carga etiqueta="Cargando destinos y medallas" style={styles.listaDestinosMochileros}>
+      {Array.from({ length: elementos }, (_, indice) => (
+        <View key={indice} style={styles.filaDestinoMochileros}>
+          <View style={styles.medallaDestinoMochileros} />
+          <View style={styles.datosDestinoMochileros}>
+            <Bloque ancho={indice % 2 === 0 ? '58%' : '44%'} alto={12} />
+            <Bloque ancho="78%" alto={9} />
+          </View>
+          <Bloque ancho={72} alto={22} radio={11} />
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+/** Solicitudes recibidas: pasajero, ruta, fecha y acciones de respuesta. */
+export function SkeletonSolicitudesRecibidas({ cantidad = 2 }: CantidadProps) {
+  const elementos = cantidadSegura(cantidad, 2);
+  return (
+    <Carga etiqueta="Cargando solicitudes recibidas" style={styles.listaSolicitudesRecibidas}>
+      {Array.from({ length: elementos }, () => (
+        <View style={styles.tarjetaSolicitudRecibida}>
+          <View style={styles.cabeceraSolicitudRecibida}>
+            <View style={styles.avatarSolicitudRecibida} />
+            <View style={styles.datosSolicitudRecibida}>
+              <Bloque ancho="56%" alto={13} />
+              <Bloque ancho="76%" alto={9} />
+            </View>
+            <Bloque ancho={66} alto={22} radio={11} />
+          </View>
+          <View style={styles.rutaSolicitudRecibida}>
+            <Bloque ancho="84%" alto={12} />
+            <Bloque ancho="52%" alto={9} />
+            <Bloque ancho="36%" alto={9} />
+          </View>
+          <View style={styles.accionesSolicitudRecibida}>
+            <Bloque ancho="48%" alto={34} radio={9} />
+            <Bloque ancho="48%" alto={34} radio={9} />
+          </View>
+        </View>
+      ))}
+    </Carga>
+  );
+}
+
+
 const styles = StyleSheet.create({
   bloque: { backgroundColor: colors.border, opacity: 0.78 },
   listaConversaciones: { width: '100%', paddingHorizontal: spacing.md, paddingTop: spacing.sm },
@@ -404,4 +645,65 @@ const styles = StyleSheet.create({
   puntoDestinoSeleccion: { width: 8, height: 8, borderRadius: 2, transform: [{ rotate: '45deg' }], backgroundColor: colors.primarySoft },
   datosViajeSeleccion: { flex: 1, minWidth: 0, gap: spacing.sm },
   radioViajeSeleccion: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border },
+
+  listaDocumentos: { width: '100%', gap: spacing.md, paddingTop: spacing.md },
+  tarjetaDocumento: { width: '100%', padding: spacing.md, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  cabeceraDocumento: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  iconoDocumento: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft },
+  datosDocumento: { flex: 1, minWidth: 0, gap: 6 },
+  detalleDocumento: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.background, gap: spacing.sm },
+  listaPreferencias: { width: '100%', gap: spacing.md, paddingTop: spacing.md },
+  tarjetaPreferencias: { width: '100%', padding: spacing.md, borderRadius: 16, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: spacing.md },
+  opcionPreferencia: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
+  controlRadioPreferencia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md },
+  listaAlertas: { width: '100%', gap: spacing.md, paddingTop: spacing.sm },
+  tarjetaAlerta: { width: '100%', padding: spacing.md, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  cabeceraAlerta: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  puntosAlerta: { width: 14, height: 34, alignItems: 'center', justifyContent: 'space-between' },
+  puntoOrigenAlerta: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.primarySoft, borderWidth: 2, borderColor: colors.primary },
+  conectorAlerta: { flex: 1, width: 2, backgroundColor: colors.border },
+  puntoDestinoAlerta: { width: 8, height: 8, borderRadius: 2, backgroundColor: colors.primarySoft, transform: [{ rotate: '45deg' }] },
+  datosAlerta: { flex: 1, minWidth: 0, gap: spacing.sm },
+  detalleAlerta: { paddingLeft: 22, gap: spacing.sm },
+  pieAlerta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  listaEventos: { width: '100%', gap: spacing.md, paddingTop: spacing.sm },
+  tarjetaEvento: { width: '100%', borderRadius: 17, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface },
+  portadaEvento: { height: 148, width: '100%', backgroundColor: colors.border, justifyContent: 'flex-start', alignItems: 'flex-start', padding: spacing.md },
+  fechaEvento: { width: 44, height: 48, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  datosEvento: { padding: spacing.md, gap: spacing.sm },
+  metaEvento: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: 2 },
+  listaVehiculos: { width: '100%', gap: spacing.md, paddingTop: spacing.sm },
+  tarjetaVehiculo: { width: '100%', padding: spacing.md, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  cabeceraVehiculo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  imagenVehiculo: { width: 100, height: 68, borderRadius: 12, backgroundColor: colors.border },
+  datosVehiculo: { flex: 1, minWidth: 0, gap: spacing.sm },
+  datosVehiculoExtra: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  pieVehiculo: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'flex-end' },
+  seguimiento: { width: '100%', flex: 1, gap: spacing.md, paddingTop: spacing.sm },
+  mapaSeguimiento: { width: '100%', minHeight: 230, borderRadius: radius.lg, backgroundColor: colors.neutralSoftBg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  lineaMapaPrincipal: { position: 'absolute', width: '72%', height: 9, borderRadius: 8, backgroundColor: colors.border, transform: [{ rotate: '-22deg' }] },
+  lineaMapaSecundaria: { position: 'absolute', width: '58%', height: 6, borderRadius: 6, backgroundColor: colors.border, transform: [{ rotate: '34deg' }] },
+  marcadorMapaOrigen: { position: 'absolute', left: '18%', top: '30%', width: 16, height: 16, borderRadius: 8, backgroundColor: colors.primarySoft, borderWidth: 3, borderColor: colors.primary },
+  marcadorMapaDestino: { position: 'absolute', right: '16%', bottom: '24%', width: 16, height: 16, borderRadius: 8, backgroundColor: colors.primarySoft, borderWidth: 3, borderColor: colors.primary },
+  marcadorMapaVehiculo: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 5, borderColor: colors.primarySoft },
+  panelSeguimiento: { width: '100%', padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: spacing.md },
+  cabeceraSeguimiento: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  rutaSeguimiento: { flexDirection: 'row', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.background },
+  puntosRutaSeguimiento: { width: 12, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 3 },
+  puntoRutaInicio: { width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  lineaRutaSeguimiento: { width: 2, flex: 1, minHeight: 18, backgroundColor: colors.border },
+  puntoRutaFin: { width: 8, height: 8, transform: [{ rotate: '45deg' }], backgroundColor: colors.primarySoft },
+  datosRutaSeguimiento: { flex: 1, minWidth: 0, gap: spacing.sm },
+  resumenSeguimiento: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  listaDestinosMochileros: { width: '100%', gap: spacing.sm, paddingTop: spacing.sm },
+  filaDestinoMochileros: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface },
+  medallaDestinoMochileros: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primarySoft },
+  datosDestinoMochileros: { flex: 1, minWidth: 0, gap: spacing.sm },
+  listaSolicitudesRecibidas: { width: '100%', gap: spacing.md, paddingTop: spacing.sm },
+  tarjetaSolicitudRecibida: { width: '100%', padding: spacing.md, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, gap: spacing.md },
+  cabeceraSolicitudRecibida: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  avatarSolicitudRecibida: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.border },
+  datosSolicitudRecibida: { flex: 1, minWidth: 0, gap: 5 },
+  rutaSolicitudRecibida: { padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.background, gap: spacing.sm },
+  accionesSolicitudRecibida: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
 });

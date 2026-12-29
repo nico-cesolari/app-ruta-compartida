@@ -1,5 +1,5 @@
 // Archivo: mobile/src/presentation/screens/PantallaRoles.tsx
-/** Muestra el rol Pasajero como acceso permanente de la cuenta. */
+/** Permite consultar y administrar los roles habilitados de la cuenta. */
 import React, { useEffect, useRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import { Icono } from '../components/Icono';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { SkeletonRol } from '../components/SkeletonContenido';
 import { ErrorBanner } from '../components/errors/BannerError';
+import { BotonAccion } from '../components/BotonAccion';
 import { useServiciosRoles } from '../hooks/useServiciosRoles';
 import { useAltaConductor } from '../hooks/useAltaConductor';
 import { styles } from '../styles/PantallaRoles.styles';
@@ -23,11 +24,12 @@ import type { RolViajes } from '../../data/datasources/ViajesApi';
 interface Props {
   onVolver: () => void;
   onRolesActualizados: (roles: RolViajes[]) => void;
+  onHabilitarConductor: () => void;
 }
 
-export function RolesScreen({ onVolver, onRolesActualizados }: Props) {
+export function RolesScreen({ onVolver, onRolesActualizados, onHabilitarConductor }: Props) {
   const servicios = useServiciosRoles();
-  const { alertar, renderDialogo, renderToast } = useDialogosAplicacion();
+  const { alertar, preguntar, renderDialogo, renderToast } = useDialogosAplicacion();
 
   const {
     roles,
@@ -35,7 +37,18 @@ export function RolesScreen({ onVolver, onRolesActualizados }: Props) {
     cargaInicialFinalizada,
     errorCarga,
     recargar,
-  } = useAltaConductor({ servicios, alertar });
+    gestionarConductor,
+    guardando,
+  } = useAltaConductor({
+    servicios,
+    alertar,
+    notificarViajesAsociados: cantidad => {
+      alertar(
+        'No podés desactivar el rol todavía',
+        `Hay ${cantidad} ${cantidad === 1 ? 'viaje asociado' : 'viajes asociados'} a tu cuenta. Gestioná los viajes que sigan activos y volvé a intentarlo.`,
+      );
+    },
+  });
 
   const rolesAnterioresRef = useRef<string | null>(null);
 
@@ -56,6 +69,18 @@ export function RolesScreen({ onVolver, onRolesActualizados }: Props) {
     onRolesActualizados(roles);
   }, [cargaInicialFinalizada, onRolesActualizados, roles]);
 
+  const solicitarDesactivacion = async () => {
+    const confirmado = await preguntar(
+      '¿Desactivar el rol Conductor?',
+      'Vas a dejar de publicar y administrar viajes. Tu licencia y documentación se conservan y podés volver a activar el rol cuando quieras.',
+      'Desactivar rol',
+      'Seguir como conductor',
+      'peligro',
+    );
+    if (!confirmado) return;
+    await gestionarConductor();
+  };
+
   return (
     <ScreenContainer>
       <KeyboardAvoidingView
@@ -70,7 +95,7 @@ export function RolesScreen({ onVolver, onRolesActualizados }: Props) {
         >
           <Encabezado
             titulo="Roles y permisos"
-            subtitulo="Pasajero permanece habilitado. La habilitación de Conductor se gestiona por separado."
+            subtitulo="Administrá el acceso a Pasajero y Conductor."
             onVolver={onVolver}
           />
 
@@ -129,19 +154,77 @@ export function RolesScreen({ onVolver, onRolesActualizados }: Props) {
                     </View>
                   </View>
 
-                  <Text style={styles.detalle}>
-                    Buscá recorridos, elegí asientos para vos o tus acompañantes,
-                    coordiná con el conductor y seguí tu viaje.
-                  </Text>
-
-                  <Text style={styles.ayudaRolPasajero}>
-                    El acceso de Pasajero permanece habilitado para que siempre
-                    puedas buscar viajes y reservar lugares.
-                  </Text>
                 </View>
               </View>
             </>
           )}
+
+          {!cargando && cargaInicialFinalizada && roles.includes('conductor') ? (
+            <>
+              <Text style={styles.etiquetaGrupoRoles}>ROL DE CONDUCTOR</Text>
+              <View style={styles.tarjeta}>
+                <View style={styles.tarjetaContenido}>
+                  <View style={styles.tarjetaCabecera}>
+                    <View style={styles.rolIdentidad}>
+                      <View style={styles.rolIconoConductor}>
+                        <Icono nombre="car-front" tamano={20} color={colors.primaryDark} />
+                      </View>
+                      <View style={styles.rolTituloTocable}>
+                        <Text style={styles.titulo}>Conductor</Text>
+                        <Text style={styles.rolSubtitulo}>Publicá viajes y recibí solicitudes</Text>
+                      </View>
+                      <View style={[styles.estadoRolPill, styles.estadoRolPillActivo]}>
+                        <Text style={[styles.estadoRolPillTexto, styles.estadoRolPillTextoActivo]}>HABILITADO</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <Text style={styles.ayudaRol}>
+                    Tu licencia y documentación quedan guardadas si desactivás el rol.
+                  </Text>
+                  <BotonAccion
+                    label={guardando ? 'Desactivando…' : 'Desactivar rol'}
+                    variante="secundario"
+                    disabled={guardando}
+                    onPress={() => { void solicitarDesactivacion(); }}
+                    style={styles.iniciarAlta}
+                  />
+                </View>
+              </View>
+            </>
+          ) : null}
+
+          {!cargando && cargaInicialFinalizada && !roles.includes('conductor') ? (
+            <>
+              <Text style={styles.etiquetaGrupoRoles}>ROL DE CONDUCTOR</Text>
+              <View style={styles.tarjeta}>
+                <View style={styles.tarjetaContenido}>
+                  <View style={styles.tarjetaCabecera}>
+                    <View style={styles.rolIdentidad}>
+                      <View style={styles.rolIconoConductor}>
+                        <Icono nombre="car-front" tamano={20} color={colors.primaryDark} />
+                      </View>
+                      <View style={styles.rolTituloTocable}>
+                        <Text style={styles.titulo}>Conductor</Text>
+                        <Text style={styles.rolSubtitulo}>Publicá viajes y recibí solicitudes</Text>
+                      </View>
+                      <View style={[styles.estadoRolPill, styles.estadoRolPillInactivo]}>
+                        <Text style={[styles.estadoRolPillTexto, styles.estadoRolPillTextoInactivo]}>DESACTIVADO</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <Text style={styles.ayudaRol}>
+                    Para habilitarlo, revisá los requisitos y la documentación.
+                  </Text>
+                  <BotonAccion
+                    label="Habilitar Conductor"
+                    variante="principal"
+                    onPress={onHabilitarConductor}
+                    style={styles.iniciarAlta}
+                  />
+                </View>
+              </View>
+            </>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
 

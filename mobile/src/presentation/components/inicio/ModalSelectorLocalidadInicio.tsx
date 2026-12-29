@@ -10,6 +10,7 @@ import type { PanResponderInstance } from 'react-native';
 import { colors, spacing } from '../../../core/theme/design-system';
 import { normalizarLocalidad } from '../../../core/utils/localidad';
 import type { LocalidadArgentina } from '../LocalidadAutocomplete';
+import type { Evento } from '../../../modules/eventos';
 import { SelectorLocalidad } from '../LocalidadAutocomplete';
 import { FilaLocalidad } from '../FilaLocalidad';
 import { HojaInferior } from '../HojaInferior';
@@ -50,6 +51,17 @@ interface Props {
   ciudadesFrecuentesModal: LocalidadArgentina[];
   secuenciaOrigenActiva: boolean;
   saltarSecuenciaOrigen: () => void;
+  mostrarUbicacionActual?: boolean;
+  valorAlternativoOrigen?: string | null;
+  valorAlternativoDestino?: string | null;
+  eventosInline?: Evento[];
+  eventosCargandoInline?: boolean;
+  errorEventosInline?: string | null;
+  onBuscarEventosInline?: (target: 'origen' | 'destino', consulta: string) => void;
+  onSeleccionarEventoInline?: (target: 'origen' | 'destino', evento: Evento) => void;
+  onReintentarEventosInline?: () => void;
+  onAbrirSelectorEventos?: (target: 'origen' | 'destino') => void;
+  onSiguienteExtremo?: (target: 'origen' | 'destino') => void;
 }
 
 function nombreLocalidadVisible(localidad: LocalidadArgentina, traducir: (clave: string) => string): string {
@@ -90,6 +102,17 @@ export function ModalSelectorLocalidadInicio({
   ciudadesFrecuentesModal,
   secuenciaOrigenActiva,
   saltarSecuenciaOrigen,
+  mostrarUbicacionActual = true,
+  valorAlternativoOrigen = null,
+  valorAlternativoDestino = null,
+  eventosInline = [],
+  eventosCargandoInline = false,
+  errorEventosInline = null,
+  onBuscarEventosInline,
+  onSeleccionarEventoInline,
+  onReintentarEventosInline,
+  onAbrirSelectorEventos,
+  onSiguienteExtremo,
 }: Props) {
   const { t } = useIdioma();
   return (
@@ -112,7 +135,6 @@ export function ModalSelectorLocalidadInicio({
                   <HojaInferior
                     visible={localidadEditando !== null}
                     onCerrar={() => { setLocalidadEditando(null); setErrorUbicacion(null); }}
-                    mostrarHandle={false}
                     cerrarAlArrastrar={false}
                     reducirMovimiento={Boolean(reducirMovimiento)}
                     style={[
@@ -172,7 +194,19 @@ export function ModalSelectorLocalidadInicio({
                       mostrarIcono
                       rechazada={rutaRechazada}
                       mensajeError={rutaRechazada ? t('locality.duplicateError') : null}
-                      contenidoDespuesDelCampo={localidadEditando === 'origen' ? (
+                      valorAlternativo={localidadEditando === 'origen' ? valorAlternativoOrigen : valorAlternativoDestino}
+                      eventosInline={eventosInline}
+                      eventosCargandoInline={eventosCargandoInline}
+                      errorEventosInline={errorEventosInline}
+                      onBuscarEventosInline={(consulta, target) => onBuscarEventosInline?.(target, consulta)}
+                      onSeleccionarEventoInline={onSeleccionarEventoInline
+                        ? (evento, target) => onSeleccionarEventoInline(target, evento)
+                        : undefined}
+                      onReintentarEventosInline={onReintentarEventosInline}
+                      onAbrirSelectorEventos={() => {
+                        if (localidadEditando) onAbrirSelectorEventos?.(localidadEditando);
+                      }}
+                      contenidoDespuesDelCampo={mostrarUbicacionActual && localidadEditando === 'origen' ? (
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={t('locality.useCurrent')}
@@ -189,7 +223,7 @@ export function ModalSelectorLocalidadInicio({
                           <View style={styles.selectorUbicacionIcono}>
                             {usandoUbicacion
                               ? <ActivityIndicator size="small" color={colors.primaryDark} />
-                              : <Icono nombre="navigation" tamano={18} color={colors.primaryDark} />}
+                              : <Icono nombre="crosshair" tamano={18} color={colors.primaryDark} />}
                           </View>
                           <View style={styles.selectorLocalidadTexto}>
                             <Text style={styles.selectorLocalidadNombre}>{t('locality.useCurrent')}</Text>
@@ -203,7 +237,10 @@ export function ModalSelectorLocalidadInicio({
                       ubicacionReferencia={ubicacionUsuario}
                       enfocarAlAbrir={selectorModalListo}
                       onSiguiente={() => {
-                        if (localidadEditando === 'origen' && origenSeleccionado) setLocalidadEditando('destino');
+                        if (localidadEditando === 'origen' && origenSeleccionado) {
+                          setLocalidadEditando('destino');
+                          onSiguienteExtremo?.('destino');
+                        }
                         else if (localidadEditando === 'destino' && destinoSeleccionado && !destinosIguales) setLocalidadEditando(null);
                       }}
                     />

@@ -9,7 +9,7 @@ import {
   spacing,
 } from '../../../../core/theme/design-system';
 import type { ViajeDto } from '../../../viajes';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import { PanelSuperficie } from '../../../../presentation/components/PanelSuperficie';
 import { Avatar } from '../../../../presentation/components/Avatar';
 import { BotonAccion } from '../../../../presentation/components/BotonAccion';
@@ -93,7 +93,7 @@ export function TarjetaSolicitudesViaje({
   const tienePendientes = cantidadSolicitudes > 0 && !esRechazadas;
   const ruta = `${localidadVisible(viaje.origen)} → ${localidadVisible(viaje.destino)}`;
   const fecha = fechaSalidaCorta(
-    viaje.fecha_salida_local || viaje.fecha_salida,
+    viaje.fecha_salida || viaje.fecha_salida_local || '',
     mostrarSoloHora,
     anchoPantalla < 360 || fontScale > 1.15,
   );

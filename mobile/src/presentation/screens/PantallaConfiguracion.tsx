@@ -3,13 +3,14 @@
 // Configuración centrada en el tema visual y el radio de búsqueda de viajes.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, PanResponder, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { BackHandler, PanResponder, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { fontSize, radius, spacing } from '../../core/theme/theme';
 import { obtenerPreferenciasInicio, guardarPreferenciasInicio, RADIOS_BUSQUEDA_KM, PREFERENCIAS_INICIO_DEFAULT } from '../../core/utils/preferenciasInicio';
 import { Encabezado } from '../components/Encabezado';
 import { DialogoAplicacion, type TipoDialogoAplicacion } from '../components/DialogoAplicacion';
 import { Icono } from '../components/Icono';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { SkeletonPreferencias } from '../components/SkeletonContenido';
 
 import { ErrorBanner } from '../components/errors/BannerError';
 import { useServiciosConfiguracion } from '../hooks/useServiciosConfiguracion';
@@ -205,7 +206,7 @@ export function ConfiguracionScreen({ onVolver }: Props) {
   return (
     <ScreenContainer>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contenido}>
-        <Encabezado titulo={t('settings.title')} onVolver={solicitarSalida} />
+        <Encabezado titulo={t('settings.title')} subtitulo={t('settings.subtitle')} onVolver={solicitarSalida} />
 
         <Text accessibilityRole="header" style={[styles.seccion, { color: palette.textMuted }]}>{t('settings.appearance')}</Text>
         <View style={[styles.filaTema, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -325,12 +326,7 @@ export function ConfiguracionScreen({ onVolver }: Props) {
         </Tarjeta>
 
         {errorCarga ? <ErrorBanner mensaje={errorCarga} accionTitulo="Reintentar" onAccion={() => { setCargando(true); setErrorCarga(null); void cargarPreferencias(); }} /> : null}
-        {cargando ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md }}>
-            <ActivityIndicator size="small" color={palette.primary} />
-            <Text style={{ color: palette.textMuted, fontSize: 12 }}>Cargando preferencias guardadas…</Text>
-          </View>
-        ) : null}
+        {cargando ? <SkeletonPreferencias /> : null}
         {hayCambiosSinGuardar && !cargando ? (
           <Text style={[styles.avisoCambiosPendientes, { color: palette.warning }]}>{t('settings.pendingChanges')}</Text>
         ) : null}

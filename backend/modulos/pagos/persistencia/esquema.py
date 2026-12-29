@@ -497,3 +497,74 @@ def crear_tablas_pagos(con) -> None:
         """CREATE INDEX IF NOT EXISTS idx_pagos_qr_solicitud_asiento_fecha
            ON pagos_qr_viaje (solicitud_id, asiento_numero, creado_en DESC)"""
     )
+
+def crear_tablas_confirmaciones_cobro(con) -> None:
+    """Crea la persistencia de confirmaciones de cobro, propiedad de Pagos."""
+    # Confirmación manual de cobros: se conserva quién confirmó, cuándo y el importe.
+    # Cada asiento de una solicitud tiene un registro independiente e idempotente.
+    con.execute(
+        """CREATE TABLE IF NOT EXISTS confirmaciones_cobro (
+            id TEXT PRIMARY KEY,
+            viaje_id TEXT NOT NULL REFERENCES viajes(id) ON DELETE CASCADE,
+            solicitud_id TEXT NOT NULL REFERENCES solicitudes_reserva(id) ON DELETE CASCADE,
+            pasajero_id TEXT NOT NULL REFERENCES usuarios(google_id),
+            conductor_id TEXT NOT NULL REFERENCES usuarios(google_id),
+            asiento_numero INTEGER NOT NULL CHECK (asiento_numero > 0),
+            importe REAL NOT NULL CHECK (importe >= 0),
+            importe_centavos INTEGER NOT NULL DEFAULT 0 CHECK (importe_centavos >= 0),
+            moneda_codigo TEXT NOT NULL DEFAULT 'ARS',
+            confirmado_en TEXT NOT NULL,
+            UNIQUE (solicitud_id, asiento_numero)
+        )"""
+    )
+    con.execute(
+        """CREATE INDEX IF NOT EXISTS idx_confirmaciones_cobro_viaje
+           ON confirmaciones_cobro (viaje_id, confirmado_en)"""
+    )
+    columnas_confirmaciones = {
+        fila["name"] for fila in con.execute("PRAGMA table_info(confirmaciones_cobro)")
+    }
+    if "importe_centavos" not in columnas_confirmaciones:
+        con.execute(
+            "ALTER TABLE confirmaciones_cobro ADD COLUMN importe_centavos INTEGER NOT NULL DEFAULT 0"
+        )
+    if "moneda_codigo" not in columnas_confirmaciones:
+        con.execute(
+            "ALTER TABLE confirmaciones_cobro ADD COLUMN moneda_codigo TEXT NOT NULL DEFAULT 'ARS'"
+        )
+    con.execute(
+        """UPDATE confirmaciones_cobro
+           SET moneda_codigo = COALESCE(
+               (SELECT NULLIF(v.moneda_precio_codigo, '')
+                FROM viajes v WHERE v.id = confirmaciones_cobro.viaje_id),
+               'ARS'
+           )
+           WHERE moneda_codigo IS NULL OR TRIM(moneda_codigo) = ''"""
+    )
+    # Diferencia los cobros manuales históricos de las órdenes QR verificadas.
+    columnas_confirmaciones = {
+        fila["name"] for fila in con.execute("PRAGMA table_info(confirmaciones_cobro)")
+    }
+    for columna, declaracion in (
+        ("metodo_confirmacion", "TEXT NOT NULL DEFAULT 'manual'"),
+        ("referencia_proveedor", "TEXT"),
+        ("solicitud_pago_qr_id", "TEXT"),
+        ("estado_pago", "TEXT NOT NULL DEFAULT 'pagado'"),
+        ("estado_pago_actualizado_en", "TEXT"),
+
+    ):
+        if columna not in columnas_confirmaciones:
+            con.execute(
+                f"ALTER TABLE confirmaciones_cobro ADD COLUMN {columna} {declaracion}"
+            )
+    con.execute(
+        """CREATE UNIQUE INDEX IF NOT EXISTS idx_confirmaciones_cobro_proveedor
+           ON confirmaciones_cobro (referencia_proveedor)
+           WHERE referencia_proveedor IS NOT NULL"""
+    )
+    con.execute(
+        """CREATE UNIQUE INDEX IF NOT EXISTS idx_confirmaciones_cobro_qr_solicitud
+           ON confirmaciones_cobro (solicitud_pago_qr_id)
+           WHERE solicitud_pago_qr_id IS NOT NULL"""
+    )
+

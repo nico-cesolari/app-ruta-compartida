@@ -9,7 +9,7 @@ import type { ConfirmacionPrevencionViajeDto, SeguimientoViajeDto, ViajeDto } fr
 import { Encabezado } from '../components/Encabezado';
 import { Icono } from '../components/Icono';
 import { BotonAccion } from '../components/BotonAccion';
-import { SkeletonLista } from '../components/SkeletonLista';
+import { SkeletonSeguimientoViaje } from '../components/SkeletonContenido';
 import { EstadoVacio } from '../components/EstadoVacio';
 import { ErrorBanner } from '../components/errors/BannerError';
 import { ScreenContainer } from '../components/ScreenContainer';
@@ -268,7 +268,7 @@ export function SeguimientoViajeScreen({ viajeId, modo, abrirCobroAlEntrar = fal
   if (cargando && !viaje) {
     return (
       <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
-        <SkeletonLista cantidad={4} variante="tarjeta" />
+        <SkeletonSeguimientoViaje />
       </ScreenContainer>
     );
   }

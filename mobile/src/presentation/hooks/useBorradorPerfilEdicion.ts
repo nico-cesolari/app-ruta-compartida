@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/hooks/useBorradorPerfilEdicion.ts
 /** Persiste el borrador textual del perfil para continuar después de cerrar la app. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { container } from '../../di/container';
+import { useServiciosAlmacenamiento } from './useServiciosAlmacenamiento';
 import {
   leerBorradorPerfilEdicion,
   serializarBorradorPerfilEdicion,
@@ -24,6 +24,7 @@ export function useBorradorPerfilEdicion({
   actual,
   aplicar,
 }: Props) {
+  const almacenamiento = useServiciosAlmacenamiento();
   const [restaurandoBorrador, setRestaurandoBorrador] = useState(true);
   const [borradorRecuperado, setBorradorRecuperado] = useState(false);
   const [estadoBorrador, setEstadoBorrador] = useState<EstadoBorrador>(null);
@@ -61,12 +62,12 @@ export function useBorradorPerfilEdicion({
 
     void (async () => {
       try {
-        const contenido = await container.storage.get(clave);
+        const contenido = await almacenamiento.leerDatoLocal(clave);
         const borrador = leerBorradorPerfilEdicion(contenido, usuarioId);
         if (!vigente) return;
         if (borrador && original && sonCamposPerfilBorradorIguales(original, borrador)) {
           // El perfil ya se guardó en el servidor; evita restaurar un borrador obsoleto si falló su borrado local.
-          await encolar(() => container.storage.remove(clave));
+          await encolar(() => almacenamiento.eliminarDatoLocal(clave));
         } else if (borrador) {
           aplicar({
             nombre: borrador.nombre,
@@ -78,7 +79,7 @@ export function useBorradorPerfilEdicion({
           setBorradorRecuperado(true);
           setEstadoBorrador('guardado');
         } else if (contenido) {
-          await encolar(() => container.storage.remove(clave));
+          await encolar(() => almacenamiento.eliminarDatoLocal(clave));
         }
       } catch {
         if (vigente) setEstadoBorrador('error');
@@ -88,7 +89,7 @@ export function useBorradorPerfilEdicion({
     })();
 
     return () => { vigente = false; };
-  }, [aplicar, clave, encolar, original, usuarioId]);
+  }, [almacenamiento, aplicar, clave, encolar, original, usuarioId]);
 
   useEffect(() => {
     if (restaurandoBorrador || !usuarioId || !clave || !original) return;
@@ -101,9 +102,9 @@ export function useBorradorPerfilEdicion({
 
     void encolar(async () => {
       if (contenido) {
-        await container.storage.set(clave, contenido);
+        await almacenamiento.guardarDatoLocal(clave, contenido);
       } else {
-        await container.storage.remove(clave);
+        await almacenamiento.eliminarDatoLocal(clave);
       }
       if (montadoRef.current && secuencia === secuenciaRef.current) {
         setEstadoBorrador(hayCambios ? 'guardado' : null);
@@ -113,18 +114,18 @@ export function useBorradorPerfilEdicion({
         setEstadoBorrador('error');
       }
     });
-  }, [actual, clave, encolar, original, restaurandoBorrador, usuarioId]);
+  }, [actual, almacenamiento, clave, encolar, original, restaurandoBorrador, usuarioId]);
 
   const limpiarBorrador = useCallback(async () => {
     if (!clave) return;
     const secuencia = ++secuenciaRef.current;
     setBorradorRecuperado(false);
     setEstadoBorrador(null);
-    await encolar(() => container.storage.remove(clave));
+    await encolar(() => almacenamiento.eliminarDatoLocal(clave));
     if (montadoRef.current && secuencia === secuenciaRef.current) {
       setEstadoBorrador(null);
     }
-  }, [clave, encolar]);
+  }, [almacenamiento, clave, encolar]);
 
   return {
     restaurandoBorrador,

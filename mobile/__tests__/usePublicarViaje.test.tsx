@@ -24,11 +24,14 @@ const datosValidos: DatosPublicacionViaje = {
   origenEvento: null,
   destinoEvento: null,
   tipoVehiculo: 'auto',
+  vehiculoId: 'vehiculo-1',
   asientos: '4',
   asientosNoDisponibles: [],
+  asientosOcupadosConductor: [],
   precio: '2800',
   descripcion: '',
   aceptaPaquetes: false,
+  aceptaEquipaje: false,
   aceptaMascotas: false,
   condicionesMascotas: '',
   aceptaBebes: false,
@@ -83,12 +86,42 @@ describe('usePublicarViaje', () => {
       fecha_salida: '2099-11-24T18:30:00-03:00',
       origen: 'Bell Ville',
       destino: 'Villa María',
+      vehiculo_id: 'vehiculo-1',
       asientos_totales: 4,
       precio_por_asiento: 2800,
     }));
     expect(onPublicado).toHaveBeenCalledWith(publicado);
     expect(onError).not.toHaveBeenCalled();
     expect(result.current.guardando).toBe(false);
+  });
+
+  it('publica un viaje independiente por cada fecha seleccionada en una sola operación', async () => {
+    const viajePrimero = { id: 'viaje-24' } as ViajeDto;
+    const viajeSegundo = { id: 'viaje-26' } as ViajeDto;
+    const publicarViaje = jest.fn();
+    const publicarViajes = jest.fn().mockResolvedValue([viajePrimero, viajeSegundo]);
+    const onPublicado = jest.fn();
+    const onError = jest.fn();
+    const onPasoConError = jest.fn();
+    const fechas = ['2099-11-24', '2099-11-26'];
+    const { result } = renderHook(() => usePublicarViaje({
+      datos: { ...datosValidos, fechasSeleccionadas: fechas },
+      publicarViaje,
+      publicarViajes,
+      onPublicado,
+      onError,
+      onPasoConError,
+    }));
+
+    await act(async () => result.current.publicar());
+
+    expect(publicarViaje).not.toHaveBeenCalled();
+    expect(publicarViajes).toHaveBeenCalledWith({
+      viaje: expect.objectContaining({ fecha_salida: '2099-11-24T18:30:00-03:00' }),
+      fechas_salida: fechas,
+    });
+    expect(onPublicado).toHaveBeenCalledWith(viajePrimero, 2);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it('no ejecuta callbacks ni actualiza estado si se desmonta durante la publicación', async () => {
@@ -133,6 +166,22 @@ describe('usePublicarViaje', () => {
     expect(result.current.erroresCampos.fecha).toBeTruthy();
     expect(result.current.erroresCampos.precio).toBeTruthy();
     expect(onPasoConError).toHaveBeenCalledWith(1);
+  });
+
+  it('exige elegir un vehículo antes de validar y enviar la publicación', async () => {
+    const datos = { ...datosValidos, vehiculoId: null };
+    const { result, publicarViaje, onPasoConError } = preparar(datos);
+    let valido = true;
+
+    act(() => { valido = result.current.validarPaso(2); });
+    expect(valido).toBe(false);
+    expect(result.current.erroresCampos.vehiculo).toMatch(/elegí el vehículo/i);
+
+    await act(async () => result.current.publicar());
+
+    expect(publicarViaje).not.toHaveBeenCalled();
+    expect(result.current.erroresCampos.vehiculo).toBeTruthy();
+    expect(onPasoConError).toHaveBeenCalledWith(2);
   });
 
   it('evita publicar dos veces mientras la primera solicitud sigue pendiente', async () => {

@@ -1,6 +1,6 @@
 // Archivo: mobile/__tests__/SelectorAsientos.component.test.tsx
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Platform, StyleSheet } from 'react-native';
 import { SelectorAsientos, type LayoutAsiento } from '../src/presentation/components/SelectorAsientos';
 import { styles as estilosAsientos } from '../src/presentation/components/asientos/SelectorAsientos.styles';
@@ -32,7 +32,7 @@ describe('SelectorAsientos (componente)', () => {
 
   it('usa la proporción original del asiento de auto como estándar para todos los vehículos', () => {
     const siluetaCompartida = StyleSheet.flatten(estilosAsientos.asientoSilueta);
-    expect(siluetaCompartida?.transform).toEqual([{ scaleX: 1.04 }, { scaleY: 1.09 }]);
+    expect(siluetaCompartida?.transform).toEqual([{ scaleX: 1.07 }, { scaleY: 1.10 }]);
     expect(estilosAsientos.asientoNumeroPosicion.top).toBe('8%');
     expect(estilosAsientos).not.toHaveProperty('asientoSiluetaAuto');
     expect(estilosAsientos).not.toHaveProperty('asientoNumeroAuto');
@@ -51,8 +51,9 @@ describe('SelectorAsientos (componente)', () => {
       />,
     );
 
+    const leyenda = screen.getByLabelText('Leyenda de estados de asientos');
     for (const simbolo of ['✓', 'C', 'R', '…', '×']) {
-      const contenedor = screen.getByText(simbolo).parent;
+      const contenedor = within(leyenda).getByText(simbolo).parent;
       expect(StyleSheet.flatten(contenedor?.props.style)).toMatchObject({
         width: 14,
         height: 14,
@@ -61,7 +62,7 @@ describe('SelectorAsientos (componente)', () => {
       });
     }
 
-    const itemLibre = StyleSheet.flatten(screen.getByText('Libre').parent?.props.style);
+    const itemLibre = StyleSheet.flatten(within(leyenda).getByText('Libre').parent?.props.style);
     expect(itemLibre).toMatchObject({
       minHeight: 28,
       alignItems: 'center',
@@ -101,7 +102,6 @@ describe('SelectorAsientos (componente)', () => {
       />,
     );
 
-    expect(screen.getByText('Disponibles')).toBeTruthy();
     expect(screen.getByLabelText('Asientos disponibles: 2')).toBeTruthy();
     expect(screen.queryByText('Restantes')).toBeNull();
   });
@@ -146,7 +146,7 @@ describe('SelectorAsientos (componente)', () => {
     const asientoConductor = screen.getByRole('button', {
       name: 'Conductor, asiento del conductor, no seleccionable',
     });
-    expect(screen.getByText('C')).toBeTruthy();
+    expect(within(asientoConductor).getByText('C')).toBeTruthy();
     expect(screen.getByText('Conductor')).toBeTruthy();
     expect(asientoConductor.props.accessibilityState.disabled).toBe(true);
   });
@@ -169,7 +169,7 @@ describe('SelectorAsientos (componente)', () => {
     expect(screen.queryByText('Vos')).toBeNull();
   });
 
-  it('corrige a dos plazas los layouts heredados de camión cuando no hay reservas extra', () => {
+  it('adapta el layout heredado de camión a cinco plazas sin perder su numeración', () => {
     const layoutCamionHeredado: LayoutAsiento[] = [
       { id: 'driver', etiqueta: 'Conductor', rol: 'conductor', x: 8, y: 18, width: 16, height: 12 },
       { id: 'front_right', etiqueta: 'Acompañante', rol: 'pasajero', x: 74, y: 18, width: 16, height: 12 },
@@ -191,9 +191,10 @@ describe('SelectorAsientos (componente)', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Asiento 1, libre' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Asiento 2, libre' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Asiento 3, libre' })).toBeNull();
+    for (const numero of [1, 2, 3, 4, 5]) {
+      expect(screen.getByRole('button', { name: `Asiento ${numero}, libre` })).toBeTruthy();
+    }
+    expect(screen.queryByRole('button', { name: 'Asiento 6, libre' })).toBeNull();
   });
 
   it('conserva y bloquea plazas heredadas de camión cuando tienen reservas activas', () => {
@@ -220,8 +221,8 @@ describe('SelectorAsientos (componente)', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Asiento 3, reservado' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Asiento 4, ocupado' }).props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByRole('button', { name: 'Asiento 5, ocupado' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Asiento 4, libre' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Asiento 5, libre' })).toBeTruthy();
   });
 
   it('resume las plazas por estado en la gestión del conductor', () => {

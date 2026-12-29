@@ -3,6 +3,13 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import {
   SkeletonActividades,
+  SkeletonAlertasDemanda,
+  SkeletonDocumentos,
+  SkeletonEventos,
+  SkeletonPreferencias,
+  SkeletonSeguimientoViaje,
+  SkeletonSolicitudesRecibidas,
+  SkeletonVehiculos,
   SkeletonConversacionesChat,
   SkeletonMensajesChat,
   SkeletonMetodosPago,
@@ -58,6 +65,23 @@ describe('SkeletonContenido', () => {
   it('representa el formulario de permisos y roles', () => {
     render(<SkeletonRol titulo="Conductor" />);
     expect(screen.getByLabelText('Cargando rol de conductor')).toBeTruthy();
+  });
+
+  it('representa precargas específicas para pantallas que antes usaban spinners', () => {
+    render(<SkeletonDocumentos />);
+    expect(screen.getByLabelText('Cargando tus documentos')).toBeTruthy();
+    render(<SkeletonPreferencias />);
+    expect(screen.getByLabelText('Cargando preferencias')).toBeTruthy();
+    render(<SkeletonAlertasDemanda />);
+    expect(screen.getByLabelText('Cargando recorridos más solicitados')).toBeTruthy();
+    render(<SkeletonEventos />);
+    expect(screen.getByLabelText('Cargando eventos')).toBeTruthy();
+    render(<SkeletonVehiculos />);
+    expect(screen.getByLabelText('Cargando tus vehículos')).toBeTruthy();
+    render(<SkeletonSeguimientoViaje />);
+    expect(screen.getByLabelText('Cargando seguimiento del viaje')).toBeTruthy();
+    render(<SkeletonSolicitudesRecibidas />);
+    expect(screen.getByLabelText('Cargando solicitudes recibidas')).toBeTruthy();
   });
 
   it('representa las filas de viajes seleccionables de soporte', () => {

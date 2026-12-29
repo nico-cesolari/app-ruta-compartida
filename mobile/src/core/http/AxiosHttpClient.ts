@@ -21,7 +21,7 @@ const TTL_CACHE_LISTADOS_MS = 18_000;
 /** Tiempo adicional máximo para mostrar la última lectura si falla la red. */
 const MAX_STALE_CACHE_MS = 120_000;
 /** Reintentos automáticos solo para lecturas idempotentes y fallos transitorios. */
-const MAX_REINTENTOS_GET = 1;
+const MAX_REINTENTOS_GET = 2;
 const RETRASO_INICIAL_REINTENTO_GET_MS = 250;
 
 export class AxiosHttpClient implements HttpClient {
@@ -212,7 +212,7 @@ export class AxiosHttpClient implements HttpClient {
         return await this.ejecutar(peticion);
       } catch (error) {
         const reintentable = error instanceof AppError
-          && error.code === 'SERVIDOR';
+          && (error.code === 'SERVIDOR' || error.code === 'RED');
         if (!reintentable || signal?.aborted || reintentos >= MAX_REINTENTOS_GET) {
           throw error;
         }
@@ -312,7 +312,10 @@ export class AxiosHttpClient implements HttpClient {
       );
     }
     if (estado === 401) {
-      const rutaNormalizada = ruta.split('?')[0].replace(/\/+$/, '');
+      let rutaNormalizada = ruta.split('?')[0];
+      while (rutaNormalizada.endsWith('/')) {
+        rutaNormalizada = rutaNormalizada.slice(0, -1);
+      }
       const coincideRuta = (esperada: string) =>
         rutaNormalizada === esperada || rutaNormalizada.endsWith(esperada);
 
@@ -412,6 +415,18 @@ export class AxiosHttpClient implements HttpClient {
       );
     }
     if (estado >= 500) {
+      let rutaNormalizada = ruta.split('?')[0];
+      while (rutaNormalizada.endsWith('/')) {
+        rutaNormalizada = rutaNormalizada.slice(0, -1);
+      }
+      if (estado === 503 && rutaNormalizada.endsWith('/viajes/rutas/alternativas')) {
+        const cuerpo = error.response.data as { detail?: unknown } | undefined;
+        const detalle = typeof cuerpo?.detail === 'string' ? cuerpo.detail.trim() : '';
+        // Este endpoint solo devuelve mensajes fijos y seguros del adaptador de Google Routes.
+        if (detalle && detalle.length <= 240) {
+          return new AppError(detalle, 'SERVIDOR');
+        }
+      }
       if (__DEV__) console.warn('[HTTP] Error del servidor.', {
         url: error.config?.url,
         status: estado,

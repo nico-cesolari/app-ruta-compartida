@@ -3,8 +3,6 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
 import { formatearImporte } from '../../../core/utils/moneda';
-import { BotonAccion } from '../BotonAccion';
-import { Icono } from '../Icono';
 import { CampoNumeroPublicacion } from './CampoNumeroPublicacion';
 
 interface ReferenciaPrecio {
@@ -15,9 +13,7 @@ interface ReferenciaPrecio {
 interface Props {
   precio: string;
   monedaCodigo: string;
-  monedaNombre: string;
   monedaDecimales: number;
-  incrementoPrecio: number;
   error?: string;
   consultandoReferencia: boolean;
   referencia: ReferenciaPrecio | null;
@@ -26,13 +22,21 @@ interface Props {
   deshabilitado?: boolean;
 }
 
-/** Edita el precio por asiento y ofrece una referencia orientativa de la ruta. */
+function formatearPrecioDeEntrada(valor: string, decimales: number): string {
+  if (!valor.trim()) return '';
+  const importe = Number(valor);
+  if (!Number.isFinite(importe)) return '';
+  return new Intl.NumberFormat('es-AR', {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+  }).format(importe);
+}
+
+/** Muestra una referencia de la ruta y permite ingresar el importe desde los centavos. */
 export function PrecioPorAsientoPublicacion({
   precio,
   monedaCodigo,
-  monedaNombre,
   monedaDecimales,
-  incrementoPrecio,
   error,
   consultandoReferencia,
   referencia,
@@ -40,107 +44,95 @@ export function PrecioPorAsientoPublicacion({
   onChange,
   deshabilitado = false,
 }: Props) {
-  const importeIncremento = formatearImporte(incrementoPrecio, monedaCodigo);
-  const cambiarPrecio = (delta: number) => {
-    const siguiente = Math.max(0, Math.min(10000000, (Number(precio) || 0) + delta));
-    onChange(String(siguiente));
-  };
+  const decimales = Math.max(0, Math.min(2, Math.floor(monedaDecimales)));
+  const importe = Number(precio);
+  const esGratis = precio.trim().length > 0 && Number.isFinite(importe) && importe === 0;
+  const precioFormateado = formatearPrecioDeEntrada(precio, decimales);
 
   return (
-    <View>
-      <Text style={styles.etiqueta}>Precio por asiento ({monedaCodigo})</Text>
-      <View style={styles.control}>
-        <View style={styles.campo}>
-          <CampoNumeroPublicacion
-            value={precio}
-            placeholder={`Ej. ${incrementoPrecio * 7}`}
-            accessibilityLabel={`Precio por asiento en ${monedaNombre}`}
-            onCampoEnfocado={onCampoEnfocado}
-            permitirDecimales={monedaDecimales > 0}
-            deshabilitado={deshabilitado}
-            onChange={onChange}
-          />
-        </View>
-        <BotonAccion
-          label=""
-          accessibilityLabel={`Restar ${importeIncremento}`}
-          variante="texto"
-          compacto
-          disabled={deshabilitado || Number(precio) <= 0}
-          onPress={() => cambiarPrecio(-incrementoPrecio)}
-          leadingIcon={<Icono nombre="minus" tamano={18} color={colors.primaryDark} />}
-          style={styles.boton}
-        />
-        <BotonAccion
-          label=""
-          accessibilityLabel={`Sumar ${importeIncremento}`}
-          variante="texto"
-          compacto
-          disabled={deshabilitado || Number(precio) >= 10000000}
-          onPress={() => cambiarPrecio(incrementoPrecio)}
-          leadingIcon={<Icono nombre="plus" tamano={18} color={colors.primaryDark} />}
-          style={styles.boton}
-        />
-      </View>
-
-      <Text style={styles.ayuda}>
-        Podés ajustar el importe en pasos de {importeIncremento} o escribir otro valor. Revisá que sea razonable para la distancia y los gastos del recorrido.
-      </Text>
+    <View style={styles.contenedor}>
+      <Text style={styles.titulo}>Precio por asiento</Text>
       {consultandoReferencia ? (
-        <Text style={styles.ayuda}>Buscando precios de viajes similares…</Text>
+        <Text style={styles.referenciaPendiente}>Calculando precio recomendado para este recorrido…</Text>
       ) : referencia ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Usar el precio de referencia de ${formatearImporte(referencia.mediana, monedaCodigo)} por asiento`}
-          accessibilityHint="Completa el precio por asiento con la mediana de viajes similares."
+          accessibilityLabel={`Usar precio recomendado de ${formatearImporte(referencia.mediana, monedaCodigo)}`}
+          accessibilityHint="Completa el importe por asiento con el valor recomendado."
           disabled={deshabilitado}
-          onPress={() => onChange(String(referencia.mediana))}
-          style={({ pressed }) => [styles.referencia, deshabilitado && styles.referenciaDeshabilitada, pressed && styles.referenciaPresionada]}
+          onPress={() => onChange(referencia.mediana.toFixed(decimales))}
+          style={({ pressed }) => [styles.recomendacion, deshabilitado && styles.deshabilitado, pressed && styles.presionada]}
         >
-          <View style={styles.referenciaCabecera}>
-            <View style={styles.referenciaIcono}>
-              <Icono nombre="trending-up" tamano={17} color={colors.primaryDark} />
-            </View>
-            <View style={styles.referenciaEncabezadoTextos}>
-              <Text style={styles.referenciaEtiqueta}>Referencia para esta ruta</Text>
-              <Text style={styles.referenciaCantidad}>
-                {referencia.cantidad} {referencia.cantidad === 1 ? 'viaje similar' : 'viajes similares'}
-              </Text>
-            </View>
-            <Icono nombre="chevron-right" tamano={19} color={colors.primaryDark} />
-          </View>
-          <Text style={styles.referenciaValor}>
-            {formatearImporte(referencia.mediana, monedaCodigo)}
-            <Text style={styles.referenciaUnidad}> por asiento</Text>
+          <Text style={styles.recomendacionEtiqueta}>Precio recomendado</Text>
+          <Text style={styles.recomendacionValor}>{formatearImporte(referencia.mediana, monedaCodigo)}</Text>
+          <Text style={styles.recomendacionDetalle}>
+            Basado en {referencia.cantidad} {referencia.cantidad === 1 ? 'viaje comparable' : 'viajes comparables'} de esta ruta. Tocá para usarlo.
           </Text>
-          <Text style={styles.referenciaAyuda}>
-            Mediana orientativa de precios publicados. Vos elegís el importe final.
-          </Text>
-          <Text style={styles.referenciaAccion}>Usar este precio</Text>
         </Pressable>
-      ) : null}
+      ) : (
+        <View style={styles.recomendacion}>
+          <Text style={styles.recomendacionEtiqueta}>Precio recomendado</Text>
+          <Text style={styles.referenciaPendiente}>Todavía no hay viajes comparables para sugerir un precio.</Text>
+        </View>
+      )}
+      <Text style={styles.etiquetaPrecio}>Ingresá tu precio</Text>
+      <View style={styles.campoPrecio}>
+        <Text style={styles.simboloMoneda}>{monedaCodigo}</Text>
+        <CampoNumeroPublicacion
+          value={precioFormateado}
+          placeholder={decimales > 0 ? '0,00' : '0'}
+          accessibilityLabel={`Precio por asiento en ${monedaCodigo}`}
+          permitirDecimales={decimales > 0}
+          maxDecimales={decimales}
+          modoCentavos
+          onCampoEnfocado={onCampoEnfocado}
+          deshabilitado={deshabilitado}
+          onChange={onChange}
+        />
+      </View>
+      <Text style={styles.ayuda}>Ingresá los números de derecha a izquierda, empezando por los centavos.</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ofrecer este viaje gratis"
+        accessibilityHint="Establece el precio por asiento en cero."
+        accessibilityState={{ selected: esGratis, disabled: Boolean(deshabilitado) }}
+        disabled={deshabilitado}
+        onPress={() => onChange((0).toFixed(decimales))}
+        style={({ pressed }) => [
+          styles.botonGratis,
+          esGratis && styles.botonGratisActivo,
+          deshabilitado && styles.deshabilitado,
+          pressed && styles.presionada,
+        ]}
+      >
+        <Text style={[styles.botonGratisTexto, esGratis && styles.botonGratisTextoActivo]}>GRATIS</Text>
+        <Text style={[styles.botonGratisDetalle, esGratis && styles.botonGratisTextoActivo]}>
+          {esGratis ? 'Este viaje se ofrece sin costo' : 'Ofrecer el viaje sin costo'}
+        </Text>
+      </Pressable>
       {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  etiqueta: { color: colors.ink, fontWeight: '700', fontSize: 13, marginBottom: spacing.xs, marginTop: spacing.xs },
-  ayuda: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginBottom: spacing.md },
-  control: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  campo: { flex: 1 },
-  boton: { width: 46, height: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft, marginBottom: spacing.md },
-  referencia: { padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primarySoftBorder, backgroundColor: colors.primarySoft, marginBottom: spacing.md },
-  referenciaPresionada: { opacity: 0.82, transform: [{ scale: 0.99 }] },
-  referenciaDeshabilitada: { opacity: 0.55 },
-  referenciaCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  referenciaIcono: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: colors.surface },
-  referenciaEncabezadoTextos: { flex: 1, minWidth: 0, gap: 2 },
-  referenciaEtiqueta: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '800' },
-  referenciaCantidad: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
-  referenciaValor: { color: colors.ink, fontSize: 21, lineHeight: 27, fontWeight: '800', marginTop: spacing.sm, fontVariant: ['tabular-nums'] },
-  referenciaUnidad: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
-  referenciaAyuda: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 3 },
-  referenciaAccion: { color: colors.primaryDark, fontSize: 12, fontWeight: '800', marginTop: spacing.sm },
-  error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: spacing.xs },
+  contenedor: { width: '100%', gap: spacing.sm, marginBottom: spacing.md },
+  titulo: { color: colors.ink, fontSize: 16, lineHeight: 21, fontWeight: '800' },
+  recomendacion: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primarySoft, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primarySoftBorder },
+  recomendacionEtiqueta: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '800' },
+  recomendacionValor: { color: colors.ink, fontSize: 30, lineHeight: 38, fontWeight: '900', fontVariant: ['tabular-nums'], marginTop: 2 },
+  recomendacionDetalle: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: 3 },
+  referenciaPendiente: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  etiquetaPrecio: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: '800', marginTop: spacing.xs },
+  campoPrecio: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 74, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primary },
+  simboloMoneda: { color: colors.textMuted, fontSize: 14, fontWeight: '800' },
+  ayuda: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  botonGratis: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  botonGratisActivo: { borderColor: colors.primarySoftBorder, backgroundColor: colors.primarySoft },
+  botonGratisTexto: { color: colors.ink, fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
+  botonGratisTextoActivo: { color: colors.primaryDark },
+  botonGratisDetalle: { flex: 1, color: colors.textMuted, fontSize: 12, textAlign: 'right' },
+  deshabilitado: { opacity: 0.55 },
+  presionada: { opacity: 0.82 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '700' },
 });

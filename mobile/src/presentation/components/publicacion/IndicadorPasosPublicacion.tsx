@@ -3,30 +3,38 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
 
-type PasoPublicacion = 1 | 2 | 3 | 4;
+type PasoPublicacion = 1 | 2 | 3;
+
 const PASOS = [
-  { titulo: 'Ruta', numero: 1 },
-  { titulo: 'Vehículo y precio', numero: 2 },
-  { titulo: 'Condiciones', numero: 3 },
-  { titulo: 'Revisar', numero: 4 },
+  {
+    titulo: 'Recorrido y fecha',
+    detalle: 'Definí origen, destino y cuándo vas a viajar.',
+  },
+  {
+    titulo: 'Vehículo y precio',
+    detalle: 'Elegí el vehículo, las plazas y cuánto cobrar.',
+  },
+  {
+    titulo: 'Condiciones del viaje',
+    detalle: 'Configurá equipaje, mascotas y demás condiciones.',
+  },
 ] as const;
 
-/** Muestra el avance del formulario sin comprimir los nombres en pantallas chicas. */
+/** Resume el avance real del flujo de publicación en sus tres etapas principales. */
 export function IndicadorPasosPublicacion({ paso }: { paso: PasoPublicacion }) {
-  const etapaActual = PASOS.find(etapa => etapa.numero === paso) ?? PASOS[0];
-  const restantes = 4 - paso;
+  const etapaActual = PASOS[paso - 1];
 
   return (
     <View
       style={styles.contenedor}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Paso ${paso} de 4: ${etapaActual.titulo}`}
-      accessibilityValue={{ min: 1, max: 4, now: paso }}
+      accessibilityLabel={`Paso ${paso} de 3: ${etapaActual.titulo}`}
+      accessibilityValue={{ min: 1, max: 3, now: paso }}
     >
       <View style={styles.encabezado}>
         <Text style={styles.etiqueta}>PUBLICAR VIAJE</Text>
-        <Text style={styles.contador}>{paso} / 4</Text>
+        <Text style={styles.contador}>Paso {paso} de 3</Text>
       </View>
 
       <View
@@ -34,13 +42,13 @@ export function IndicadorPasosPublicacion({ paso }: { paso: PasoPublicacion }) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {PASOS.map(etapa => (
+        {PASOS.map((etapa, indice) => (
           <View
-            key={etapa.numero}
+            key={etapa.titulo}
             style={[
               styles.tramo,
-              etapa.numero <= paso && styles.tramoCompletado,
-              etapa.numero === paso && styles.tramoActual,
+              indice + 1 < paso && styles.tramoCompletado,
+              indice + 1 === paso && styles.tramoActual,
             ]}
           />
         ))}
@@ -52,14 +60,12 @@ export function IndicadorPasosPublicacion({ paso }: { paso: PasoPublicacion }) {
         </View>
         <View style={styles.etapaActualTextos}>
           <Text style={styles.titulo}>{etapaActual.titulo}</Text>
-          <Text style={styles.detalle}>
-            {paso === 4
-              ? 'Último paso · Revisá los datos antes de publicar'
-              : `${restantes} ${restantes === 1 ? 'paso restante' : 'pasos restantes'} para publicar`}
-          </Text>
+          <Text style={styles.detalle}>{etapaActual.detalle}</Text>
         </View>
-        <View style={styles.estadoPaso}>
-          <Text style={styles.estadoPasoTexto}>{paso === 4 ? 'REVISIÓN' : 'EN CURSO'}</Text>
+        <View style={[styles.estadoPaso, paso === 3 && styles.estadoPasoFinal]}>
+          <Text style={[styles.estadoPasoTexto, paso === 3 && styles.estadoPasoTextoFinal]}>
+            {paso === 3 ? 'ÚLTIMA' : 'EN CURSO'}
+          </Text>
         </View>
       </View>
     </View>
@@ -67,39 +73,22 @@ export function IndicadorPasosPublicacion({ paso }: { paso: PasoPublicacion }) {
 }
 
 const styles = StyleSheet.create({
-  contenedor: { marginBottom: spacing.lg, paddingHorizontal: 2 },
-  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
+  contenedor: { gap: spacing.sm, marginBottom: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   etiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 1 },
   contador: { color: colors.primaryDark, fontSize: 12, lineHeight: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  progreso: { flexDirection: 'row', gap: 6, marginBottom: spacing.sm },
+  progreso: { flexDirection: 'row', gap: spacing.xs },
   tramo: { flex: 1, height: 5, borderRadius: radius.pill, backgroundColor: colors.border },
   tramoCompletado: { backgroundColor: colors.primarySoftBorder },
-  tramoActual: { height: 6, backgroundColor: colors.primaryAction },
-  etapaActual: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.primarySoftBorder,
-    backgroundColor: colors.primarySoftSurface,
-  },
-  numero: {
-    width: 34,
-    height: 34,
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryAction,
-  },
-  numeroTexto: { color: colors.onPrimary, fontSize: 14, lineHeight: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  tramoActual: { backgroundColor: colors.primaryAction },
+  etapaActual: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xs },
+  numero: { width: 34, height: 34, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  numeroTexto: { color: colors.primaryDark, fontSize: 14, lineHeight: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
   etapaActualTextos: { flex: 1, minWidth: 0, gap: 2 },
   titulo: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
-  detalle: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
-  estadoPaso: { flexShrink: 0, minHeight: 24, justifyContent: 'center', paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
-  estadoPasoTexto: { color: colors.primaryDark, fontSize: 9, lineHeight: 12, fontWeight: '800', letterSpacing: 0.55 },
+  detalle: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  estadoPaso: { flexShrink: 0, minHeight: 24, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  estadoPasoFinal: { backgroundColor: colors.successBg },
+  estadoPasoTexto: { color: colors.primaryDark, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.45 },
+  estadoPasoTextoFinal: { color: colors.success },
 });

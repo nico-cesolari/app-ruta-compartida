@@ -3,12 +3,12 @@
 import React from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { BusFront, Ticket } from 'lucide-react-native';
+import { BusFront, Route, Ticket } from 'lucide-react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../../core/theme/theme';
 
 type NombreIconoFeather = React.ComponentProps<typeof Feather>['name'];
-export type NombreIcono = NombreIconoFeather | 'car' | 'car-front' | 'bus-front' | 'ticket' | 'conductor-cinturon' | 'mercado-pago';
+export type NombreIcono = NombreIconoFeather | 'car' | 'car-front' | 'bus-front' | 'route' | 'ticket' | 'conductor-cinturon' | 'mercado-pago' | 'crosshair';
 
 interface Props {
   nombre: NombreIcono;
@@ -17,11 +17,23 @@ interface Props {
 }
 
 export function Icono({ nombre, tamano = 20, color = colors.text }: Props) {
+  if (nombre === 'crosshair') {
+    return (
+      <Svg width={tamano} height={tamano} viewBox="0 0 24 24" fill="none">
+        <Path d="M12 0.8v4.4M12 18.8v4.4M0.8 12h4.4M18.8 12h4.4" stroke={color} strokeWidth="2.5" strokeLinecap="butt" />
+        <Circle cx="12" cy="12" r="6.7" stroke={color} strokeWidth="2.2" />
+        <Circle cx="12" cy="12" r="3.1" fill={color} />
+      </Svg>
+    );
+  }
   if (nombre === 'car' || nombre === 'car-front') {
     return <FontAwesome name="car" size={tamano} color={color} />;
   }
   if (nombre === 'bus-front') {
     return <BusFront size={tamano} color={color} strokeWidth={2.1} />;
+  }
+  if (nombre === 'route') {
+    return <Route size={tamano} color={color} strokeWidth={2.1} />;
   }
   if (nombre === 'ticket') {
     return (

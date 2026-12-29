@@ -524,8 +524,8 @@ def _importe_coincide(pago: dict[str, Any], paquete: dict[str, Any]) -> bool:
         )
     except (TypeError, ValueError, ErrorCheckoutPaquete):
         return False
-    # RN-075: La comparación se realiza en centavos enteros para evitar errores binarios.
     return (
+        # RN-075: La comparación se realiza en centavos enteros para evitar errores binarios.
         importe_centavos == esperado_centavos
         and paquete.get("metodo_pago_sena") == "mercadopago"
     )

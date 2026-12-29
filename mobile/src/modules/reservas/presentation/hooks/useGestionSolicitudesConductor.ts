@@ -7,7 +7,7 @@ import type {
   EncuentroPasajeroBodyDto,
   ResultadoPropuestaParcialDto,
   SolicitudDto,
-} from '../../data/dto/ReservasDtos';
+} from '../..';
 import type { ServiciosReservasPantalla } from '../ServiciosReservasPantalla';
 
 type SolicitudConResumen = SolicitudDto & {
@@ -31,6 +31,7 @@ interface Opciones {
 interface ResultadoAccion {
   ok: boolean;
   error?: string;
+  viajeSinLugares?: boolean;
 }
 
 const HORARIO_VALIDO = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -150,6 +151,18 @@ export function useGestionSolicitudesConductor({
       const mensaje = error instanceof Error
         ? error.message
         : 'No se pudo completar la operación. Intentá nuevamente.';
+      const viajeSinLugares = /ya no acepta reservas|no (?:quedan|hay) (?:más )?(?:asientos|lugares)|sin (?:más )?(?:asientos|lugares)|(?:asientos|lugares) no disponibles/i.test(mensaje);
+
+      if (viajeSinLugares) {
+        servicios.invalidarCache();
+        try {
+          await recargar();
+        } catch {
+          // Se conserva la respuesta del servidor; el refresco puede reintentarse.
+        }
+        setErrorAccion(null);
+        return { ok: false, viajeSinLugares: true };
+      }
 
       setErrorAccion(mensaje);
       return { ok: false, error: mensaje };

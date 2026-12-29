@@ -8,6 +8,7 @@ import { CIUDADES_FRECUENTES, TripCardSkeleton } from '../../../modules/viajes';
 import type { LocalidadArgentina } from '../../../modules/localidades';
 import { BotonAccion } from '../BotonAccion';
 import { Icono } from '../Icono';
+import { SkeletonFrame } from '../SkeletonFrame';
 
 
 interface RutaFrecuente {
@@ -58,9 +59,11 @@ export function EstadoListaViajesInicio({
 
   if (cargando) {
     return (
-      <View style={{ marginHorizontal: spacing.md, marginTop: spacing.md, marginBottom: spacing.lg, gap: spacing.md }}>
-        {Array.from({ length: 3 }, (_, indice) => <TripCardSkeleton key={indice} />)}
-      </View>
+      <SkeletonFrame etiqueta="Cargando viajes disponibles">
+        <View style={{ marginHorizontal: spacing.md, marginTop: spacing.md, marginBottom: spacing.lg, gap: spacing.md }}>
+          {Array.from({ length: 3 }, (_, indice) => <TripCardSkeleton key={indice} />)}
+        </View>
+      </SkeletonFrame>
     );
   }
 

@@ -12,7 +12,15 @@ export function useServiciosPublicarViaje() {
       container.eventos.crear.ejecutar(datos),
     publicarViaje: (datos: Parameters<typeof container.viajesApi.publicarViaje>[0]) =>
       container.viajesApi.publicarViaje(datos),
+    publicarViajes: (lote: Parameters<typeof container.viajesApi.publicarViajes>[0]) =>
+      container.viajesApi.publicarViajes(lote),
+    obtenerRutasAlternativas: (datos: Parameters<typeof container.viajesApi.obtenerRutasAlternativas>[0]) =>
+      container.viajesApi.obtenerRutasAlternativas(datos),
     obtenerConfiguracionMoneda: () => container.configuracionMoneda.obtener(),
     listarVehiculosConductor: () => container.viajesApi.listarVehiculosConductor(),
+    buscarUbicacionesPublicacion: (consulta: string) => container.viajesApi.buscarUbicacionesPublicacion(consulta),
+    obtenerDetalleUbicacionPublicacion: (placeId: string) => container.viajesApi.obtenerDetalleUbicacionPublicacion(placeId),
+    obtenerUbicacionPorCoordenadasPublicacion: (latitud: number, longitud: number) =>
+      container.viajesApi.obtenerUbicacionPorCoordenadasPublicacion(latitud, longitud),
   }), []);
 }

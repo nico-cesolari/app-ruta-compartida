@@ -19,6 +19,21 @@ os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
 from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
+from modulos.identidad.cifrado_correo import indice_correo
+
+def _usuario_id_por_correo(con, email: str) -> str:
+    """Resuelve una cuenta por su índice HMAC, nunca por el correo cifrado."""
+    fila = con.execute(
+        "SELECT usuario_id FROM credenciales WHERE email_hash = ?",
+        (indice_correo(email),),
+    ).fetchone()
+    if not fila:
+        raise AssertionError(f"No existe una credencial para {email!r}.")
+    return str(fila["usuario_id"])
+
+
+# Este script usa TestClient sin entrar al contexto lifespan; inicializa su DB aislada igual que APP_ENV=test.
+main.db.inicializar()
 
 c = TestClient(main.app)
 
@@ -34,18 +49,27 @@ def _capturar_codigo_verificacion(email: str, codigo: str) -> bool:
 main.correo.enviar_codigo_verificacion = _capturar_codigo_verificacion
 
 
-def _registrar(email: str, password: str = "123456", nombre_licencia: str = "Persona de prueba"):
-    respuesta = c.post("/auth/register", json={"email": email, "password": password})
+def _registrar(
+    email: str,
+    password: str = "RutaCompartidaTest2026!",
+    nombre_licencia: str = "Persona de prueba",
+    fecha_nacimiento: str = "1990-01-01",
+):
+    respuesta = c.post(
+        "/auth/register",
+        json={
+            "email": email,
+            "password": password,
+            "fecha_nacimiento": fecha_nacimiento,
+        },
+    )
     if respuesta.status_code != 202:
         return respuesta
     codigo = _codigos_verificacion_prueba.pop(email)
     confirmacion = c.post("/auth/register/confirmar", json={"email": email, "codigo": codigo})
     if confirmacion.status_code == 201:
         with main.db.conexion() as con:
-            usuario = con.execute(
-                "SELECT google_id FROM usuarios WHERE email = ?", (email,)
-            ).fetchone()
-            usuario_id = usuario["google_id"] if usuario else None
+            usuario_id = _usuario_id_por_correo(con, email)
             if usuario_id:
                 for rol in ("pasajero", "conductor"):
                     con.execute(
@@ -62,17 +86,41 @@ def _registrar(email: str, password: str = "123456", nombre_licencia: str = "Per
                 "motivo": "",
                 "validada_en": ahora,
                 "nombre_completo": nombre_licencia,
+                "consentimiento_analisis_ia": False,
+                "consentimiento_analisis_ia_en": None,
+                "consentimiento_analisis_ia_version": None,
             })
+            patente_prueba = "ZZ" + uuid.uuid4().hex[:5].upper()
             main.db.guardar_perfil_conductor({
                 "usuario_id": usuario_id,
                 "marca_modelo": "Toyota Corolla",
                 "anio": 2022,
-                "patente": "ZZ" + uuid.uuid4().hex[:5].upper(),
+                "patente": patente_prueba,
                 "color": "Blanco",
                 "foto_vehiculo": "foto-de-prueba",
                 "creado": ahora,
                 "actualizado": ahora,
             })
+            # La autorización actual del rol Conductor consulta la flota vigente,
+            # no solo la ficha histórica perfiles_conductor.
+            with main.db.conexion() as con:
+                con.execute(
+                    """INSERT OR IGNORE INTO vehiculos_conductor
+                       (id, usuario_id, marca_modelo, marca, modelo, version,
+                        tipo_vehiculo, asientos_pasajeros, anio, patente, color,
+                        foto_vehiculo, estado, estado_patente, es_principal,
+                        creado, actualizado, revision)
+                       VALUES (?, ?, 'Toyota Corolla', 'Toyota', 'Corolla', NULL,
+                               'auto', 4, 2022, ?, 'Blanco', 'foto-de-prueba',
+                               'activo', 'verificada', 1, ?, ?, 1)""",
+                    (
+                        "vehiculo-prueba-" + usuario_id,
+                        usuario_id,
+                        patente_prueba,
+                        ahora,
+                        ahora,
+                    ),
+                )
     return confirmacion
 
 def _login():
@@ -90,9 +138,7 @@ def test_perfil_pagos_y_paquetes():
         "foto": None,
     })
     with main.db.conexion() as con:
-        usuario_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", ("ana@test.com",)
-        ).fetchone()["google_id"]
+        usuario_id = _usuario_id_por_correo(con, "ana@test.com",)
         con.execute(
             "INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'pasajero')",
             (usuario_id,),
@@ -157,8 +203,8 @@ def test_punto_encuentro_se_guarda_por_reserva_y_lo_ve_el_pasajero():
     h_pasajero = {"Authorization": "Bearer " + pasajero.json()["token"]}
 
     with main.db.conexion() as con:
-        conductor_id = con.execute("SELECT google_id FROM usuarios WHERE email = ?", ("conductor-encuentro@test.com",)).fetchone()["google_id"]
-        pasajero_id = con.execute("SELECT google_id FROM usuarios WHERE email = ?", ("pasajero-encuentro@test.com",)).fetchone()["google_id"]
+        conductor_id = _usuario_id_por_correo(con, "conductor-encuentro@test.com",)
+        pasajero_id = _usuario_id_por_correo(con, "pasajero-encuentro@test.com",)
         con.execute("INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'conductor')", (conductor_id,))
         # La misma cuenta puede probar el caso de intentar reservar su propio viaje.
         con.execute("INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'pasajero')", (conductor_id,))
@@ -236,7 +282,7 @@ def test_punto_encuentro_se_guarda_por_reserva_y_lo_ve_el_pasajero():
     assert otro_pasajero.status_code == 201
     h_otro = {"Authorization": "Bearer " + otro_pasajero.json()["token"]}
     with main.db.conexion() as con:
-        otro_id = con.execute("SELECT google_id FROM usuarios WHERE email = ?", ("pasajero-encuentro-2@test.com",)).fetchone()["google_id"]
+        otro_id = _usuario_id_por_correo(con, "pasajero-encuentro-2@test.com",)
         con.execute("INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'pasajero')", (otro_id,))
     asiento_repetido = c.post(
         "/viajes/viaje-punto-encuentro/solicitudes",
@@ -330,15 +376,9 @@ def test_solicitud_pendiente_se_puede_modificar_y_luego_se_bloquea():
     h_otro = {"Authorization": "Bearer " + otro.json()["token"]}
 
     with main.db.conexion() as con:
-        conductor_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", ("conductor-editar@test.com",)
-        ).fetchone()["google_id"]
-        pasajero_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", ("pasajero-editar@test.com",)
-        ).fetchone()["google_id"]
-        otro_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", ("otro-editar@test.com",)
-        ).fetchone()["google_id"]
+        conductor_id = _usuario_id_por_correo(con, "conductor-editar@test.com",)
+        pasajero_id = _usuario_id_por_correo(con, "pasajero-editar@test.com",)
+        otro_id = _usuario_id_por_correo(con, "otro-editar@test.com",)
         con.execute(
             "INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'conductor')",
             (conductor_id,),
@@ -417,18 +457,9 @@ def test_cancelar_reserva_libera_el_asiento_y_permite_solicitarlo_de_nuevo():
     h_pasajero_nuevo = {"Authorization": "Bearer " + pasajero_nuevo.json()["token"]}
 
     with main.db.conexion() as con:
-        conductor_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?",
-            ("conductor-asiento-libre@test.com",),
-        ).fetchone()["google_id"]
-        pasajero_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?",
-            ("pasajero-asiento-libre@test.com",),
-        ).fetchone()["google_id"]
-        pasajero_nuevo_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?",
-            ("pasajero-asiento-libre-2@test.com",),
-        ).fetchone()["google_id"]
+        conductor_id = _usuario_id_por_correo(con, "conductor-asiento-libre@test.com",)
+        pasajero_id = _usuario_id_por_correo(con, "pasajero-asiento-libre@test.com",)
+        pasajero_nuevo_id = _usuario_id_por_correo(con, "pasajero-asiento-libre-2@test.com",)
         for usuario_id, rol in (
             (conductor_id, "conductor"),
             (pasajero_id, "pasajero"),
@@ -507,7 +538,7 @@ def test_cancelar_reserva_libera_el_asiento_y_permite_solicitarlo_de_nuevo():
 def test_rutas_protegidas_y_google_invalido():
     assert c.get("/paquetes").status_code in (401, 403)
     assert c.put("/solicitudes/demo/punto-encuentro", json={"punto_encuentro": "Terminal"}).status_code in (401, 403)
-    assert c.post("/auth/google", json={"id_token": "basura"}).status_code in (401, 503)
+    assert c.post("/auth/google", json={"id_token": "token-invalido-" + "x" * 64}).status_code in (401, 503)
 
 
 def test_distribucion_asientos_segun_capacidad_y_modelo():
@@ -577,9 +608,7 @@ def test_solicitud_reserva_rechaza_viaje_completo_propio_duplicado_y_pasado():
         respuesta = _registrar(email)
         assert respuesta.status_code == 201
         with main.db.conexion() as con:
-            usuario_id = con.execute(
-                "SELECT google_id FROM usuarios WHERE email = ?", (email,)
-            ).fetchone()["google_id"]
+            usuario_id = _usuario_id_por_correo(con, email,)
         return email, usuario_id, {"Authorization": "Bearer " + respuesta.json()["token"]}
 
     _, conductor_id, h_conductor = crear_cuenta("conductor")
@@ -652,9 +681,7 @@ def test_perfil_publico_no_expone_datos_privados_y_restringe_terceros():
     assert registro.status_code == 201
     cabecera = {"Authorization": "Bearer " + registro.json()["token"]}
     with main.db.conexion() as con:
-        usuario_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", (email,)
-        ).fetchone()["google_id"]
+        usuario_id = _usuario_id_por_correo(con, email,)
 
     actualizacion = c.put(
         "/me",
@@ -693,12 +720,8 @@ def test_politica_mascotas_y_bebes_en_publicacion_y_reserva():
     h_pasajero = {"Authorization": "Bearer " + pasajero.json()["token"]}
 
     with main.db.conexion() as con:
-        conductor_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", (f"conductor-companeros-{sufijo}@test.com",)
-        ).fetchone()["google_id"]
-        pasajero_id = con.execute(
-            "SELECT google_id FROM usuarios WHERE email = ?", (f"pasajero-companeros-{sufijo}@test.com",)
-        ).fetchone()["google_id"]
+        conductor_id = _usuario_id_por_correo(con, f"conductor-companeros-{sufijo}@test.com",)
+        pasajero_id = _usuario_id_por_correo(con, f"pasajero-companeros-{sufijo}@test.com",)
         con.execute("INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'conductor')", (conductor_id,))
         con.execute("INSERT OR IGNORE INTO roles_usuario (usuario_id, rol) VALUES (?, 'pasajero')", (pasajero_id,))
         salida = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
@@ -763,10 +786,7 @@ def test_confirmacion_cobro_persistente_por_asiento_y_conductor():
         assert respuesta.status_code == 201
         token = {"Authorization": "Bearer " + respuesta.json()["token"]}
         with main.db.conexion() as con:
-            usuario_id = con.execute(
-                "SELECT google_id FROM usuarios WHERE email = ?",
-                (f"{nombre}-{sufijo}@test.com",),
-            ).fetchone()["google_id"]
+            usuario_id = _usuario_id_por_correo(con, f"{nombre}-{sufijo}@test.com",)
         return usuario_id, token
 
     conductor_id, h_conductor = crear_cuenta("conductor-cobro")

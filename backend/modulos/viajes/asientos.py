@@ -18,7 +18,7 @@ LAYOUT_ASIENTOS_POR_DEFECTO = [
 
 def modelo_para_layout(tipo_vehiculo: object, modelo: object = None) -> object:
     """Aplica la misma precedencia de publicación: tipo explícito antes que marca/modelo."""
-    if tipo_vehiculo in {"colectivo", "trafic"}:
+    if tipo_vehiculo in {"colectivo", "trafic", "camion"}:
         return tipo_vehiculo
     return modelo
 

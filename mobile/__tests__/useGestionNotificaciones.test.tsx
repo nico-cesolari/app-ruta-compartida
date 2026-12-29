@@ -79,8 +79,11 @@ describe('useGestionNotificaciones', () => {
 
     await waitFor(() => expect(result.current.notificaciones).toHaveLength(2));
 
+    const nueva = result.current.notificaciones.find(notificacion => notificacion.id === 'nueva');
+    expect(nueva).toBeDefined();
+
     act(() => {
-      result.current.eliminarConDeshacer(result.current.notificaciones[0]);
+      result.current.eliminarConDeshacer(nueva!);
     });
 
     expect(result.current.notificaciones.map(n => n.id)).toEqual(['antigua']);

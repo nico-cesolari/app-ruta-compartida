@@ -29,7 +29,16 @@ import { BotonAccion } from './BotonAccion';
 import { ChipEstado, type EstadoChip } from './ChipEstado';
 import { Icono } from './Icono';
 import { styles } from './CentroOperacionesViaje.styles';
+import { PanelCobrosCentroOperaciones } from './PanelCobrosCentroOperaciones';
+import { PanelParadasCentroOperaciones } from './PanelParadasCentroOperaciones';
+import { PanelEnviosCentroOperaciones } from './PanelEnviosCentroOperaciones';
+import { PanelUbicacionCentroOperaciones } from './PanelUbicacionCentroOperaciones';
 import {
+  etiquetaEtapa,
+  textoEstadoReserva,
+  metodoPagoLegible,
+  nombresSolicitud,
+  errorLegible,
   calcularTotalCobrado,
   calcularTotalComprometido,
   prepararDestinatariosAvisoMasivo,
@@ -37,7 +46,6 @@ import {
   resumirCentroOperaciones,
   resumirCobrosPorMoneda,
   indexarPagosQrPorAsiento,
-  textoEstadoPagoQr,
   type EtapaOperativaViaje,
 } from '../utils/CentroOperacionesViaje.utils';
 
@@ -63,56 +71,6 @@ const pestañas: {
   { id: 'envios', titulo: 'Envíos', icono: 'package' },
   { id: 'gps', titulo: 'Ubicación', icono: 'navigation' },
 ];
-
-function etiquetaEtapa(etapa: EtapaOperativaViaje): string {
-  if (etapa === 'programado') return 'Programado';
-  if (etapa === 'listo_para_salir') return 'Listo para salir';
-  if (etapa === 'en_curso') return 'En curso';
-  if (etapa === 'finalizado') return 'Finalizado';
-  return 'Cancelado';
-}
-
-function textoEstadoReserva(estado: string): string {
-  if (estado === 'aceptada') return 'Confirmada';
-  if (estado === 'rechazada') return 'Rechazada';
-  if (estado === 'cancelada') return 'Cancelada';
-  return 'Pendiente';
-}
-
-function metodoPagoLegible(metodo?: string | null): string {
-  if (metodo === 'mercadopago') return 'Mercado Pago';
-  if (metodo === 'transferencia') return 'Transferencia';
-  if (metodo === 'efectivo') return 'Efectivo';
-  return 'A coordinar';
-}
-
-function textoEstadoEnvio(paquete: PackageRequest): string {
-  if (paquete.estado === 'pendiente_pago') return 'Seña pendiente';
-  if (paquete.estado === 'pendiente') {
-    return paquete.estadoPagoSena === 'pendiente_verificacion'
-      ? 'Seña en verificación'
-      : paquete.estadoPagoSena === 'pagada'
-        ? 'Listo para aceptar'
-        : 'Esperando seña';
-  }
-  if (paquete.estado === 'aceptado') return 'En traslado';
-  if (paquete.estado === 'entregado') return 'Entregado';
-  return 'Cancelado';
-}
-
-function nombresSolicitud(solicitud: SolicitudDto): string[] {
-  const nombres = (solicitud.pasajeros ?? [])
-    .map(pasajero => pasajero.nombre_completo?.trim()
-      || [pasajero.nombre, pasajero.apellido].filter(Boolean).join(' ').trim())
-    .filter(Boolean);
-  return nombres.length ? nombres : [solicitud.pasajero_nombre?.trim() || 'Pasajero'];
-}
-
-function errorLegible(error: unknown, alternativa: string): string {
-  return error instanceof Error && error.message.trim()
-    ? error.message
-    : alternativa;
-}
 
 export function CentroOperacionesViaje({
   viaje,
@@ -160,7 +118,7 @@ export function CentroOperacionesViaje({
   const etapa = resolverEtapaOperativa(
     viaje.estado,
     Boolean(seguimiento?.activo),
-    viaje.fecha_salida_local || viaje.fecha_salida,
+    viaje.fecha_salida || viaje.fecha_salida_local || '',
   );
   const resumen = useMemo(
     () => resumirCentroOperaciones(solicitudes, envios),
@@ -539,7 +497,7 @@ export function CentroOperacionesViaje({
         : etapa === 'finalizado'
           ? 'finalizado'
           : 'cancelado';
-  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida_local || viaje.fecha_salida);
+  const salidaTexto = formatearFechaHoraRuta(viaje.fecha_salida || viaje.fecha_salida_local || '');
   const operacionesCerradas = etapa === 'finalizado' || etapa === 'cancelado';
   const etiquetaAccionOperativa = etapa === 'finalizado'
     ? 'Ver resumen'
@@ -692,7 +650,7 @@ export function CentroOperacionesViaje({
                 <View style={styles.resumenItem}>
                   <View style={styles.resumenEtiquetaFila}>
                     <Icono nombre="layout" tamano={14} color={colors.textMuted} />
-                    <Text style={styles.resumenEtiqueta}>Plazas libres</Text>
+                    <Text style={styles.resumenEtiqueta}>Lugares libres</Text>
                   </View>
                   <Text style={styles.resumenValor}>{Math.max(0, Number(viaje.asientos_disponibles) || 0)}</Text>
                 </View>
@@ -730,7 +688,7 @@ export function CentroOperacionesViaje({
                   <Text style={styles.datoEtiqueta}>Estado de publicación</Text>
                   <Text style={styles.datoValor}>
                     {viaje.estado === 'completo'
-                      ? 'Sin plazas libres'
+                      ? 'Sin lugares disponibles'
                       : viaje.estado === 'publicado'
                         ? 'Publicado'
                         : etiquetaEtapa(etapa)}
@@ -880,7 +838,7 @@ export function CentroOperacionesViaje({
                       </View>
                     </View>
                     <Text style={styles.filaDetalle}>
-                      {solicitud.cantidad_asientos} {solicitud.cantidad_asientos === 1 ? 'plaza' : 'plazas'}
+                      {solicitud.cantidad_asientos} {solicitud.cantidad_asientos === 1 ? 'lugar' : 'lugares'}
                       {' · '}{metodoPagoLegible(solicitud.metodo_pago)}
                     </Text>
                     {nombres.map((nombre, indice) => (
@@ -949,390 +907,62 @@ export function CentroOperacionesViaje({
             </View>
           ) : null}
 
-          {!cargando && pestaña === 'cobros' ? (
-            <View style={styles.seccion}>
-              <Text style={styles.seccionTitulo}>Conciliación de cobros</Text>
-              <Text style={styles.seccionAyuda}>
-                Las transferencias y el efectivo se registran manualmente cuando verificás el ingreso. Los QR dinámicos conectados a Mercado Pago se concilian con el proveedor antes de marcarse como acreditados; un link o QR estático no confirma un pago por sí solo.
-              </Text>
-              {cobrosCargados ? (
-                <View style={styles.resumenGrid}>
-                  <View style={styles.resumenItem}>
-                    <Text style={styles.resumenEtiqueta}>Acordado</Text>
-                    <Text style={styles.datoValor}>
-                      {formatearPrecio(totalComprometido, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}
-                    </Text>
-                  </View>
-                  <View style={styles.resumenItem}>
-                    <Text style={styles.resumenEtiqueta}>Confirmado</Text>
-                    <Text style={[styles.datoValor, { color: colors.success }]}>
-                      {formatearPrecio(totalCobrado, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}
-                    </Text>
-                  </View>
-                  <View style={styles.resumenItem}>
-                    <Text style={styles.resumenEtiqueta}>Pendiente</Text>
-                    <Text style={[styles.datoValor, { color: totalPendiente > 0 ? colors.warning : colors.success }]}>
-                      {formatearPrecio(totalPendiente, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 2)}
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-              {cobrosEnOtrasMonedas.length > 0 ? (
-                <View
-                  accessible
-                  accessibilityRole="text"
-                  accessibilityLabel={[
-                    'Hay cobros acreditados en monedas distintas a ' + monedaViaje + '.',
-                    ...cobrosEnOtrasMonedas.map(grupo =>
-                      formatearPrecio(grupo.total, grupo.moneda_codigo, grupo.moneda_decimales)
-                        + ', ' + grupo.cantidad + (grupo.cantidad === 1 ? ' asiento' : ' asientos'),
-                    ),
-                    'Estos importes no se convierten ni se descuentan del saldo del viaje.',
-                  ].join(' ')}
-                  style={styles.aviso}
-                >
-                  <Text style={styles.avisoTexto}>
-                    Hay cobros acreditados en otras monedas. Se muestran por separado y no se convierten ni se descuentan del saldo en {monedaViaje}.
-                  </Text>
-                  {cobrosEnOtrasMonedas.map(grupo => (
-                    <Text key={grupo.moneda_codigo} style={styles.avisoTexto}>
-                      {grupo.moneda_codigo}: {formatearPrecio(
-                        grupo.total,
-                        grupo.moneda_codigo,
-                        grupo.moneda_decimales,
-                      )} · {grupo.cantidad} {grupo.cantidad === 1 ? 'asiento' : 'asientos'}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
-              <View style={styles.datoFila}>
-                <Text style={styles.datoEtiqueta}>Asientos con cobro confirmado</Text>
-                <Text style={styles.datoValor}>
-                  {cobrosCargados ? `${cobrosConfirmados.length} de ${resumen.pasajerosConfirmados}` : 'Sin consultar'}
-                </Text>
-              </View>
-              {cargandoCobros ? (
-                <View
-                  accessible
-                  accessibilityRole="progressbar"
-                  accessibilityLabel="Consultando confirmaciones de cobro"
-                  accessibilityState={{ busy: true }}
-                  accessibilityLiveRegion="polite"
-                  style={styles.carga}
-                >
-                  <ActivityIndicator color={colors.primaryAction} />
-                  <Text style={styles.cargaTexto} importantForAccessibility="no">Consultando confirmaciones de cobro…</Text>
-                </View>
-              ) : null}
-              {errorCobros ? (
-                <View style={styles.avisoError}>
-                  <Text style={styles.avisoErrorTexto}>{errorCobros}</Text>
-                  <BotonAccion
-                    label="Reintentar consulta"
-                    variante="texto"
-                    onPress={() => { void cargarCobros(); }}
-                    style={styles.avisoAccion}
-                    labelStyle={styles.avisoAccionTexto}
-                  />
-                </View>
-              ) : null}
-              {solicitudesAceptadas.length ? solicitudesAceptadas.map(solicitud => {
-                const pagosSolicitud = cobrosPorSolicitud.get(solicitud.id) ?? [];
-                const cantidadPlazas = Math.max(0, Math.floor(Number(solicitud.cantidad_asientos) || 0));
-                const nombres = nombresSolicitud(solicitud);
-                return (
-                  <View key={solicitud.id} style={styles.fila}>
-                    <Text style={styles.filaTitulo}>{solicitud.pasajero_nombre || nombres[0]}</Text>
-                    <View style={styles.datoFila}>
-                      <Text style={styles.datoEtiqueta}>Método informado</Text>
-                      <Text style={styles.datoValor}>{metodoPagoLegible(solicitud.metodo_pago)}</Text>
-                    </View>
-                    <View style={styles.datoFila}>
-                      <Text style={styles.datoEtiqueta}>Importe acordado</Text>
-                      <Text style={styles.datoValor}>
-                        {formatearPrecio(
-                          Math.max(0, Number(solicitud.cantidad_asientos) || 0)
-                            * Math.max(0, Number(solicitud.precio_por_asiento ?? viaje.precio_por_asiento) || 0),
-                          viaje.moneda_codigo ?? 'ARS',
-                          viaje.moneda_decimales ?? 2,
-                        )}
-                      </Text>
-                    </View>
-                    {Array.from({ length: cantidadPlazas }, (_, indice) => {
-                      const numeroAsiento = indice + 1;
-                      const pago = pagosSolicitud.find(item => item.asiento_numero === numeroAsiento);
-                      const pagoQr = pagosQrPorAsiento.get(`${solicitud.id}:${numeroAsiento}`);
-                      const persona = solicitud.pasajeros?.[indice];
-                      const nombre = persona?.nombre_completo?.trim()
-                        || [persona?.nombre, persona?.apellido].filter(Boolean).join(' ').trim()
-                        || nombres[indice]
-                        || (indice === 0 ? solicitud.pasajero_nombre || 'Pasajero' : `Acompañante ${numeroAsiento}`);
-                      const confirmadoEn = pago ? new Date(pago.confirmado_en) : null;
-                      const fechaConfirmacion = confirmadoEn && Number.isFinite(confirmadoEn.getTime())
-                        ? formatearFechaHoraRuta(confirmadoEn)
-                        : 'Fecha no disponible';
-                      return (
-                        <View key={solicitud.id + ':cobro:' + numeroAsiento} style={styles.datoFila}>
-                          <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text style={styles.filaDetalle}>Asiento {numeroAsiento} · {nombre}</Text>
-                            <Text style={styles.filaDetalle}>
-                              {pago?.estado_pago === 'reintegrado'
-                                ? `Reintegrado · ${fechaConfirmacion}`
-                                : pago?.estado_pago === 'pagado'
-                                  ? `Acreditado · ${fechaConfirmacion}`
-                                  : pago?.estado_pago === 'pendiente'
-                                    ? `Pendiente de confirmación · ${fechaConfirmacion}`
-                                    : pago
-                                      ? 'Registro sin confirmar'
-                                      : pagoQr
-                                        ? textoEstadoPagoQr(pagoQr)
-                                        : cobrosCargados && pagosQrCargados
-                                          ? 'Pendiente de confirmación'
-                                          : 'Estado sin consultar'}
-                            </Text>
-                          </View>
-                          <Text style={[styles.datoValor, pago?.estado_pago === 'pagado' ? { color: colors.success } : { color: colors.textMuted }]}>
-                            {pago
-                              ? formatearPrecio(pago.importe, pago.moneda_codigo, pago.moneda_decimales)
-                              : '—'}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                );
-              }) : (
-                <View style={styles.vacio}>
-                  <Icono nombre="credit-card" tamano={20} color={colors.textMuted} />
-                  <Text style={styles.vacioTitulo}>Todavía no hay reservas aceptadas</Text>
-                  <Text style={styles.vacioTexto}>Los asientos aparecerán cuando confirmes solicitudes.</Text>
-                </View>
-              )}
-              <BotonAccion
-                label="Actualizar conciliación"
-                variante="contorno"
-                cargando={cargandoCobros}
-                disabled={cargandoCobros}
-                onPress={() => { void cargarCobros(); }}
-                leadingIcon={<Icono nombre="refresh-cw" tamano={15} color={colors.primaryDark} />}
-                style={styles.pieBoton}
-                labelStyle={styles.pieTexto}
-              />
-              <BotonAccion
-                label="Ir al seguimiento para cobrar"
-                variante="principal"
-                disabled={!solicitudesAceptadas.length || etapa === 'cancelado'}
-                onPress={() => onAbrirSeguimiento(viaje.id)}
-                leadingIcon={<Icono nombre="grid" tamano={16} color={colors.onPrimary} />}
-                style={styles.pieBoton}
-                labelStyle={styles.pieTexto}
-              />
-            </View>
-          ) : null}
+          <PanelCobrosCentroOperaciones
+            visible={!cargando && pestaña === 'cobros'}
+            viaje={viaje}
+            etapa={etapa}
+            onAbrirSeguimiento={onAbrirSeguimiento}
+            cobrosCargados={cobrosCargados}
+            cobrosConfirmados={cobrosConfirmados}
+            cobrosEnOtrasMonedas={cobrosEnOtrasMonedas}
+            monedaViaje={monedaViaje}
+            cobrosPorSolicitud={cobrosPorSolicitud}
+            pagosQrPorAsiento={pagosQrPorAsiento}
+            pagosQrCargados={pagosQrCargados}
+            solicitudesAceptadas={solicitudesAceptadas}
+            resumen={resumen}
+            totalCobrado={totalCobrado}
+            totalComprometido={totalComprometido}
+            totalPendiente={totalPendiente}
+            cargandoCobros={cargandoCobros}
+            errorCobros={errorCobros}
+            onReintentar={cargarCobros}
+          />
 
-          {!cargando && pestaña === 'paradas' ? (
-            <View style={styles.seccion}>
-              <Text style={styles.seccionTitulo}>Puntos de paso del recorrido</Text>
-              <Text style={styles.seccionAyuda}>Las paradas adicionales organizan el recorrido y se sincronizan con el seguimiento.</Text>
-              {paradas.length ? paradas.map(parada => (
-                <View key={parada.id} style={styles.fila}>
-                  <View style={styles.filaCabecera}>
-                    <Text style={styles.filaTitulo}>{parada.orden}. {parada.nombre}</Text>
-                    <View style={[styles.etiquetaEstado, parada.estado === 'completada' && styles.etiquetaAceptada]}>
-                      <Text style={[styles.etiquetaEstadoTexto, parada.estado === 'completada' && styles.etiquetaAceptadaTexto]}>
-                        {parada.estado === 'completada' ? 'Completada' : 'Pendiente'}
-                      </Text>
-                    </View>
-                  </View>
-                  {parada.estado === 'pendiente' ? (
-                    <BotonAccion
-                      label="Marcar como completada"
-                      variante="secundario"
-                      disabled={operacionesCerradas}
-                      cargando={Boolean(acciones['parada:' + parada.id])}
-                      onPress={() => actualizarParada(parada)}
-                      style={styles.accionPequena}
-                      labelStyle={styles.accionPequenaTexto}
-                    />
-                  ) : null}
-                </View>
-              )) : (
-                <View style={styles.vacio}>
-                  <Icono nombre="map-pin" tamano={20} color={colors.textMuted} />
-                  <Text style={styles.vacioTitulo}>Sin paradas adicionales</Text>
-                  <Text style={styles.vacioTexto}>Podés agregar puntos de paso para organizar mejor el recorrido.</Text>
-                </View>
-              )}
-              {!operacionesCerradas ? (
-                <View style={styles.seccion}>
-                  <Text style={styles.campoEtiqueta}>Agregar parada</Text>
-                  <View style={styles.campoFila}>
-                    <TextInput
-                      value={nuevaParada}
-                      onChangeText={setNuevaParada}
-                      placeholder="Nombre o referencia del lugar"
-                      placeholderTextColor={colors.textMuted}
-                      maxLength={120}
-                      style={[styles.campo, styles.campoExpandido]}
-                    />
-                    <BotonAccion
-                      label="Agregar"
-                      variante="principal"
-                      disabled={!nuevaParada.trim()}
-                      cargando={Boolean(acciones['parada:nueva'])}
-                      onPress={agregarParada}
-                      style={styles.accionPequena}
-                      labelStyle={styles.accionPequenaTexto}
-                    />
-                  </View>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
 
-          {!cargando && pestaña === 'envios' ? (
-            <View style={styles.seccion}>
-              <Text style={styles.seccionTitulo}>Envíos asociados</Text>
-              <Text style={styles.seccionAyuda}>Los paquetes de esta publicación conservan acá su estado de seña y entrega.</Text>
-              {cargandoEnvios ? (
-                <View
-                  accessible
-                  accessibilityRole="progressbar"
-                  accessibilityLabel="Cargando envíos"
-                  accessibilityState={{ busy: true }}
-                  accessibilityLiveRegion="polite"
-                  style={styles.carga}
-                >
-                  <ActivityIndicator color={colors.primaryAction} />
-                  <Text style={styles.cargaTexto} importantForAccessibility="no">Cargando envíos…</Text>
-                </View>
-              ) : null}
-              {!cargandoEnvios && !Boolean(viaje.acepta_paquetes) ? (
-                <View style={styles.vacio}>
-                  <Icono nombre="package" tamano={20} color={colors.textMuted} />
-                  <Text style={styles.vacioTitulo}>Este viaje no admite envíos</Text>
-                  <Text style={styles.vacioTexto}>La publicación está configurada solo para pasajeros.</Text>
-                </View>
-              ) : null}
-              {!cargandoEnvios && Boolean(viaje.acepta_paquetes) && envios.length === 0 ? (
-                <View style={styles.vacio}>
-                  <Icono nombre="package" tamano={20} color={colors.textMuted} />
-                  <Text style={styles.vacioTitulo}>
-                    {hayMasEnvios ? 'Todavía no aparecen envíos de este viaje' : 'Todavía no hay envíos'}
-                  </Text>
-                  <Text style={styles.vacioTexto}>
-                    {hayMasEnvios
-                      ? 'Hay más solicitudes en el historial para consultar.'
-                      : 'Las solicitudes de paquetes para este viaje aparecerán acá.'}
-                  </Text>
-                </View>
-              ) : null}
-              {!cargandoEnvios && envios.map(paquete => {
-                const puedeAceptar = paquete.estado === 'pendiente' && paquete.estadoPagoSena === 'pagada';
-                const puedeEntregar = paquete.estado === 'aceptado';
-                return (
-                  <View key={paquete.id} style={styles.fila}>
-                    <View style={styles.filaCabecera}>
-                      <Text style={styles.filaTitulo} numberOfLines={2}>{paquete.descripcion}</Text>
-                      <View style={[
-                        styles.etiquetaEstado,
-                        (paquete.estado === 'aceptado' || paquete.estado === 'entregado') && styles.etiquetaAceptada,
-                        (paquete.estado === 'pendiente' || paquete.estado === 'pendiente_pago') && styles.etiquetaPendiente,
-                      ]}>
-                        <Text style={[
-                          styles.etiquetaEstadoTexto,
-                          (paquete.estado === 'aceptado' || paquete.estado === 'entregado') && styles.etiquetaAceptadaTexto,
-                          (paquete.estado === 'pendiente' || paquete.estado === 'pendiente_pago') && styles.etiquetaPendienteTexto,
-                        ]}>{textoEstadoEnvio(paquete)}</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.filaDetalle}>
-                      {paquete.tamano.toUpperCase()} · {paquete.pesoKg.toLocaleString('es-AR')} kg · Destinatario: {paquete.destinatario}
-                    </Text>
-                    {paquete.telefonoDestinatario ? (
-                      <Text style={styles.filaDetalle}>Contacto: {paquete.telefonoDestinatario}</Text>
-                    ) : null}
-                    <Text style={styles.filaDetalle}>
-                      Seña: {formatearPrecio(paquete.senaSeguridad, paquete.monedaCodigo ?? 'ARS', paquete.monedaDecimales ?? 2)}
-                      {' · '}{paquete.estadoPagoSena === 'pagada'
-                        ? 'Confirmada'
-                        : paquete.estadoPagoSena === 'pendiente_verificacion'
-                          ? 'En verificación'
-                          : 'Pendiente'}
-                    </Text>
-                    {puedeAceptar || puedeEntregar ? (
-                      <BotonAccion
-                        label={puedeAceptar ? 'Aceptar envío' : 'Marcar entregado'}
-                        variante={puedeAceptar ? 'principal' : 'secundario'}
-                        cargando={Boolean(acciones['envio:' + paquete.id])}
-                        onPress={() => actualizarEnvio(paquete, puedeAceptar ? 'aceptado' : 'entregado')}
-                        style={styles.accion}
-                        labelStyle={styles.accionTexto}
-                      />
-                    ) : null}
-                  </View>
-                );
-              })}
-              {Boolean(viaje.acepta_paquetes) && hayMasEnvios ? (
-                <BotonAccion
-                  label="Cargar más envíos"
-                  variante="contorno"
-                  cargando={cargandoEnvios}
-                  disabled={cargandoEnvios}
-                  onPress={() => { void cargarEnvios(); }}
-                  leadingIcon={<Icono nombre="refresh-cw" tamano={15} color={colors.primaryDark} />}
-                  style={styles.pieBoton}
-                  labelStyle={styles.pieTexto}
-                />
-              ) : null}
-            </View>
-          ) : null}
+          <PanelParadasCentroOperaciones
+            visible={!cargando && pestaña === 'paradas'}
+            paradas={paradas}
+            operacionesCerradas={operacionesCerradas}
+            acciones={acciones}
+            nuevaParada={nuevaParada}
+            onCambiarNuevaParada={setNuevaParada}
+            onActualizarParada={actualizarParada}
+            onAgregarParada={agregarParada}
+          />
 
-          {!cargando && pestaña === 'gps' ? (
-            <View style={styles.seccion}>
-              <Text style={styles.seccionTitulo}>Ubicación en tiempo real</Text>
-              <Text style={styles.seccionAyuda}>
-                {seguimiento?.activo
-                  ? 'Los pasajeros pueden consultar tu ubicación durante el recorrido.'
-                  : etapa === 'finalizado'
-                    ? 'El seguimiento quedó detenido al finalizar el viaje.'
-                    : 'La ubicación se compartirá con los pasajeros cuando actives el seguimiento.'}
-              </Text>
-              <View style={styles.fila}>
-                <View style={styles.datoFila}>
-                  <Text style={styles.datoEtiqueta}>Estado de ubicación</Text>
-                  <Text style={styles.datoValor}>{seguimiento?.activo ? 'Compartiendo ubicación' : 'Sin seguimiento activo'}</Text>
-                </View>
-                {seguimiento?.actualizado ? (
-                  <View style={styles.datoFila}>
-                    <Text style={styles.datoEtiqueta}>Última actualización</Text>
-                    <Text style={styles.datoValor}>{formatearFechaHoraRuta(seguimiento.actualizado)}</Text>
-                  </View>
-                ) : null}
-                {seguimiento?.eta_segundos != null ? (
-                  <View style={styles.datoFila}>
-                    <Text style={styles.datoEtiqueta}>Llegada estimada</Text>
-                    <Text style={styles.datoValor}>{Math.max(1, Math.round(seguimiento.eta_segundos / 60))} min</Text>
-                  </View>
-                ) : null}
-                {seguimiento?.distancia_restante_m != null ? (
-                  <View style={styles.datoFila}>
-                    <Text style={styles.datoEtiqueta}>Distancia restante</Text>
-                    <Text style={styles.datoValor}>{(seguimiento.distancia_restante_m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km</Text>
-                  </View>
-                ) : null}
-              </View>
-              <BotonAccion
-                label={etiquetaAccionOperativa}
-                variante="principal"
-                disabled={etapa === 'cancelado'}
-                onPress={() => onAbrirSeguimiento(viaje.id)}
-                leadingIcon={<Icono nombre="navigation" tamano={16} color={colors.onPrimary} />}
-                style={styles.pieBoton}
-                labelStyle={styles.pieTexto}
-              />
-            </View>
-          ) : null}
+
+          <PanelEnviosCentroOperaciones
+            visible={!cargando && pestaña === 'envios'}
+            viaje={viaje}
+            envios={envios}
+            cargandoEnvios={cargandoEnvios}
+            hayMasEnvios={hayMasEnvios}
+            acciones={acciones}
+            onActualizarEnvio={actualizarEnvio}
+            onCargarMas={cargarEnvios}
+          />
+
+
+          <PanelUbicacionCentroOperaciones
+            visible={!cargando && pestaña === 'gps'}
+            viaje={viaje}
+            etapa={etapa}
+            seguimiento={seguimiento}
+            etiquetaAccionOperativa={etiquetaAccionOperativa}
+            onAbrirSeguimiento={onAbrirSeguimiento}
+          />
+
 
           {pestaña === 'resumen' && !cargando ? (
             <View style={styles.pie}>

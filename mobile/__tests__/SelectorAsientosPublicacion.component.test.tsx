@@ -30,6 +30,8 @@ const propsBase = {
   asientos: '3',
   tipoVehiculo: 'auto' as const,
   noDisponibles: [] as string[],
+  ocupadosConductor: [] as string[],
+  onCambiarOcupadosConductor: jest.fn(),
   onCambiarAsientos: jest.fn(),
   onCambiarNoDisponibles: jest.fn(),
 };

@@ -14,7 +14,7 @@ CASOS = (
     ("modulos/viajes/casos_uso/solicitudes_creacion.py", "if repositorio.tiene_solicitud_activa(con, viaje_id, pasajero_id):", "RN-023", "#"),
     ("modulos/viajes/casos_uso/solicitudes.py", 'if fila["conductor_id"] != usuario_id:', "RN-021", "#"),
     ("modulos/pagos/casos_uso/paquetes.py", 'if paquete["estado_pago_sena"] != "pagada":', "RN-066", "#"),
-    ("modulos/pagos/casos_uso/cobros_viaje.py", "if parsed.scheme != \"https\" or parsed.netloc.lower() not in dominios:", "RN-067", "#"),
+    ("modulos/pagos/politicas_enlaces.py", "return (", "RN-067", "#"),
     ("modulos/mensajeria/casos_uso/mensajes.py", "if autor_id not in participantes:", "RN-040", "#"),
     ("modulos/mensajeria/casos_uso/adjuntos.py", "if es_chat_amigos and not servicio.son_amigos(con, uid, otro):", "RN-041", "#"),
     ("modulos/mensajeria/casos_uso/ubicaciones.py", "if actual < salida - timedelta(hours=2) or actual >= salida + timedelta(hours=MAX_HORAS):", "RN-068", "#"),
@@ -24,7 +24,7 @@ CASOS = (
     ("../mobile/src/modules/reservas/application/PrepararDatosSolicitudReserva.ts", "if (pasajerosSeleccionados.length !== cantidad) {", "RN-061", "//"),
     ("modulos/pagos/casos_uso/checkout_paquetes.py", "if not (timestamp and recibida and request_id and data_id):", "RN-075", "#"),
     ("modulos/pagos/casos_uso/checkout_paquetes.py", "if not hmac.compare_digest(esperada, recibida):", "RN-075", "#"),
-    ("modulos/pagos/casos_uso/checkout_paquetes.py", "return importe == esperado and paquete.get(\"metodo_pago_sena\") == \"mercadopago\"", "RN-075", "#"),
+    ("modulos/pagos/casos_uso/checkout_paquetes.py", "importe_centavos == esperado_centavos", "RN-075", "#"),
 )
 
 

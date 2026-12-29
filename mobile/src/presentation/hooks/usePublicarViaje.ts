@@ -16,7 +16,8 @@ type PasoPublicacion = 1 | 2 | 3;
 interface Props {
   datos: DatosPublicacionViaje;
   publicarViaje: (datos: CrearViaje) => Promise<ViajeDto>;
-  onPublicado: (viaje: ViajeDto) => void;
+  publicarViajes?: (lote: { viaje: CrearViaje; fechas_salida: string[] }) => Promise<ViajeDto[]>;
+  onPublicado: (viaje: ViajeDto, cantidad?: number) => void;
   onError: (titulo: string, mensaje: string) => void;
   onPasoConError: (paso: PasoPublicacion) => void;
 }
@@ -25,6 +26,7 @@ interface Props {
 export function usePublicarViaje({
   datos,
   publicarViaje,
+  publicarViajes,
   onPublicado,
   onError,
   onPasoConError,
@@ -43,7 +45,10 @@ export function usePublicarViaje({
     const errores = paso === 1
       ? validarRutaPublicacion(datos)
       : paso === 2
-        ? validarPrecioPublicacion(datos)
+        ? {
+          ...validarPrecioPublicacion(datos),
+          ...(!datos.vehiculoId ? { vehiculo: 'Elegí el vehículo que vas a utilizar en este viaje.' } : {}),
+        }
         : validarCondicionesPublicacion({
           aceptaMascotas: datos.aceptaMascotas,
           condicionesMascotas: datos.condicionesMascotas,
@@ -64,6 +69,8 @@ export function usePublicarViaje({
         destinoTipo: datos.destinoTipo,
         origenLocalidad: datos.origenLocalidad,
         destinoLocalidad: datos.destinoLocalidad,
+        origenDireccion: datos.origenDireccion,
+        destinoDireccion: datos.destinoDireccion,
         origenEvento: datos.origenEvento,
         destinoEvento: datos.destinoEvento,
       },
@@ -80,12 +87,15 @@ export function usePublicarViaje({
         condicionesBebes: datos.condicionesBebes,
       },
     );
-    setErroresCampos(errores);
+    const erroresConVehiculo = datos.vehiculoId
+      ? errores
+      : { ...errores, vehiculo: 'Elegí el vehículo que vas a utilizar en este viaje.' };
+    setErroresCampos(erroresConVehiculo);
 
-    if (Object.keys(errores).length > 0) {
-      if (['fecha', 'hora', 'origen', 'destino'].some(clave => Boolean(errores[clave]))) {
+    if (Object.keys(erroresConVehiculo).length > 0) {
+      if (['fecha', 'hora', 'origen', 'destino', 'origenDireccion', 'destinoDireccion'].some(clave => Boolean(erroresConVehiculo[clave]))) {
         onPasoConError(1);
-      } else if (['asientos', 'precio', 'pago'].some(clave => Boolean(errores[clave]))) {
+      } else if (['asientos', 'precio', 'pago', 'vehiculo'].some(clave => Boolean(erroresConVehiculo[clave]))) {
         onPasoConError(2);
       } else {
         onPasoConError(3);
@@ -93,11 +103,27 @@ export function usePublicarViaje({
       return;
     }
 
+    const fechasSalida = datos.fechasSeleccionadas?.length
+      ? [...new Set(datos.fechasSeleccionadas)].sort()
+      : datos.fechaDia ? [datos.fechaDia] : [];
+    if (!fechasSalida.length) {
+      setErroresCampos(actuales => ({ ...actuales, fecha: 'Seleccioná al menos un día de salida.' }));
+      onPasoConError(1);
+      return;
+    }
+
     publicacionEnCurso.current = true;
     setGuardando(true);
     try {
-      const resultado = await publicarViaje(construirSolicitudPublicarViaje(datos));
-      if (montadaRef.current) onPublicado(resultado);
+      const solicitud = construirSolicitudPublicarViaje(datos);
+      if (publicarViajes && fechasSalida.length > 1) {
+        const resultados = await publicarViajes({ viaje: solicitud, fechas_salida: fechasSalida });
+        if (!resultados.length) throw new Error('El servidor no devolvió los viajes publicados.');
+        if (montadaRef.current) onPublicado(resultados[0], resultados.length);
+      } else {
+        const resultado = await publicarViaje(solicitud);
+        if (montadaRef.current) onPublicado(resultado);
+      }
     } catch (error) {
       if (montadaRef.current) onError(
         'No se pudo publicar',

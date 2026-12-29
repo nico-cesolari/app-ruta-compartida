@@ -2,7 +2,6 @@
 import React from 'react';
 import ReanimatedAnimated, { FadeInUp } from 'react-native-reanimated';
 import { usePreferenciaMovimientoReducido } from '../../hooks/usePreferenciaMovimientoReducido';
-import { SelectorVistaResultadosInicio, type VistaResultadosInicio } from './SelectorVistaResultadosInicio';
 import {
   View,
   Text,
@@ -16,7 +15,6 @@ import { ErrorBanner } from '../errors/BannerError';
 import { BotonAccion } from '../BotonAccion';
 import { Icono } from '../Icono';
 import { EstadoVacio } from '../EstadoVacio';
-import { MapaViajesPreview } from '../MapaViajesPreview';
 import {
   OrdenamientoResultadosInicio,
   type CriterioOrdenamientoInicio,
@@ -33,8 +31,6 @@ interface Props {
   generandoAlerta: boolean;
   puedeGenerarAlerta: boolean;
   cargando: boolean;
-  vista: VistaResultadosInicio;
-  onCambiarVista: (vista: VistaResultadosInicio) => void;
   criterioOrdenamiento: CriterioOrdenamientoInicio;
   direccionesOrdenamiento: DireccionesOrdenamientoInicio;
   onCambiarOrdenamiento: (criterio: CriterioOrdenamientoInicio) => void;
@@ -42,9 +38,7 @@ interface Props {
   alternativaPasajeros?: AlternativaViajesPasajeros | null;
   onLayoutContenedor: (evento: LayoutChangeEvent) => void;
   onLayoutResultados: (evento: LayoutChangeEvent) => void;
-  onReintentarMapa: () => void;
   onAbrirDetalle: (viaje: Ride) => void;
-  onSolicitarReserva?: (viaje: Ride) => void;
 }
 
 /** Presenta resultados de búsqueda en lista o mapa, incluidos errores y estados vacíos. */
@@ -58,8 +52,6 @@ export function ResultadosViajesInicio({
   generandoAlerta,
   puedeGenerarAlerta,
   cargando,
-  vista,
-  onCambiarVista,
   criterioOrdenamiento,
   direccionesOrdenamiento,
   onCambiarOrdenamiento,
@@ -67,20 +59,10 @@ export function ResultadosViajesInicio({
   alternativaPasajeros = null,
   onLayoutContenedor,
   onLayoutResultados,
-  onReintentarMapa,
   onAbrirDetalle,
-  onSolicitarReserva,
 }: Props) {
   const hayViajes = viajes.length > 0;
-  // El usuario puede elegir el mapa incluso si la búsqueda válida no devolvió viajes.
-  const puedeMostrarVistas = resultadosCorrespondenALaBusqueda || Boolean(error) || hayViajes || cargando || hayBusquedaSinResultados;
   const reducirMovimiento = usePreferenciaMovimientoReducido();
-  const cambiarVista = (siguiente: VistaResultadosInicio) => {
-    // El cambio de presentación es directo: evita encadenar salida del mapa,
-    // desplazamiento de la lista y una segunda animación de entrada.
-    if (siguiente !== vista) onCambiarVista(siguiente);
-  };
-
   return (
     <>
       {error ? (
@@ -147,9 +129,7 @@ export function ResultadosViajesInicio({
             <EstadoVacio
               icono="search"
               titulo="No encontramos viajes"
-              accionTitulo="Ampliá la fecha"
-              onAccion={onCambiarFecha}
-              detalle="No hay viajes disponibles para esta ruta y fecha. Probá otra fecha o revisá los filtros de búsqueda."
+              detalle="Todavía no hay viajes para tu búsqueda. Probá cambiando algún dato."
             />
           </View>
         ) : null}
@@ -169,7 +149,7 @@ export function ResultadosViajesInicio({
                 </View>
               </View>
               <Text style={stylesAlerta.descripcion}>
-                Tu pedido se compartirá con conductores que tengan registrada la localidad del recorrido o la sede del evento seleccionado.
+                Avisamos a conductores frecuentes de esta ruta que buscás. Si alguno publica, te avisaremos.
               </Text>
               <BotonAccion
                 label={generandoAlerta ? 'Enviando alerta…' : 'Crear alerta'}
@@ -182,17 +162,10 @@ export function ResultadosViajesInicio({
               />
               <View style={stylesAlerta.pie}>
                 <Icono nombre="shield" tamano={14} color={colors.textMuted} />
-                <Text style={stylesAlerta.pieTexto}>Podés crear hasta 3 alertas por día. No se reserva ningún asiento.</Text>
+                <Text style={stylesAlerta.pieTexto}>Crear la alerta no reserva un asiento.</Text>
               </View>
             </View>
           </ReanimatedAnimated.View>
-        ) : null}
-
-        {puedeMostrarVistas ? (
-          <SelectorVistaResultadosInicio
-            vista={vista}
-            onCambiar={cambiarVista}
-          />
         ) : null}
 
         {resultadosCorrespondenALaBusqueda && !cargando && !error && hayViajes ? (
@@ -205,29 +178,13 @@ export function ResultadosViajesInicio({
           </View>
         ) : null}
 
-        {vista === 'lista' && hayViajes ? (
+        {hayViajes ? (
           <View onLayout={onLayoutResultados}>
             <OrdenamientoResultadosInicio
               criterio={criterioOrdenamiento}
               direcciones={direccionesOrdenamiento}
               onCambiar={onCambiarOrdenamiento}
             />
-          </View>
-        ) : null}
-
-        {puedeMostrarVistas && vista === 'mapa' ? (
-          <View>
-            <View onLayout={onLayoutResultados}>
-              <MapaViajesPreview
-                viajes={viajes}
-                cargando={cargando}
-                errorCarga={Boolean(error)}
-                onReintentar={onReintentarMapa}
-                onAbrirDetalle={onAbrirDetalle}
-                onSolicitarReserva={onSolicitarReserva}
-                onCerrarMapa={() => cambiarVista('lista')}
-              />
-            </View>
           </View>
         ) : null}
       </View>

@@ -12,6 +12,7 @@ import { IconoVehiculo } from '../IconoVehiculo';
 
 interface Props {
   viaje: ViajeDto | null;
+  cantidadViajes?: number;
   posterRef: React.RefObject<ViewShotRef | null>;
   compartiendo: boolean;
   enlace?: string | null;
@@ -23,6 +24,7 @@ interface Props {
 /** Tarjeta visual y exportable del viaje recién publicado. */
 export function TarjetaViajePublicado({
   viaje,
+  cantidadViajes = 1,
   posterRef,
   compartiendo,
   enlace,
@@ -101,11 +103,12 @@ export function TarjetaViajePublicado({
                   {fecha?.toLocaleTimeString('es-AR', {
                     hour: '2-digit',
                     minute: '2-digit',
+                    hour12: false,
                   })} hs
                 </Detalle>
-                <Detalle icono="users">{asientos} asientos disponibles</Detalle>
+                <Detalle icono="users">{asientos} lugares disponibles</Detalle>
                 <Detalle icono="dollar-sign" destacado>
-                  {formatearPrecio(Number(viaje?.precio_por_asiento ?? 0), viaje?.moneda_codigo, viaje?.moneda_decimales)} por asiento
+                  {Number(viaje?.precio_por_asiento ?? 0) === 0 ? 'GRATIS' : formatearPrecio(Number(viaje?.precio_por_asiento ?? 0), viaje?.moneda_codigo, viaje?.moneda_decimales)} por lugar
                 </Detalle>
                 {datosVehiculo ? (
                   <View style={styles.detalleFila}>
@@ -135,6 +138,12 @@ export function TarjetaViajePublicado({
               )}
             </View>
           </ViewShot>
+
+          {cantidadViajes > 1 ? (
+            <Text style={styles.resumenPublicacionLote}>
+              Se publicaron {cantidadViajes} viajes independientes, uno por cada fecha seleccionada. El flyer muestra la primera salida.
+            </Text>
+          ) : null}
 
           <View style={styles.cerrarFila}>
             <Pressable
@@ -227,8 +236,9 @@ const styles = StyleSheet.create({
   descripcion: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: spacing.md },
   condicion: { color: colors.primaryDark, fontSize: 12, fontWeight: '700', marginTop: spacing.sm },
   pie: { textAlign: 'center', color: colors.textMuted, fontSize: 12, lineHeight: 18, marginVertical: spacing.md },
-  enlaceFlyer: { color: colors.primaryDark, fontSize: 9, lineHeight: 13, fontWeight: '800', textAlign: 'center', marginTop: spacing.xs },
-  enlaceNoDisponible: { color: colors.danger, fontSize: 10, lineHeight: 14, textAlign: 'center', marginTop: spacing.xs },
+  enlaceFlyer: { color: colors.primaryDark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', marginTop: spacing.xs },
+  resumenPublicacionLote: { width: "100%", color: colors.textMuted, fontSize: 12, lineHeight: 17, textAlign: "center", paddingHorizontal: spacing.sm },
+  enlaceNoDisponible: { color: colors.danger, fontSize: 11, lineHeight: 14, textAlign: 'center', marginTop: spacing.xs },
   avisoEnlace: { color: colors.textMuted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginHorizontal: spacing.xs, marginBottom: spacing.xs },
   cerrarFila: { alignItems: 'flex-end', marginTop: spacing.xs },
   cerrar: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.background },

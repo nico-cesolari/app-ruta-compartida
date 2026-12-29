@@ -4,7 +4,7 @@
 export type RolViajes = 'conductor' | 'pasajero';
 
 
-export type TipoVehiculo = 'auto' | 'colectivo' | 'trafic';
+export type TipoVehiculo = 'auto' | 'colectivo' | 'trafic' | 'camion';
 
 
 export interface EventoDto {
@@ -47,6 +47,7 @@ export interface ViajeCompartidoPublicoDto {
   moneda_decimales?: number;
   descripcion?: string;
   acepta_paquetes?: boolean | number;
+  acepta_equipaje?: boolean | number;
   acepta_mascotas?: boolean | number;
   condiciones_mascotas?: string | null;
   acepta_bebes?: boolean | number;
@@ -95,6 +96,7 @@ export interface ViajeDto {
   precio_envio?: number | null;
   descripcion: string;
   acepta_paquetes: boolean | number;
+  acepta_equipaje?: boolean | number;
   acepta_mascotas?: boolean | number;
   condiciones_mascotas?: string | null;
   acepta_bebes?: boolean | number;
@@ -128,6 +130,36 @@ export interface ViajeDto {
   origen_longitud?: number | null;
   destino_latitud?: number | null;
   destino_longitud?: number | null;
+  reserva_automatica?: boolean | number;
+  polyline_ruta?: string | null;
+  paradas?: string[];
+}
+
+export interface RutaAlternativaPublicacionDto {
+  id: string;
+  etiqueta: string;
+  distancia_metros: number;
+  duracion_segundos: number;
+  polyline: string;
+  es_demo?: boolean;
+}
+
+export interface SugerenciaUbicacionPublicacionDto {
+  place_id: string;
+  titulo: string;
+  detalle: string;
+  texto: string;
+}
+
+export interface UbicacionPublicacionDto {
+  id: string;
+  nombre: string;
+  provincia: string;
+  etiqueta: string;
+  direccion: string;
+  direccion_completa: string;
+  latitud: number;
+  longitud: number;
 }
 
 export interface ParadaViajeDto {
@@ -160,6 +192,7 @@ export interface CrearViaje {
   precio_por_asiento: number;
   descripcion?: string;
   acepta_paquetes?: boolean;
+  acepta_equipaje?: boolean;
   acepta_mascotas?: boolean;
   condiciones_mascotas?: string;
   acepta_bebes?: boolean;
@@ -167,12 +200,15 @@ export interface CrearViaje {
   metodos_pago?: ('efectivo' | 'transferencia' | 'mercadopago')[];
   layout_asientos?: LayoutAsientoDto[];
   asientos_no_disponibles?: string[];
+  asientos_ocupados_conductor?: string[];
   origen_latitud?: number;
   origen_longitud?: number;
   destino_latitud?: number;
   destino_longitud?: number;
   /** Paradas planificadas para el viaje. */
   paradas?: string[];
+  reserva_automatica?: boolean;
+  polyline_ruta?: string;
 }
 
 export interface SeguimientoViajeDto {

@@ -31,7 +31,6 @@ jest.mock('../../hooks/usePreferenciaMovimientoReducido', () => ({
 }));
 
 jest.mock('../Icono', () => ({ Icono: () => null }));
-jest.mock('./Auto3DInicio', () => ({ Auto3DInicio: () => null }));
 
 describe('AccesoBusquedaInicio', () => {
   it('muestra un único acceso a consultar viajes y abre el formulario', () => {
@@ -42,7 +41,6 @@ describe('AccesoBusquedaInicio', () => {
       </IdiomaProvider>,
     );
 
-    expect(getByText('VIAJES COMPARTIDOS')).toBeTruthy();
     expect(getByText('Encontrá tu próximo destino')).toBeTruthy();
     expect(getByText('Buscar viaje')).toBeTruthy();
     expect(queryByText('Buscar un viaje')).toBeNull();

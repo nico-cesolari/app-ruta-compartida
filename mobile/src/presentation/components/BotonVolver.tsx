@@ -7,22 +7,24 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { colors } from '../../core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 interface Props {
   onPress: () => void;
   accessibilityLabel?: string;
+  /** @deprecated La flecha conserva siempre el naranja del sistema. */
   colorIcono?: string;
+  /** @deprecated El tamaño del icono es común en todas las pantallas. */
   tamanoIcono?: number;
+  /** Permite ajustar la ubicación; la apariencia del botón no se puede sobrescribir. */
   style?: StyleProp<ViewStyle>;
 }
 
-/** Renderiza el botón volver con dimensiones adaptables a cada encabezado. */
+/** Renderiza el botón de navegación con una única apariencia en toda la app. */
 export function BotonVolver({
   onPress,
   accessibilityLabel = 'Volver',
-  colorIcono = '#B45309',
-  tamanoIcono = 20,
   style,
 }: Props) {
   return (
@@ -31,16 +33,17 @@ export function BotonVolver({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={8}
+      android_ripple={{ color: colors.primarySoft, borderless: false }}
       style={({ pressed }) => [
-        styles.boton,
         style,
+        styles.boton,
         pressed && styles.presionado,
       ]}
     >
       <Ionicons
         name="arrow-back"
-        size={tamanoIcono}
-        color={colorIcono}
+        size={20}
+        color={colors.primaryAction}
       />
     </Pressable>
   );
@@ -48,20 +51,17 @@ export function BotonVolver({
 
 const styles = StyleSheet.create({
   boton: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    shadowColor: '#111B3A',
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
   },
   presionado: {
-    opacity: 0.85,
-    transform: [{ scale: 0.96 }],
+    opacity: 0.76,
   },
 });

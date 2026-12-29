@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { colors, radius, spacing, reservationColors as c } from '../../../core/theme/theme';
 import type { SolicitudDto, ViajeDto } from '../../../data/datasources/ViajesApi';
-import type { RespuestaPropuestaParcialBodyDto } from '../../../modules/reservas/data/dto/ReservasDtos';
+import type { RespuestaPropuestaParcialBodyDto } from '../../../modules/reservas';
 import { numerarAsientos } from '../SelectorAsientos';
 import { Icono } from '../Icono';
 import { PanelInferiorAnimado } from '../PanelInferiorAnimado';
@@ -74,7 +74,7 @@ export function DetalleReservaModal({
   const [pasajerosSeleccionados, setPasajerosSeleccionados] = useState<number[]>([]);
   const [procesandoRespuesta, setProcesandoRespuesta] = useState(false);
   const [errorPropuesta, setErrorPropuesta] = useState<string | null>(null);
-  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida_local ?? viaje?.fecha_salida;
+  const fecha = solicitud.fecha_salida ?? viaje?.fecha_salida ?? viaje?.fecha_salida_local;
   const origenCompleto = solicitud.origen || viaje?.origen || '';
   const destinoCompleto = solicitud.destino || viaje?.destino || '';
   const origenDetalle = separarUbicacion(origenCompleto);
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   fechaRecorridoDatos: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   fechaRecorridoIcono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.softSurface },
   fechaRecorridoTextos: { flex: 1, minWidth: 0, gap: 3 },
-  datoEtiqueta: { color: c.muted, fontSize: 10, lineHeight: 13, fontWeight: '800', letterSpacing: 0.65 },
+  datoEtiqueta: { color: c.muted, fontSize: 11, lineHeight: 15, fontWeight: '800', letterSpacing: 0.65 },
   fechaRecorridoTexto: { color: c.ink, fontSize: 13, lineHeight: 18, fontWeight: '700', textTransform: 'capitalize' },
   horaRecorrido: { minWidth: 76, alignItems: 'flex-end', gap: 3 },
   horaRecorridoTexto: { color: c.brand, fontSize: 19, lineHeight: 24, fontWeight: '800', fontVariant: ['tabular-nums'] },
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   encuentroEstado: { paddingHorizontal: spacing.sm, paddingVertical: 5, borderRadius: radius.pill },
   encuentroEstadoDefinido: { backgroundColor: colors.successBg },
   encuentroEstadoPendiente: { backgroundColor: colors.warningBg },
-  encuentroEstadoTexto: { fontSize: 10, lineHeight: 14, fontWeight: '800' },
+  encuentroEstadoTexto: { fontSize: 11, lineHeight: 14, fontWeight: '800' },
   encuentroEstadoTextoDefinido: { color: colors.success },
   encuentroEstadoTextoPendiente: { color: colors.warning },
   encuentroDato: { color: c.ink, fontSize: 13, lineHeight: 19, marginTop: spacing.md, padding: spacing.sm, borderRadius: radius.md, backgroundColor: c.softSurface },

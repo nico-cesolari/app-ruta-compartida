@@ -5,7 +5,17 @@
  * solo este contenedor se desplaza desde abajo al mostrarse.
  */
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, PanResponder, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { ManijaPanelInferior } from './ManijaPanelInferior';
+import {
+  Animated,
+  Easing,
+  PanResponder,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 interface Props {
   visible: boolean;
@@ -17,6 +27,8 @@ interface Props {
   reducirMovimiento?: boolean;
   accessibilityViewIsModal?: boolean;
   panHandlers?: ReturnType<typeof PanResponder.create>['panHandlers'];
+  handlePanHandlers?: ReturnType<typeof PanResponder.create>['panHandlers'];
+  mostrarHandle?: boolean;
   onEntradaCompleta?: () => void;
 }
 
@@ -29,10 +41,13 @@ export function PanelInferiorAnimado({
   reducirMovimiento = false,
   accessibilityViewIsModal,
   panHandlers,
+  handlePanHandlers,
+  mostrarHandle = true,
   onEntradaCompleta,
 }: Props) {
   const { height: altoVentana } = useWindowDimensions();
   const distancia = distanciaSolicitada ?? altoVentana;
+
   // Conserva las transformaciones aportadas por cada hoja (por ejemplo, elevarla sobre el teclado).
   const transformacionesPersonalizadas = StyleSheet.flatten(style)?.transform ?? [];
   const progreso = useMemo(() => new Animated.Value(1), []);
@@ -41,6 +56,7 @@ export function PanelInferiorAnimado({
 
   useEffect(() => {
     progreso.stopAnimation();
+
     if (!visible || reducirMovimiento) {
       progreso.setValue(visible ? 0 : 1);
       if (visible) onEntradaCompletaRef.current?.();
@@ -48,13 +64,18 @@ export function PanelInferiorAnimado({
     }
 
     progreso.setValue(1);
+
     const entrada = Animated.timing(progreso, {
       toValue: 0,
       duration: duracion,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
-    entrada.start(({ finished }) => { if (finished) onEntradaCompletaRef.current?.(); });
+
+    entrada.start(({ finished }) => {
+      if (finished) onEntradaCompletaRef.current?.();
+    });
+
     return () => entrada.stop();
   }, [visible, reducirMovimiento, duracion, progreso]);
 
@@ -77,7 +98,14 @@ export function PanelInferiorAnimado({
       accessibilityViewIsModal={accessibilityViewIsModal}
       style={[style, estiloAnimado]}
     >
+    {mostrarHandle ? (
+      <ManijaPanelInferior panHandlers={handlePanHandlers} />
+    ) : null}
+
       {children}
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+});

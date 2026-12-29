@@ -7,10 +7,12 @@ import { colors, spacing } from '../../../core/theme/theme';
 import { AtajoCard } from './AtajoCard';
 import {
   ATAJOS_POR_MODO,
+  CATALOGO_EXTRA_POR_MODO,
   migrarAtajosGuardados,
   CATALOGO_ATAJOS,
   MAXIMO_ATAJOS,
   normalizarAtajos,
+  filtrarAtajosPorEstadoRol,
   type IdAtajo,
   type ModoAtajos,
 } from './configuracionAtajos';
@@ -22,12 +24,13 @@ interface Props {
   modo: ModoAtajos;
   usuarioId: string;
   disponibilidad?: DisponibilidadAtajos;
+  mostrarHabilitarConductor?: boolean;
   destacarAtajo?: IdAtajo;
   atajoEnCurso?: IdAtajo;
   onAbrirAtajo: (id: IdAtajo) => void;
 }
 
-const CLAVE_ATAJOS = '@ruta-compartida/atajos-v4';
+const CLAVE_ATAJOS = '@ruta-compartida/atajos-v5';
 const CLAVE_ATAJOS_ANTERIOR_V3 = '@ruta-compartida/atajos-v3';
 const CLAVE_ATAJOS_ANTERIOR_V2 = '@ruta-compartida/atajos-v2';
 const CLAVE_ATAJOS_ANTERIOR_V1 = '@ruta-compartida/atajos-v1';
@@ -41,6 +44,7 @@ function AtajosSectionComponent({
   modo,
   usuarioId,
   disponibilidad = {},
+  mostrarHabilitarConductor = true,
   destacarAtajo,
   atajoEnCurso,
   onAbrirAtajo,
@@ -87,7 +91,7 @@ function AtajosSectionComponent({
           : migrarAtajosGuardados(validados, modo);
         const configuracionFinal = migrados.length > 0 ? migrados : ATAJOS_POR_MODO[modo];
         setIds(configuracionFinal);
-        if (!valorActual && valor) {
+        if (!valorActual || JSON.stringify(configuracionFinal) !== valorActual) {
           void AsyncStorage.setItem(claveStorage, JSON.stringify(configuracionFinal)).catch(() => undefined);
         }
       })
@@ -101,13 +105,13 @@ function AtajosSectionComponent({
   }, [claveStorage, claveStorageAnteriorV1, claveStorageAnteriorV2, claveStorageAnteriorV3, modo]);
 
   const idsVisibles = useMemo(
-    () => normalizarAtajos(ids, modo),
-    [ids, modo],
+    () => filtrarAtajosPorEstadoRol(normalizarAtajos(ids, modo), mostrarHabilitarConductor),
+    [ids, modo, mostrarHabilitarConductor],
   );
 
   const idsParaMostrar = useMemo(() => {
     let orden = idsVisibles;
-    if (atajoEnCurso && !orden.includes(atajoEnCurso)) {
+    if (atajoEnCurso && CATALOGO_EXTRA_POR_MODO[modo].includes(atajoEnCurso) && !orden.includes(atajoEnCurso)) {
       orden = [atajoEnCurso, ...orden.slice(0, MAXIMO_ATAJOS - 1)];
     }
     const prioridad = destacarAtajo ?? atajoEnCurso;

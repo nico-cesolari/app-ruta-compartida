@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/hooks/usePasajerosReserva.ts
 import { useCallback, useState } from 'react';
 import type { PasajeroGuardadoDto } from '../../data/datasources/ViajesApi';
-import type { AmigoReservaDto as AmigoDto } from '../../modules/amigos/domain/Amistad';
+import type { AmigoReservaDto as AmigoDto } from '../../modules/amigos';
 import {
   fechaNacimientoAFechaVisible,
   identidadPasajeroBorrador,

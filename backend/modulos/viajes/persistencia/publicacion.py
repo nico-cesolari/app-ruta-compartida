@@ -30,6 +30,9 @@ def insertar_viaje(con: sqlite3.Connection, datos: dict[str, Any]) -> None:
     # como ARS; el caso de uso nuevo siempre informa su moneda explícitamente.
     valores = dict(datos)
     valores.setdefault("moneda_precio_codigo", "ARS")
+    valores.setdefault("reserva_automatica", 0)
+    valores.setdefault("polyline_ruta", None)
+    valores.setdefault("acepta_equipaje", 0)
     for campo in (
         "vehiculo_id", "vehiculo_marca_modelo_snapshot", "vehiculo_anio_snapshot",
         "vehiculo_patente_snapshot", "vehiculo_color_snapshot", "vehiculo_foto_snapshot",
@@ -41,23 +44,23 @@ def insertar_viaje(con: sqlite3.Connection, datos: dict[str, Any]) -> None:
            (id, conductor_id, fecha_salida, fecha_salida_local, origen_tipo, origen,
             origen_evento_id, destino_tipo, destino, destino_evento_id, asientos_totales,
             asientos_disponibles, precio_por_asiento, precio_por_asiento_centavos,
-            moneda_precio_codigo, descripcion, acepta_paquetes, acepta_mascotas,
+            moneda_precio_codigo, descripcion, acepta_paquetes, acepta_equipaje, acepta_mascotas,
             condiciones_mascotas, acepta_bebes, condiciones_bebes, tipo_vehiculo,
             metodos_pago, estado, creado, origen_latitud, origen_longitud,
             destino_latitud, destino_longitud, vehiculo_id,
             vehiculo_marca_modelo_snapshot, vehiculo_anio_snapshot,
             vehiculo_patente_snapshot, vehiculo_color_snapshot, vehiculo_foto_snapshot,
-            vehiculo_version_snapshot)
+            vehiculo_version_snapshot, reserva_automatica, polyline_ruta)
            VALUES (:id, :conductor_id, :fecha_salida, :fecha_salida_local, :origen_tipo,
             :origen, :origen_evento_id, :destino_tipo, :destino, :destino_evento_id,
             :asientos_totales, :asientos_disponibles, :precio_por_asiento,
             :precio_por_asiento_centavos, :moneda_precio_codigo, :descripcion,
-            :acepta_paquetes, :acepta_mascotas, :condiciones_mascotas, :acepta_bebes,
+            :acepta_paquetes, :acepta_equipaje, :acepta_mascotas, :condiciones_mascotas, :acepta_bebes,
             :condiciones_bebes, :tipo_vehiculo, :metodos_pago, :estado, :creado,
             :origen_latitud, :origen_longitud, :destino_latitud, :destino_longitud,
             :vehiculo_id, :vehiculo_marca_modelo_snapshot, :vehiculo_anio_snapshot,
             :vehiculo_patente_snapshot, :vehiculo_color_snapshot, :vehiculo_foto_snapshot,
-            :vehiculo_version_snapshot)""",
+            :vehiculo_version_snapshot, :reserva_automatica, :polyline_ruta)""",
         valores,
     )
 
@@ -65,12 +68,13 @@ def insertar_viaje(con: sqlite3.Connection, datos: dict[str, Any]) -> None:
 def guardar_asientos_iniciales(
     con: sqlite3.Connection, viaje_id: str, layout: str,
     no_disponibles: str, disponibles: int, estado: str,
+    ocupados_conductor: str = "[]",
 ) -> None:
     con.execute(
         """UPDATE viajes SET layout_asientos = ?, asientos_no_disponibles = ?,
-           asientos_ocupados_conductor = '[]', asientos_disponibles = ?, estado = ?
+           asientos_ocupados_conductor = ?, asientos_disponibles = ?, estado = ?
            WHERE id = ?""",
-        (layout, no_disponibles, disponibles, estado, viaje_id),
+        (layout, no_disponibles, ocupados_conductor, disponibles, estado, viaje_id),
     )
 
 

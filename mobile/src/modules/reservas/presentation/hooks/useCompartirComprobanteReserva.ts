@@ -1,6 +1,6 @@
 // Archivo: mobile/src/modules/reservas/presentation/hooks/useCompartirComprobanteReserva.ts
 import { useCallback, useEffect, useRef } from 'react';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import type { ViajeDto } from '../../../viajes';
 import { construirHtmlComprobanteReserva } from '../../application/ConstruirHtmlComprobanteReserva';
 import { formatearFechaHoraReserva } from '../../application/FormatearFechaHoraReserva';

@@ -1,14 +1,17 @@
-// Archivo: mobile/src/presentation/components/publicacion/SelectorMetodosPagoPublicacion.tsx
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
-import { Icono } from '../Icono';
+import { Icono, type NombreIcono } from '../Icono';
 import type { MetodoPagoViaje } from '../../utils/ConstruirSolicitudPublicarViaje';
 
-const METODOS: { valor: MetodoPagoViaje; etiqueta: string }[] = [
-  { valor: 'efectivo', etiqueta: 'Efectivo' },
-  { valor: 'transferencia', etiqueta: 'Transferencia' },
-  { valor: 'mercadopago', etiqueta: 'Mercado Pago' },
+const METODOS: {
+  valor: MetodoPagoViaje;
+  etiqueta: string;
+  icono: NombreIcono;
+}[] = [
+  { valor: 'efectivo', etiqueta: 'Efectivo', icono: 'banknote' },
+  { valor: 'transferencia', etiqueta: 'Transferencia', icono: 'arrow-left-right' },
+  { valor: 'mercadopago', etiqueta: 'Mercado Pago', icono: 'mercado-pago' },
 ];
 
 interface Props {
@@ -18,14 +21,16 @@ interface Props {
   deshabilitado?: boolean;
 }
 
-/** Permite elegir las formas de pago que se aceptarán para el viaje. */
-export function SelectorMetodosPagoPublicacion({ seleccionados, error, onAlternar, deshabilitado = false }: Props) {
+/** Selector de medios de pago con símbolos reconocibles y estado inequívoco. */
+export function SelectorMetodosPagoPublicacion({
+  seleccionados,
+  error,
+  onAlternar,
+  deshabilitado = false,
+}: Props) {
   return (
     <View>
       <Text style={styles.etiqueta}>Métodos de pago aceptados</Text>
-      <Text style={styles.ayuda}>
-        Elegí una o más formas de pago. Al reservar, el pasajero podrá elegir entre estas opciones.
-      </Text>
       <View style={styles.opciones}>
         {METODOS.map(metodo => {
           const activo = seleccionados.includes(metodo.valor);
@@ -41,17 +46,22 @@ export function SelectorMetodosPagoPublicacion({ seleccionados, error, onAlterna
                 styles.opcion,
                 activo && styles.opcionActiva,
                 deshabilitado && styles.deshabilitado,
-                pressed && styles.opcionPresionada,
+                pressed && !deshabilitado && styles.opcionPresionada,
               ]}
             >
-              <Icono
-                nombre={activo ? 'check-circle' : 'circle'}
-                color={activo ? colors.primaryDark : colors.textMuted}
-                tamano={16}
-              />
-              <Text style={[styles.texto, activo && styles.textoActivo]}>
-                {metodo.etiqueta}
-              </Text>
+              <View style={styles.contenidoOpcion}>
+                <View style={[styles.iconoMarco, activo && styles.iconoMarcoActivo]}>
+                  <Icono
+                    nombre={metodo.icono}
+                    color={activo ? colors.primaryDark : colors.textMuted}
+                    tamano={18}
+                  />
+                </View>
+                <Text numberOfLines={1} style={[styles.texto, activo && styles.textoActivo]}>
+                  {metodo.etiqueta}
+                </Text>
+              </View>
+              {activo ? <Icono nombre="check-circle" color={colors.primaryDark} tamano={17} /> : null}
             </Pressable>
           );
         })}
@@ -62,14 +72,69 @@ export function SelectorMetodosPagoPublicacion({ seleccionados, error, onAlterna
 }
 
 const styles = StyleSheet.create({
-  etiqueta: { color: colors.ink, fontWeight: '700', fontSize: 13, marginBottom: spacing.xs, marginTop: spacing.xs },
-  ayuda: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginBottom: spacing.md },
-  opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  opcion: { minHeight: 46, flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  opcionActiva: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  opcionPresionada: { opacity: 0.78, transform: [{ scale: 0.985 }] },
+  etiqueta: {
+    color: colors.ink,
+    fontWeight: '700',
+    fontSize: 13,
+    marginBottom: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  opciones: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  opcion: {
+    minWidth: 142,
+    minHeight: 58,
+    flexGrow: 1,
+    flexBasis: '46%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  opcionActiva: {
+    borderColor: colors.primarySoftBorder,
+    backgroundColor: colors.primarySoft,
+  },
+  opcionPresionada: { opacity: 0.82 },
   deshabilitado: { opacity: 0.55 },
-  texto: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
-  textoActivo: { color: colors.primaryDark },
-  error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: spacing.xs },
+  contenidoOpcion: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  iconoMarco: {
+    width: 34,
+    height: 34,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    backgroundColor: colors.background,
+  },
+  iconoMarcoActivo: { backgroundColor: colors.surface },
+  texto: {
+    flexShrink: 1,
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  textoActivo: { color: colors.primaryDark, fontWeight: '800' },
+  error: {
+    color: colors.danger,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '600',
+    marginTop: spacing.xs,
+  },
 });

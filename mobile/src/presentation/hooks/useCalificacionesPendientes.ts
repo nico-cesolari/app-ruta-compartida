@@ -1,5 +1,6 @@
 // Archivo: mobile/src/presentation/hooks/useCalificacionesPendientes.ts
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import type { CalificacionPendienteDto } from '../../data/datasources/ViajesApi';
 import { useControlConsultaAsync } from './useControlConsultaAsync';
 
@@ -46,12 +47,10 @@ export function useCalificacionesPendientes({
     ? estadoCalificaciones.elementos
     : [];
 
-  useEffect(() => {
+  const cargar = useCallback(() => {
     const consulta = iniciarConsulta();
-    if (!usuarioId) {
-      setEstadoCalificaciones({ usuarioId, elementos: [] });
-      return;
-    }
+    // Sin sesión no hay nada que pedir: la lista expuesta ya se filtra por cuenta.
+    if (!usuarioId) return;
 
     void obtenerPendientes()
       .then(lista => {
@@ -61,10 +60,22 @@ export function useCalificacionesPendientes({
       })
       .catch(() => {
         if (consultaVigente(consulta)) {
-          setEstadoCalificaciones({ usuarioId, elementos: [] });
+          // Si falla un refresco, se conserva lo ya cargado para esta cuenta.
+          setEstadoCalificaciones(actual => actual.usuarioId === usuarioId
+            ? actual
+            : { usuarioId, elementos: [] });
         }
       });
   }, [usuarioId, obtenerPendientes, iniciarConsulta, consultaVigente]);
+
+  // Vuelve a consultar al regresar a la app: un viaje pudo finalizar mientras tanto.
+  useEffect(() => {
+    cargar();
+    const suscripcion = AppState.addEventListener('change', estado => {
+      if (estado === 'active') cargar();
+    });
+    return () => suscripcion?.remove();
+  }, [cargar]);
 
   const calificacionesOmitidas = usuarioId
     ? calificacionesOmitidasPorUsuario[usuarioId] ?? []

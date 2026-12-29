@@ -196,20 +196,13 @@ describe('ViajesApi', () => {
     });
     expect(deleteRequest).toHaveBeenCalledWith('/me/vehiculos/vehiculo-2');
 
-    post.mockResolvedValueOnce({ id: 'vehiculo-2', es_principal: true });
-    await expect(api.establecerVehiculoPrincipal('vehiculo-2')).resolves.toEqual({
-      id: 'vehiculo-2',
-      es_principal: true,
-    });
-    expect(post).toHaveBeenCalledWith('/me/vehiculos/vehiculo-2/principal', {});
-
     post.mockResolvedValueOnce({ id: 'vehiculo-2', estado: 'activo' });
     await expect(api.reactivarVehiculoConductor('vehiculo-2')).resolves.toEqual({
       id: 'vehiculo-2',
       estado: 'activo',
     });
     expect(post).toHaveBeenCalledWith('/me/vehiculos/vehiculo-2/reactivar', {});
-    expect(invalidarCache).toHaveBeenCalledTimes(5);
+    expect(invalidarCache).toHaveBeenCalledTimes(4);
   });
 
   it('delega la invalidación de caché al transporte autorizado', () => {

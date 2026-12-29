@@ -16,14 +16,13 @@ interface Props {
   origenTipo: 'lugar' | 'evento'; destinoTipo: 'lugar' | 'evento';
   origenLocalidad: LocalidadArgentina | null; destinoLocalidad: LocalidadArgentina | null;
   origenEvento: Evento | null; destinoEvento: Evento | null;
-  tipoVehiculo: TipoVehiculo; asientos: string; asientosNoDisponibles: string[];
+  tipoVehiculo: TipoVehiculo; asientos: string; asientosNoDisponibles: string[]; asientosOcupadosConductor: string[];
   precio: string; monedaCodigo: string; monedaDecimales: number;
   metodosPago: MetodoPagoViaje[]; descripcion: string; paradas: string[];
   aceptaPaquetes: boolean; aceptaMascotas: boolean; condicionesMascotas: string;
   aceptaBebes: boolean; condicionesBebes: string;
   onEditarRuta: () => void; onEditarVehiculo: () => void; onEditarCondiciones: () => void;
 }
-const VEHICULOS: Record<TipoVehiculo, string> = { auto: 'Auto', trafic: 'Trafic', colectivo: 'Colectivo' };
 const METODOS: Record<MetodoPagoViaje, string> = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago' };
 
 /** Presenta una última revisión de los datos que se enviarán al publicar el viaje. */
@@ -31,7 +30,8 @@ export function PasoResumenPublicacion(p: Props) {
   const cantidad = Math.max(0, Math.floor(Number(p.asientos) || 0));
   const layout = crearLayoutAsientosPorVehiculo(cantidad, p.tipoVehiculo).filter(a => a.rol === 'pasajero');
   const bloqueados = new Set(p.asientosNoDisponibles);
-  const plazasLibres = layout.filter(a => !bloqueados.has(a.id)).length;
+  const ocupados = new Set(p.asientosOcupadosConductor);
+  const plazasLibres = layout.filter(a => !bloqueados.has(a.id) && !ocupados.has(a.id)).length;
   const precio = Number(p.precio);
   const origen = p.origenTipo === 'evento'
     ? p.origenEvento ? (p.origenEvento.ubicacion ? `${p.origenEvento.nombre} · ${p.origenEvento.ubicacion}` : p.origenEvento.nombre) : 'Evento sin seleccionar'
@@ -74,13 +74,12 @@ export function PasoResumenPublicacion(p: Props) {
       <PanelSuperficie>
         <Cabecera titulo="Vehículo y precio" editar={p.onEditarVehiculo} label="Editar vehículo y precio" />
         <View style={s.metricas}>
-          <Dato icono="truck" etiqueta="Vehículo" valor={VEHICULOS[p.tipoVehiculo]} />
-          <Dato icono="users" etiqueta="Plazas ofrecidas" valor={`${plazasLibres} de ${cantidad}`} />
+          <Dato icono="users" etiqueta="Asientos disponibles" valor={`${plazasLibres} de ${cantidad}`} />
         </View>
         <View style={s.precioFila}>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={s.etiqueta}>PRECIO POR PLAZA</Text>
-            <Text style={s.precio}>{Number.isFinite(precio) ? formatearPrecio(precio, p.monedaCodigo, p.monedaDecimales) : 'Sin definir'}</Text>
+            <Text style={s.precio}>{p.precio.trim() && Number.isFinite(precio) ? precio === 0 ? 'GRATIS' : formatearPrecio(precio, p.monedaCodigo, p.monedaDecimales) : 'Sin definir'}</Text>
           </View>
           <View style={s.iconoPrecio}><Icono nombre="credit-card" tamano={18} color={colors.primaryDark} /></View>
         </View>
@@ -171,7 +170,7 @@ const s = StyleSheet.create({
   conector: { width: 1, height: 36, backgroundColor: colors.border },
   puntoDestino: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.primaryAction, backgroundColor: colors.surface },
   rutaDatos: { flex: 1, minWidth: 0 },
-  etiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.5 },
+  etiqueta: { color: colors.textMuted, fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 0.5 },
   lugar: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: '700', marginBottom: spacing.sm },
   divisor: { height: 1, backgroundColor: colors.border, marginBottom: spacing.sm },
   filaFecha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
@@ -184,11 +183,11 @@ const s = StyleSheet.create({
   precioFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   precio: { color: colors.primaryDark, fontSize: 21, lineHeight: 27, fontWeight: '800', fontVariant: ['tabular-nums'] },
   iconoPrecio: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft },
-  etiquetaMetodos: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, marginTop: spacing.sm },
+  etiquetaMetodos: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.5, marginTop: spacing.sm },
   proyeccion: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoftSurface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primarySoftBorder },
   proyeccionTexto: { flex: 1, minWidth: 150, gap: 3 },
   proyeccionTitulo: { color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '800' },
-  proyeccionDetalle: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
+  proyeccionDetalle: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
   proyeccionImporte: { color: colors.primaryDark, fontSize: 17, lineHeight: 23, fontWeight: '800', fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
   chip: { minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.primarySoft },

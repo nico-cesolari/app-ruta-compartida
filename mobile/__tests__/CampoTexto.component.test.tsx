@@ -86,4 +86,19 @@ describe('CampoTexto', () => {
     expect(estilos[1].backgroundColor).toBe('#FFFFFF');
     expect(estilos[1].borderColor).toBe('#E2E8F0');
   });
+  it('aplica maxLength contando caracteres Unicode y conservando emojis completos', () => {
+    const onChangeText = jest.fn();
+    render(
+      <CampoTexto
+        etiqueta="Nombre"
+        value=""
+        maxLength={3}
+        onChangeText={onChangeText}
+      />,
+    );
+
+    fireEvent.changeText(screen.getByLabelText('Nombre'), 'A🚗BC');
+    expect(onChangeText).toHaveBeenCalledWith('A🚗B');
+  });
+
 });

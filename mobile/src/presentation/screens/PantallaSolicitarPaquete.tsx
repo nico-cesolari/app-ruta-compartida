@@ -30,6 +30,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { Tarjeta } from '../components/Tarjeta';
 import { mensajeDeError } from '../hooks/useErrorMensaje';
+import { limitarCaracteresUnicode } from '../utils/TextoUnicode';
 
 interface Props {
   viaje: Ride;
@@ -125,7 +126,7 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={styles.contenido}
         >
-          <Encabezado titulo="Enviar un paquete" onVolver={onVolver} />
+          <Encabezado titulo="Enviar un paquete" subtitulo="Coordiná el envío de tu paquete en un viaje disponible." onVolver={onVolver} />
 
           <Tarjeta style={styles.resumen}>
             <View style={styles.resumenIcono}>
@@ -164,7 +165,8 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
             etiqueta="Peso aproximado (kg)"
             placeholder="Ej: 2,5"
             value={pesoKg}
-            onChangeText={setPesoKg}
+            onChangeText={valor => setPesoKg(limitarCaracteresUnicode(valor, 8))}
+            maxLength={8}
             error={errores.pesoKg}
             keyboardType="decimal-pad"
           />
@@ -178,7 +180,8 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
             etiqueta="Nombre de quien recibe"
             placeholder="Nombre y apellido"
             value={destinatario}
-            onChangeText={setDestinatario}
+            onChangeText={valor => setDestinatario(limitarCaracteresUnicode(valor, 80))}
+            maxLength={80}
             error={errores.destinatario}
             autoCapitalize="words"
           />
@@ -186,7 +189,8 @@ export function SolicitarPaqueteScreen({ viaje, onVolver, onEnviado }: Props) {
             etiqueta="Teléfono de quien recibe"
             placeholder="Ej: 381 555 1234"
             value={telefono}
-            onChangeText={setTelefono}
+            onChangeText={valor => setTelefono(limitarCaracteresUnicode(valor, 30))}
+            maxLength={30}
             error={errores.telefono}
             keyboardType="phone-pad"
           />
@@ -242,7 +246,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.md,
   },
-  resumenEtiqueta: { color: colors.primaryDark, fontSize: 10, fontWeight: '800', letterSpacing: 0.8, marginBottom: 3 },
+  resumenEtiqueta: { color: colors.primaryDark, fontSize: 11, fontWeight: '800', letterSpacing: 0.8, marginBottom: 3 },
   resumenRuta: { fontSize: fontSize.md, lineHeight: 21, fontWeight: '800', color: colors.ink },
   resumenDetalle: { fontSize: fontSize.sm, lineHeight: 18, color: colors.textMuted, marginTop: spacing.xs },
   ayudaPeso: { color: colors.textMuted, fontSize: fontSize.xs, lineHeight: 17, marginTop: -spacing.sm, marginBottom: spacing.md, paddingHorizontal: spacing.xs },

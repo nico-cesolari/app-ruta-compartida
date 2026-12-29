@@ -4,10 +4,10 @@
 from compartido.persistencia import IntegrityError, conexion
 from modulos.pagos import (
     repositorio as fachada,
-    repositorio_cobros_viaje as compatibilidad_cobros,
     repositorio_metodos_pago as compatibilidad_metodos,
     repositorio_paquetes as compatibilidad_paquetes,
 )
+import modulos.pagos.persistencia.cobros_viaje as compatibilidad_cobros
 from modulos.pagos.persistencia import cobros_viaje, metodos_pago, paquetes
 
 

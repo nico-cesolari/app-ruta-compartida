@@ -1,13 +1,13 @@
 // Archivo: mobile/src/presentation/components/publicacion/PasoVehiculoPrecioPublicacion.tsx
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../../../core/theme/design-system';
-import type { TipoVehiculo, VehiculoConductorDto } from '../../../data/datasources/ViajesApi';
-import { detectarTipoVehiculo } from '../SelectorAsientos';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import type { VehiculoConductorDto } from '../../../data/datasources/ViajesApi';
 import { SelectorVehiculoRegistradoPublicacion } from './SelectorVehiculoRegistradoPublicacion';
 import { SelectorAsientosPublicacion } from './SelectorAsientosPublicacion';
 import { PrecioYMediosPagoPublicacion } from './PrecioYMediosPagoPublicacion';
 import type { MetodoPagoViaje } from '../../utils/ConstruirSolicitudPublicarViaje';
+import { colors, radius, spacing } from '../../../core/theme/design-system';
+import { Icono } from '../Icono';
 
 interface ReferenciaPrecio {
   mediana: number;
@@ -15,24 +15,26 @@ interface ReferenciaPrecio {
 }
 
 interface Props {
-  vehiculosRegistrados: VehiculoConductorDto[];
-  vehiculoSeleccionadoId: string | null;
-  onSeleccionarVehiculo: (id: string) => void;
-  tipoVehiculo: TipoVehiculo;
-  asientos: string;
-  errorAsientos?: string;
-  onAsientosChange: (valor: string) => void;
+  vehiculoSeleccionado: VehiculoConductorDto | null;
+  onAbrirSelectorVehiculos: () => void;
+  errorVehiculo?: string;
+  errorVehiculos?: string | null;
+  reintentandoVehiculos?: boolean;
+  onReintentarVehiculos?: () => void;
   asientosNoDisponibles: string[];
   onAsientosNoDisponiblesChange: (ids: string[]) => void;
+  asientosOcupadosConductor: string[];
+  onAsientosOcupadosConductorChange: (ids: string[]) => void;
   precio: string;
   monedaCodigo: string;
-  monedaNombre: string;
   monedaDecimales: number;
-  incrementoPrecio: number;
   errorPrecio?: string;
   onPrecioChange: (valor: string) => void;
   consultandoPrecioReferencia: boolean;
   precioReferencia: ReferenciaPrecio | null;
+  reservaAutomatica: boolean;
+  onReservaAutomaticaChange: (valor: boolean) => void;
+  errorAsientos?: string;
   metodosPagoSeleccionados: MetodoPagoViaje[];
   errorPago?: string;
   onAlternarMetodoPago: (metodo: MetodoPagoViaje) => void;
@@ -40,66 +42,78 @@ interface Props {
   deshabilitado?: boolean;
 }
 
-/** Compone las secciones independientes de vehículo, asientos y precio. */
 export function PasoVehiculoPrecioPublicacion(props: Props) {
-  const vehiculoSeleccionado = props.vehiculosRegistrados.find(vehiculo => vehiculo.id === props.vehiculoSeleccionadoId);
-  const tipoVehiculoReal = detectarTipoVehiculo([props.tipoVehiculo, vehiculoSeleccionado?.marca_modelo].filter(Boolean).join(' '));
-  const nombreTipoVehiculo = tipoVehiculoReal === 'camion' ? 'Camión' : tipoVehiculoReal === 'transporte' ? 'Colectivo' : tipoVehiculoReal === 'utilitario' ? 'Utilitario / van' : 'Auto';
+  const capacidad = Math.max(1, Number(props.vehiculoSeleccionado?.asientos_pasajeros) || 1);
+  const controlesDeshabilitados = props.deshabilitado || !props.vehiculoSeleccionado;
+
   return (
-    <>
+    <View>
       <SelectorVehiculoRegistradoPublicacion
-        vehiculos={props.vehiculosRegistrados}
-        seleccionadoId={props.vehiculoSeleccionadoId}
-        onSeleccionar={props.onSeleccionarVehiculo}
+        seleccionado={props.vehiculoSeleccionado}
+        onAbrirSelector={props.onAbrirSelectorVehiculos}
+        error={props.errorVehiculos ?? props.errorVehiculo}
+        reintentando={props.reintentandoVehiculos}
+        onReintentar={props.onReintentarVehiculos}
         deshabilitado={props.deshabilitado}
       />
-      <View style={styles.tipoVehiculo}>
-        <Text style={styles.tipoEtiqueta}>Categoría del vehículo</Text>
-        <Text style={styles.tipoNombre}>{nombreTipoVehiculo}</Text>
-      </View>
-      <SelectorAsientosPublicacion
-        asientos={props.asientos}
-        error={props.errorAsientos}
-        tipoVehiculo={props.tipoVehiculo}
-        vehiculoModelo={vehiculoSeleccionado?.marca_modelo ?? null}
-        noDisponibles={props.asientosNoDisponibles}
-        onCambiarAsientos={props.onAsientosChange}
-        onCambiarNoDisponibles={props.onAsientosNoDisponiblesChange}
-        onCampoEnfocado={props.onCampoEnfocado}
-        deshabilitado={props.deshabilitado}
-      />
-      <PrecioYMediosPagoPublicacion
-        precio={props.precio}
-        monedaCodigo={props.monedaCodigo}
-        monedaNombre={props.monedaNombre}
-        monedaDecimales={props.monedaDecimales}
-        incrementoPrecio={props.incrementoPrecio}
-        errorPrecio={props.errorPrecio}
-        onPrecioChange={props.onPrecioChange}
-        consultandoReferencia={props.consultandoPrecioReferencia}
-        referencia={props.precioReferencia}
-        onCampoEnfocado={props.onCampoEnfocado}
-        metodosSeleccionados={props.metodosPagoSeleccionados}
-        errorPago={props.errorPago}
-        onAlternarMetodo={props.onAlternarMetodoPago}
-        deshabilitado={props.deshabilitado}
-      />
-    </>
+      {props.vehiculoSeleccionado ? (
+        <>
+          <SelectorAsientosPublicacion
+            asientos={String(capacidad)}
+            tipoVehiculo={props.vehiculoSeleccionado.tipo_vehiculo}
+            vehiculoModelo={props.vehiculoSeleccionado.marca_modelo}
+            noDisponibles={props.asientosNoDisponibles}
+            ocupadosConductor={props.asientosOcupadosConductor}
+            onCambiarNoDisponibles={props.onAsientosNoDisponiblesChange}
+            onCambiarOcupadosConductor={props.onAsientosOcupadosConductorChange}
+            deshabilitado={controlesDeshabilitados}
+          />
+          {props.errorAsientos ? <Text style={styles.error}>{props.errorAsientos}</Text> : null}
+          <View style={[styles.reserva, props.reservaAutomatica && styles.reservaActiva]}>
+            <View style={styles.reservaIcono}>
+              <Icono nombre="zap" tamano={18} color={props.reservaAutomatica ? colors.primaryDark : colors.textMuted} />
+            </View>
+            <View style={styles.reservaTextos}>
+              <Text style={styles.reservaTitulo}>Reserva automática</Text>
+              <Text style={styles.reservaAyuda}>Confirmá las reservas sin aceptar cada solicitud.</Text>
+            </View>
+            <Switch
+              value={props.reservaAutomatica}
+              onValueChange={props.onReservaAutomaticaChange}
+              disabled={props.deshabilitado}
+              accessibilityRole="switch"
+              accessibilityLabel="Reserva automática"
+              accessibilityState={{ checked: props.reservaAutomatica, disabled: Boolean(props.deshabilitado) }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={props.reservaAutomatica ? colors.onPrimary : colors.surface}
+            />
+          </View>
+          <PrecioYMediosPagoPublicacion
+            precio={props.precio}
+            monedaCodigo={props.monedaCodigo}
+            monedaDecimales={props.monedaDecimales}
+            errorPrecio={props.errorPrecio}
+            onPrecioChange={props.onPrecioChange}
+            consultandoReferencia={props.consultandoPrecioReferencia}
+            referencia={props.precioReferencia}
+            onCampoEnfocado={props.onCampoEnfocado}
+            metodosSeleccionados={props.metodosPagoSeleccionados}
+            errorPago={props.errorPago}
+            onAlternarMetodo={props.onAlternarMetodoPago}
+            deshabilitado={controlesDeshabilitados}
+          />
+        </>
+      ) : null}
+    </View>
   );
 }
 
-
 const styles = StyleSheet.create({
-  tipoVehiculo: {
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    gap: 3,
-  },
-  tipoEtiqueta: { color: colors.textMuted, fontSize: 10, fontWeight: '700' },
-  tipoNombre: { color: colors.ink, fontSize: 14, fontWeight: '800' },
-  tipoAyuda: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
+  reserva: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  reservaActiva: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoftBorder },
+  reservaIcono: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.background },
+  reservaTextos: { flex: 1, minWidth: 0, gap: 2 },
+  reservaTitulo: { color: colors.ink, fontSize: 13, fontWeight: '800' },
+  reservaAyuda: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 17, marginTop: spacing.xs },
 });

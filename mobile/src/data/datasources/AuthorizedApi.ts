@@ -80,7 +80,7 @@ export class AuthorizedApi {
           clave: this.claveToken,
         });
       }
-      throw new AppError('Tu sesión venció. Iniciá sesión de nuevo.', 'NO_AUTORIZADO');
+      throw new AppError('Iniciá sesión para continuar.', 'NO_AUTORIZADO');
     }
     try {
       return await peticion(token);

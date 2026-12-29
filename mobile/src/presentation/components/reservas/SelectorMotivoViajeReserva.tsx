@@ -1,7 +1,7 @@
 // Archivo: mobile/src/presentation/components/reservas/SelectorMotivoViajeReserva.tsx
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/theme';
-import type { MotivoViajeReserva } from '../../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../../modules/reservas';
 import { Icono, type NombreIcono } from '../Icono';
 
 interface Props {
@@ -15,10 +15,10 @@ const OPCIONES: { valor: MotivoViajeReserva; etiqueta: string; icono: NombreIcon
   { valor: 'trabajo', etiqueta: 'Trabajo', icono: 'briefcase' },
   { valor: 'deporte', etiqueta: 'Deporte', icono: 'activity' },
   { valor: 'conciertos', etiqueta: 'Concierto', icono: 'music' },
-  { valor: 'estudiantes', etiqueta: 'Estudiante', icono: 'book-open' },
+  { valor: 'estudiantes', etiqueta: 'Estudiante', icono: 'graduation-cap' },
   { valor: 'visitas', etiqueta: 'Visita', icono: 'users' },
-  { valor: 'vacaciones', etiqueta: 'Vacaciones', icono: 'sun' },
-  { valor: 'medico', etiqueta: 'Médico', icono: 'heart' },
+  { valor: 'vacaciones', etiqueta: 'Vacaciones', icono: 'plane' },
+  { valor: 'medico', etiqueta: 'Médico', icono: 'stethoscope' },
   { valor: 'otro', etiqueta: 'Otro', icono: 'edit-3' },
 ];
 

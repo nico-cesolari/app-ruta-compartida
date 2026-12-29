@@ -30,8 +30,8 @@ export function licenciaVigente(
   licencia: EstadoLicenciaDto | null,
   fechaActual = fechaLocalActual(),
 ): boolean {
-  // RN-003: La habilitación exige licencia validada, con titular y vencimiento vigente.
   // El backend vuelve a aplicar la misma regla antes de guardar el rol.
+  // RN-003: La habilitación exige licencia validada, con titular y vencimiento vigente. Validación de UX; el backend vuelve a validar esta regla.
   return Boolean(
     licencia?.estado === 'validada'
     && licencia.nombre_completo

@@ -5,21 +5,25 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '../../core/theme/theme';
 import { BotonVolver } from '../components/BotonVolver';
+import type { VehiculoConductorDto } from '../../data/datasources/ViajesApi';
 import { GestionVehiculosConductor } from '../components/GestionVehiculosConductor';
 import { useServiciosVehiculosConductor } from '../hooks/useServiciosVehiculosConductor';
 
 interface Props {
   onVolver: () => void;
   puedeAsociar: boolean;
+  modoSeleccion?: boolean;
+  onSeleccionarVehiculo?: (vehiculo: VehiculoConductorDto) => void;
+  onFlotaCambiada?: (vehiculo?: VehiculoConductorDto) => void;
 }
 
 /** Presenta la flota y permite administrar los vehículos registrados. */
-export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
+export function MisVehiculosScreen({ onVolver, puedeAsociar, modoSeleccion = false, onSeleccionarVehiculo, onFlotaCambiada }: Props) {
   const servicios = useServiciosVehiculosConductor();
 
   return (
     <SafeAreaView
-      edges={['top', 'right', 'bottom', 'left']}
+      edges={['top', 'right', 'left']}
       style={styles.areaSegura}
     >
       <View style={styles.pantalla}>
@@ -28,11 +32,11 @@ export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
 
           <View style={styles.encabezadoTextos}>
             <Text style={styles.titulo} accessibilityRole="header">
-              Vehículos
+              Mis vehículos
             </Text>
 
             <Text style={styles.subtitulo}>
-              Elegí con cuál publicar tus viajes.
+              {modoSeleccion ? 'Elegí el vehículo con el que vas a viajar.' : 'Administración de tus vehículos.'}
             </Text>
           </View>
         </View>
@@ -47,6 +51,9 @@ export function MisVehiculosScreen({ onVolver, puedeAsociar }: Props) {
             servicios={servicios}
             puedeAsociar={puedeAsociar}
             disenoLista
+            modoSeleccion={modoSeleccion}
+            onSeleccionarVehiculo={onSeleccionarVehiculo}
+            onFlotaCambiada={onFlotaCambiada}
           />
         </ScrollView>
       </View>
@@ -66,10 +73,10 @@ const styles = StyleSheet.create({
   encabezado: {
     minHeight: 88,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    paddingHorizontal: 20,
+    paddingTop: 24,
     paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#E8EAF1',

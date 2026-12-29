@@ -48,12 +48,43 @@ no se usa como `webClientId`.
 
 ## Generar e instalar el build de desarrollo
 
-Desde la raíz del repositorio:
+**Google no funciona dentro de Expo Go.** El SDK de este proyecto usa código
+nativo; el botón solo puede completar el acceso desde la app Development Client
+de Ruta Compartida. No alcanza con reiniciar Metro ni con actualizar JavaScript.
+
+### iOS (incluye iPhone físico)
+
+Desde la raíz del repositorio, este comando carga el `.env` raíz antes de
+resolver `app.config.js`, aplica el esquema URL inverso del cliente OAuth iOS,
+y compila e instala el Development Client:
 
 ```bash
-cd mobile
-npm install --include=dev
-npx expo prebuild --clean
+backend/.venv/bin/python scripts/ejecutar_con_entorno.py .env bash -c '
+  export EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-$GOOGLE_CLIENT_ID}"
+  export EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID="${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-$GOOGLE_CLIENT_ID_IOS}"
+  export RUTA_COMPARTIDA_IOS_PERSONAL_TEAM=true
+  cd mobile
+  npx expo prebuild --platform ios
+  npx expo run:ios --device --no-bundler
+'
+```
+
+Conectá el iPhone por USB, aceptá el dispositivo en Xcode y completá la firma
+con tu Personal Team. La variable de prueba desactiva en ese build
+local las capacidades de Apple Sign-In, push remoto y Associated Domains, que
+requieren una cuenta de pago; el acceso con Google permanece habilitado. El
+botón Apple se oculta solo en esa instalación. EAS/producción conserva las
+capacidades porque no define esa variable. El plugin genera el esquema URL
+inverso de Google y el puente de retorno OAuth desde el Client ID iOS del
+`.env`; por eso hay que ejecutar Prebuild antes de compilar. El comando
+actualiza el proyecto iOS sin borrar la carpeta nativa.
+
+### Android
+
+Desde `mobile/`:
+
+```bash
+npx expo prebuild --platform android
 npx expo run:android
 ```
 
@@ -63,15 +94,13 @@ O generá un APK de desarrollo con EAS:
 eas build --profile development --platform android
 ```
 
-Para iOS, ejecutá `npx expo run:ios` o generá el perfil de desarrollo para iOS.
+Después de instalar el Development Client, iniciá API, worker y Metro con
+`./iniciar_todo.sh` desde la raíz. Abrí el QR con **Ruta Compartida** (el
+Development Client), no con Expo Go.
+
 Después de cambiar un módulo nativo, plugins, package name, Bundle ID o
 credenciales de firma, generá e instalá un nuevo build; reiniciar Metro u
 over-the-air no incorpora código nativo nuevo.
-
-El script `./iniciar_todo.sh` arranca Metro en modo
-Development Client junto con la API y el worker. Instalá primero el APK/IPA de desarrollo correspondiente y
-conectalo al servidor Metro. Expo Go queda disponible solo para probar pantallas
-que no dependan del SDK nativo de Google.
 
 ## Diagnóstico de Android
 

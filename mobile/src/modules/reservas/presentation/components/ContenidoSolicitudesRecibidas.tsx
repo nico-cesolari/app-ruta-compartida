@@ -3,10 +3,11 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { colors } from '../../../../core/theme/design-system';
 import { Icono } from '../../../../presentation/components/Icono';
-import type { SolicitudDto } from '../../data/dto/ReservasDtos';
+import type { SolicitudDto } from '../..';
 import type { ViajeDto } from '../../../viajes';
 import type { PackageRequest } from '../../../paquetes';
 import { EstadoVacio } from '../../../../presentation/components/EstadoVacio';
+import { SkeletonSolicitudesRecibidas } from '../../../../presentation/components/SkeletonContenido';
 import { PaqueteCard } from '../../../paquetes';
 import { SolicitudRecibidaCard } from './SolicitudRecibidaCard';
 import { styles } from '../styles/Reservas.styles';
@@ -110,19 +111,7 @@ export function ContenidoSolicitudesRecibidas({
         </View>
       ) : null}
       {!ocultarSolicitudes && cargando && solicitudesRecibidas.length === 0 && paquetesRecibidos.length === 0 && !error ? (
-        <View
-          style={styles.cargandoSolicitudes}
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Cargando la actividad de tus viajes"
-          accessibilityState={{ busy: true }}
-          accessibilityLiveRegion="polite"
-        >
-          <ActivityIndicator color={colors.primary} accessibilityElementsHidden />
-          <Text style={styles.cargandoSolicitudesTexto} accessibilityElementsHidden>
-            Cargando la actividad de tus viajes…
-          </Text>
-        </View>
+        <SkeletonSolicitudesRecibidas cantidad={2} />
       ) : null}
       {viajeIdFiltro && solicitudesRecibidas.length === 0 && !cargando && !error ? (
         <EstadoVacio

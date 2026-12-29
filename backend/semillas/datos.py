@@ -27,6 +27,7 @@ def crear_datos_demo() -> DatosDemo:
         "google_id": "local-demo-conductor",
         "email": "conductor@rutacompartida.demo",
         "nombre": "Mateo Ríos",
+        "ciudad": "Villa María",
         "fecha_nacimiento": FECHA_NACIMIENTO_DEMO,
         "foto": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=320&h=320&fit=crop&crop=faces&auto=format&q=85",
     }
@@ -34,6 +35,7 @@ def crear_datos_demo() -> DatosDemo:
         "google_id": "local-demo-conductora",
         "email": "conductora@rutacompartida.demo",
         "nombre": "Lucía Fernández",
+        "ciudad": "Villa María",
         "fecha_nacimiento": FECHA_NACIMIENTO_DEMO,
         "foto": "https://images.unsplash.com/photo-1526080652727-5b77f74eacd2?w=320&h=320&fit=crop&crop=faces&auto=format&q=85",
     }

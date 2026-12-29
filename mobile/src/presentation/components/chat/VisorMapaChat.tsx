@@ -1,5 +1,6 @@
 // Archivo: mobile/src/presentation/components/chat/VisorMapaChat.tsx
 import React from 'react';
+import Constants from 'expo-constants';
 import {
   Linking,
   Modal,
@@ -27,6 +28,12 @@ interface Props {
 /** Muestra una ubicación compartida y sus acciones de navegación. */
 export function VisorMapaChat({ ubicacion, puntoEncuentro, onCerrar }: Props) {
   const { oscuro } = useTema();
+  const clavesGoogleMaps = Constants.expoConfig?.extra?.googleMaps as {
+    iosConfigurado?: boolean;
+    androidConfigurado?: boolean;
+  } | undefined;
+  const usarProveedorGoogle = Platform.OS === 'android'
+    || (Platform.OS === 'ios' && Boolean(clavesGoogleMaps?.iosConfigurado));
 
   const abrirComoLlegar = () => {
     if (!ubicacion) return;
@@ -77,9 +84,9 @@ export function VisorMapaChat({ ubicacion, puntoEncuentro, onCerrar }: Props) {
 
         {ubicacion ? (
           <MapView
-            provider={PROVIDER_GOOGLE}
+            provider={usarProveedorGoogle ? PROVIDER_GOOGLE : undefined}
             userInterfaceStyle={Platform.OS === 'ios' ? (oscuro ? 'dark' : 'light') : undefined}
-            customMapStyle={Platform.OS === 'android' && oscuro ? mapStyles.oscuro : undefined}
+            customMapStyle={usarProveedorGoogle ? (oscuro ? mapStyles.oscuro : mapStyles.claro) : undefined}
             style={styles.visorMapa}
             initialRegion={{
               latitude: ubicacion.lat,

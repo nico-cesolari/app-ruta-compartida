@@ -11,6 +11,7 @@ const base = {
   destinoLocalidad: { id: 'villa-maria', nombre: 'Villa María', provincia: 'Córdoba', etiqueta: 'Villa María, Córdoba' },
   origenEvento: null, destinoEvento: null,
   tipoVehiculo: 'auto' as const, asientos: '5', asientosNoDisponibles: ['front_right'],
+  asientosOcupadosConductor: [],
   precio: '2800', monedaCodigo: 'ARS', monedaDecimales: 2,
   metodosPago: ['efectivo', 'transferencia'] as ['efectivo', 'transferencia'],
   descripcion: 'Equipaje de mano.', paradas: ['Oliva'],

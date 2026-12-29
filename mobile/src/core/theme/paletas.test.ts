@@ -4,11 +4,11 @@ import { PALETA_CLARA, PALETA_OSCURO } from './paletas';
 describe('paletas de Ruta Compartida', () => {
   it('mantiene una identidad naranja, clara y de alto contraste', () => {
     expect(PALETA_CLARA.primaryAction).toBe('#B45309');
-    expect(PALETA_CLARA.ink).toBe('#0F1B3D');
+    expect(PALETA_CLARA.ink).toBe('#14213D');
     expect(PALETA_CLARA.primary).toBe('#C0520A');
-    expect(PALETA_CLARA.background).toBe('#F5F7FB');
-    expect(PALETA_CLARA.text).toBe('#243047');
-    expect(PALETA_CLARA.border).toBe('#E2E8F0');
+    expect(PALETA_CLARA.background).toBe('#F6F4F0');
+    expect(PALETA_CLARA.text).toBe('#263247');
+    expect(PALETA_CLARA.border).toBe('#E6E0D8');
     expect(PALETA_CLARA.primarySoftSurface).toBe('#FFF7ED');
   });
 

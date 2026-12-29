@@ -2,6 +2,70 @@
 """Esquema de persistencia y migraciones propiedad de Viajes."""
 from __future__ import annotations
 
+
+def _ampliar_check_tipo_vehiculo_camion(con, tabla: str) -> None:
+    """Amplía el CHECK editando el esquema, sin reconstruir tablas con FK."""
+    import re
+
+    fila = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not fila or not fila[0]:
+        raise RuntimeError(f"No existe el esquema SQL de la tabla {tabla}.")
+
+    sql_original = str(fila[0])
+    if "'camion'" in sql_original:
+        return
+
+    patron = re.compile(
+        r"CHECK\s*\(\s*tipo_vehiculo\s+IN\s*\(\s*"
+        r"'auto'\s*,\s*'colectivo'\s*,\s*'trafic'\s*"
+        r"\)\s*\)",
+        re.IGNORECASE,
+    )
+    coincidencia = patron.search(sql_original)
+    if not coincidencia:
+        raise RuntimeError(
+            f"No se encontró el CHECK esperado de tipo_vehiculo en {tabla}. "
+            "No se modificó el esquema."
+        )
+
+    sql_nuevo = (
+        sql_original[:coincidencia.start()]
+        + "CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))"
+        + sql_original[coincidencia.end():]
+    )
+
+    version_anterior = int(
+        con.execute("PRAGMA schema_version").fetchone()[0]
+    )
+    con.execute("PRAGMA writable_schema = ON")
+    try:
+        cursor = con.execute(
+            "UPDATE sqlite_master SET sql = ? "
+            "WHERE type = 'table' AND name = ?",
+            (sql_nuevo, tabla),
+        )
+        if cursor.rowcount != 1:
+            raise RuntimeError(
+                f"No se pudo actualizar exactamente una definición de {tabla}."
+            )
+        # Obliga a SQLite a volver a leer el CREATE TABLE actualizado.
+        con.execute(f"PRAGMA schema_version = {version_anterior + 1}")
+    finally:
+        con.execute("PRAGMA writable_schema = OFF")
+
+    verificacion = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (tabla,),
+    ).fetchone()
+    if not verificacion or "'camion'" not in str(verificacion[0]):
+        raise RuntimeError(
+            f"La definición de {tabla} no quedó actualizada correctamente."
+        )
+
+
 def crear_tablas_viajes(con) -> None:
     """viajes."""
     con.execute(
@@ -59,7 +123,7 @@ def crear_tablas_viajes(con) -> None:
             condiciones_mascotas TEXT NOT NULL DEFAULT '',
             acepta_bebes INTEGER NOT NULL DEFAULT 0 CHECK (acepta_bebes IN (0, 1)),
             condiciones_bebes TEXT NOT NULL DEFAULT '',
-            tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic')),
+            tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion')),
             estado TEXT NOT NULL DEFAULT 'publicado' CHECK (
                 estado IN ('publicado', 'completo', 'cancelado', 'finalizado')),
             creado TEXT NOT NULL,
@@ -71,6 +135,8 @@ def crear_tablas_viajes(con) -> None:
             CHECK ((destino_tipo = 'evento' AND destino_evento_id IS NOT NULL)
                 OR (destino_tipo = 'lugar' AND destino_evento_id IS NULL)))"""
     )
+    _ampliar_check_tipo_vehiculo_camion(con, "viajes")
+
     # Último punto GPS, ruta estimada y estado de seguimiento por viaje.
     con.execute(
         """CREATE TABLE IF NOT EXISTS seguimiento_viajes (
@@ -157,6 +223,10 @@ def crear_tablas_viajes(con) -> None:
             con.execute(f"ALTER TABLE viajes ADD COLUMN {columna} REAL")
     if "fecha_salida_local" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN fecha_salida_local TEXT")
+    if "reserva_automatica" not in columnas_viajes:
+        con.execute("ALTER TABLE viajes ADD COLUMN reserva_automatica INTEGER NOT NULL DEFAULT 0")
+    if "polyline_ruta" not in columnas_viajes:
+        con.execute("ALTER TABLE viajes ADD COLUMN polyline_ruta TEXT")
     if "precio_por_asiento_centavos" not in columnas_viajes:
         con.execute(
             "ALTER TABLE viajes ADD COLUMN precio_por_asiento_centavos INTEGER NOT NULL DEFAULT 0"
@@ -169,6 +239,8 @@ def crear_tablas_viajes(con) -> None:
         """UPDATE viajes SET moneda_precio_codigo = 'ARS'
            WHERE moneda_precio_codigo IS NULL OR TRIM(moneda_precio_codigo) = ''"""
     )
+    if "acepta_equipaje" not in columnas_viajes:
+        con.execute("ALTER TABLE viajes ADD COLUMN acepta_equipaje INTEGER NOT NULL DEFAULT 0")
     if "acepta_mascotas" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN acepta_mascotas INTEGER NOT NULL DEFAULT 0")
     if "condiciones_mascotas" not in columnas_viajes:
@@ -178,7 +250,7 @@ def crear_tablas_viajes(con) -> None:
     if "condiciones_bebes" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN condiciones_bebes TEXT NOT NULL DEFAULT ''")
     if "tipo_vehiculo" not in columnas_viajes:
-        con.execute("ALTER TABLE viajes ADD COLUMN tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic'))")
+        con.execute("ALTER TABLE viajes ADD COLUMN tipo_vehiculo TEXT NOT NULL DEFAULT 'auto' CHECK (tipo_vehiculo IN ('auto', 'colectivo', 'trafic', 'camion'))")
     if "es_demo" not in columnas_viajes:
         con.execute("ALTER TABLE viajes ADD COLUMN es_demo INTEGER NOT NULL DEFAULT 0 CHECK (es_demo IN (0, 1))")
     # El conductor define uno o más métodos de pago aceptados para el viaje.
@@ -372,74 +444,6 @@ def crear_tablas_viajes(con) -> None:
            ON solicitudes_reserva (pasajero_id)
            WHERE estado IN ('cancelada', 'rechazada')"""
     )
-    # Confirmación manual de cobros: se conserva quién confirmó, cuándo y el importe.
-    # Cada asiento de una solicitud tiene un registro independiente e idempotente.
-    con.execute(
-        """CREATE TABLE IF NOT EXISTS confirmaciones_cobro (
-            id TEXT PRIMARY KEY,
-            viaje_id TEXT NOT NULL REFERENCES viajes(id) ON DELETE CASCADE,
-            solicitud_id TEXT NOT NULL REFERENCES solicitudes_reserva(id) ON DELETE CASCADE,
-            pasajero_id TEXT NOT NULL REFERENCES usuarios(google_id),
-            conductor_id TEXT NOT NULL REFERENCES usuarios(google_id),
-            asiento_numero INTEGER NOT NULL CHECK (asiento_numero > 0),
-            importe REAL NOT NULL CHECK (importe >= 0),
-            importe_centavos INTEGER NOT NULL DEFAULT 0 CHECK (importe_centavos >= 0),
-            moneda_codigo TEXT NOT NULL DEFAULT 'ARS',
-            confirmado_en TEXT NOT NULL,
-            UNIQUE (solicitud_id, asiento_numero)
-        )"""
-    )
-    con.execute(
-        """CREATE INDEX IF NOT EXISTS idx_confirmaciones_cobro_viaje
-           ON confirmaciones_cobro (viaje_id, confirmado_en)"""
-    )
-    columnas_confirmaciones = {
-        fila["name"] for fila in con.execute("PRAGMA table_info(confirmaciones_cobro)")
-    }
-    if "importe_centavos" not in columnas_confirmaciones:
-        con.execute(
-            "ALTER TABLE confirmaciones_cobro ADD COLUMN importe_centavos INTEGER NOT NULL DEFAULT 0"
-        )
-    if "moneda_codigo" not in columnas_confirmaciones:
-        con.execute(
-            "ALTER TABLE confirmaciones_cobro ADD COLUMN moneda_codigo TEXT NOT NULL DEFAULT 'ARS'"
-        )
-    con.execute(
-        """UPDATE confirmaciones_cobro
-           SET moneda_codigo = COALESCE(
-               (SELECT NULLIF(v.moneda_precio_codigo, '')
-                FROM viajes v WHERE v.id = confirmaciones_cobro.viaje_id),
-               'ARS'
-           )
-           WHERE moneda_codigo IS NULL OR TRIM(moneda_codigo) = ''"""
-    )
-    # Diferencia los cobros manuales históricos de las órdenes QR verificadas.
-    columnas_confirmaciones = {
-        fila["name"] for fila in con.execute("PRAGMA table_info(confirmaciones_cobro)")
-    }
-    for columna, declaracion in (
-        ("metodo_confirmacion", "TEXT NOT NULL DEFAULT 'manual'"),
-        ("referencia_proveedor", "TEXT"),
-        ("solicitud_pago_qr_id", "TEXT"),
-        ("estado_pago", "TEXT NOT NULL DEFAULT 'pagado'"),
-        ("estado_pago_actualizado_en", "TEXT"),
-
-    ):
-        if columna not in columnas_confirmaciones:
-            con.execute(
-                f"ALTER TABLE confirmaciones_cobro ADD COLUMN {columna} {declaracion}"
-            )
-    con.execute(
-        """CREATE UNIQUE INDEX IF NOT EXISTS idx_confirmaciones_cobro_proveedor
-           ON confirmaciones_cobro (referencia_proveedor)
-           WHERE referencia_proveedor IS NOT NULL"""
-    )
-    con.execute(
-        """CREATE UNIQUE INDEX IF NOT EXISTS idx_confirmaciones_cobro_qr_solicitud
-           ON confirmaciones_cobro (solicitud_pago_qr_id)
-           WHERE solicitud_pago_qr_id IS NOT NULL"""
-    )
-
 def crear_tablas_calificaciones(con) -> None:
     """calificaciones."""
     con.execute(
@@ -484,7 +488,7 @@ def crear_tablas_solicitudes_viaje(con) -> None:
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_estado_fecha "
         "ON solicitudes_viaje (estado, fecha_salida)"
     )
-    # Acelera el límite diario por pasajero sin recorrer el historial completo.
+    # Acelera la consulta del historial de alertas de cada pasajero.
     con.execute(
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_pasajero_creado "
         "ON solicitudes_viaje (pasajero_id, creado)"
@@ -500,9 +504,17 @@ def crear_tablas_solicitudes_viaje(con) -> None:
         ("evento_id", "TEXT"),
         ("evento_nombre", "TEXT"),
         ("evento_ubicacion", "TEXT"),
+        ("hora_salida", "TEXT"),
+        ("cantidad_pasajeros", "INTEGER NOT NULL DEFAULT 1"),
+        ("codigo_compartir", "TEXT"),
     ):
         if columna not in columnas:
             con.execute(f"ALTER TABLE solicitudes_viaje ADD COLUMN {columna} {tipo}")
+            columnas.add(columna)
+    con.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_solicitudes_viaje_codigo_compartir "
+        "ON solicitudes_viaje (codigo_compartir) WHERE codigo_compartir IS NOT NULL"
+    )
     con.execute(
         "CREATE INDEX IF NOT EXISTS idx_solicitudes_viaje_evento "
         "ON solicitudes_viaje (evento_id, estado, fecha_salida)"

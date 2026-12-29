@@ -1,8 +1,7 @@
 // Archivo: mobile/__tests__/EventosUseCases.test.ts
-import { CrearEventoUseCase } from '../src/modules/eventos/application/CrearEvento';
 import { ListarEventosUseCase } from '../src/modules/eventos/application/ListarEventos';
 import { ObtenerDetalleEventoUseCase } from '../src/modules/eventos/application/ObtenerDetalleEvento';
-import type { Evento, DetalleEvento, NuevoEvento } from '../src/modules/eventos/domain/Evento';
+import type { Evento, DetalleEvento } from '../src/modules/eventos/domain/Evento';
 import type { EventoRepository } from '../src/modules/eventos/domain/EventoRepository';
 
 const evento: Evento = {
@@ -34,12 +33,4 @@ describe('casos de uso de Eventos', () => {
     expect(repo.obtenerDetalle).not.toHaveBeenCalled();
   });
 
-  it('valida datos esenciales y normaliza el texto al crear', async () => {
-    const repo = crearRepositorio();
-    const caso = new CrearEventoUseCase(repo);
-    expect(() => caso.ejecutar({ nombre: ' ', ubicacion: 'Villa María' })).toThrow('El nombre del evento debe tener al menos 2 caracteres.');
-    const entrada: NuevoEvento = { nombre: '  Festival  ', ubicacion: '  Villa María  ' };
-    await expect(caso.ejecutar(entrada)).resolves.toEqual(evento);
-    expect(repo.crear).toHaveBeenCalledWith({ ...entrada, nombre: 'Festival', ubicacion: 'Villa María' });
-  });
 });

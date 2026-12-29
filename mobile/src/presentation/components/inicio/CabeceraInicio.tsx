@@ -6,32 +6,52 @@ import { colors, spacing } from '../../../core/theme/theme';
 import type { RolViajes } from '../../../data/datasources/ViajesApi';
 import { SelectorModoViaje } from '../../../modules/viajes';
 import { useIdioma } from '../../context/IdiomaContext';
+import { Encabezado } from '../Encabezado';
 
 interface Props {
   rolesHabilitados: RolViajes[];
   modoActivo: 'pasajero' | 'conductor';
   rolesCargando: boolean;
   onCambiarModo: (rol: 'pasajero' | 'conductor') => void;
+  onRolBloqueado?: (rol: 'pasajero' | 'conductor') => void;
   primerNombre: string;
   esPasajero: boolean;
   notificacionesNuevas: number;
+  busquedaAbierta?: boolean;
+  onVolverBuscador?: () => void;
   onAbrirNotificaciones: () => void;
 }
 
-/** Cabecera de Viajes: cambio de modo, saludo y accesos rápidos a avisos y perfil. */
+/** Cabecera principal con selector de rol, saludo y acceso a notificaciones. */
 export function CabeceraInicio({
   rolesHabilitados,
   modoActivo,
   rolesCargando,
   onCambiarModo,
+  onRolBloqueado,
   primerNombre,
   esPasajero,
   notificacionesNuevas,
+  busquedaAbierta = false,
+  onVolverBuscador,
   onAbrirNotificaciones,
 }: Props) {
   const { t } = useIdioma();
+  const modoPasajeroActivo = modoActivo === 'pasajero' && esPasajero;
   const hayNotificaciones = notificacionesNuevas > 0;
   const contador = notificacionesNuevas > 99 ? '99+' : String(notificacionesNuevas);
+
+  if (busquedaAbierta) {
+    return (
+      <View testID="saludo-fila-inicio" style={styles.encabezadoBusqueda}>
+        <Encabezado
+          titulo="Buscá tu viaje"
+          subtitulo="Encontrá un viaje que se adapte a tu recorrido."
+          onVolver={onVolverBuscador}
+        />
+      </View>
+    );
+  }
 
   return (
     <View>
@@ -40,24 +60,17 @@ export function CabeceraInicio({
         modoActivo={modoActivo}
         cargando={rolesCargando}
         onCambiar={onCambiarModo}
+        onRolBloqueado={onRolBloqueado}
       />
       <View testID="saludo-fila-inicio" style={styles.saludoFila}>
         <View style={styles.saludoTextos}>
-          <Text
-            style={styles.saludo}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.82}
-          >
-            {t('home.greetingPrefix')} {primerNombre}
+          <Text style={styles.saludo}>
+            {modoPasajeroActivo
+              ? `${t('home.greetingPrefix')} ${primerNombre}`
+              : t('home.driverHomeTitle')}
           </Text>
-          <Text
-            style={styles.subtitulo}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-          >
-            {esPasajero ? t('home.passengerSearchSubtitle') : t('home.driverHeadline')}
+          <Text style={styles.subtitulo}>
+            {modoPasajeroActivo ? t('home.passengerSearchSubtitle') : t('home.driverHomeSubtitle')}
           </Text>
         </View>
         <View style={styles.acciones}>
@@ -122,6 +135,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontWeight: '500',
   },
+  encabezadoBusqueda: { marginHorizontal: spacing.sm },
   acciones: { flexDirection: 'row', alignItems: 'center' },
   botonCircular: {
     width: 48,
@@ -154,7 +168,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '800',
-    lineHeight: 12,
+    lineHeight: 15,
     textAlign: 'center',
     includeFontPadding: false,
   },

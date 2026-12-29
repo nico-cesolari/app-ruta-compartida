@@ -125,5 +125,5 @@ const styles = StyleSheet.create({
   calendarioDia: { color: c.ink, fontSize: 30, lineHeight: 34, marginTop: 3, fontWeight: '700', fontVariant: ['tabular-nums'] },
   calendarioDiaCompacto: { color: c.ink, fontSize: 22, lineHeight: 24, marginTop: 0 },
   calendarioSemana: { color: c.muted, fontSize: 12, lineHeight:  16, letterSpacing: 1.0, fontWeight: '700', marginTop: 0 },
-  calendarioSemanaCompacto: { color: c.muted, fontSize: 8, lineHeight: 10, marginTop: -1 },
+  calendarioSemanaCompacto: { color: c.muted, fontSize: 11, lineHeight: 15, marginTop: -1 },
 });

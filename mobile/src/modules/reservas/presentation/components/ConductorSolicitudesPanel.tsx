@@ -1,6 +1,6 @@
 // Archivo: mobile/src/modules/reservas/presentation/components/ConductorSolicitudesPanel.tsx
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -19,9 +19,21 @@ import type {
   EncuentroPasajeroBodyDto,
   PasajeroReservaDto,
   SolicitudDto,
-} from '../../data/dto/ReservasDtos';
+} from '../..';
 import type { ViajeDto } from '../../../viajes';
 import type { ServiciosReservasPantalla } from '../ServiciosReservasPantalla';
+
+import {
+  obtenerHora,
+  obtenerPasajeros,
+  nombrePasajero,
+  construirEncuentrosIniciales,
+  fechaVisible,
+  normalizarBusqueda,
+  claveDiaViaje,
+  etiquetaDiaViaje,
+  viajeTieneLugaresDisponiblesParaSolicitudes,
+} from './ConductorSolicitudes.utils';
 
 import { useGestionSolicitudesConductor } from '../hooks/useGestionSolicitudesConductor';
 import { Avatar } from '../../../../presentation/components/Avatar';
@@ -124,87 +136,6 @@ function useColoresYEstilosPanelSolicitudes() {
   return { C, styles };
 }
 
-function obtenerHora(fecha?: string | null): string {
-  if (!fecha) return '';
-  return fecha.match(/[T ](\d{2}:\d{2})/)?.[1] ?? '';
-}
-
-function obtenerPasajeros(solicitud: SolicitudDto): PasajeroReservaDto[] {
-  if (solicitud.pasajeros?.length) return solicitud.pasajeros;
-
-  return [{
-    usuario_id: solicitud.pasajero_id,
-    nombre: solicitud.pasajero_nombre || 'Pasajero',
-    apellido: '',
-    nombre_completo: solicitud.pasajero_nombre || 'Pasajero',
-  }];
-}
-
-function nombrePasajero(pasajero: PasajeroReservaDto): string {
-  return pasajero.nombre_completo?.trim()
-    || `${pasajero.nombre ?? ''} ${pasajero.apellido ?? ''}`.trim()
-    || 'Pasajero';
-}
-
-function construirEncuentrosIniciales(
-  solicitud: SolicitudDto,
-  viaje: ViajeDto | undefined,
-): EncuentroPasajeroBodyDto[] {
-  const pasajeros = obtenerPasajeros(solicitud);
-
-  return pasajeros.map((_, indice) => {
-    const guardado = solicitud.encuentros?.find(
-      encuentro => encuentro.pasajero_indice === indice,
-    );
-
-    return {
-      pasajero_indice: indice,
-      punto_encuentro: guardado?.punto_encuentro
-        || solicitud.punto_encuentro
-        || viaje?.origen
-        || '',
-      hora_encuentro: guardado?.hora_encuentro
-        || obtenerHora(solicitud.fecha_salida || viaje?.fecha_salida),
-      ...(guardado?.latitud != null ? { latitud: guardado.latitud } : {}),
-      ...(guardado?.longitud != null ? { longitud: guardado.longitud } : {}),
-    };
-  });
-}
-
-function fechaVisible(fecha?: string): string {
-  if (!fecha) return 'Fecha no disponible';
-
-  const valor = new Date(fecha);
-  if (Number.isNaN(valor.getTime())) return 'Fecha no disponible';
-
-  return valor.toLocaleDateString('es-AR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'long',
-  });
-}
-
-function normalizarBusqueda(valor: string): string {
-  return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR').trim();
-}
-
-function claveDiaViaje(valor?: string | null): string {
-  if (!valor) return 'sin-fecha';
-  const fecha = new Date(valor);
-  if (Number.isNaN(fecha.getTime())) return 'sin-fecha';
-  return `${fecha.getFullYear()}-${fecha.getMonth()}-${fecha.getDate()}`;
-}
-
-function etiquetaDiaViaje(valor?: string | null): string {
-  if (!valor) return 'Fecha no disponible';
-  const fecha = new Date(valor);
-  if (Number.isNaN(fecha.getTime())) return 'Fecha no disponible';
-  return fecha.toLocaleDateString('es-AR', {
-    weekday: 'short', day: 'numeric', month: 'short',
-  }).replace(',', '').replace(/\./g, '').replace(/^./, letra => letra.toLocaleUpperCase('es-AR'));
-}
-
-
 export function ConductorSolicitudesPanel({
   solicitudes,
   viajes,
@@ -243,6 +174,20 @@ export function ConductorSolicitudesPanel({
     [viajes],
   );
 
+  useEffect(() => {
+    if (!detalleId) return;
+    const solicitudAbierta = solicitudes.find(solicitud => solicitud.id === detalleId);
+    if (!solicitudAbierta || solicitudAbierta.estado !== 'pendiente') return;
+    const viaje = viajesPorId.get(solicitudAbierta.viaje_id);
+    if (!viaje || viajeTieneLugaresDisponiblesParaSolicitudes(viaje)) return;
+
+    setDetalleId(null);
+    setMensaje(null);
+    setEditorPropuestaVisible(false);
+    setIndicesEncuentroEditando(new Set());
+    onDetalleChange?.(false);
+  }, [detalleId, solicitudes, viajesPorId, onDetalleChange]);
+
   const agrupadas = useMemo(() => {
     const grupos = new Map<string, {
       viaje: ViajeDto | undefined;
@@ -276,15 +221,15 @@ export function ConductorSolicitudesPanel({
         const aTienePendientes = a.solicitudes.some(solicitud => solicitud.estado === 'pendiente');
         const bTienePendientes = b.solicitudes.some(solicitud => solicitud.estado === 'pendiente');
         if (aTienePendientes !== bTienePendientes) return aTienePendientes ? -1 : 1;
-        const aFecha = new Date(a.viaje?.fecha_salida_local || a.viaje?.fecha_salida || 0).getTime();
-        const bFecha = new Date(b.viaje?.fecha_salida_local || b.viaje?.fecha_salida || 0).getTime();
+        const aFecha = new Date(a.viaje?.fecha_salida || a.viaje?.fecha_salida_local || 0).getTime();
+        const bFecha = new Date(b.viaje?.fecha_salida || b.viaje?.fecha_salida_local || 0).getTime();
         return aFecha - bFecha;
       });
   }, [solicitudes, viajes, viajesPorId]);
 
   const consultaNormalizada = normalizarBusqueda(busqueda);
   const gruposVisibles = useMemo(() => agrupadas.filter(grupo => {
-    if (!grupo.viaje) return false;
+    if (!grupo.viaje || !viajeTieneLugaresDisponiblesParaSolicitudes(grupo.viaje)) return false;
     if (!consultaNormalizada) return true;
     const ruta = `${grupo.viaje.origen} ${grupo.viaje.destino} ${grupo.solicitudes[0]?.viajeResumen ?? ''}`;
     const coincideRuta = normalizarBusqueda(ruta).includes(consultaNormalizada);
@@ -310,7 +255,7 @@ export function ConductorSolicitudesPanel({
   const cantidadesPorDia = useMemo(() => {
     const cantidades = new Map<string, number>();
     gruposVisibles.forEach(grupo => {
-      const fecha = grupo.viaje?.fecha_salida_local || grupo.viaje?.fecha_salida;
+      const fecha = grupo.viaje?.fecha_salida || grupo.viaje?.fecha_salida_local;
       const clave = claveDiaViaje(fecha);
       cantidades.set(clave, (cantidades.get(clave) ?? 0) + 1);
     });
@@ -428,6 +373,11 @@ export function ConductorSolicitudesPanel({
       encuentros,
     );
 
+    if (resultado.viajeSinLugares) {
+      setMensaje(null);
+      return;
+    }
+
     setMensaje(
       resultado.ok
         ? 'Reserva confirmada.'
@@ -450,6 +400,10 @@ export function ConductorSolicitudesPanel({
       setSeccionAnteriorDetalle('solicitudes');
       onDetalleChange?.(true, volverDesdeConfirmados, 'confirmados');
       setMensaje('Reserva confirmada correctamente.');
+    } else if (resultado.viajeSinLugares) {
+      setDetalleId(null);
+      setMensaje(null);
+      onDetalleChange?.(false);
     } else {
       setMensaje(resultado.error || 'No se pudo aceptar la solicitud.');
     }
@@ -930,11 +884,11 @@ export function ConductorSolicitudesPanel({
 
         {gruposVisibles.map((grupo, indiceGrupo) => {
           const viaje = grupo.viaje!;
-          const fechaSalida = viaje.fecha_salida_local || viaje.fecha_salida;
+          const fechaSalida = viaje.fecha_salida || viaje.fecha_salida_local;
           const claveDia = claveDiaViaje(fechaSalida);
           const cantidadDelDia = cantidadesPorDia.get(claveDia) ?? 1;
           const fechaAnterior = indiceGrupo > 0
-            ? claveDiaViaje(gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida_local || gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida)
+            ? claveDiaViaje(gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida || gruposVisibles[indiceGrupo - 1].viaje?.fecha_salida_local)
             : null;
           const mostrarEncabezadoDia = cantidadDelDia > 1 && fechaAnterior !== claveDia;
           const rutaBusqueda = `${viaje.origen} ${viaje.destino} ${grupo.solicitudes[0]?.viajeResumen ?? ''}`;
@@ -1520,13 +1474,13 @@ function crearEstilosPanelSolicitudes(C: ColoresPanelSolicitudes) {
   },
   pasajeroTipo: {
     color: C.secundario,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   label: {
     color: C.secundario,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
     marginTop: 3,

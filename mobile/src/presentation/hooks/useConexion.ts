@@ -9,10 +9,12 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppConfig } from '../../core/config/AppConfig';
+import { iniciarIntervaloEnPrimerPlano } from '../../core/lifecycle/iniciarIntervaloEnPrimerPlano';
 
 
 const PAUSA_MINIMA_MS = 700;
 const TIMEOUT_PRUEBA_MS = 5000;
+const INTERVALO_RECONEXION_MS = 15000;
 const URL_PRUEBA_API = `${AppConfig.apiBaseUrl}/health`;
 
 const esperar = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -65,6 +67,21 @@ export function useConexion() {
       desuscribir();
     };
   }, []);
+
+  // Sin conexión, vuelve a probar la API sola: al volver a primer plano y
+  // cada pocos segundos. Cubre la caída del backend, que NetInfo no informa.
+  useEffect(() => {
+    if (conectado) return undefined;
+
+    return iniciarIntervaloEnPrimerPlano(async () => {
+      const revision = revisionConexion.current;
+      const disponible = await apiDisponible();
+      if (disponible && activo.current && revision === revisionConexion.current) {
+        setConectado(true);
+        setFalloReintento(false);
+      }
+    }, INTERVALO_RECONEXION_MS);
+  }, [conectado]);
 
   const reintentar = useCallback(async () => {
     setVerificando(true);

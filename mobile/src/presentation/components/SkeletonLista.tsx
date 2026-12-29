@@ -6,6 +6,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, radius, shadow, spacing } from '../../core/theme/theme';
+import { SkeletonFrame } from './SkeletonFrame';
 
 interface Props {
   cantidad?: number;
@@ -19,23 +20,26 @@ export function SkeletonLista({ cantidad = 3, variante = 'fila' }: Props) {
     : 3;
 
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={`Cargando ${elementos} elementos`} accessibilityState={{ busy: true }} style={styles.lista}>
-      {Array.from({ length: elementos }, (_, indice) => (
-        <View key={indice} style={[styles.elemento, variante === 'tarjeta' && styles.elementoTarjeta]}>
-          <View style={styles.avatar} />
-          <View style={styles.lineas}>
-            <View style={[styles.linea, styles.titulo, { width: indice % 2 === 0 ? '62%' : '48%' }]} />
-            <View style={[styles.linea, styles.detalle, { width: indice % 2 === 0 ? '88%' : '72%' }]} />
-            {variante === 'tarjeta' ? <View style={[styles.linea, styles.detalle, { width: '46%' }]} /> : null}
+    <SkeletonFrame etiqueta={`Cargando ${elementos} elementos`} style={styles.contenedor}>
+      <View style={styles.lista}>
+        {Array.from({ length: elementos }, (_, indice) => (
+          <View key={indice} style={[styles.elemento, variante === 'tarjeta' && styles.elementoTarjeta]}>
+            <View style={styles.avatar} />
+            <View style={styles.lineas}>
+              <View style={[styles.linea, styles.titulo, { width: indice % 2 === 0 ? '62%' : '48%' }]} />
+              <View style={[styles.linea, styles.detalle, { width: indice % 2 === 0 ? '88%' : '72%' }]} />
+              {variante === 'tarjeta' ? <View style={[styles.linea, styles.detalle, { width: '46%' }]} /> : null}
+            </View>
+            {variante === 'tarjeta' ? <View style={styles.accion} /> : null}
           </View>
-          {variante === 'tarjeta' ? <View style={styles.accion} /> : null}
-        </View>
-      ))}
-    </View>
+        ))}
+      </View>
+    </SkeletonFrame>
   );
 }
 
 const styles = StyleSheet.create({
+  contenedor: { width: '100%' },
   lista: { gap: spacing.sm, marginTop: spacing.md, width: '100%' },
   elemento: {
     minHeight: 68,

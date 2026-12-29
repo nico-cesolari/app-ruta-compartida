@@ -146,6 +146,7 @@ describe('AxiosHttpClient (caché de lecturas)', () => {
       const falloRed = { config: { url: '/viajes' }, message: 'Network Error' };
       instancia.get.mockResolvedValueOnce({ data: datos })
         .mockRejectedValueOnce(falloRed)
+        .mockRejectedValueOnce(falloRed)
         .mockRejectedValueOnce(falloRed);
 
       await expect(cliente.get('/viajes')).resolves.toEqual(datos);
@@ -307,6 +308,21 @@ describe('AxiosHttpClient (traducción segura de errores)', () => {
     const error = traducir(estado);
     expect(error.code).toBe(codigo);
     expect(error.message).not.toContain('detalle técnico interno');
+  });
+
+  it('muestra el motivo seguro de Google Routes cuando el servidor devuelve 503', () => {
+    const detalle = 'Falta GOOGLE_ROUTES_API_KEY en la configuración del backend. Configurá una clave con Routes API habilitada.';
+    const error = traducir(503, detalle, '/viajes/rutas/alternativas');
+
+    expect(error.code).toBe('SERVIDOR');
+    expect(error.message).toBe(detalle);
+  });
+
+  it('sigue ocultando detalles del servidor en otros endpoints', () => {
+    const error = traducir(503, 'dato interno', '/recurso');
+
+    expect(error.code).toBe('SERVIDOR');
+    expect(error.message).not.toContain('dato interno');
   });
 
   it.each([

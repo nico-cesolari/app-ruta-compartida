@@ -36,6 +36,12 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>com.googleusercontent.apps.525108562658-os408evs2psi812kbd5ehtkkn8l9q0hg</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
 				<string>exp+ruta-compartida</string>
 			</array>
 		</dict>
@@ -48,6 +54,8 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
@@ -60,9 +68,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usamos Face ID para proteger el acceso a tu cuenta de Ruta Compartida.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Ruta Compartida se conecta a tu Mac por Wi-Fi cuando probás la versión de desarrollo.</string>
+	<string>Expo Dev Launcher uses the local network to discover and connect to development servers running on your computer.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Durante una sesión activa de ubicación en tiempo real, actualizamos tu ubicación mientras el viaje está en curso.</string>
+	<string>Allow $(PRODUCT_NAME) to access your location</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Allow $(PRODUCT_NAME) to access your location</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>

@@ -13,7 +13,7 @@ interface Props {
   horaVisible: boolean;
   hora: string;
   onCambiarHora: (hora: string) => void;
-  onConfirmarHora: () => void;
+  onConfirmarHora: (hora: string) => void;
   onCerrarHora: () => void;
   avisoVisible: boolean;
   aviso: { titulo: string; mensaje: string; tipo: 'advertencia' | 'error' };

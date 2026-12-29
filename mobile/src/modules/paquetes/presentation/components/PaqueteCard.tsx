@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   filaIcono: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   filaDatos: { flex: 1, minWidth: 0, gap: 2 },
-  filaEtiqueta: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.75 },
+  filaEtiqueta: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.75 },
   filaTexto: { flex: 1, fontSize: fontSize.sm, color: colors.ink, fontWeight: '600', lineHeight: 18 },
   filaAyuda: { fontSize: fontSize.xs, color: colors.textMuted },
   separador: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },

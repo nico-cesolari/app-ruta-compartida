@@ -14,7 +14,10 @@ jest.mock('../src/presentation/components/reservas/PasoAcompanantesReserva', () 
 jest.mock('../src/presentation/components/reservas/EncabezadoPasoReservaInicio', () => ({ EncabezadoPasoReservaInicio: () => null }));
 jest.mock('../src/presentation/components/reservas/ResumenFinalSolicitudReserva', () => ({ ResumenFinalSolicitudReserva: () => null }));
 jest.mock('../src/presentation/components/reservas/AccionesSolicitudReservaInicio', () => ({
-  AccionesSolicitudReservaInicio: () => <View testID="reserva-actions" />,
+  AccionesSolicitudReservaInicio: () => {
+    const { View: Vista } = require('react-native');
+    return <Vista testID="reserva-actions" />;
+  },
 }));
 jest.mock('../src/presentation/components/Icono', () => ({ Icono: () => null }));
 

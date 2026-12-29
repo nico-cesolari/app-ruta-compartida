@@ -6,6 +6,7 @@ import json
 import sqlite3
 
 from .formato_adjuntos import PREFIJO_CONTENIDO
+from modulos.social.api import eliminar_conversaciones_amigos_de_cuenta
 
 SQL_OBJETOS_ADJUNTOS_CUENTA = """SELECT contenido FROM mensajes
     WHERE autor_id = ? OR conversacion_id IN (
@@ -107,10 +108,7 @@ def _eliminar_chat_viajes(con, usuario_id: str) -> None:
 
 def _eliminar_chat_amigos(con, usuario_id: str) -> None:
     con.execute(SQL_MENSAJES_AMIGOS, (usuario_id,) * 3)
-    con.execute(
-        "DELETE FROM conversaciones_amigos WHERE usuario_1_id = ? OR usuario_2_id = ?",
-        (usuario_id, usuario_id),
-    )
+    eliminar_conversaciones_amigos_de_cuenta(con, usuario_id)
 
 
 

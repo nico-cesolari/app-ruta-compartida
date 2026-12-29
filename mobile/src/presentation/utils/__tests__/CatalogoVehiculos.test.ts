@@ -47,4 +47,9 @@ describe('CatalogoVehiculos', () => {
       identificacionLegada: null,
     });
   });
+
+  it('sugiere marcas y modelos para camiones', () => {
+    expect(obtenerSugerenciasMarcas('camion', 'scania')).toContain('Scania');
+    expect(obtenerSugerenciasModelos('camion', 'Iveco', 's-way')).toContain('S-Way');
+  });
 });

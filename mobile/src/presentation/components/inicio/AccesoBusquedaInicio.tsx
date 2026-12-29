@@ -62,7 +62,6 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         </View>
 
         <Text style={styles.titulo}>{t('home.searchTitle')}</Text>
-        <Text style={styles.descripcion}>{t('home.searchDescription')}</Text>
 
         <View testID="accion-buscar-viaje" style={styles.accion}>
           <Text style={styles.accionTexto}>{t('home.searchCta')}</Text>
@@ -79,7 +78,6 @@ export function AccesoBusquedaInicio({ onPress }: Props) {
         ]}
         pointerEvents="none"
       >
-        <View style={[styles.sol, pantallaCompacta && styles.solCompacto]} />
         <View style={styles.vehiculoMarco} pointerEvents="none" collapsable={false}>
           <ExpoImage
             source={AUTO_CONSULTAR}
@@ -100,10 +98,11 @@ const styles = StyleSheet.create({
   contenedor: {
     width: '100%',
     alignSelf: 'stretch',
-    minHeight: 222,
+    minHeight: 184,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    position: 'relative',
     gap: spacing.xs,
     marginTop: spacing.xs,
     marginBottom: spacing.mdPlus,
@@ -111,8 +110,8 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: '#E8DCCB',
-    backgroundColor: colors.primarySoftSurface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     overflow: 'hidden',
     shadowColor: colors.shadowColor,
     shadowOpacity: 0.035,
@@ -122,7 +121,7 @@ const styles = StyleSheet.create({
   },
 
   contenedorCompacto: {
-    minHeight: 196,
+    minHeight: 172,
     paddingLeft: spacing.md,
     gap: 0,
   },
@@ -141,7 +140,7 @@ const styles = StyleSheet.create({
   },
 
   etiquetaSuperior: {
-    color: '#D9822B',
+    color: colors.primarySoftText,
     fontFamily: 'Montserrat_800ExtraBold',
     fontSize: 11,
     lineHeight: 15,
@@ -152,7 +151,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#F39A0B',
+    backgroundColor: colors.primary,
   },
 
   titulo: {
@@ -200,50 +199,47 @@ const styles = StyleSheet.create({
   },
 
   vehiculoFondo: {
-    width: '48%',
-    height: 204,
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: '56%',
+    height: '100%',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    zIndex: 1,
   },
 
   vehiculoFondoCompacto: {
-    width: '45%',
-    height: 178,
+    width: '53%',
+    height: '100%',
   },
 
-  sol: {
-    position: 'absolute',
-    width: '97.5%',
-    aspectRatio: 1,
-    top: '6.86%',
-    right: '0.6%',
-    borderRadius: 999,
-    backgroundColor: colors.primarySoft,
-    zIndex: 0,
-  },
-
-  solCompacto: {
-    width: '95%',
-    top: '12%',
-  },
-
-  // Mantiene una caja de renderizado idéntica al entrar y volver de una pantalla.
   vehiculoMarco: {
-    width: 162,
-    height: 135,
+    width: 210,
+    height: 210,
     position: 'absolute',
-    bottom: 8,
-    right: 3,
-    zIndex: 3,
+    bottom: -8,
+    right: -12,
+    zIndex: 1,
     flexShrink: 0,
+  },
+
+  vehiculoMarcoCompacto: {
+    width: 180,
+    height: 180,
+    bottom: -6,
+    right: -10,
   },
 
   vehiculoImagen: {
-    width: 162,
-    height: 135,
+    width: 210,
+    height: 210,
     flexShrink: 0,
+  },
+
+  vehiculoImagenCompacta: {
+    width: 180,
+    height: 180,
   },
 
   presionado: {

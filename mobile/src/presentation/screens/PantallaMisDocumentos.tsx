@@ -2,7 +2,6 @@
 /** Consulta y administra la documentación personal de la cuenta. */
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Switch,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import type { EstadoLicenciaDto } from '../../data/datasources/ViajesApi';
 import { ScreenContainer } from '../components/ScreenContainer';
+import { SkeletonDocumentos } from '../components/SkeletonContenido';
 import { BotonAccion } from '../components/BotonAccion';
 import { Icono } from '../components/Icono';
 import { ErrorBanner } from '../components/errors/BannerError';
@@ -237,13 +237,7 @@ export function MisDocumentosScreen({ onVolver }: Props) {
           />
         ) : null}
 
-        {cargando && !cargaInicialFinalizada ? (
-          <ActivityIndicator
-            color={tokens.color.acento}
-            size="small"
-            style={styles.cargando}
-          />
-        ) : null}
+        {cargando && !cargaInicialFinalizada ? <SkeletonDocumentos /> : null}
 
         {cargaInicialFinalizada ? (
           <>
@@ -478,15 +472,15 @@ export function MisDocumentosScreen({ onVolver }: Props) {
 
             <TarjetaDocumento
               titulo="DNI"
-              subtitulo="Documento nacional de identidad"
-              estado="PRÓXIMAMENTE"
-              tono="neutral"
+              subtitulo="Obligatorio para habilitar Conductor"
+              estado="PENDIENTE"
+              tono="warning"
               icono="credit-card"
               abierto={dniAbierto}
               onToggle={() => setDniAbierto(actual => !actual)}
-            >
+              >
               <Text style={styles.descripcion}>
-                Todavía no podés presentar el DNI. Cuando esté disponible, te vamos a avisar.
+                La presentación del DNI es obligatoria para completar la habilitación. La carga y validación de este documento se integrarán en el siguiente paso del proceso.
               </Text>
             </TarjetaDocumento>
           </>

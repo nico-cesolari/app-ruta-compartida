@@ -8,7 +8,7 @@ from contextlib import contextmanager
 import pytest
 
 from modulos.viajes import servicio_paradas as servicio
-from modulos.viajes import repositorio_paradas as compatibilidad_repositorio
+import modulos.viajes.persistencia.paradas as compatibilidad_repositorio
 from modulos.viajes.persistencia import paradas as repositorio
 from modulos.viajes.modelos import EstadoParadaBody, ParadaBody
 from modulos.viajes.router_paradas import crear_router

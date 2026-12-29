@@ -10,7 +10,8 @@ export function useConfiguracionVehiculoPublicacion() {
   const [vehiculoId, setVehiculoId] = useState<string | null>(null);
   const [asientos, setAsientos] = useState('4');
   const [asientosNoDisponibles, setAsientosNoDisponibles] = useState<string[]>([]);
-  const [precio, setPrecio] = useState('0');
+  const [asientosOcupadosConductor, setAsientosOcupadosConductor] = useState<string[]>([]);
+  const [precio, setPrecio] = useState('');
 
   const cambiarTipoVehiculo = useCallback((tipo: TipoVehiculo) => {
     actualizarTipoVehiculo(tipo);
@@ -27,8 +28,12 @@ export function useConfiguracionVehiculoPublicacion() {
       const filtrados = actuales.filter(id => idsValidos.has(id));
       return filtrados.length === actuales.length ? actuales : filtrados;
     });
+    setAsientosOcupadosConductor(actuales => {
+      const filtrados = actuales.filter(id => idsValidos.has(id));
+      return filtrados.length === actuales.length ? actuales : filtrados;
+    });
   }, [asientos, tipoVehiculo]);
-  const cambiarCantidadAsientos = (valor: string) => {
+  const cambiarCantidadAsientos = useCallback((valor: string) => {
     setAsientos(valor);
     const cantidad = Number(valor);
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 60) return;
@@ -36,7 +41,8 @@ export function useConfiguracionVehiculoPublicacion() {
       .filter(asiento => asiento.rol === 'pasajero')
       .map(asiento => asiento.id));
     setAsientosNoDisponibles(actuales => actuales.filter(id => idsValidos.has(id)));
-  };
+    setAsientosOcupadosConductor(actuales => actuales.filter(id => idsValidos.has(id)));
+  }, [tipoVehiculo]);
 
   const [metodosPagoSeleccionados, setMetodosPagoSeleccionados] =
     useState<MetodoPagoViaje[]>(['efectivo']);
@@ -58,6 +64,8 @@ export function useConfiguracionVehiculoPublicacion() {
     setAsientos: cambiarCantidadAsientos,
     asientosNoDisponibles,
     setAsientosNoDisponibles,
+    asientosOcupadosConductor,
+    setAsientosOcupadosConductor,
     precio,
     setPrecio,
     metodosPagoSeleccionados,

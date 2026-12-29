@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { colors, spacing } from '../../../core/theme/theme';
 import { BotonAccion } from '../../../presentation/components/BotonAccion';
 import { Icono } from '../../../presentation/components/Icono';
+import { busqueda } from '../../../presentation/styles/BusquedaPasajero.styles';
 
 interface Props {
   etiqueta: string;
@@ -34,14 +35,21 @@ export function AccionBusquedaViajes({
       anteriorDeshabilitado.current = true;
       return;
     }
+
     if (reducirMovimiento !== false) {
       escala.setValue(1);
       anteriorDeshabilitado.current = false;
       return;
     }
+
     if (!anteriorDeshabilitado.current) return;
+
     anteriorDeshabilitado.current = false;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+      () => undefined,
+    );
+
     Animated.sequence([
       Animated.timing(escala, {
         toValue: 1.012,
@@ -61,34 +69,53 @@ export function AccionBusquedaViajes({
   /** Ejecuta la búsqueda con una respuesta háptica ligera. */
   const buscar = () => {
     if (deshabilitado || cargando) return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+      () => undefined,
+    );
+
     onBuscar();
   };
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.contenedor, { transform: [{ scale: escala }] }]}>
+    <Animated.View
+      pointerEvents="box-none"
+      style={[
+        estilos.contenedor,
+        busqueda.contenedorAccion,
+        { transform: [{ scaleY: escala }] },
+      ]}
+    >
       <BotonAccion
         label={etiqueta || 'Buscar viajes'}
-        accessibilityLabel={deshabilitado ? 'Buscar viajes. Elegí un destino para continuar.' : 'Buscar viajes'}
+        accessibilityLabel={
+          deshabilitado
+            ? 'Buscar viajes. Elegí un destino para continuar.'
+            : 'Buscar viajes'
+        }
         accessibilityHint="Consulta los viajes que coinciden con el recorrido y los filtros seleccionados."
         onPress={buscar}
         cargando={cargando}
         disabled={deshabilitado}
-        leadingIcon={<Icono nombre="search" tamano={19} color={colors.onPrimary} />}
-        style={styles.accion}
+        conservarAparienciaDeshabilitado
+        leadingIcon={
+          <Icono nombre="search" tamano={19} color={colors.onPrimary} />
+        }
+        style={[estilos.accion, busqueda.accion]}
+        labelStyle={busqueda.textoAccion}
       />
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   contenedor: {
-    marginHorizontal: spacing.md,
-    marginTop: 0,
+    width: '100%',
+    marginHorizontal: 0,
     marginBottom: spacing.xs,
   },
+
   accion: {
     width: '100%',
-    minHeight: 52,
   },
 });

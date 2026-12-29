@@ -21,6 +21,7 @@ from modulos.viajes.utilidades import (
 from modulos.identidad.api import exigir_rol
 from modulos.viajes.consultas_viajes import obtener_viaje, obtener_viajes
 from modulos.viajes.persistencia import busqueda_viajes as repositorio
+from modulos.viajes.persistencia import paradas as persistencia_paradas
 from modulos.viajes.persistencia.viajes import obtener_permisos_detalle_viajes
 from modulos.viajes.presentadores import presentar_fotos_viaje, presentar_fotos_viajes
 
@@ -73,8 +74,14 @@ class GestorBusquedaViajes:
                 usuario_id=usuario_id,
             )
             pagina = filas[:limite]
+            paradas_por_viaje = persistencia_paradas.listar_por_viajes(
+                con, [str(fila["id"]) for fila in pagina],
+            )
             viajes = [
-                _presentar_viaje(con, fila, firmar_fotos=False)
+                _presentar_viaje(
+                    con, fila, firmar_fotos=False,
+                    paradas=paradas_por_viaje.get(str(fila["id"]), []),
+                )
                 for fila in pagina
             ]
         # La firma de Storage se ejecuta una vez por lote y fuera de la conexión
@@ -232,7 +239,7 @@ def _normalizar_filtros(
         raise ErrorFiltrosViaje("La cantidad mínima de asientos debe estar entre 1 y 20.")
     if franja_horaria not in (None, "manana", "tarde", "noche"):
         raise ErrorFiltrosViaje("La franja horaria no es válida.")
-    if tipo_vehiculo not in (None, "auto", "colectivo", "trafic"):
+    if tipo_vehiculo not in (None, "auto", "colectivo", "trafic", "camion"):
         raise ErrorFiltrosViaje("El tipo de vehículo no es válido.")
     return filtros
 
@@ -249,8 +256,10 @@ def _normalizar_indicadores_conductor_demo(viaje: dict[str, Any]) -> None:
 
 def _presentar_viaje(
     con, fila, presentar_foto=None, *, firmar_fotos: bool = True,
+    paradas: list[str] | None = None,
 ) -> dict[str, Any]:
     viaje = dict(fila)
+    viaje["paradas"] = list(paradas or [])
     _normalizar_indicadores_conductor_demo(viaje)
     if (os.getenv("APP_ENV") or "production").strip().lower() not in {"development", "test"}:
         viaje.pop("es_demo", None)

@@ -11,21 +11,9 @@ from modulos.observabilidad import solicitudes_recientes as telemetria
 def test_correlacion_filtra_por_hmac_y_ventana_sin_guardar_ip(monkeypatch) -> None:
     con = sqlite3.connect(":memory:")
     con.row_factory = sqlite3.Row
-    con.executescript(
-        """
-        CREATE TABLE solicitudes_http_recientes (
-            id TEXT PRIMARY KEY, request_id TEXT NOT NULL, metodo TEXT NOT NULL,
-            ruta TEXT NOT NULL, estado_http INTEGER NOT NULL, duracion_ms REAL NOT NULL,
-            creado TEXT NOT NULL
-        );
-        CREATE TABLE solicitudes_http_origenes (
-            request_id TEXT NOT NULL, creado TEXT NOT NULL, origen_hmac TEXT NOT NULL,
-            PRIMARY KEY (request_id, creado)
-        );
-        CREATE INDEX idx_solicitudes_http_origenes_hash_fecha
-            ON solicitudes_http_origenes (origen_hmac, creado DESC);
-        """
-    )
+    from modulos.observabilidad.esquema import crear_esquema_solicitudes_http
+
+    crear_esquema_solicitudes_http(con)
 
     @contextmanager
     def abrir():

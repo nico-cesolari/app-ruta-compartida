@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { ManijaPanelInferior } from '../components/ManijaPanelInferior';
 import ViewShot from 'react-native-view-shot';
 import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { colors, spacing } from '../../core/theme/theme';
@@ -41,9 +42,17 @@ interface Props {
   solicitudRestablecerFiltros?: number;
 }
 
+/** Margen para viajes que ya salieron pero pueden seguir en curso. */
+const MARGEN_EN_CURSO_MS = 12 * 60 * 60 * 1000;
+
+function esVigente(viaje: { estado: string; fecha_salida: string; fecha_salida_local?: string | null }) {
+  if (viaje.estado !== 'publicado' && viaje.estado !== 'completo') return false;
+  const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '').getTime();
+  return !Number.isFinite(salida) || salida >= Date.now() - MARGEN_EN_CURSO_MS;
+}
+
 export function MisViajesScreen({
   onAbrirSeguimiento,
-  onPublicarViaje,
   activaPantalla = true,
   solicitudAbrirAsientos = 0,
   solicitudRestablecerFiltros = 0,
@@ -143,9 +152,7 @@ export function MisViajesScreen({
   const viajesFiltradosPorEstado = useMemo(
     () => viajesOrdenados.filter(viaje =>
       filtroViajes === 'todos'
-      || (filtroViajes === 'activos'
-        ? viaje.estado === 'publicado' || viaje.estado === 'completo'
-        : viaje.estado === 'finalizado' || viaje.estado === 'cancelado'),
+      || (filtroViajes === 'activos' ? esVigente(viaje) : !esVigente(viaje)),
     ),
     [filtroViajes, viajesOrdenados],
   );
@@ -182,7 +189,7 @@ export function MisViajesScreen({
     const ahora = Date.now();
     return viajesOrdenados.find(viaje => {
       const activo = viaje.estado === 'publicado' || viaje.estado === 'completo';
-      const salida = new Date(viaje.fecha_salida_local || viaje.fecha_salida).getTime();
+      const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '').getTime();
       return activo && Number.isFinite(salida) && salida >= ahora;
     }) ?? null;
   }, [viajesOrdenados]);
@@ -254,16 +261,12 @@ export function MisViajesScreen({
     setAltoAficheCaptura(0);
   };
 
-  const cantidadActivos = viajes.filter(viaje =>
-    viaje.estado === 'publicado' || viaje.estado === 'completo',
-  ).length;
-  const cantidadCerrados = viajes.filter(viaje =>
-    viaje.estado === 'finalizado' || viaje.estado === 'cancelado',
-  ).length;
+  const cantidadActivos = viajes.filter(esVigente).length;
+  const cantidadCerrados = viajes.length - cantidadActivos;
   const filtros = [
-    { id: 'todos' as const, titulo: 'Todos', cantidad: viajes.length },
-    { id: 'activos' as const, titulo: 'Activos', cantidad: cantidadActivos },
-    { id: 'cerrados' as const, titulo: 'Cerrados', cantidad: cantidadCerrados },
+    { id: 'todos' as const, titulo: 'Todos', cantidad: viajes.length, icono: 'layers' as const },
+    { id: 'activos' as const, titulo: 'Activos', cantidad: cantidadActivos, icono: 'clock' as const },
+    { id: 'cerrados' as const, titulo: 'Cerrados', cantidad: cantidadCerrados, icono: 'archive' as const },
   ];
 
   return (
@@ -315,19 +318,7 @@ export function MisViajesScreen({
           <View style={styles.cabeceraListadoTextos}>
             <Encabezado titulo="Mis viajes" subtitulo="Gestioná tus publicaciones, plazas y próximas salidas" />
           </View>
-          {viajes.length > 0 ? (
-            <BotonAccion
-              label="Publicar"
-              compacto
-              variante="principal"
-              accessibilityLabel="Publicar un nuevo viaje"
-              accessibilityHint="Abre el formulario para crear otro recorrido."
-              onPress={onPublicarViaje}
-              leadingIcon={<Icono nombre="plus" tamano={15} color={colors.onPrimary} />}
-              style={styles.botonPublicarCabecera}
-              labelStyle={styles.botonPublicarCabeceraTexto}
-            />
-          ) : null}
+
         </View>
         {proximoViaje ? (
           <Pressable
@@ -370,7 +361,7 @@ export function MisViajesScreen({
                 <Pressable
                   key={filtro.id}
                   accessibilityRole="radio"
-                  accessibilityLabel={filtro.titulo}
+                  accessibilityLabel={`${filtro.titulo}, ${filtro.cantidad} viajes`}
                   accessibilityState={{ selected: seleccionado }}
                   onPress={() => {
                     setFiltroViajes(filtro.id);
@@ -382,6 +373,11 @@ export function MisViajesScreen({
                     pressed && styles.filtroViajesPresionado,
                   ]}
                 >
+                  <Icono
+                    nombre={filtro.icono}
+                    tamano={14}
+                    color={seleccionado ? colors.primaryDark : colors.textMuted}
+                  />
                   <Text style={[styles.filtroViajesTexto, seleccionado && styles.filtroViajesTextoActivo]}>
                     {filtro.titulo}
                   </Text>
@@ -471,8 +467,6 @@ export function MisViajesScreen({
             icono="map"
             titulo="Todavía no publicaste viajes"
             detalle="Publicá tu primer recorrido y empezá a compartir gastos con pasajeros."
-            accionTitulo="Publicar viaje"
-            onAccion={onPublicarViaje}
           />
         ) : null}
 
@@ -533,6 +527,7 @@ export function MisViajesScreen({
       >
         <View style={styles.modalCompartirFondo}>
           <View style={[styles.modalCompartirTarjeta, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+            <ManijaPanelInferior />
             <View style={styles.modalCompartirEncabezado}>
               <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <Text style={styles.modalCompartirTitulo}>{'Compartí este viaje'}</Text>
@@ -773,3 +768,5 @@ export function MisViajesScreen({
     </ScreenContainer>
   );
 }
+
+

@@ -46,7 +46,7 @@ describe('SelectorModoViaje', () => {
     ).toBeNull();
   });
 
-  it('no agrega margen debajo de los roles que separe el saludo', () => {
+  it('deja espacio entre el selector y el encabezado', () => {
     renderConIdioma(
       <SelectorModoViaje
         rolesHabilitados={['pasajero']}
@@ -59,23 +59,70 @@ describe('SelectorModoViaje', () => {
       screen.getByTestId('selector-modo-viaje-grupo').props.style,
     );
 
-    expect(estiloGrupo.marginBottom).toBe(0);
+    expect(estiloGrupo.marginBottom).toBeGreaterThan(0);
   });
 
-  it('solicita el cambio o la habilitación para la opción elegida', () => {
+  it('muestra la cápsula exterior y la píldora que se desliza según el ancho del selector', () => {
+    renderConIdioma(
+      <SelectorModoViaje
+        rolesHabilitados={['pasajero', 'conductor']}
+        modoActivo="pasajero"
+        onCambiar={jest.fn()}
+      />,
+    );
+
+    const estiloExterior = StyleSheet.flatten(
+      screen.getByTestId('selector-modo-viaje-contenedor').props.style,
+    );
+    expect(estiloExterior.borderRadius).toBeGreaterThan(0);
+
+    const track = screen.getByTestId('selector-modo-viaje-track');
+    fireEvent(track, 'layout', {
+      nativeEvent: {
+        layout: { x: 0, y: 0, width: 320, height: 52 },
+      },
+    });
+
+    const indicador = screen.getByTestId('selector-modo-viaje-pildora-activa');
+    expect(indicador).toBeTruthy();
+
+    const estiloIndicador = StyleSheet.flatten(indicador.props.style);
+    expect(estiloIndicador.width).toBe(160);
+  });
+
+  it('no cambia al rol bloqueado y avisa que debe habilitarlo', () => {
     const onCambiar = jest.fn();
+    const onRolBloqueado = jest.fn();
 
     renderConIdioma(
       <SelectorModoViaje
         rolesHabilitados={['pasajero']}
         modoActivo="pasajero"
         onCambiar={onCambiar}
+        onRolBloqueado={onRolBloqueado}
       />,
     );
 
     fireEvent.press(
       screen.getByRole('tab', { name: etiquetaConductorBloqueado }),
     );
+
+    expect(onCambiar).not.toHaveBeenCalled();
+    expect(onRolBloqueado).toHaveBeenCalledWith('conductor');
+  });
+
+  it('permite cambiar a Conductor cuando el rol está habilitado', () => {
+    const onCambiar = jest.fn();
+
+    renderConIdioma(
+      <SelectorModoViaje
+        rolesHabilitados={['pasajero', 'conductor']}
+        modoActivo="pasajero"
+        onCambiar={onCambiar}
+      />,
+    );
+
+    fireEvent.press(screen.getAllByRole('tab')[1]);
 
     expect(onCambiar).toHaveBeenCalledWith('conductor');
   });

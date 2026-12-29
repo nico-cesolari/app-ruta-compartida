@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from modulos.viajes import repositorio_gestion_asientos as repositorio
+import modulos.viajes.persistencia.gestion_asientos as repositorio
 from modulos.viajes.casos_uso.gestion_asientos import (
     ErrorGestionAsientos, _validar_selecciones,
 )

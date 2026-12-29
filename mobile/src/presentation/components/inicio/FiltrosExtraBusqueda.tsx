@@ -9,6 +9,7 @@ import { BotonAccion } from '../BotonAccion';
 import { Icono, type NombreIcono } from '../Icono';
 import { styles } from '../../styles/PantallaInicio.styles';
 import { useIdioma } from '../../context/IdiomaContext';
+import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 
 interface Props {
   visible: boolean;
@@ -234,7 +235,7 @@ export function FiltrosExtraBusqueda({
               <Icono nombre="tag" tamano={18} color={colors.primaryDark} />
               <TextInput
                 value={evento}
-                onChangeText={texto => { setEvento(texto); setEventoElegido(null); }}
+                onChangeText={texto => { setEvento(limitarCaracteresUnicode(texto, 120)); setEventoElegido(null); }}
                 placeholder={t('home.searchEventPlaceholder')}
                 placeholderTextColor={colors.textMuted}
                 style={styles.inputIcono}
@@ -272,7 +273,8 @@ export function FiltrosExtraBusqueda({
               <Icono nombre="dollar-sign" tamano={18} color={colors.primaryDark} />
               <TextInput
                 value={precioMaximo ? Number(precioMaximo).toLocaleString('es-AR') : ''}
-                onChangeText={valor => setPrecioMaximo(valor.replace(/\D/g, ''))}
+                onChangeText={valor => setPrecioMaximo(valor.replace(/\D/g, '').slice(0, 9))}
+                maxLength={9}
                 placeholder={t('home.noLimit')}
                 placeholderTextColor={colors.textMuted}
                 keyboardType="numeric"

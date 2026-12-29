@@ -4,7 +4,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReanimatedAnimated, { FadeIn } from 'react-native-reanimated';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, fontSize, radius, shadow, spacing } from '../../../core/theme/theme';
 import { localidadVisible } from '../../../core/utils/localidad';
 import { fechaEventoCalendarioISO } from '../../../core/utils/formato';
@@ -13,8 +13,9 @@ import { CalendarPicker } from '../../../presentation/components/CalendarPicker'
 import { Encabezado } from '../../../presentation/components/Encabezado';
 import { ErrorBanner } from '../../../presentation/components/errors/BannerError';
 import { EstadoVacio } from '../../../presentation/components/EstadoVacio';
-import { SkeletonLista } from '../../../presentation/components/SkeletonLista';
+import { SkeletonEventos, SkeletonViajesSeleccion } from '../../../presentation/components/SkeletonContenido';
 import { Icono } from '../../../presentation/components/Icono';
+import { limitarCaracteresUnicode } from '../../../presentation/utils/TextoUnicode';
 import { ScreenContainer } from '../../../presentation/components/ScreenContainer';
 import { EventoPortada } from '../../../presentation/components/EventoPortada';
 import { CATEGORIAS_EVENTO, coincideCategoriaEvento } from '../../../core/utils/categoriasEvento';
@@ -75,6 +76,7 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recargaListado, setRecargaListado] = useState(0);
+  const [refrescando, setRefrescando] = useState(false);
   const consultaDetalleRef = useRef(0);
   const montadaRef = useRef(true);
 
@@ -122,6 +124,22 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
       clearTimeout(temporizador);
     };
   }, [busqueda, recargaListado, servicios]);
+
+  const refrescar = async () => {
+    setRefrescando(true);
+    const clave = busqueda.trim().toLocaleLowerCase('es-AR');
+    try {
+      const respuesta = await servicios.listar(busqueda.trim() || undefined);
+      if (!montadaRef.current) return;
+      guardarCache(cacheListadoEventos, clave, respuesta, 30);
+      setEventosDisponibles(respuesta);
+      setError(null);
+    } catch (e) {
+      if (montadaRef.current) setError(e instanceof Error ? e.message : 'No se pudieron actualizar los eventos.');
+    } finally {
+      if (montadaRef.current) setRefrescando(false);
+    }
+  };
 
   // Los chips solo aparecen cuando la búsqueda y el rango actual tienen contenido.
   const eventosPorFecha = useMemo(() => eventosDisponibles.filter(evento => {
@@ -224,7 +242,11 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+        refreshControl={seleccionado ? undefined : (
+          <RefreshControl refreshing={refrescando} onRefresh={() => { void refrescar(); }} tintColor={colors.primaryDark} colors={[colors.primaryDark]} />
+        )}
+      >
         <Encabezado
           titulo={seleccionado ? 'Detalle del evento' : 'Eventos para compartir'}
           subtitulo={seleccionado ? 'Viajes de ida y vuelta asociados' : 'Descubrí planes, encontrá viajes y organizá cómo llegar'}
@@ -237,7 +259,7 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
               <Icono nombre="search" tamano={19} color={colors.primary} />
               <TextInput
                 value={busqueda}
-                onChangeText={setBusqueda}
+                onChangeText={valor => setBusqueda(limitarCaracteresUnicode(valor, 100))}
                 placeholder="Buscar evento o localidad"
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel="Buscar eventos por nombre o localidad"
@@ -305,7 +327,7 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
                   <Text style={styles.cargandoEventosTitulo}>Buscando eventos</Text>
                   <Text style={styles.cargandoEventosDetalle}>Estamos actualizando los eventos disponibles.</Text>
                 </View>
-                <SkeletonLista cantidad={3} variante="tarjeta" />
+                <SkeletonEventos cantidad={3} />
               </View>
             ) : null}
             {error ? <ErrorBanner mensaje={error} accionTitulo="Reintentar" onAccion={reintentar} /> : null}
@@ -346,7 +368,7 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
               </View>
             ) : null}
             <Text style={styles.seccion}>Viajes asociados</Text>
-            {cargandoDetalle ? <SkeletonLista cantidad={2} variante="tarjeta" /> : null}
+            {cargandoDetalle ? <SkeletonViajesSeleccion cantidad={2} /> : null}
             {error ? <ErrorBanner mensaje={error} accionTitulo="Reintentar" onAccion={reintentar} /> : null}
             {detalle && detalle.viajes.length === 0 && !cargandoDetalle ? (
               <EstadoVacio icono="map" titulo="Todavía no hay viajes asociados" detalle="Cuando un conductor publique un viaje asociado a este evento, aparecerá acá." />
@@ -374,7 +396,7 @@ export function EventosScreen({ onVolver, eventoInicial, onAbrirViaje, servicios
                 </View>
                 <View style={styles.viajePie}>
                   <View style={styles.viajePieDatos}>
-                    <Text style={styles.asientos}>{viaje.asientosDisponibles} asientos disponibles</Text>
+                    <Text style={styles.asientos}>{viaje.asientosDisponibles === 1 ? '1 asiento disponible' : `${viaje.asientosDisponibles} asientos disponibles`}</Text>
                     <Text style={styles.conductor}>Conduce {viaje.conductorNombre}</Text>
                   </View>
                   {onAbrirViaje ? (

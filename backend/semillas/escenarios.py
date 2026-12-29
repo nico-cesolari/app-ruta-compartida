@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3, json
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from .configuracion import AHORA, LOCAL_AR
 from .datos import DatosDemo, FECHA_NACIMIENTO_DEMO
@@ -35,17 +35,39 @@ def _pasajero_reserva_demo(
     return pasajero
 
 
+def _hora_encuentro_desde_salida(
+    con: sqlite3.Connection,
+    viaje_id: str,
+    minutos_antes: int,
+) -> str:
+    """Calcula el encuentro desde la salida persistida del viaje, no desde otro offset."""
+    viaje = con.execute(
+        "SELECT fecha_salida FROM viajes WHERE id = ?",
+        (viaje_id,),
+    ).fetchone()
+    if not viaje or not viaje["fecha_salida"]:
+        raise ValueError(f"No se puede calcular el encuentro: falta la salida de {viaje_id}.")
+
+    salida = datetime.fromisoformat(
+        str(viaje["fecha_salida"]).replace("Z", "+00:00")
+    )
+    if salida.tzinfo is None:
+        salida = salida.replace(tzinfo=timezone.utc)
+
+    return (
+        salida.astimezone(LOCAL_AR) - timedelta(minutes=minutos_antes)
+    ).strftime("%H:%M")
+
+
 def _encuentro_reserva_demo(
+    con: sqlite3.Connection,
     indice: int,
     punto: str,
-    salida_relativa: timedelta,
+    viaje_id: str,
     coordenadas: tuple[float, float],
     minutos_antes: int = 15,
 ) -> dict:
-    hora = (
-        AHORA + salida_relativa - timedelta(minutes=minutos_antes)
-    ).astimezone(LOCAL_AR).strftime("%H:%M")
-
+    hora = _hora_encuentro_desde_salida(con, viaje_id, minutos_antes)
     return {
         "pasajero_indice": indice,
         "punto_encuentro": punto,
@@ -74,6 +96,29 @@ def _guardar_detalles_reserva_demo(
         encuentros,
         iso(AHORA),
     )
+
+
+def _reiniciar_reservas_demo_de_busqueda(
+    con: sqlite3.Connection,
+    viaje_id: str,
+) -> None:
+    """Restablece un viaje de búsqueda para repetir la prueba de reserva desde cero."""
+    filas = con.execute(
+        """SELECT id FROM solicitudes_reserva
+           WHERE viaje_id = ? AND pasajero_id LIKE 'local-demo-%'
+             AND estado IN ('pendiente', 'aceptada')""",
+        (viaje_id,),
+    ).fetchall()
+    for fila in filas:
+        repositorio_solicitudes.liberar_asientos_activos(con, fila["id"])
+
+    if filas:
+        con.execute(
+            """UPDATE solicitudes_reserva SET estado = 'cancelada', actualizado = ?
+               WHERE viaje_id = ? AND pasajero_id LIKE 'local-demo-%'
+                 AND estado IN ('pendiente', 'aceptada')""",
+            (iso(AHORA), viaje_id),
+        )
 
 
 def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
@@ -195,11 +240,26 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         # Regreso regional Villa María → Leones.
         ("demo-viaje-villa-maria-leones", datos.conductor["google_id"], "Villa María", "Leones",
          "villa_maria", "leones", 4400, 4, 3, 0, 0, "auto",
-         AHORA + timedelta(days=3, hours=5), "Viaje de demostración Villa María → Leones. Quedan tres plazas."),
+         AHORA + timedelta(days=3, hours=5), "Viaje de demostración Villa María → Leones. Quedan tres lugares."),
+        # Recorridos siempre disponibles para probar búsquedas y reservas nuevas.
+        ("demo-viaje-busqueda-vm-cordoba", datos.conductor["google_id"], "Villa María", "Córdoba",
+         "villa_maria", "cordoba", 5200, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=7, hours=3), "Viaje libre de demostración para probar una reserva nueva."),
+        ("demo-viaje-busqueda-vm-leones", conductores[0]["id"], "Villa María", "Leones",
+         "villa_maria", "leones", 4300, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=1, hours=4), "Viaje libre de demostración Villa María → Leones."),
+        ("demo-viaje-busqueda-leones-cordoba", conductores[1]["id"], "Leones", "Córdoba",
+         "leones", "cordoba", 7600, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=1, hours=9), "Viaje libre de demostración Leones → Córdoba."),
+        ("demo-viaje-busqueda-cordoba-vm", datos.conductora["google_id"], "Córdoba", "Villa María",
+         "cordoba", "villa_maria", 5100, 4, 4, 0, 0, "auto",
+         AHORA + timedelta(days=2, hours=6), "Viaje libre de demostración Córdoba → Villa María."),
     ]
 
     for (viaje_id, conductor_id, origen, destino, origen_coord, destino_coord,
          precio, asientos, disponibles, mascotas, bebes, vehiculo, salida, descripcion) in rutas:
+        if viaje_id.startswith("demo-viaje-busqueda-"):
+            _reiniciar_reservas_demo_de_busqueda(con, viaje_id)
         guardar_viaje_demo(
             con,
             viaje_id=viaje_id,
@@ -272,17 +332,16 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         ],
         [
             _encuentro_reserva_demo(
+                con,
                 0,
                 "Terminal de Ómnibus de Villa María",
-                timedelta(hours=2),
+                datos.viaje_ida,
                 datos.coords["villa_maria"],
             ),
         ],
     )
 
     # 1. Pendiente con acompañante.
-    salida_trigo = timedelta(days=4, hours=1)
-
     solicitud_id = guardar_reserva_demo(
         con,
         "demo-reserva-mateo-pendiente-trigo-franco",
@@ -308,16 +367,18 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         ],
         [
             _encuentro_reserva_demo(
+                con,
                 0,
                 "Terminal de Ómnibus de Villa María",
-                salida_trigo,
+                datos.viaje_evento_ida,
                 datos.coords["villa_maria"],
                 20,
             ),
             _encuentro_reserva_demo(
+                con,
                 1,
                 "Plaza Centenario, Villa María",
-                salida_trigo,
+                datos.viaje_evento_ida,
                 datos.coords["villa_maria"],
                 10,
             ),
@@ -347,17 +408,16 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         ],
         [
             _encuentro_reserva_demo(
+                con,
                 0,
                 "Terminal de Ómnibus de Villa María",
-                salida_trigo,
+                datos.viaje_evento_ida,
                 datos.coords["villa_maria"],
             ),
         ],
     )
 
     # 3. Otra solicitud pendiente en un viaje diferente.
-    salida_leones = timedelta(days=1, hours=9)
-
     solicitud_id = guardar_reserva_demo(
         con,
         "demo-reserva-mateo-pendiente-leones",
@@ -379,17 +439,16 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         ],
         [
             _encuentro_reserva_demo(
+                con,
                 0,
                 "Terminal de Ómnibus de Leones",
-                salida_leones,
+                "demo-viaje-leones-cordoba",
                 datos.coords["leones"],
             ),
         ],
     )
 
     # 4. Reserva aceptada con acompañante.
-    salida_villa_maria = timedelta(days=3, hours=5)
-
     solicitud_id = guardar_reserva_demo(
         con,
         "demo-reserva-mateo-aceptada-bruno",
@@ -415,16 +474,18 @@ def sembrar_escenarios(con: sqlite3.Connection, datos: DatosDemo) -> None:
         ],
         [
             _encuentro_reserva_demo(
+                con,
                 0,
                 "Terminal de Ómnibus de Villa María",
-                salida_villa_maria,
+                "demo-viaje-villa-maria-leones",
                 datos.coords["villa_maria"],
                 20,
             ),
             _encuentro_reserva_demo(
+                con,
                 1,
                 "YPF Ruta 9, Villa María",
-                salida_villa_maria,
+                "demo-viaje-villa-maria-leones",
                 datos.coords["villa_maria"],
                 10,
             ),

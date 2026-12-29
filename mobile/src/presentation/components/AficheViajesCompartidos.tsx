@@ -85,7 +85,7 @@ export function AficheViajesCompartidos({ viajes, paradas = [], enlace, ancho = 
           <Text style={styles.precio}>
             {viaje.precio_por_asiento > 0
               ? formatearPrecio(viaje.precio_por_asiento, viaje.moneda_codigo ?? 'ARS', viaje.moneda_decimales ?? 0)
-              : 'A confirmar'}
+              : 'GRATIS'}
           </Text>
         </View>
         <View style={styles.detalleSeparador} />

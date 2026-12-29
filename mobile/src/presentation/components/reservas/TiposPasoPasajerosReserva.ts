@@ -4,7 +4,7 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { PasajeroGuardadoDto } from '../../../data/datasources/ViajesApi';
-import type { AmigoReservaDto as AmigoDto } from '../../../modules/amigos/domain/Amistad';
+import type { AmigoReservaDto as AmigoDto } from '../../../modules/amigos';
 import type { User } from '../../../modules/identidad';
 import type { PasajeroReservaBorrador } from '../../../modules/reservas';
 

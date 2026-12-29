@@ -8,7 +8,7 @@ import type { User } from '../../identidad';
 import { construirMensajeSoporte } from '../application/ConstruirMensajeSoporte';
 import { fechaLegible, tipoTicketDesdeMotivo } from '../application/CatalogoAyuda';
 import { prepararViajesReportables } from '../application/PrepararViajesReportables';
-import { filaDesdeSolicitud, filaDesdeViaje } from '../data/MapearViajeReportable';
+import { filaDesdeSolicitud, filaDesdeViaje } from '../application/MapearViajeReportable';
 import type {
   MotivoSoporte,
   SolicitudSoporteFuente,

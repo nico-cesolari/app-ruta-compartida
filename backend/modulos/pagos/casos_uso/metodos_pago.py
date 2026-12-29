@@ -105,14 +105,14 @@ def _datos_metodo(
         titular = "Mercado Pago"
 
     if body.finalidad == "cobro" and body.tipo == "transferencia":
-        identificador = "".join(titular.split()) if titular.replace(" ", "").isdigit() else titular
-        alias_valido = re.fullmatch(r"[A-Za-z0-9.-]{6,20}", identificador) is not None
-        clave_numerica_valida = re.fullmatch(r"\d{22}", identificador) is not None
+        alias = "".join(titular.split()) if titular.replace(" ", "").isdigit() else titular
+        alias_valido = re.fullmatch(r"[A-Za-z0-9.-]{6,20}", alias) is not None
+        clave_numerica_valida = re.fullmatch(r"\d{22}", alias) is not None
         if not (alias_valido or clave_numerica_valida):
             raise ValueError(
                 "Ingresá un alias de 6 a 20 caracteres o un CBU/CVU de 22 dígitos."
             )
-        titular = identificador
+        titular = alias
 
     if not titular:
         raise ValueError("Ingresá el titular o nombre del método.")

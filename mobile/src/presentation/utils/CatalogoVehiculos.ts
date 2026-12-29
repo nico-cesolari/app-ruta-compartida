@@ -49,6 +49,15 @@ const CATALOGO: Record<TipoVehiculo, Record<string, string[]>> = {
     Marcopolo: ['Torino', 'Paradiso', 'Viaggio'],
     Metalpar: ['Iguazú', 'Tronador'],
   },
+  camion: {
+    'Mercedes-Benz': ['Accelo', 'Atego', 'Actros', 'Axor'],
+    Iveco: ['Tector', 'Hi-Road', 'S-Way', 'Stralis'],
+    Volkswagen: ['Delivery', 'Constellation', 'Meteor'],
+    Ford: ['Cargo', 'F-4000'],
+    Scania: ['P-series', 'G-series', 'R-series'],
+    Volvo: ['VM', 'FM', 'FH'],
+    Agrale: ['A8700', 'A10000'],
+  },
 };
 
 function clave(valor: string): string {

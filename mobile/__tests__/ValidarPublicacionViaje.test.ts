@@ -33,6 +33,8 @@ const datosRutaValidos = {
   destinoTipo: 'lugar' as const,
   origenLocalidad: bellVille,
   destinoLocalidad: villaMaria,
+  origenDireccion: 'San Martín 123',
+  destinoDireccion: 'Buenos Aires 456',
   origenEvento: null,
   destinoEvento: null,
 };
@@ -81,10 +83,33 @@ describe('reglas de publicación de viajes', () => {
     const errores = validarRutaPublicacion({
       ...datosRutaValidos,
       destinoLocalidad: bellVille,
+      destinoDireccion: 'San Martín 123',
     });
 
     expect(errores.origen).toMatch(/deben ser distintos/i);
     expect(errores.destino).toMatch(/deben ser distintos/i);
+  });
+
+  it('exige indicar un punto preciso para el origen y el destino', () => {
+    const errores = validarRutaPublicacion({
+      ...datosRutaValidos,
+      origenDireccion: '',
+      destinoDireccion: '',
+    });
+
+    expect(errores.origenDireccion).toMatch(/calle y altura/i);
+    expect(errores.destinoDireccion).toMatch(/calle y altura/i);
+  });
+
+  it('permite un recorrido entre dos direcciones distintas de la misma ciudad', () => {
+    const datos = {
+      ...datosRutaValidos,
+      destinoLocalidad: bellVille,
+      destinoDireccion: 'Belgrano 456',
+    };
+
+    expect(validarRutaPublicacion(datos)).toEqual({});
+    expect(mismaRutaPublicacion(datos)).toBe(false);
   });
 
   it('valida fecha, formato de hora y selección confirmada de localidades', () => {
@@ -160,6 +185,15 @@ describe('reglas de publicación de viajes', () => {
     });
   });
 
+  it('permite publicar un viaje sin costo cuando el precio es cero', () => {
+    expect(validarPrecioPublicacion({
+      asientos: '4',
+      precio: '0.00',
+      monedaDecimales: 2,
+      metodosPagoSeleccionados: ['efectivo'],
+    })).toEqual({});
+  });
+
   it('valida la precisión decimal declarada por la moneda', () => {
     expect(validarPrecioPublicacion({
       asientos: '4',
@@ -183,19 +217,23 @@ describe('reglas de publicación de viajes', () => {
     }).precio).toMatch(/hasta 0 decimales/i);
   });
 
-  it('calcula una mediana redondeada a centenas y descarta precios inválidos', () => {
+  it('calcula la mediana exacta en pesos y centavos sin saltos artificiales', () => {
     expect(calcularReferenciaPrecio([1000, 1200, 1400, -20, 0, Number.NaN])).toEqual({
       mediana: 1200,
       cantidad: 3,
     });
     expect(calcularReferenciaPrecio([100, 201])).toEqual({
-      mediana: 200,
+      mediana: 150.5,
+      cantidad: 2,
+    });
+    expect(calcularReferenciaPrecio([1100, 1400])).toEqual({
+      mediana: 1250,
+      cantidad: 2,
+    });
+    expect(calcularReferenciaPrecio([1000.1, 1000.2])).toEqual({
+      mediana: 1000.15,
       cantidad: 2,
     });
     expect(calcularReferenciaPrecio([0, -1, Number.NaN])).toBeNull();
-    expect(calcularReferenciaPrecio([1100, 1400], 500)).toEqual({
-      mediana: 1500,
-      cantidad: 2,
-    });
   });
 });

@@ -15,6 +15,7 @@ import type { Evento } from '../../../modules/eventos';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
 import { BotonAccion } from '../BotonAccion';
 import { Icono } from '../Icono';
+import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 import { EstadoVacio } from '../EstadoVacio';
 import { ErrorBanner } from '../errors/BannerError';
 import { ScreenContainer } from '../ScreenContainer';
@@ -62,7 +63,7 @@ export function SelectorEventoPublicacion({
             <Icono nombre="search" tamano={18} color={colors.primary} />
             <TextInput
               value={busqueda}
-              onChangeText={onBuscar}
+              onChangeText={valor => onBuscar(limitarCaracteresUnicode(valor, 120))}
               placeholder="Buscar evento por nombre o ubicación"
               placeholderTextColor={colors.textMuted}
               style={styles.busqueda}

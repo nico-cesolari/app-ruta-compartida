@@ -31,12 +31,17 @@ from fastapi.testclient import TestClient  # noqa: E402
 import db  # noqa: E402
 import main  # noqa: E402
 import chat_media  # noqa: E402
+from modulos.soporte.persistencia.esquema import crear_esquema_admin  # noqa: E402
+from modulos.observabilidad.esquema import crear_esquema_solicitudes_http  # noqa: E402
 from modulos.identidad.servicios import crear_token_propio  # noqa: E402
 
 # La inicialización ahora pertenece al ciclo de vida de la aplicación.
 # Este test crea usuarios antes de abrir TestClient, por eso prepara aquí
 # explícitamente su SQLite temporal y descartable.
 db.inicializar()
+with db.conexion() as _conexion:
+    crear_esquema_admin(_conexion)
+    crear_esquema_solicitudes_http(_conexion)
 
 
 def _crear_viaje(
@@ -219,6 +224,11 @@ def test_eliminar_cuenta_borra_datos_y_conserva_viajes_ajenos() -> None:
     # El viaje propio y su solicitud deben desaparecer con la cuenta.
     _crear_viaje("viaje-propio-a-borrar", objetivo["google_id"], creado, salida)
     with db.conexion() as con:
+        # La baja solo se permite después de cancelar o finalizar los viajes activos.
+        con.execute(
+            "UPDATE viajes SET estado = 'cancelado' WHERE id = ?",
+            ("viaje-propio-a-borrar",),
+        )
         con.execute(
             """UPDATE viajes SET vehiculo_id = ?,
                    vehiculo_marca_modelo_snapshot = ?,
@@ -435,15 +445,48 @@ def test_eliminar_cuenta_borra_datos_y_conserva_viajes_ajenos() -> None:
     assert db.obtener_usuario(tercero["google_id"]) is not None
 
     with db.conexion() as con:
-        assert con.execute("SELECT COUNT(*) FROM viajes WHERE id = ?", ("viaje-propio-a-borrar",)).fetchone()[0] == 0
+        # El viaje queda como comprobante anonimizado porque contenía una seña
+        # pagada de un paquete de otra persona.
+        viaje_resguardado = con.execute(
+            "SELECT origen, destino FROM viajes WHERE id = ?",
+            ("viaje-propio-a-borrar",),
+        ).fetchone()
+        assert viaje_resguardado is not None
+        assert viaje_resguardado["origen"] == "Viaje anonimizado"
+        assert viaje_resguardado["destino"] == "Viaje anonimizado"
         assert con.execute("SELECT COUNT(*) FROM solicitudes_reserva WHERE id = ?", ("reserva-sobre-viaje-propio",)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM paradas_viaje WHERE id = ?", ("parada-viaje-a-borrar",)).fetchone()[0] == 0
-        assert con.execute("SELECT COUNT(*) FROM confirmaciones_cobro WHERE id = ?", ("confirmacion-cobro-a-borrar",)).fetchone()[0] == 0
+        # La confirmación se conserva como evidencia financiera; la reserva queda cancelada y sin datos de encuentro.
+        assert con.execute("SELECT COUNT(*) FROM confirmaciones_cobro WHERE id = ?", ("confirmacion-cobro-a-borrar",)).fetchone()[0] == 1
+        reserva_financiera = con.execute(
+            """SELECT estado, punto_encuentro, pasajeros_json, asientos_ids
+               FROM solicitudes_reserva WHERE id = ?""",
+            ("reserva-aceptada-a-devolver",),
+        ).fetchone()
+        assert reserva_financiera is not None
+        assert reserva_financiera["estado"] == "cancelada"
+        assert reserva_financiera["punto_encuentro"] is None
+        assert reserva_financiera["pasajeros_json"] is None
+        assert reserva_financiera["asientos_ids"] is None
         assert con.execute(
             "SELECT COUNT(*) FROM solicitudes_asientos_activos WHERE solicitud_id = ?",
             ("reserva-aceptada-a-devolver",),
         ).fetchone()[0] == 0
-        assert con.execute("SELECT COUNT(*) FROM pagos_sena_confirmados WHERE id = ?", ("ledger-sena-a-borrar",)).fetchone()[0] == 0
+        # Pagos conserva el ledger de la seña y anonimiza el envío relacionado.
+        assert con.execute("SELECT COUNT(*) FROM pagos_sena_confirmados WHERE id = ?", ("ledger-sena-a-borrar",)).fetchone()[0] == 1
+        paquete_anonimizado = con.execute(
+            """SELECT estado, estado_pago_sena, viaje_resumen, descripcion,
+                      destinatario, telefono_dest
+               FROM paquetes WHERE id = ?""",
+            ("paquete-ajeno-a-borrar-con-viaje",),
+        ).fetchone()
+        assert paquete_anonimizado is not None
+        assert paquete_anonimizado["estado"] == "cancelado"
+        assert paquete_anonimizado["estado_pago_sena"] == "pagada"
+        assert paquete_anonimizado["viaje_resumen"] == "Viaje anonimizado"
+        assert paquete_anonimizado["descripcion"] == "Envío anonimizado"
+        assert paquete_anonimizado["destinatario"] == "Datos protegidos"
+        assert paquete_anonimizado["telefono_dest"] == ""
         assert con.execute("SELECT COUNT(*) FROM conversaciones WHERE id = ?", ("chat-de-viaje-propio",)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM mensajes WHERE id = ?", ("mensaje-de-viaje-propio",)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM metodos_pago WHERE id = ?", ("pago-a-borrar",)).fetchone()[0] == 0
@@ -453,7 +496,10 @@ def test_eliminar_cuenta_borra_datos_y_conserva_viajes_ajenos() -> None:
         assert con.execute("SELECT COUNT(*) FROM notificaciones WHERE id IN (?, ?)", ("notificacion-sesion-a-borrar", "notificacion-mensaje-a-borrar")).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM tokens_push WHERE token = ?", ("ExpoPushToken[device-token-a-borrar]",)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM calificaciones WHERE id = ?", ("calificacion-a-borrar",)).fetchone()[0] == 0
-        assert con.execute("SELECT COUNT(*) FROM solicitudes_reserva WHERE pasajero_id = ?", (objetivo["google_id"],)).fetchone()[0] == 0
+        assert con.execute(
+            "SELECT COUNT(*) FROM solicitudes_reserva WHERE pasajero_id = ? AND estado != 'cancelada'",
+            (objetivo["google_id"],),
+        ).fetchone()[0] == 0
         viaje_conservado = con.execute(
             "SELECT origen_tipo, origen, origen_evento_id, asientos_disponibles, asientos_totales, estado FROM viajes WHERE id = ?",
             ("viaje-ajeno-a-conservar",),

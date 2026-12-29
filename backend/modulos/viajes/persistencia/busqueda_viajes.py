@@ -46,19 +46,50 @@ def _agregar_fechas(sql: str, parametros: list[Any], filtros: dict[str, Any]):
     return sql, parametros
 
 
+def _expresion_extremo(columna: str, alias_evento: str) -> str:
+    return (
+        f"lower(CASE WHEN v.{columna}_tipo = 'evento' "
+        f"THEN coalesce({alias_evento}.nombre, v.{columna}) "
+        f"ELSE v.{columna} END)"
+    )
+
+
 def _agregar_lugares(sql: str, parametros: list[Any], filtros: dict[str, Any]):
+    patrones: dict[str, str] = {}
     for campo, columna, alias_evento in (
         ("origen", "origen", "eo"), ("destino", "destino", "ed")
     ):
         if filtros.get(campo):
+            patron = buscar_patron_like(filtros[campo])
+            patrones[campo] = patron
+            expresion = _expresion_extremo(columna, alias_evento)
             sql += (
-                f" AND lower(CASE WHEN v.{columna}_tipo = 'evento' "
-                f"THEN coalesce({alias_evento}.nombre, v.{columna}) "
-                f"ELSE v.{columna} END) LIKE ? ESCAPE '\\'"
+                f" AND ({expresion} LIKE ? ESCAPE '\\' "
+                f"OR EXISTS (SELECT 1 FROM paradas_viaje parada_{campo} "
+                f"WHERE parada_{campo}.viaje_id = v.id "
+                f"AND lower(parada_{campo}.nombre) LIKE ? ESCAPE '\\'))"
             )
-            parametros.append(buscar_patron_like(filtros[campo]))
-    return sql, parametros
+            parametros.extend([patron, patron])
 
+    # El origen principal ocupa la posición 0 y el destino principal va
+    # después de las hasta 20 paradas permitidas. Así se respeta el orden.
+    if "origen" in patrones and "destino" in patrones:
+        sql += (
+            " AND COALESCE("
+            "CASE WHEN " + _expresion_extremo("origen", "eo") + " LIKE ? ESCAPE '\\' THEN 0 END, "
+            "(SELECT MIN(po.orden) FROM paradas_viaje po "
+            " WHERE po.viaje_id = v.id AND lower(po.nombre) LIKE ? ESCAPE '\\')"
+            ") < COALESCE("
+            "CASE WHEN " + _expresion_extremo("destino", "ed") + " LIKE ? ESCAPE '\\' THEN 21 END, "
+            "(SELECT MIN(pd.orden) FROM paradas_viaje pd "
+            " WHERE pd.viaje_id = v.id AND lower(pd.nombre) LIKE ? ESCAPE '\\')"
+            ")"
+        )
+        parametros.extend([
+            patrones["origen"], patrones["origen"],
+            patrones["destino"], patrones["destino"],
+        ])
+    return sql, parametros
 
 def _agregar_evento(sql: str, parametros: list[Any], evento: str | None):
     if evento:

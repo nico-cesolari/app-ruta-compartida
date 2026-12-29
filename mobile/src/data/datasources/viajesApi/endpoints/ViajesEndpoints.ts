@@ -18,6 +18,8 @@ export function crearViajesEndpoints(api: AuthorizedApi) {
       origen: string;
       destino: string;
       fecha_salida: string;
+      hora_salida?: string | null;
+      cantidad_pasajeros?: number;
       origen_latitud?: number | null;
       origen_longitud?: number | null;
       destino_latitud?: number | null;
@@ -25,6 +27,7 @@ export function crearViajesEndpoints(api: AuthorizedApi) {
       evento_id?: string | null;
     }): Promise<{
       id: string; origen: string; destino: string; fecha_salida: string;
+      hora_salida?: string | null; cantidad_pasajeros?: number; codigo_compartir?: string | null;
       estado: string; creado: string; conductores_notificados?: number;
     }> {
       return api.post('/solicitudes-viaje', solicitud);
@@ -32,11 +35,17 @@ export function crearViajesEndpoints(api: AuthorizedApi) {
 
     async obtenerSolicitudesViaje(modo?: 'pasajero' | 'conductor'): Promise<{ solicitudes: Array<{
       id: string; origen: string; destino: string; fecha_salida: string;
+      hora_salida?: string | null; cantidad_pasajeros?: number; codigo_compartir?: string | null;
       estado: string; creado: string; pasajero_nombre?: string | null;
       evento_id?: string | null; evento_nombre?: string | null; evento_ubicacion?: string | null;
-    }>; alertas_publicadas_hoy: number }> {
+    }> }> {
       const ruta = modo ? `/solicitudes-viaje?modo=${modo}` : '/solicitudes-viaje';
       return api.get(ruta);
+    },
+
+    /** Cancela una alerta de ruta individual, conservando su historial. */
+    cancelarSolicitudViaje(alertaId: string): Promise<{ ok: boolean; estado: string }> {
+      return api.delete(`/solicitudes-viaje/${encodeURIComponent(alertaId)}`);
     },
 
     /** Crea o recupera el código corto persistente del viaje. */
@@ -200,6 +209,50 @@ export function crearViajesEndpoints(api: AuthorizedApi) {
 
     async publicarViaje(viaje: DTO.CrearViaje): Promise<DTO.ViajeDto> {
       return api.post<DTO.ViajeDto>('/viajes', viaje);
+    },
+
+    async publicarViajes(
+      lote: { viaje: DTO.CrearViaje; fechas_salida: string[] },
+    ): Promise<DTO.ViajeDto[]> {
+      const respuesta = await api.post<{ viajes: DTO.ViajeDto[] }>('/viajes/lote', lote);
+      return respuesta.viajes;
+    },
+
+    async obtenerRutasAlternativas(datos: {
+      origen: { nombre: string; latitud?: number; longitud?: number };
+      destino: { nombre: string; latitud?: number; longitud?: number };
+    }): Promise<DTO.RutaAlternativaPublicacionDto[]> {
+      const respuesta = await api.post<{ rutas: DTO.RutaAlternativaPublicacionDto[] }>(
+        '/viajes/rutas/alternativas', datos,
+      );
+      return respuesta.rutas;
+    },
+
+    async buscarUbicacionesPublicacion(consulta: string): Promise<DTO.SugerenciaUbicacionPublicacionDto[]> {
+      const texto = consulta.trim();
+      if (texto.length < 3) return [];
+      const respuesta = await api.get<{ sugerencias: DTO.SugerenciaUbicacionPublicacionDto[] }>(
+        `/viajes/ubicaciones/autocompletar?consulta=${encodeURIComponent(texto)}`,
+      );
+      return respuesta.sugerencias;
+    },
+
+    async obtenerDetalleUbicacionPublicacion(placeId: string): Promise<DTO.UbicacionPublicacionDto> {
+      const respuesta = await api.get<{ ubicacion: DTO.UbicacionPublicacionDto }>(
+        `/viajes/ubicaciones/detalle?place_id=${encodeURIComponent(placeId)}`,
+      );
+      return respuesta.ubicacion;
+    },
+
+    async obtenerUbicacionPorCoordenadasPublicacion(
+      latitud: number,
+      longitud: number,
+    ): Promise<DTO.UbicacionPublicacionDto> {
+      const parametros = `latitud=${encodeURIComponent(String(latitud))}&longitud=${encodeURIComponent(String(longitud))}`;
+      const respuesta = await api.get<{ ubicacion: DTO.UbicacionPublicacionDto }>(
+        `/viajes/ubicaciones/reversa?${parametros}`,
+      );
+      return respuesta.ubicacion;
     },
 
     async actualizarAsientosViaje(

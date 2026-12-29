@@ -2,7 +2,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { colors, spacing } from '../../../../core/theme/design-system';
-import { ControlSegmentadoAnimado } from '../../../../presentation/components/ControlSegmentadoAnimado';
 import { EstadoVacio } from '../../../../presentation/components/EstadoVacio';
 import { Icono } from '../../../../presentation/components/Icono';
 import { SkeletonListaReservas } from './SkeletonTarjetaReserva';
@@ -34,9 +33,7 @@ interface Props {
 /** Segmentación y estados de la actividad del pasajero, incluido el historial cerrado. */
 export function PanelActividadPasajero({
   visible,
-  opciones,
   filtro,
-  onCambiarFiltro,
   hayReservasCerradas,
   limpiandoHistorial,
   onLimpiarHistorial,
@@ -81,12 +78,7 @@ export function PanelActividadPasajero({
           ) : null}
         </View>
       ) : null}
-      <ControlSegmentadoAnimado
-      options={opciones}
-      value={filtro}
-      onChange={onCambiarFiltro}
-      accessibilityLabel="Actividad de tus viajes"
-    >
+
       {filtro === 'canceladas' && hayReservasCerradas ? (
         <Pressable
           accessibilityRole="button"
@@ -167,7 +159,7 @@ export function PanelActividadPasajero({
           ) : null}
         </View>
       ) : null}
-    </ControlSegmentadoAnimado>
+
     </>
   );
 }

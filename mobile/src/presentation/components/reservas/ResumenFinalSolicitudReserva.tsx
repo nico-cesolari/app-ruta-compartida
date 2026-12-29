@@ -12,7 +12,7 @@ import { Icono } from '../Icono';
 import { PasoPasajerosReserva } from './PasoPasajerosReserva';
 import { DriverRow } from '../reserva/DriverRow';
 import { VehicleRow } from '../reserva/VehicleRow';
-import type { MotivoViajeReserva } from '../../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../../modules/reservas';
 
 function etiquetaMotivoViaje(motivo: MotivoViajeReserva | null): string {
   const etiquetas: Record<MotivoViajeReserva, string> = {
@@ -50,6 +50,12 @@ export function ResumenFinalSolicitudReserva({
   etiquetaMetodoPago,
 }: Props) {
   const total = precioPorAsiento * cantidadSeleccionada;
+  const precioPorAsientoVisible = precioPorAsiento === 0
+    ? 'GRATIS'
+    : formatearPrecio(precioPorAsiento, viaje?.monedaCodigo, viaje?.monedaDecimales);
+  const totalVisible = total === 0
+    ? 'GRATIS'
+    : formatearPrecio(total, viaje?.monedaCodigo, viaje?.monedaDecimales);
   const estadoMascotas = viaje?.aceptaMascotas === true
     ? 'Admite mascotas'
     : viaje?.aceptaMascotas === false ? 'No admite mascotas' : null;
@@ -102,7 +108,7 @@ export function ResumenFinalSolicitudReserva({
           </View>
           <View style={{ flex: 1, gap: spacing.sm }}>
             <View style={{ gap: 2 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 }}>
+              <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
                 ORIGEN
               </Text>
               <Text style={{ color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>
@@ -110,7 +116,7 @@ export function ResumenFinalSolicitudReserva({
               </Text>
             </View>
             <View style={{ gap: 2 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 }}>
+              <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
                 DESTINO
               </Text>
               <Text style={{ color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>
@@ -233,7 +239,7 @@ export function ResumenFinalSolicitudReserva({
               </Text>
             </View>
             <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>
-              {formatearPrecio(precioPorAsiento, viaje?.monedaCodigo, viaje?.monedaDecimales)}
+              {precioPorAsientoVisible}
             </Text>
           </View>
         ))}
@@ -260,7 +266,7 @@ export function ResumenFinalSolicitudReserva({
       <View
         accessible
         accessibilityRole="summary"
-        accessibilityLabel={`Total de la reserva: ${formatearPrecio(total, viaje?.monedaCodigo, viaje?.monedaDecimales)}. ${cantidadSeleccionada} ${cantidadSeleccionada === 1 ? 'asiento' : 'asientos'}, a ${formatearPrecio(precioPorAsiento, viaje?.monedaCodigo, viaje?.monedaDecimales)} cada uno.`}
+        accessibilityLabel={`Total de la reserva: ${totalVisible}. ${cantidadSeleccionada} ${cantidadSeleccionada === 1 ? 'asiento' : 'asientos'}, a ${precioPorAsientoVisible} cada uno.`}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -280,7 +286,7 @@ export function ResumenFinalSolicitudReserva({
             TOTAL DE LA RESERVA
           </Text>
           <Text style={{ color: colors.textMuted, fontSize: 11, lineHeight: 16 }}>
-            {cantidadSeleccionada} × {formatearPrecio(precioPorAsiento, viaje?.monedaCodigo, viaje?.monedaDecimales)} por asiento
+            {precioPorAsiento === 0 ? 'Sin costo para todos los pasajeros' : `${cantidadSeleccionada} × ${precioPorAsientoVisible} por asiento`}
           </Text>
         </View>
         <Text
@@ -289,7 +295,7 @@ export function ResumenFinalSolicitudReserva({
           minimumFontScale={0.82}
           style={{ color: colors.primaryDark, fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 }}
         >
-          {formatearPrecio(total, viaje?.monedaCodigo, viaje?.monedaDecimales)}
+          {totalVisible}
         </Text>
       </View>
     </View>

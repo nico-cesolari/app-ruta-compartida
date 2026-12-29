@@ -34,6 +34,20 @@ describe('AuthorizedApi: recursos públicos', () => {
   });
 });
 
+describe('AuthorizedApi: token ausente', () => {
+  it('solicita iniciar sesión sin afirmar que la sesión venció', async () => {
+    const { http, storage, api } = crearDependencias();
+    (storage.get as jest.Mock).mockResolvedValueOnce(null);
+
+    await expect(api.get('/viajes')).rejects.toMatchObject({
+      code: 'NO_AUTORIZADO',
+      message: 'Iniciá sesión para continuar.',
+    });
+
+    expect(http.get).not.toHaveBeenCalled();
+  });
+});
+
 describe('AuthorizedApi: consultas cancelables', () => {
   it('propaga señal y credenciales al cliente HTTP', async () => {
     const { http, api } = crearDependencias();

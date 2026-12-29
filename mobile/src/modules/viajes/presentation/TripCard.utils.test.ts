@@ -1,6 +1,9 @@
 // Archivo: mobile/src/modules/viajes/presentation/TripCard.utils.test.ts
 import type { Ride } from '../domain/Ride';
-import { debeMostrarProvinciaEnRuta, fechaMetadata, horaLlegadaEstimada, minutosParaSalida, normalizarAsientosDisponibles, quitarDatosDePrueba, resumenAsientos, separarLugar } from './TripCard.utils';
+import { debeMostrarProvinciaEnRuta, fechaMetadata, horaLlegadaEstimada, minutosParaSalida, normalizarAsientosDisponibles, quitarDatosDePrueba, resumenAsientos, separarLugar,
+  textoSalePronto,
+  etiquetaLugaresLibres,
+} from './TripCard.utils';
 
 function crearViaje(fechaSalidaISO?: string): Ride {
   return {
@@ -60,5 +63,18 @@ describe('utilidades de tarjetas de viaje', () => {
       ciudad: 'Villa María',
       provincia: 'Córdoba',
     });
+  });
+});
+
+describe('textos de la tarjeta compacta', () => {
+  it('informa cuánto falta para salir', () => {
+    expect(textoSalePronto(45)).toContain('Sale en ');
+    expect(textoSalePronto(0)).toBe('Sale pronto');
+  });
+
+  it('destaca el último lugar', () => {
+    expect(etiquetaLugaresLibres(0)).toBe('Sin lugares disponibles');
+    expect(etiquetaLugaresLibres(1)).toBe('¡Último lugar!');
+    expect(etiquetaLugaresLibres(3)).toBe('3 lugares libres');
   });
 });

@@ -10,7 +10,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -18,7 +17,8 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { BotonVolver } from '../components/BotonVolver';
-import { colors, fontSize, spacing } from '../../core/theme/theme';
+import { styles } from '../styles/PantallaCorreo.styles';
+
 import { LARGO_MINIMO_CONTRASENA } from '../../domain/validation/credenciales';
 import { TerminosCheck } from '../components/auth/TerminosCheck';
 import { TerminosModal } from '../components/auth/TerminosModal';
@@ -46,7 +46,6 @@ const CODE_TYPE: 'numeric' | 'alphanumeric' = 'numeric';
 const AUTO_SUBMIT = false;
 const RESEND_COOLDOWN_SECONDS = 30;
 const ERROR_CODIGO_INCORRECTO = 'El código no es correcto. Revisalo e intentá de nuevo.';
-const FONDO_AUTENTICACION = '#REEMPLAZAR_POR_EL_HEX_DE_RECUPERAR';
 
 const TEXTOS = {
   registro: {
@@ -742,7 +741,7 @@ export function CorreoScreen({
                   accessibilityLabel="Registrate para crear una cuenta"
                   style={styles.botonRegistro}
                 >
-                  <Text style={styles.registroEnlace}>Crear una</Text>
+                  <Text style={styles.registroEnlace}>Creá una</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -805,81 +804,3 @@ export function CorreoScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, minHeight: 0 },
-  contenido: { flexGrow: 1, paddingBottom: spacing.md },
-  formulario: { marginTop: spacing.lg, marginHorizontal: +12},
-  botonFormulario: { marginTop: spacing.sm },
-  recuperar: { minHeight: 44, alignSelf: 'flex-end', justifyContent: 'center', paddingHorizontal: spacing.xs, marginTop: -spacing.sm, marginBottom: spacing.xs },
-  recuperarTexto: { color: colors.primaryDark, fontWeight: '700', fontSize: fontSize.sm },
-  botonRecuperar: { minHeight: 36, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, marginTop: +15 },
-  registro: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: -4, gap: 6 },
-  registroPregunta: { color: colors.textMuted, fontSize: fontSize.md, fontWeight: '400' },
-  botonRegistro: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 4, textAlign: 'center' },
-  registroEnlace: { color: '#B45309', fontSize: fontSize.md, fontWeight: '700', textDecorationLine: 'underline' },
-  correoDestacado: { color: '#111B3A', fontWeight: '700' },
-  etiquetaCodigo: { color: '#111B3A', fontSize: 16, lineHeight: 22, fontWeight: '700', marginBottom: 10 },
-  areaCasillas: { position: 'relative', marginHorizontal: 4 },
-  filaCasillas: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  ayudaCodigo: { color: '#5B6478', fontSize: 13, lineHeight: 19, marginTop: 8 },
-  mensajeError: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  mensajeErrorTexto: { flex: 1, color: '#D92D20', fontSize: 14, lineHeight: 19, fontWeight: '600' },
-  mensajeExito: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  mensajeExitoTexto: { color: '#17804A', fontSize: 13, lineHeight: 18, fontWeight: '600' },
-  filaReenvio: { minHeight: 44, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 14 },
-  textoNoLlego: { color: '#5B6478', fontSize: 14 },
-  botonReenvio: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
-  textoReenvio: { color: '#B45309', fontSize: 14, fontWeight: '600' },
-  textoReenvioDeshabilitado: { color: '#8A93A6', fontWeight: '500' },
-  botonCambiarCorreo: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  textoCambiarCorreo: { color: '#5B6478', fontSize: 14, fontWeight: '500', textDecorationLine: 'underline' },
-  pieFijo: { paddingHorizontal: 4, paddingTop: 8, paddingBottom: 16, backgroundColor: 'transparent' },
-  botonVerificar: {
-    height: 56,
-    minHeight: 56,
-    borderRadius: 16,
-    backgroundColor: '#B45309',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#B45309',
-    shadowOpacity: 0.18,
-    shadowRadius: 9,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  botonVerificarDeshabilitado: { backgroundColor: '#F1F2F6', shadowOpacity: 0, elevation: 0 },
-  botonVerificarExito: { backgroundColor: '#1F7A3E', shadowColor: '#1F7A3E' },
-  contenidoBotonVerificado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  capaSaltarAnimacion: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: 'transparent' },
-  botonVerificarPresionado: { opacity: 0.9, transform: [{ scale: 0.995 }] },
-  textoBotonVerificar: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  textoBotonVerificarDeshabilitado: { color: '#8A93A6' },
-  inputCodigoOculto: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    opacity: 0,
-    color: 'transparent',
-    backgroundColor: 'transparent',
-    zIndex: 2,
-  },
-  degradadoSuperior: {
-    position: 'absolute',
-    top: -spacing.md,
-    left: -spacing.md,
-    right: -spacing.md,
-    height: 330,
-  },
-  cabeceraRegistro: {
-    height: 56,
-    position: 'relative',
-  },
-  volverRegistro: {
-    position: 'absolute',
-    top: 8,
-    left: 4,
-    zIndex: 10,
-  },
-});

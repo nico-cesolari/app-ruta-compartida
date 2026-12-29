@@ -1,169 +1,143 @@
 // Archivo: mobile/src/presentation/components/publicacion/PasoRutaPublicacion.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Evento } from '../../../modules/eventos';
 import type { LocalidadArgentina } from '../../../modules/localidades';
+import type {
+  SugerenciaUbicacionPublicacionDto,
+  UbicacionPublicacionDto,
+} from '../../../modules/viajes';
 import { colors, radius, spacing } from '../../../core/theme/design-system';
-import { CalendarPicker } from '../CalendarPicker';
 import { Icono } from '../Icono';
-import { CampoExtremoPublicacion } from './CampoExtremoPublicacion';
-
-type TipoExtremo = 'lugar' | 'evento';
-type Extremo = 'origen' | 'destino';
+import { SelectorUbicacionPublicacion } from './SelectorUbicacionPublicacion';
+import type { ExtremoRuta } from '../../hooks/useRutaPublicacion';
 
 interface Props {
-  fecha: string;
-  errorFecha?: string;
-  hora: string;
-  errorHora?: string;
-  origenTipo: TipoExtremo;
-  destinoTipo: TipoExtremo;
   origenLocalidad: LocalidadArgentina | null;
   destinoLocalidad: LocalidadArgentina | null;
+  origenDireccion: string;
+  destinoDireccion: string;
   origenEvento: Evento | null;
   destinoEvento: Evento | null;
   errorOrigen?: string;
   errorDestino?: string;
-  onCambiarFecha: (fecha: string) => void;
-  onAbrirHora: () => void;
-  onCambiarTipo: (extremo: Extremo, tipo: TipoExtremo) => void;
-  onSeleccionarLocalidad: (extremo: Extremo, localidad: LocalidadArgentina | null) => void;
-  onAbrirEventos: (extremo: Extremo) => void;
+  onSeleccionarLocalidad: (extremo: ExtremoRuta, localidad: LocalidadArgentina, direccion: string) => void;
+  onAbrirEventos: (extremo: ExtremoRuta) => void;
   onIntercambiar: () => void;
+  buscarUbicaciones: (consulta: string) => Promise<SugerenciaUbicacionPublicacionDto[]>;
+  obtenerDetalleUbicacion: (placeId: string) => Promise<UbicacionPublicacionDto>;
+  obtenerUbicacionPorCoordenadas: (latitud: number, longitud: number) => Promise<UbicacionPublicacionDto>;
 }
 
-/** Presenta los datos de salida y los dos extremos de una ruta. */
-export function PasoRutaPublicacion({
-  fecha,
-  errorFecha,
-  hora,
-  errorHora,
-  origenTipo,
-  destinoTipo,
-  origenLocalidad,
-  destinoLocalidad,
-  origenEvento,
-  destinoEvento,
-  errorOrigen,
-  errorDestino,
-  onCambiarFecha,
-  onAbrirHora,
-  onCambiarTipo,
-  onSeleccionarLocalidad,
-  onAbrirEventos,
-  onIntercambiar,
-}: Props) {
-  const partesHoy = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Argentina/Cordoba',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const parte = (tipo: string) => partesHoy.find(item => item.type === tipo)?.value ?? '';
-  const fechaMinima = `${parte('year')}-${parte('month')}-${parte('day')}`;
-  return (
-    <View>
-      <View style={styles.programacion}>
-        <View style={styles.programacionCabecera}>
-          <View style={styles.programacionIcono}>
-            <Icono nombre="calendar" tamano={18} color={colors.primaryDark} />
-          </View>
-          <View style={styles.programacionTextos}>
-            <Text style={styles.programacionTitulo}>Fecha y hora de salida</Text>
-          </View>
-        </View>
-        <Text style={styles.etiqueta}>Fecha</Text>
-        <CalendarPicker
-          fecha={fecha}
-          permitirRango={false}
-          minDate={fechaMinima}
-          placeholder="Elegir fecha"
-          onChange={seleccion => onCambiarFecha(seleccion.fecha)}
-        />
-        {errorFecha ? <ErrorCampo>{errorFecha}</ErrorCampo> : null}
+export function PasoRutaPublicacion(props: Props) {
+  const [extremoEditando, setExtremoEditando] = useState<ExtremoRuta | null>(null);
+  const seleccionada = extremoEditando === 'origen' ? props.origenLocalidad : props.destinoLocalidad;
+  const direccion = extremoEditando === 'origen' ? props.origenDireccion : props.destinoDireccion;
 
+  const confirmarUbicacion = (localidad: LocalidadArgentina, direccionElegida: string) => {
+    if (!extremoEditando) return;
+    props.onSeleccionarLocalidad(extremoEditando, localidad, direccionElegida);
+    setExtremoEditando(null);
+  };
+
+  const renderPunto = (extremo: ExtremoRuta) => {
+    const lugar = extremo === 'origen' ? props.origenLocalidad : props.destinoLocalidad;
+    const direccionPunto = extremo === 'origen' ? props.origenDireccion : props.destinoDireccion;
+    const eventoPunto = extremo === 'origen' ? props.origenEvento : props.destinoEvento;
+    const error = extremo === 'origen' ? props.errorOrigen : props.errorDestino;
+    const seleccionado = Boolean(lugar || eventoPunto);
+    const titulo = extremo === 'origen' ? 'Punto de partida' : 'Destino';
+    return (
+      <View style={styles.bloque}>
+        <Text style={styles.etiqueta}>{titulo}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Hora de salida: ${hora}`}
-          accessibilityHint="Abre el selector para cambiar la hora de salida."
-          hitSlop={4}
-          onPress={onAbrirHora}
-          style={[styles.selectorHora, errorHora ? styles.selectorHoraError : null]}
+          accessibilityLabel={seleccionado
+            ? `Cambiar ${titulo.toLocaleLowerCase('es-AR')}: ${eventoPunto?.nombre || direccionPunto || lugar?.etiqueta}`
+            : `Elegir ${titulo.toLocaleLowerCase('es-AR')}`}
+          onPress={() => setExtremoEditando(extremo)}
+          style={({ pressed }) => [styles.selector, pressed && styles.selectorPresionado, error && styles.selectorError]}
         >
-          <View style={styles.horaIcono}>
-            <Icono nombre="clock" tamano={17} color={colors.primaryDark} />
+          <View style={styles.icono}>
+            <Icono nombre="map-pin" tamano={18} color={colors.primaryDark} />
           </View>
-          <View style={styles.horaTextos}>
-            <Text style={styles.horaEtiqueta}>HORA</Text>
-            <Text style={styles.hora}>{hora} hs</Text>
+          <View style={styles.textos}>
+            <Text style={[styles.valor, !seleccionado && styles.placeholder]} numberOfLines={1}>
+              {eventoPunto?.nombre || (lugar ? direccionPunto || lugar.etiqueta : 'Buscar calle, barrio o localidad')}
+            </Text>
+            {lugar && direccionPunto ? (
+              <Text style={styles.detalle} numberOfLines={1}>{lugar.etiqueta}</Text>
+            ) : eventoPunto ? (
+              <Text style={styles.detalle} numberOfLines={1}>{eventoPunto.ubicacion}</Text>
+            ) : (
+              <Text style={styles.detalle}>Elegí un punto en el mapa</Text>
+            )}
           </View>
           <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} />
         </Pressable>
-        {errorHora ? <ErrorCampo>{errorHora}</ErrorCampo> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => props.onAbrirEventos(extremo)}
+          style={styles.eventoAccion}
+        >
+          <Icono nombre="calendar" tamano={14} color={colors.primaryDark} />
+          <Text style={styles.eventoTexto}>Elegir un evento</Text>
+        </Pressable>
       </View>
+    );
+  };
 
-      <CampoExtremoPublicacion
-        extremo="origen"
-        tipo={origenTipo}
-        evento={origenEvento}
-        localidad={origenLocalidad}
-        error={errorOrigen}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
-      />
+  return (
+    <View style={styles.contenedor}>
+      {renderPunto('origen')}
       <View style={styles.intercambiarFila}>
+        <View style={styles.linea} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Intercambiar origen y destino"
-          accessibilityHint="Invierte los dos extremos del recorrido."
-          onPress={onIntercambiar}
-          disabled={!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)}
-          style={({ pressed }) => [
-            styles.intercambiar,
-            (!(origenLocalidad || origenEvento) || !(destinoLocalidad || destinoEvento)) && styles.intercambiarDeshabilitado,
-            pressed && styles.intercambiarPresionado,
-          ]}
+          onPress={props.onIntercambiar}
+          style={({ pressed }) => [styles.intercambiar, pressed && styles.selectorPresionado]}
         >
-          <Icono nombre="repeat" tamano={15} color={colors.primaryDark} />
-          <Text style={styles.intercambiarTexto}>Invertir origen y destino</Text>
+          <Icono nombre="repeat" tamano={17} color={colors.primaryDark} />
+          <Text style={styles.intercambiarTexto}>Intercambiar</Text>
         </Pressable>
+        <View style={styles.linea} />
       </View>
-      <CampoExtremoPublicacion
-        extremo="destino"
-        tipo={destinoTipo}
-        evento={destinoEvento}
-        localidad={destinoLocalidad}
-        error={errorDestino}
-        onCambiarTipo={onCambiarTipo}
-        onSeleccionarLocalidad={onSeleccionarLocalidad}
-        onAbrirEventos={onAbrirEventos}
+      {renderPunto('destino')}
+
+      <SelectorUbicacionPublicacion
+        visible={extremoEditando !== null}
+        titulo={extremoEditando === 'origen' ? 'Elegí el punto de partida' : 'Elegí el destino'}
+        localidadInicial={seleccionada}
+        direccionInicial={direccion}
+        buscarUbicaciones={props.buscarUbicaciones}
+        obtenerDetalle={props.obtenerDetalleUbicacion}
+        obtenerPorCoordenadas={props.obtenerUbicacionPorCoordenadas}
+        onCerrar={() => setExtremoEditando(null)}
+        onConfirmar={confirmarUbicacion}
       />
     </View>
   );
 }
 
-function ErrorCampo({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.error} accessibilityRole="alert">{children}</Text>;
-}
-
 const styles = StyleSheet.create({
-  intercambiarFila: { alignItems: 'flex-end', marginTop: -spacing.xs, marginBottom: spacing.xs },
-  intercambiar: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primarySoftBorder },
-  intercambiarDeshabilitado: { opacity: 0.4 },
-  intercambiarPresionado: { opacity: 0.7 },
-  intercambiarTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '800' },
-  programacion: { padding: spacing.md, marginBottom: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  programacionCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  programacionIcono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  programacionTextos: { flex: 1, minWidth: 0, gap: 2 },
-  programacionTitulo: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '800' },
-  etiqueta: { color: colors.ink, fontWeight: '700', fontSize: 12, marginBottom: spacing.xs, marginTop: spacing.sm },
-  selectorHora: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.xs, minHeight: 58, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
-  selectorHoraError: { borderColor: colors.danger },
-  horaIcono: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  horaTextos: { flex: 1, minWidth: 0, gap: 2 },
-  horaEtiqueta: { color: colors.textMuted, fontSize: 10, lineHeight: 13, fontWeight: '800', letterSpacing: 0.5 },
-  hora: { color: colors.ink, fontSize: 16, lineHeight: 20, fontWeight: '800' },
-  error: { color: colors.danger, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: spacing.xs },
+  contenedor: { gap: spacing.sm },
+  bloque: { gap: spacing.xs },
+  etiqueta: { color: colors.ink, fontSize: 13, fontWeight: '800' },
+  selector: { minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  selectorPresionado: { backgroundColor: colors.primarySoft },
+  selectorError: { borderColor: colors.danger },
+  icono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+  textos: { flex: 1, minWidth: 0, gap: 3 },
+  valor: { color: colors.ink, fontSize: 14, fontWeight: '700' },
+  placeholder: { color: colors.textMuted, fontWeight: '500' },
+  detalle: { color: colors.textMuted, fontSize: 12, lineHeight: 16 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 17 },
+  eventoAccion: { minHeight: 30, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs, paddingHorizontal: spacing.xs },
+  eventoTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '700' },
+  intercambiarFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+  linea: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  intercambiar: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  intercambiarTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '700' },
 });

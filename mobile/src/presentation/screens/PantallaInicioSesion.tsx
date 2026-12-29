@@ -18,6 +18,7 @@ import { ChevronRight, Mail } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { escalar } from '../../core/theme/responsive';
+import { AppConfig } from '../../core/config/AppConfig';
 import { colors, fontSize, spacing } from '../../core/theme/theme';
 import { AppleButton } from '../components/auth/AppleButton';
 import { GoogleButton } from '../components/auth/GoogleButton';
@@ -175,15 +176,16 @@ export function LoginScreen({
               </Entrance>
             </View>
 
-            {/* ACCIONES DE AUTENTICACIÓN */}
-            <View style={styles.acciones}>
-              {error ? (
-                <ErrorBanner
-                  mensaje={error}
-                  onCerrar={limpiarError}
-                />
-              ) : null}
+            {/* El aviso queda junto a la frase de marca, sin separar los botones. */}
+            {error ? (
+              <ErrorBanner
+                mensaje={error}
+                onCerrar={limpiarError}
+              />
+            ) : null}
 
+            {/* ACCIONES DE AUTENTICACIÓN */}
+            <View style={[styles.acciones, error ? styles.accionesConError : null]}>
               {/* ACCESO CON CORREO */}
               <Entrance index={3}>
                 <Animated.View
@@ -286,7 +288,7 @@ export function LoginScreen({
               )}
 
               {/*6. ACCESO CON APPLE */}
-              {Platform.OS === 'ios' && (
+              {Platform.OS === 'ios' && AppConfig.auth.appleSignInEnabled && (
                 <Entrance index={6}>
                   <View style={styles.espacioBotonSecundario}>
                     <AppleButton
@@ -518,6 +520,11 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: escalar(45),
     paddingBottom: escalar(4),
+  },
+
+  accionesConError: {
+    // El margen inferior del aviso define la separación con el botón.
+    marginTop: 0,
   },
 
   botonCorreo: {

@@ -9,7 +9,7 @@ import type {
   ResultadoCancelacionConductorDto,
   RespuestaPropuestaParcialBodyDto,
   ResultadoPropuestaParcialDto,
-} from '../data/dto/ReservasDtos';
+} from '..';
 import type { PackageRequest, PaginaPaquetes } from '../../paquetes';
 import type { SolicitudCreada } from '../domain/SolicitudReserva';
 

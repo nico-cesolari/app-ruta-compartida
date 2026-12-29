@@ -9,7 +9,7 @@ import {
   type EstadoSolicitudReserva,
   type AccionEstadoReservaViaje,
 } from '../../modules/reservas';
-import type { MotivoViajeReserva } from '../../modules/reservas/domain/SolicitudReserva';
+import type { MotivoViajeReserva } from '../../modules/reservas';
 import type { ViajeDto, PasajeroReservaDto } from '../../data/datasources/ViajesApi';
 
 export interface EntradaEnvioSolicitudReserva {

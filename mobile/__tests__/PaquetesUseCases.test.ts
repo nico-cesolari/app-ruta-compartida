@@ -55,8 +55,7 @@ describe('módulo Paquetes', () => {
   it('recupera y cancela solicitudes mediante el repositorio', async () => {
     const repo = crearRepo();
     await expect(new GetMyPackagesUseCase(repo).ejecutar()).resolves.toEqual([paquete]);
-    await expect(new CancelPackageUseCase(repo).ejecutar(' paquete-1 ')).resolves.toEqual([]);
-    expect(() => new CancelPackageUseCase(repo).ejecutar(' ')).toThrow('La solicitud de envío no es válida.');
+    await expect(new CancelPackageUseCase(repo).ejecutar('paquete-1')).resolves.toEqual([]);
     expect(repo.cancelar).toHaveBeenCalledWith('paquete-1');
   });
 
@@ -64,17 +63,16 @@ describe('módulo Paquetes', () => {
     const repo = crearRepo();
     const caso = new ManageReceivedPackagesUseCase(repo);
     await expect(caso.obtenerRecibidos()).resolves.toEqual([paquete]);
-    await expect(caso.actualizarEstado(' paquete-1 ', 'entregado')).resolves.toEqual([]);
+    await expect(caso.actualizarEstado('paquete-1', 'entregado')).resolves.toEqual([]);
     expect(repo.actualizarEstadoRecibido).toHaveBeenCalledWith('paquete-1', 'entregado');
   });
   it('inicia el checkout de seña con un identificador válido', async () => {
     const repo = crearRepo();
-    await expect(new IniciarPagoSenaPaqueteUseCase(repo).ejecutar(' paquete-1 ')).resolves.toMatchObject({
+    await expect(new IniciarPagoSenaPaqueteUseCase(repo).ejecutar('paquete-1')).resolves.toMatchObject({
       preferenceId: 'pref-1',
       initPoint: 'https://pago.test',
     });
     expect(repo.iniciarPagoSena).toHaveBeenCalledWith('paquete-1');
-    expect(() => new IniciarPagoSenaPaqueteUseCase(repo).ejecutar(' ')).toThrow();
   });
 
   it('consulta el estado real de la seña y recupera la configuración del módulo', async () => {

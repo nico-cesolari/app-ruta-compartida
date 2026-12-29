@@ -5,6 +5,7 @@ import { calcularReferenciaPrecio } from '../utils/ValidarPublicacionViaje';
 interface ViajePrecioReferencia {
   precio_por_asiento: number | string;
   moneda_codigo?: string;
+  asientos_totales?: number;
 }
 
 interface Props {
@@ -14,11 +15,11 @@ interface Props {
   destino: string;
   habilitada: boolean;
   monedaCodigo: string;
-  incrementoPrecio: number;
+  capacidadPasajeros?: number | null;
   buscarViajes: (criterios: { origen: string; destino: string }) => Promise<ViajePrecioReferencia[]>;
 }
 
-/** Obtiene y memoriza la mediana de precios para la ruta seleccionada. */
+/** Recomienda la mediana de viajes de la misma ruta y capacidad similar. */
 export function useReferenciaPrecioPublicacion({
   origenId,
   destinoId,
@@ -26,10 +27,13 @@ export function useReferenciaPrecioPublicacion({
   destino,
   habilitada,
   monedaCodigo,
-  incrementoPrecio,
+  capacidadPasajeros,
   buscarViajes,
 }: Props) {
-  const clave = `${origenId ?? ''}:${destinoId ?? ''}:${monedaCodigo}:${incrementoPrecio}`;
+  const capacidad = Number.isInteger(capacidadPasajeros) && Number(capacidadPasajeros) > 0
+    ? Number(capacidadPasajeros)
+    : null;
+  const clave = `${origenId ?? ''}:${destinoId ?? ''}:${monedaCodigo}:${capacidad ?? ''}`;
   const [estado, setEstado] = useState<{
     clave: string;
     referencia: { mediana: number; cantidad: number } | null;
@@ -37,19 +41,29 @@ export function useReferenciaPrecioPublicacion({
 
   const estadoActual = estado?.clave === clave ? estado : null;
   const referencia = estadoActual?.referencia ?? null;
-  const consultando = habilitada && estadoActual === null;
+  const consultando = habilitada && Boolean(capacidad) && estadoActual === null;
 
   useEffect(() => {
-    if (!habilitada || !origen || !destino) return;
+    if (!habilitada || !origen || !destino || !capacidad) return;
     let vigente = true;
 
     buscarViajes({ origen, destino })
       .then(viajes => {
         if (!vigente) return;
-        const preciosMismaMoneda = viajes
-          .filter(viaje => (viaje.moneda_codigo || 'ARS').trim().toUpperCase() === monedaCodigo)
-          .map(viaje => Number(viaje.precio_por_asiento));
-        const nuevaReferencia = calcularReferenciaPrecio(preciosMismaMoneda, incrementoPrecio);
+        const mismaMoneda = viajes.filter(viaje =>
+          (viaje.moneda_codigo || 'ARS').trim().toUpperCase() === monedaCodigo
+          && Number.isInteger(viaje.asientos_totales)
+          && Number(viaje.asientos_totales) > 0,
+        );
+        const mismaCapacidad = mismaMoneda.filter(
+          viaje => Number(viaje.asientos_totales) === capacidad,
+        );
+        const comparables = mismaCapacidad.length > 0
+          ? mismaCapacidad
+          : mismaMoneda.filter(viaje => Math.abs(Number(viaje.asientos_totales) - capacidad) <= 1);
+        const nuevaReferencia = calcularReferenciaPrecio(
+          comparables.map(viaje => Number(viaje.precio_por_asiento)),
+        );
         setEstado({ clave, referencia: nuevaReferencia });
       })
       .catch(() => {
@@ -59,7 +73,7 @@ export function useReferenciaPrecioPublicacion({
     return () => {
       vigente = false;
     };
-  }, [habilitada, clave, origen, destino, buscarViajes, monedaCodigo, incrementoPrecio]);
+  }, [habilitada, clave, origen, destino, buscarViajes, monedaCodigo, capacidad]);
 
   return { precioReferencia: referencia, consultandoPrecioReferencia: consultando };
 }

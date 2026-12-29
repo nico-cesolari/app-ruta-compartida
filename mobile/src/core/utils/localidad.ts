@@ -9,7 +9,15 @@
 /** Normaliza localidades para tarjetas aunque registros antiguos incluyan provincia o país. */
 export function localidadVisible(valor?: string | null): string {
   const texto = (valor ?? '').trim().replace(/\s+/g, ' ');
-  return texto ? texto.split(',')[0].trim() : '';
+  const sinDireccion = texto.split('·')[0].trim();
+  return sinDireccion ? sinDireccion.split(',')[0].trim() : '';
+}
+
+/** Extrae la calle y altura agregadas al origen o destino de un viaje. */
+export function direccionViajeVisible(valor?: string | null): string {
+  const texto = (valor ?? '').trim();
+  const separador = texto.indexOf('·');
+  return separador >= 0 ? texto.slice(separador + 1).trim() : '';
 }
 
 /** Conserva la fecha de un envío y muestra solo localidad → localidad. */
@@ -19,7 +27,7 @@ export function resumenViajeVisible(valor?: string | null): string {
   if (separador < 0) return localidadVisible(texto);
   const origen = texto.slice(0, separador);
   const resto = texto.slice(separador + 1);
-  const fechaSeparador = resto.indexOf('·');
+  const fechaSeparador = resto.lastIndexOf('·');
   const destino = fechaSeparador < 0 ? resto : resto.slice(0, fechaSeparador);
   const fecha = fechaSeparador < 0 ? '' : resto.slice(fechaSeparador);
   return `${localidadVisible(origen)} → ${localidadVisible(destino)}${fecha ? ' ' + fecha.trim() : ''}`;

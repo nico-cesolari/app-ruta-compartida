@@ -16,5 +16,17 @@ export type {
   SolicitudActividad,
 } from './application/TiposActividad';
 
+export {
+  categorizarActividad,
+  filtrarHistorialActividad,
+  agruparHistorialActividad,
+} from './application/PrepararHistorialVisual';
+export type {
+  FiltroHistorialActividad,
+  CategoriaHistorialActividad,
+  RegistroHistorialActividad,
+  GrupoHistorialActividad,
+} from './application/PrepararHistorialVisual';
+
 export { useCronologiaActividades } from './presentation/hooks/useCronologiaActividades';
 export type { OpcionesCronologiaActividades } from './presentation/hooks/useCronologiaActividades';

@@ -12,7 +12,10 @@ from compartido.moneda import obtener_adaptador
 class SolicitudViajeBody(BaseModel):
     origen: str = Field(min_length=2, max_length=240)
     destino: str = Field(min_length=2, max_length=240)
-    fecha_salida: str = Field(min_length=16, max_length=40)
+    # Acepta AAAA-MM-DD cuando no se especifica hora y el ISO datetime legado.
+    fecha_salida: str = Field(min_length=10, max_length=40)
+    hora_salida: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+    cantidad_pasajeros: int = Field(default=1, ge=1, le=4)
     origen_latitud: float | None = Field(default=None, ge=-90, le=90)
     origen_longitud: float | None = Field(default=None, ge=-180, le=180)
     destino_latitud: float | None = Field(default=None, ge=-90, le=90)
@@ -64,23 +67,28 @@ class ViajeBody(BaseModel):
     )
     descripcion: str = Field(default="", max_length=2000)
     acepta_paquetes: bool = False
+    acepta_equipaje: bool = False
     acepta_mascotas: bool = False
     condiciones_mascotas: str = Field(default="", max_length=500)
     acepta_bebes: bool = False
     condiciones_bebes: str = Field(default="", max_length=500)
     # ID del vehículo propio elegido; opcional para clientes anteriores.
     vehiculo_id: str | None = Field(default=None, min_length=1, max_length=64)
-    tipo_vehiculo: Literal["auto", "colectivo", "trafic"] = "auto"
+    tipo_vehiculo: Literal["auto", "colectivo", "trafic", "camion"] = "auto"
     metodos_pago: list[Literal["efectivo", "transferencia", "mercadopago"]] = Field(
         default_factory=lambda: ["efectivo"], min_length=1, max_length=3
     )
     layout_asientos: list[dict] | None = None
     asientos_no_disponibles: list[str] = Field(default_factory=list, max_length=60)
+    asientos_ocupados_conductor: list[str] = Field(default_factory=list, max_length=60)
     origen_latitud: float | None = Field(default=None, ge=-90, le=90)
     origen_longitud: float | None = Field(default=None, ge=-180, le=180)
     destino_latitud: float | None = Field(default=None, ge=-90, le=90)
     destino_longitud: float | None = Field(default=None, ge=-180, le=180)
     paradas: list[str] = Field(default_factory=list, max_length=20)
+    reserva_automatica: bool = False
+    polyline_ruta: str | None = Field(default=None, max_length=250000)
+
 
     @model_validator(mode="after")
     def validar_pares_de_coordenadas(self):
@@ -120,6 +128,39 @@ class ViajeBody(BaseModel):
                 f"La moneda activa admite hasta {precision} decimales por asiento."
             )
         return valor
+
+
+class LoteViajesBody(BaseModel):
+    """Publica una configuración para varios días con atomicidad."""
+    viaje: ViajeBody
+    fechas_salida: list[str] = Field(min_length=1, max_length=31)
+
+    @field_validator("fechas_salida")
+    @classmethod
+    def validar_fechas_unicas(cls, fechas: list[str]) -> list[str]:
+        normalizadas = [fecha.strip() for fecha in fechas]
+        if any(not fecha for fecha in normalizadas):
+            raise ValueError("Cada fecha debe estar completa.")
+        if len(set(normalizadas)) != len(normalizadas):
+            raise ValueError("No repitas una fecha de salida.")
+        return normalizadas
+
+
+class PuntoRutaAlternativasBody(BaseModel):
+    nombre: str = Field(min_length=2, max_length=240)
+    latitud: float | None = Field(default=None, ge=-90, le=90)
+    longitud: float | None = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def validar_coordenadas(self):
+        if (self.latitud is None) != (self.longitud is None):
+            raise ValueError("Las coordenadas deben enviarse juntas.")
+        return self
+
+
+class RutasAlternativasBody(BaseModel):
+    origen: PuntoRutaAlternativasBody
+    destino: PuntoRutaAlternativasBody
 
 
 class GestionarAsientosBody(BaseModel):

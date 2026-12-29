@@ -8,10 +8,8 @@ function valorAnimado(): Animated.Value {
 }
 
 function preparar({
-  destinoSeleccionado = null,
   reducirMovimiento = false,
 }: {
-  destinoSeleccionado?: unknown;
   reducirMovimiento?: boolean | null;
 } = {}) {
   const progresoConfirmacionOrigen = valorAnimado();
@@ -21,7 +19,6 @@ function preparar({
   const setErrorUbicacion = jest.fn();
   const setLocalidadEditando = jest.fn();
   const hook = renderHook(() => useSecuenciaOrigenInicio({
-    destinoSeleccionado,
     reducirMovimiento,
     progresoConfirmacionOrigen,
     progresoDestinoActivado,
@@ -44,7 +41,7 @@ function preparar({
 describe('useSecuenciaOrigenInicio', () => {
   afterEach(() => jest.useRealTimers());
 
-  it('abre destino inmediatamente cuando el dispositivo reduce movimiento', () => {
+  it('no abre destino cuando el dispositivo reduce movimiento', () => {
     const { result, setLocalidadEditando, setErrorUbicacion } = preparar({
       reducirMovimiento: true,
     });
@@ -52,12 +49,12 @@ describe('useSecuenciaOrigenInicio', () => {
     act(() => result.current.iniciarFlujoOrigen());
 
     expect(setErrorUbicacion).toHaveBeenCalledWith(null);
-    expect(setLocalidadEditando).toHaveBeenCalledWith('destino');
+    expect(setLocalidadEditando).toHaveBeenCalledWith(null);
     expect(result.current.secuenciaOrigenActiva).toBe(false);
     expect(result.current.secuenciaOrigenRef.current).toBe(false);
   });
 
-  it('mantiene la secuencia y abre el destino después de las transiciones', () => {
+  it('confirma el origen sin abrir el destino', () => {
     jest.useFakeTimers();
     const {
       result,
@@ -76,7 +73,7 @@ describe('useSecuenciaOrigenInicio', () => {
     expect(animarConfirmacionOrigen).toHaveBeenCalledTimes(1);
 
     act(() => { jest.advanceTimersByTime(450); });
-    expect(setLocalidadEditando).toHaveBeenCalledWith('destino');
+    expect(setLocalidadEditando).not.toHaveBeenCalledWith('destino');
 
     act(() => { jest.advanceTimersByTime(400); });
     expect(result.current.secuenciaOrigenActiva).toBe(false);
@@ -92,7 +89,7 @@ describe('useSecuenciaOrigenInicio', () => {
 
     expect(result.current.secuenciaOrigenActiva).toBe(false);
     expect(result.current.secuenciaOrigenRef.current).toBe(false);
-    expect(setLocalidadEditando).toHaveBeenLastCalledWith('destino');
+    expect(setLocalidadEditando).toHaveBeenLastCalledWith(null);
 
     act(() => { jest.advanceTimersByTime(1200); });
     expect(setLocalidadEditando).toHaveBeenCalledTimes(1);

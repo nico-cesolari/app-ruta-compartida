@@ -2,6 +2,7 @@
 import { contarCaracteresAlfanumericosUnicode } from './TextoUnicode';
 import type { Evento } from '../../modules/eventos';
 import type { LocalidadArgentina } from '../../modules/localidades';
+import { normalizarLocalidad } from '../../core/utils/localidad';
 
 export type TipoExtremoPublicacion = 'lugar' | 'evento';
 
@@ -12,6 +13,8 @@ interface DatosRutaPublicacion {
   destinoTipo: TipoExtremoPublicacion;
   origenLocalidad: LocalidadArgentina | null;
   destinoLocalidad: LocalidadArgentina | null;
+  origenDireccion?: string;
+  destinoDireccion?: string;
   origenEvento: Evento | null;
   destinoEvento: Evento | null;
 }
@@ -34,14 +37,18 @@ export type ErroresPublicacion = Record<string, string>;
 
 export function mismaRutaPublicacion(datos: Pick<
   DatosRutaPublicacion,
-  'origenTipo' | 'destinoTipo' | 'origenLocalidad' | 'destinoLocalidad' | 'origenEvento' | 'destinoEvento'
+  'origenTipo' | 'destinoTipo' | 'origenLocalidad' | 'destinoLocalidad'
+  | 'origenDireccion' | 'destinoDireccion' | 'origenEvento' | 'destinoEvento'
 >): boolean {
   if (datos.origenTipo !== datos.destinoTipo) return false;
   if (datos.origenTipo === 'lugar') {
     return Boolean(
       datos.origenLocalidad
       && datos.destinoLocalidad
-      && datos.origenLocalidad.id === datos.destinoLocalidad.id,
+      && normalizarLocalidad(datos.origenLocalidad.etiqueta) === normalizarLocalidad(datos.destinoLocalidad.etiqueta)
+      && Boolean(datos.origenDireccion?.trim())
+      && Boolean(datos.destinoDireccion?.trim())
+      && normalizarLocalidad(datos.origenDireccion) === normalizarLocalidad(datos.destinoDireccion),
     );
   }
   return Boolean(
@@ -94,11 +101,17 @@ export function validarRutaPublicacion(
   if (datos.origenTipo === 'lugar' && !datos.origenLocalidad) {
     errores.origen = 'Elegí una localidad de las sugerencias.';
   }
+  if (datos.origenTipo === 'lugar' && datos.origenLocalidad && !datos.origenDireccion?.trim()) {
+    errores.origenDireccion = 'Elegí el punto exacto en el mapa.';
+  }
   if (datos.origenTipo === 'evento' && !datos.origenEvento) {
     errores.origen = 'Seleccioná el evento de salida.';
   }
   if (datos.destinoTipo === 'lugar' && !datos.destinoLocalidad) {
     errores.destino = 'Elegí una localidad de las sugerencias.';
+  }
+  if (datos.destinoTipo === 'lugar' && datos.destinoLocalidad && !datos.destinoDireccion?.trim()) {
+    errores.destinoDireccion = 'Elegí el punto exacto en el mapa.';
   }
   if (datos.destinoTipo === 'evento' && !datos.destinoEvento) {
     errores.destino = 'Seleccioná el evento de llegada.';
@@ -160,7 +173,6 @@ export function validarPublicacionCompleta(
 
 export function calcularReferenciaPrecio(
   precios: number[],
-  incremento: number = 100,
 ): { mediana: number; cantidad: number } | null {
   const validos = precios
     .filter(valor => Number.isFinite(valor) && valor > 0 && valor <= 10000000)
@@ -171,9 +183,8 @@ export function calcularReferenciaPrecio(
   const mediana = validos.length % 2
     ? validos[medio]
     : (validos[medio - 1] + validos[medio]) / 2;
-  const paso = Number.isFinite(incremento) && incremento > 0 ? incremento : 1;
   return {
-    mediana: Math.max(paso, Math.round((mediana / paso) + Number.EPSILON) * paso),
+    mediana: Math.round((mediana + Number.EPSILON) * 100) / 100,
     cantidad: validos.length,
   };
 }

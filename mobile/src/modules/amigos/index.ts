@@ -1,5 +1,6 @@
 // Archivo: mobile/src/modules/amigos/index.ts
 export type {
+  AmigoReservaDto,
   Amigo,
   InvitacionAmistad,
   ResultadoAceptarInvitacion,

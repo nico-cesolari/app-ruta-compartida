@@ -7,7 +7,7 @@ import pytest
 
 from compartido.moneda import registrar_adaptador
 
-from modulos.viajes import repositorio_busqueda_viajes as compatibilidad_repositorio
+import modulos.viajes.persistencia.busqueda_viajes as compatibilidad_repositorio
 from modulos.viajes.persistencia import busqueda_viajes as repositorio
 
 ESQUEMA_BUSQUEDA = """
@@ -20,7 +20,11 @@ CREATE TABLE viajes (
     condiciones_bebes TEXT, metodos_pago TEXT, layout_asientos TEXT,
     origen_latitud REAL, origen_longitud REAL, destino_latitud REAL, destino_longitud REAL,
     tipo_vehiculo TEXT NOT NULL DEFAULT 'auto',
-    vehiculo_version_snapshot TEXT
+    vehiculo_marca_modelo_snapshot TEXT,
+    vehiculo_version_snapshot TEXT,
+    vehiculo_anio_snapshot INTEGER,
+    vehiculo_color_snapshot TEXT,
+    vehiculo_foto_snapshot TEXT
 );
 CREATE TABLE usuarios (google_id TEXT, nombre TEXT, foto TEXT);
 CREATE TABLE perfiles_conductor (
@@ -34,6 +38,9 @@ CREATE TABLE licencias_conducir (
     usuario_id TEXT, estado TEXT, nombre_completo TEXT, vencimiento TEXT
 );
 CREATE TABLE calificaciones (destinatario_id TEXT, rol_destinatario TEXT, puntaje INTEGER);
+CREATE TABLE paradas_viaje (
+    id TEXT PRIMARY KEY, viaje_id TEXT NOT NULL, orden INTEGER NOT NULL, nombre TEXT NOT NULL
+);
 CREATE INDEX idx_viajes_publicados_fecha_local
 ON viajes (
     estado,
@@ -58,13 +65,29 @@ def _insertar_datos_busqueda(con: sqlite3.Connection) -> None:
         VALUES ('evento-1', 'Festival del Río', 'Leones, Córdoba', 'music');
         INSERT INTO licencias_conducir VALUES ('conductor-1', 'validada', 'Ana Pérez', '2099-12-31');
         INSERT INTO calificaciones VALUES ('conductor-1', 'conductor', 5);
-        INSERT INTO viajes VALUES (
+        INSERT INTO viajes (
+            id, conductor_id, estado, fecha_salida, fecha_salida_local,
+            origen_tipo, origen, origen_evento_id, destino_tipo, destino,
+            destino_evento_id, asientos_totales, asientos_disponibles,
+            acepta_paquetes, acepta_mascotas, acepta_bebes, condiciones_mascotas,
+            condiciones_bebes, metodos_pago, layout_asientos, origen_latitud,
+            origen_longitud, destino_latitud, destino_longitud, tipo_vehiculo,
+            vehiculo_version_snapshot
+        ) VALUES (
             'viaje-libre', 'conductor-1', 'publicado', '2026-12-10T10:00:00+00:00',
             '2026-12-10', 'evento', 'Festival del Río', 'evento-1',
             'lugar', 'Bell Ville', NULL, 4, 3, 0, 0, 0, '', '',
             '["efectivo"]', '[]', NULL, NULL, NULL, NULL, 'auto', 'XEI Pack'
         );
-        INSERT INTO viajes VALUES (
+        INSERT INTO viajes (
+            id, conductor_id, estado, fecha_salida, fecha_salida_local,
+            origen_tipo, origen, origen_evento_id, destino_tipo, destino,
+            destino_evento_id, asientos_totales, asientos_disponibles,
+            acepta_paquetes, acepta_mascotas, acepta_bebes, condiciones_mascotas,
+            condiciones_bebes, metodos_pago, layout_asientos, origen_latitud,
+            origen_longitud, destino_latitud, destino_longitud, tipo_vehiculo,
+            vehiculo_version_snapshot
+        ) VALUES (
             'viaje-completo', 'conductor-1', 'publicado', '2026-12-11T10:00:00+00:00',
             '2026-12-11', 'evento', 'Festival del Río', 'evento-1',
             'lugar', 'Villa María', NULL, 4, 0, 0, 0, 0, '', '',
@@ -113,7 +136,15 @@ def test_filtrar_por_origen_destino_evento_y_fecha() -> None:
 def test_filtros_operativos_se_aplican_antes_de_paginar() -> None:
     con = _conexion_busqueda()
     con.execute(
-        """INSERT INTO viajes VALUES (
+        """INSERT INTO viajes (
+            id, conductor_id, estado, fecha_salida, fecha_salida_local,
+            origen_tipo, origen, origen_evento_id, destino_tipo, destino,
+            destino_evento_id, asientos_totales, asientos_disponibles,
+            acepta_paquetes, acepta_mascotas, acepta_bebes, condiciones_mascotas,
+            condiciones_bebes, metodos_pago, layout_asientos, origen_latitud,
+            origen_longitud, destino_latitud, destino_longitud, tipo_vehiculo,
+            vehiculo_version_snapshot
+        ) VALUES (
             'viaje-filtros', 'conductor-1', 'publicado', '2026-12-10T18:00:00+00:00',
             '2026-12-10', 'lugar', 'Leones', NULL,
             'lugar', 'Río Cuarto', NULL, 4, 3, 1, 1, 0, '', '',
@@ -249,8 +280,11 @@ def test_presentar_busqueda_usa_disponibilidad_guardada_sin_detalle_de_asientos(
         "asientos_ocupados_conductor": "[]",
     }
 
-    viaje = _presentar_viaje(None, fila)
+    viaje = _presentar_viaje(
+        None, fila, paradas=["Marcos Juárez, Córdoba", "Bell Ville, Córdoba"],
+    )
 
+    assert viaje["paradas"] == ["Marcos Juárez, Córdoba", "Bell Ville, Córdoba"]
     assert viaje["asientos_disponibles"] == 3
     assert "layout_asientos" not in viaje
     assert "asientos_no_disponibles" not in viaje
@@ -364,7 +398,15 @@ def test_busqueda_presenta_precio_con_moneda_historica_del_viaje(monkeypatch) ->
 def test_keyset_pagina_por_fecha_e_id_sin_repetir_viajes() -> None:
     con = _conexion_busqueda()
     con.execute(
-        """INSERT INTO viajes VALUES (
+        """INSERT INTO viajes (
+            id, conductor_id, estado, fecha_salida, fecha_salida_local,
+            origen_tipo, origen, origen_evento_id, destino_tipo, destino,
+            destino_evento_id, asientos_totales, asientos_disponibles,
+            acepta_paquetes, acepta_mascotas, acepta_bebes, condiciones_mascotas,
+            condiciones_bebes, metodos_pago, layout_asientos, origen_latitud,
+            origen_longitud, destino_latitud, destino_longitud, tipo_vehiculo,
+            vehiculo_version_snapshot
+        ) VALUES (
             'viaje-libre-z', 'conductor-1', 'publicado',
             '2026-12-10T10:00:00+00:00', '2026-12-10',
             'lugar', 'Bell Ville', NULL, 'lugar', 'Villa María', NULL,
@@ -384,7 +426,9 @@ def test_keyset_pagina_por_fecha_e_id_sin_repetir_viajes() -> None:
         con, filtros, False, "2026-11-06", "2026-11-06T00:00:00+00:00",
         cursor=(primera[0]["fecha_salida"], primera[0]["id"]), limite=1,
     )
-    assert [fila["id"] for fila in primera] == ["viaje-libre"]
+    # La persistencia trae una fila adicional para detectar si existe otra página.
+    assert [fila["id"] for fila in primera[:1]] == ["viaje-libre"]
+    assert [fila["id"] for fila in primera[1:]] == ["viaje-libre-z"]
     assert [fila["id"] for fila in segunda] == ["viaje-libre-z"]
     con.close()
 
@@ -485,7 +529,7 @@ def test_cursor_keyset_usa_comparacion_compuesta_y_indice_ordenado() -> None:
     con = _conexion_busqueda()
     plan = con.execute(
         """EXPLAIN QUERY PLAN
-           SELECT id FROM viajes
+           SELECT id FROM viajes INDEXED BY idx_viajes_publicados_disponibles_fecha
            WHERE estado = 'publicado'
              AND asientos_disponibles > 0
              AND fecha_salida >= ?
@@ -573,7 +617,8 @@ def test_detalles_incluyen_viajes_publicos_completos_propios_o_reservados():
             origen_evento_id TEXT, destino_evento_id TEXT
         );
         CREATE TABLE solicitudes_reserva (
-            id TEXT PRIMARY KEY, viaje_id TEXT NOT NULL, pasajero_id TEXT NOT NULL
+            id TEXT PRIMARY KEY, viaje_id TEXT NOT NULL, pasajero_id TEXT NOT NULL,
+            estado TEXT NOT NULL DEFAULT 'aceptada'
         );
         CREATE TABLE eventos (
             id TEXT PRIMARY KEY, creador_id TEXT NOT NULL,
@@ -595,7 +640,7 @@ def test_detalles_incluyen_viajes_publicos_completos_propios_o_reservados():
             ('viaje-pendiente-ajeno', 'conductor-7', 'publicado', 'pendiente-ajeno'),
             ('viaje-rechazado', 'conductor-8', 'publicado', 'rechazado'),
             ('viaje-evento-aprobado', 'conductor-9', 'publicado', 'aprobado');
-        INSERT INTO solicitudes_reserva VALUES
+        INSERT INTO solicitudes_reserva (id, viaje_id, pasajero_id) VALUES
             ('solicitud-1', 'reservado', 'usuario-1');
         """
     )
@@ -1172,28 +1217,90 @@ def test_franjas_horarias_usan_hora_local_de_argentina(
         "CREATE TABLE viajes (id TEXT, fecha_salida TEXT, asientos_disponibles INTEGER, "
         "tipo_vehiculo TEXT, acepta_mascotas INTEGER, acepta_paquetes INTEGER)"
     )
-    filas = [
-        ("manana-antes", "2026-12-12T10:59:00+00:00"),
-        ("manana-inicio", "2026-12-12T11:00:00+00:00"),
-        ("manana-fin", "2026-12-12T17:59:00+00:00"),
-        ("manana-despues", "2026-12-12T18:00:00+00:00"),
-        ("tarde-antes", "2026-12-12T17:59:00+00:00"),
-        ("tarde-inicio", "2026-12-12T18:00:00+00:00"),
-        ("tarde-fin", "2026-12-13T00:59:00+00:00"),
-        ("tarde-despues", "2026-12-13T01:00:00+00:00"),
-        ("noche-antes", "2026-12-13T00:59:00+00:00"),
-        ("noche-inicio", "2026-12-13T01:00:00+00:00"),
-        ("noche-fin", "2026-12-13T10:59:00+00:00"),
-        ("noche-despues", "2026-12-13T11:00:00+00:00"),
-    ]
+    filas_por_franja = {
+        "manana": [
+            ("antes", "2026-12-12T10:59:00+00:00"),
+            ("inicio", "2026-12-12T11:00:00+00:00"),
+            ("fin", "2026-12-12T17:59:00+00:00"),
+            ("despues", "2026-12-12T18:00:00+00:00"),
+        ],
+        "tarde": [
+            ("antes", "2026-12-12T17:59:00+00:00"),
+            ("inicio", "2026-12-12T18:00:00+00:00"),
+            ("fin", "2026-12-13T00:59:00+00:00"),
+            ("despues", "2026-12-13T01:00:00+00:00"),
+        ],
+        "noche": [
+            ("antes", "2026-12-13T00:59:00+00:00"),
+            ("inicio", "2026-12-13T01:00:00+00:00"),
+            ("fin", "2026-12-13T10:59:00+00:00"),
+            ("despues", "2026-12-13T11:00:00+00:00"),
+        ],
+    }
+    filas = [(f"{franja}-{nombre}", fecha) for nombre, fecha in filas_por_franja[franja]]
     con.executemany(
         "INSERT INTO viajes (id, fecha_salida) VALUES (?, ?)",
         filas,
     )
     consulta, parametros = repositorio._agregar_filtros_operativos(
-        "SELECT id FROM viajes WHERE 1 = 1", [], {"franja_horaria": franja},
+        "SELECT v.id FROM viajes v WHERE 1 = 1", [], {"franja_horaria": franja},
     )
     obtenidos = {fila[0] for fila in con.execute(consulta, parametros).fetchall()}
     assert obtenidos == incluidos
     assert obtenidos.isdisjoint(excluidos)
+    con.close()
+
+
+def test_busqueda_acepta_origen_y_destino_en_paradas_solo_en_orden_del_recorrido() -> None:
+    con = _conexion_busqueda()
+    con.executemany(
+        "INSERT INTO paradas_viaje (id, viaje_id, orden, nombre) VALUES (?, ?, ?, ?)",
+        [
+            ("p1", "viaje-libre", 1, "Marcos Juárez, Córdoba"),
+            ("p2", "viaje-libre", 2, "Bell Ville, Córdoba"),
+            ("p3", "viaje-libre", 3, "Villa María, Córdoba"),
+            ("p4", "viaje-completo", 1, "Bell Ville, Córdoba"),
+            ("p5", "viaje-completo", 2, "Marcos Juárez, Córdoba"),
+        ],
+    )
+    filtros = {
+        "fecha": None, "desde": None, "hasta": None,
+        "origen": "marcos juárez", "destino": "bell ville", "evento": None,
+    }
+    resultado = repositorio.buscar_viajes(
+        con, filtros, True, "2026-11-06", "2026-11-06T00:00:00+00:00",
+    )
+    assert [fila["id"] for fila in resultado] == ["viaje-libre"]
+
+    invertidos = repositorio.buscar_viajes(
+        con, {**filtros, "origen": "bell ville", "destino": "marcos juárez"},
+        True, "2026-11-06", "2026-11-06T00:00:00+00:00",
+    )
+    assert [fila["id"] for fila in invertidos] == ["viaje-completo"]
+
+    hasta_parada = repositorio.buscar_viajes(
+        con, {**filtros, "destino": "bell ville"},
+        True, "2026-11-06", "2026-11-06T00:00:00+00:00",
+    )
+    assert [fila["id"] for fila in hasta_parada] == ["viaje-libre"]
+    con.close()
+
+
+def test_listar_paradas_por_viajes_retorna_orden_de_recorrido() -> None:
+    from modulos.viajes.persistencia.paradas import listar_por_viajes
+
+    con = _conexion_busqueda()
+    con.executemany(
+        "INSERT INTO paradas_viaje (id, viaje_id, orden, nombre) VALUES (?, ?, ?, ?)",
+        [
+            ("parada-2", "viaje-libre", 2, "Bell Ville, Córdoba"),
+            ("parada-1", "viaje-libre", 1, "Marcos Juárez, Córdoba"),
+        ],
+    )
+
+    resultado = listar_por_viajes(con, ["viaje-libre", "viaje-no-existe"])
+    assert resultado == {
+        "viaje-libre": ["Marcos Juárez, Córdoba", "Bell Ville, Córdoba"],
+        "viaje-no-existe": [],
+    }
     con.close()

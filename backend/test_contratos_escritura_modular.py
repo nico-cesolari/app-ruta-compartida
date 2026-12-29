@@ -10,13 +10,21 @@ from pathlib import Path
 RAIZ = Path(__file__).parent
 RAIZ_MODULOS = RAIZ / "modulos"
 
+# Tablas cuyo DDL histórico se crea desde migraciones compartidas, pero son
+# parte del agregado Viajes y sus operaciones de escritura.
+PROPIETARIOS_MIGRACIONES = {
+    "solicitudes_idempotencia": "viajes",
+    "solicitudes_identidades_activas": "viajes",
+    "enlaces_compartidos_viajes": "viajes",
+}
+
 PATRONES_DDL = (
     re.compile(r"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
 )
 PATRONES_ESCRITURA = (
     re.compile(r"\bINSERT\s+(?:OR\s+\w+\s+)?INTO\s+[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
     re.compile(r"\bREPLACE\s+INTO\s+[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
-    re.compile(r"\bUPDATE\s+(?!SET\b)[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
+    re.compile(r"\bUPDATE\s+(?!SET\b|SKIP\b|ONLY\b)[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
     re.compile(r"\bDELETE\s+FROM\s+[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
     re.compile(r"\bALTER\s+TABLE\s+[\"\x60]?([A-Za-z_]\w*)", re.IGNORECASE),
 )
@@ -44,6 +52,8 @@ def _propietarios_tablas() -> dict[str, set[str]]:
                 for coincidencia in patron.finditer(cadena):
                     tabla = coincidencia.group(1).lower()
                     propietarios.setdefault(tabla, set()).add(modulo)
+    for tabla, modulo in PROPIETARIOS_MIGRACIONES.items():
+        propietarios.setdefault(tabla, set()).add(modulo)
     return propietarios
 
 
@@ -52,7 +62,9 @@ def _escrituras_modulo(archivo: Path):
     for cadena in _cadenas_sql(archivo.read_text(encoding="utf-8")):
         for patron in PATRONES_ESCRITURA:
             for coincidencia in patron.finditer(cadena):
-                yield modulo, coincidencia.group(1).lower()
+                tabla = coincidencia.group(1).lower()
+                if tabla != "sqlite_master":  # Catálogo interno de SQLite, no una tabla del dominio.
+                    yield modulo, tabla
 
 
 def test_cada_tabla_tiene_un_unico_modulo_propietario() -> None:
@@ -113,11 +125,19 @@ def test_pagos_cancela_paquetes_pendientes_sin_afectar_los_demas_estados() -> No
     con = sqlite3.connect(":memory:")
     con.row_factory = sqlite3.Row
     con.executescript(
-        """CREATE TABLE paquetes (id TEXT, viaje_id TEXT, usuario_id TEXT, estado TEXT);
-           INSERT INTO paquetes VALUES ('p1', 'v1', 'u1', 'pendiente_pago');
-           INSERT INTO paquetes VALUES ('p2', 'v1', 'u2', 'pendiente');
-           INSERT INTO paquetes VALUES ('p3', 'v1', 'u3', 'entregado');
-           INSERT INTO paquetes VALUES ('p4', 'v2', 'u4', 'pendiente');"""
+        """CREATE TABLE paquetes (
+               id TEXT, viaje_id TEXT, usuario_id TEXT, estado TEXT,
+               estado_pago_sena TEXT NOT NULL DEFAULT 'pendiente',
+               pago_sena_id TEXT,
+               sena_seguridad_centavos INTEGER NOT NULL DEFAULT 0,
+               sena_seguridad REAL NOT NULL DEFAULT 0,
+               moneda_sena_codigo TEXT NOT NULL DEFAULT 'ARS'
+           );
+           INSERT INTO paquetes (id, viaje_id, usuario_id, estado) VALUES
+             ('p1', 'v1', 'u1', 'pendiente_pago'),
+             ('p2', 'v1', 'u2', 'pendiente'),
+             ('p3', 'v1', 'u3', 'entregado'),
+             ('p4', 'v2', 'u4', 'pendiente');"""
     )
 
     cancelados = cancelar_paquetes_pendientes_de_viaje(con, "v1")

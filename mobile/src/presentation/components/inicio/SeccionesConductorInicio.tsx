@@ -63,6 +63,11 @@ export function SeccionesConductorInicio({
         </View>
         <View style={styles.alertasTextos}>
           <Text style={styles.alertasTitulo}>{t('home.passengerAlerts')}</Text>
+          <Text style={styles.alertasDetalle}>
+            {totalDisponible
+              ? t(pendientes > 0 ? 'home.pendingRequestsDetail' : 'home.noPendingRequests')
+              : t('home.checkPassengerRequests')}
+          </Text>
         </View>
         {totalDisponible ? (
           <View style={[styles.contador, pendientes > 0 && styles.contadorActivo]}>

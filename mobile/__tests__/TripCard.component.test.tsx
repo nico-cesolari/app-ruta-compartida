@@ -279,7 +279,21 @@ describe('TripCard (componente)', () => {
     expect(boton.props.accessibilityState?.disabled).toBe(true);
     expect(screen.getAllByText('Sin lugares disponibles').length).toBeGreaterThan(0);
   });
-  it('presenta una publicación propia sin precio cero ni botón de reserva', () => {
+  it('muestra gratis en los resultados del pasajero y en la acción de reserva', () => {
+    render(
+      <TripCard
+        viaje={{ ...viajeBase, precio: 0 }}
+        onSolicitarReserva={jest.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText('GRATIS').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', {
+      name: 'Elegir asientos para reservar gratis',
+    })).toBeTruthy();
+  });
+
+  it('presenta una publicación propia gratis sin botón de reserva', () => {
     const solicitarReserva = jest.fn();
     render(
       <TripCard
@@ -295,7 +309,7 @@ describe('TripCard (componente)', () => {
     expect(screen.getByText('Gestioná las solicitudes desde Mis viajes')).toBeTruthy();
     expect(screen.queryByText('Reserva confirmada')).toBeNull();
     expect(screen.getByText('Precio de tu publicación')).toBeTruthy();
-    expect(screen.getByText('A confirmar')).toBeTruthy();
+    expect(screen.getByText('GRATIS')).toBeTruthy();
     expect(screen.queryByText('$0')).toBeNull();
     expect(screen.queryByRole('button', {
       name: 'Este es tu viaje. No podés reservarlo como pasajero.',

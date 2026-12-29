@@ -18,6 +18,7 @@ from semillas.configuracion import (
 from semillas.fechas import fecha_local, iso
 from compartido.persistencia import DB_PATH, conexion, inicializar
 from semillas.datos import crear_datos_demo
+from semillas.alertas import sembrar_alertas_demo
 from semillas.notificaciones import sembrar_notificaciones_demo
 from semillas.paquetes import sembrar_paquete_demo
 from semillas.reservas import guardar_reserva_demo, sembrar_reservas
@@ -59,6 +60,7 @@ def main() -> None:
     with conexion() as con:
         sembrar_cuentas(con, datos)
         sembrar_eventos_y_viajes(con, datos)
+        sembrar_alertas_demo(con, datos)
         sembrar_reservas(con, datos)
         sembrar_paquete_demo(con, datos)
         sembrar_social_demo(con, datos)
@@ -77,8 +79,11 @@ def main() -> None:
         total_eventos = con.execute(
             "SELECT COUNT(*) FROM eventos WHERE id LIKE 'demo-evento-%'"
         ).fetchone()[0]
+        total_alertas = con.execute(
+            "SELECT COUNT(*) FROM solicitudes_viaje WHERE id LIKE 'demo-alerta-%'"
+        ).fetchone()[0]
 
-    if total_usuarios < 10 or total_viajes < 12 or total_eventos < 3:
+    if total_usuarios < 10 or total_viajes < 12 or total_eventos < 3 or total_alertas < 4:
         raise SystemExit(
             "[SEED] ERROR: persistencia incompleta "
             f"(usuarios={total_usuarios}, viajes={total_viajes}, eventos={total_eventos})."
@@ -91,7 +96,7 @@ def main() -> None:
     )
     print("[SEED] Persistencia verificada.")
     print(f"[SEED] Destino: {destino}")
-    print(f"[SEED] Usuarios demo: {total_usuarios}; viajes demo: {total_viajes}; eventos demo: {total_eventos}")
+    print(f"[SEED] Usuarios demo: {total_usuarios}; viajes demo: {total_viajes}; eventos demo: {total_eventos}; alertas demo: {total_alertas}")
     print("Seed de Ruta Compartida cargado correctamente.")
     print("Conductora: " + datos.conductora["email"] + " / " + CONTRASENA_DEMO)
     print("Conductor:  " + datos.conductor["email"] + " / " + CONTRASENA_DEMO)

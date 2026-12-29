@@ -25,6 +25,28 @@ def reemplazar_roles(
         (usuario_id,),
     ).fetchone()
 
+    # Conserva la fecha existente, incluso si una cuenta histórica tiene NULL.
+    # Solo una primera habilitación nueva recibe una fecha UTC.
+    if conductor_anterior is None:
+        fecha_conductor = (
+            datetime.now(timezone.utc).isoformat()
+            if "conductor" in roles else None
+        )
+    else:
+        fecha_conductor = conductor_anterior[0]
+
+    con.execute(
+        "DELETE FROM roles_usuario WHERE usuario_id = ?",
+        (usuario_id,),
+    )
+    con.executemany(
+        "INSERT INTO roles_usuario (usuario_id, rol, habilitado_en) VALUES (?, ?, ?)",
+        [
+            (usuario_id, rol, fecha_conductor if rol == "conductor" else None)
+            for rol in roles
+        ],
+    )
+
 
 def listar_roles(con: sqlite3.Connection, usuario_id: str) -> list[str]:
     """Devuelve los roles persistidos de una cuenta en orden estable."""

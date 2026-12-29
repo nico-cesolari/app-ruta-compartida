@@ -164,7 +164,7 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
         contentContainerStyle={styles.contenido}
         showsVerticalScrollIndicator={false}
       >
-        <Encabezado titulo="Perfil" onVolver={onVolver} />
+        <Encabezado titulo="Perfil" subtitulo="Información pública de esta persona y su actividad en Ruta Compartida." onVolver={onVolver} />
 
         {cargando ? (
           <SkeletonPerfilPublico />
@@ -183,6 +183,12 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
                   <View style={styles.insignia}>
                     <Icono nombre="shield" tamano={14} color={colors.success} />
                     <Text style={styles.insigniaTexto}>Verificado</Text>
+                  </View>
+                ) : null}
+                {perfil.mochilero?.insignia_visible ? (
+                  <View style={styles.insignia}>
+                    <Icono nombre="map-pin" tamano={14} color={colors.primaryDark} />
+                    <Text style={styles.insigniaTexto}>Mochilero/a</Text>
                   </View>
                 ) : null}
               </View>
@@ -301,6 +307,21 @@ export function PerfilPublicoScreen({ usuarioId, onVolver, onAbrirChat }: Props)
                     La patente y los identificadores del vehículo permanecen privados.
                   </Text>
                 </View>
+              </View>
+            ) : null}
+
+            {perfil.mochilero?.destinos_visitados?.length ? (
+              <View style={styles.seccionTarjeta}>
+                <View style={styles.seccionTituloFila}>
+                  <View style={styles.iconoSeccion}><Icono nombre="map-pin" tamano={18} color={colors.primaryDark} /></View>
+                  <Text style={styles.seccionTitulo}>Destinos que visitó</Text>
+                </View>
+                {perfil.mochilero.destinos_visitados.map(destino => (
+                  <View key={destino.id} style={styles.resena}>
+                    <Text style={styles.resenaAutor}>{destino.nombre}</Text>
+                    <Text style={styles.textoSecundario}>{destino.localidad}, {destino.provincia}</Text>
+                  </View>
+                ))}
               </View>
             ) : null}
 
@@ -508,7 +529,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primarySoftBorder,
   },
   vehiculoInfoPrincipal: { flex: 1, minWidth: 0, gap: 4 },
-  vehiculoEyebrow: { color: colors.primaryDark, fontSize: 10, lineHeight: 14, fontWeight: '800', letterSpacing: 0.65 },
+  vehiculoEyebrow: { color: colors.primaryDark, fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 0.65 },
   vehiculoNombre: { color: colors.ink, fontSize: fontSize.md, lineHeight: 22, fontWeight: '800' },
   vehiculoDetalles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.md },
   vehiculoDato: {

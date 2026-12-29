@@ -972,6 +972,7 @@ def _validar_encuentros_pasajeros(
     if not fila:
         raise ErrorSolicitud("no_encontrada", "Solicitud no encontrada.")
 
+    # RN-021: Solo el conductor propietario puede modificar los encuentros de una reserva.
     if fila["conductor_id"] != usuario_id:
         raise ErrorSolicitud(
             "sin_permiso",
@@ -1141,6 +1142,7 @@ def _validar_cancelacion_conductor(
     if not fila:
         raise ErrorSolicitud("no_encontrada", "Reserva no encontrada.")
 
+    # RN-021: Solo el conductor propietario puede cancelar una reserva confirmada.
     if fila["conductor_id"] != usuario_id:
         raise ErrorSolicitud(
             "sin_permiso",

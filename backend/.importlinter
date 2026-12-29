@@ -1,0 +1,91 @@
+# Archivo: backend/.importlinter
+# Verifica que las capas nuevas de Viajes no vuelvan a depender de fachadas legacy.
+
+[importlinter]
+root_package = modulos
+exclude_type_checking_imports = True
+
+[importlinter:contract:casos-uso]
+allow_indirect_imports = True
+name = Los casos de uso de Viajes no importan fachadas legacy
+type = forbidden
+source_modules =
+    modulos.viajes.casos_uso
+forbidden_modules =
+    modulos.viajes.api
+    modulos.viajes.servicios
+    modulos.viajes.politicas_roles
+    modulos.viajes.repositorio_solicitudes_creacion
+    modulos.viajes.servicio_actividades
+    modulos.viajes.servicio_bloqueos
+    modulos.viajes.servicio_busqueda_viajes
+    modulos.viajes.servicio_calificaciones
+    modulos.viajes.servicio_estado_viaje
+    modulos.viajes.servicio_eventos
+    modulos.viajes.servicio_gestion_asientos
+    modulos.viajes.servicio_paradas
+    modulos.viajes.servicio_pasajeros_guardados
+    modulos.viajes.servicio_publicacion
+    modulos.viajes.servicio_roles
+    modulos.viajes.servicio_seguimiento
+    modulos.viajes.servicio_solicitudes
+    modulos.viajes.servicio_solicitudes_creacion
+    modulos.viajes.router_busqueda_viajes
+    modulos.viajes.router_calificaciones
+    modulos.viajes.router_cobro_qr
+    modulos.viajes.router_detalle
+    modulos.viajes.router_estado_viaje
+    modulos.viajes.router_eventos
+    modulos.viajes.router_gestion_asientos
+    modulos.viajes.router_paradas
+    modulos.viajes.router_pasajeros_guardados
+    modulos.viajes.router_publicacion
+    modulos.viajes.router_reservas
+    modulos.viajes.router_roles
+    modulos.viajes.router_seguimiento
+    modulos.viajes.router_seguimiento_http
+    modulos.viajes.router_seguimiento_websocket
+    modulos.viajes.router_solicitudes
+    modulos.viajes.router_solicitudes_creacion
+    modulos.viajes.router_solicitudes_gestion
+
+[importlinter:contract:rutas]
+allow_indirect_imports = True
+name = Las rutas de Viajes no importan servicios ni routers legacy
+type = forbidden
+source_modules =
+    modulos.viajes.rutas
+forbidden_modules =
+    modulos.viajes.repositorio_solicitudes_creacion
+    modulos.viajes.servicio_actividades
+    modulos.viajes.servicio_bloqueos
+    modulos.viajes.servicio_busqueda_viajes
+    modulos.viajes.servicio_calificaciones
+    modulos.viajes.servicio_estado_viaje
+    modulos.viajes.servicio_eventos
+    modulos.viajes.servicio_gestion_asientos
+    modulos.viajes.servicio_paradas
+    modulos.viajes.servicio_pasajeros_guardados
+    modulos.viajes.servicio_publicacion
+    modulos.viajes.servicio_roles
+    modulos.viajes.servicio_seguimiento
+    modulos.viajes.servicio_solicitudes
+    modulos.viajes.servicio_solicitudes_creacion
+    modulos.viajes.router_busqueda_viajes
+    modulos.viajes.router_calificaciones
+    modulos.viajes.router_cobro_qr
+    modulos.viajes.router_detalle
+    modulos.viajes.router_estado_viaje
+    modulos.viajes.router_eventos
+    modulos.viajes.router_gestion_asientos
+    modulos.viajes.router_paradas
+    modulos.viajes.router_pasajeros_guardados
+    modulos.viajes.router_publicacion
+    modulos.viajes.router_reservas
+    modulos.viajes.router_roles
+    modulos.viajes.router_seguimiento
+    modulos.viajes.router_seguimiento_http
+    modulos.viajes.router_seguimiento_websocket
+    modulos.viajes.router_solicitudes
+    modulos.viajes.router_solicitudes_creacion
+    modulos.viajes.router_solicitudes_gestion

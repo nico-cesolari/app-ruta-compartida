@@ -33,11 +33,17 @@ module.exports = ({ config }) => {
           : iosClientId
       )
     : '';
+  // Build local para Personal Team: omite capacidades de pago no necesarias para probar Google.
+  const personalTeamLocal =
+    (process.env.RUTA_COMPARTIDA_IOS_PERSONAL_TEAM ?? '').trim().toLowerCase() === 'true';
+  const appleSignInHabilitado = !personalTeamLocal
+    && (process.env.RUTA_COMPARTIDA_APPLE_SIGN_IN_HABILITADO ?? 'true').trim().toLowerCase() !== 'false';
 
   const pluginsBase = Array.isArray(config.plugins) ? config.plugins : [];
   const plugins = [
     ...pluginsBase,
     'expo-dev-client',
+    './plugins/withGoogleSignInAppDelegate',
     ['react-native-nitro-google-auth', { iosUrlScheme }],
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
     ['react-native-maps', {
@@ -77,17 +83,28 @@ module.exports = ({ config }) => {
     plugins,
     ios: {
       ...config.ios,
-      associatedDomains: dominioValido
-        ? [...new Set([...(config.ios?.associatedDomains ?? []), `applinks:${dominioValido}`])]
-        : (config.ios?.associatedDomains ?? []),
+      usesAppleSignIn: appleSignInHabilitado,
+      associatedDomains: personalTeamLocal
+        ? []
+        : dominioValido
+          ? [...new Set([...(config.ios?.associatedDomains ?? []), `applinks:${dominioValido}`])]
+          : (config.ios?.associatedDomains ?? []),
     },
     android: {
       ...config.android,
+      // FCM: archivo secreto provisto por EAS (variable GOOGLE_SERVICES_JSON).
+      ...(process.env.GOOGLE_SERVICES_JSON
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+        : {}),
       intentFilters,
     },
     extra: {
       ...config.extra,
       googleOAuth: { webClientId, iosClientId },
+      auth: {
+        appleSignInEnabled: appleSignInHabilitado,
+        personalTeamLocal,
+      },
       googleMaps: {
         iosConfigurado: Boolean(googleMapsIosApiKey),
         androidConfigurado: Boolean(googleMapsAndroidApiKey),

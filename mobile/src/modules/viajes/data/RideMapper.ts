@@ -75,6 +75,7 @@ export function mapearViaje(
     asientosBloqueados: d.asientos_bloqueados ?? d.asientos_ocupados ?? [],
     origen: d.origen,
     destino: d.destino,
+    paradas: Array.isArray(d.paradas) ? d.paradas.filter((parada): parada is string => typeof parada === 'string') : [],
     salida: fechaSalida ? fechaLegible(fechaSalida) : 'Fecha pendiente',
     fechaSalidaISO: fechaSalida,
     duracionMinutos: d.duracion_minutos == null || !Number.isFinite(d.duracion_minutos) || d.duracion_minutos <= 0 ? null : Math.floor(d.duracion_minutos),
@@ -87,6 +88,7 @@ export function mapearViaje(
     monedaDecimales: d.moneda_decimales == null || !Number.isFinite(d.moneda_decimales) ? undefined : Math.max(0, Math.min(4, Math.floor(d.moneda_decimales))),
     precioEnvio: d.precio_envio == null ? null : Math.max(0, numeroFinito(d.precio_envio, 0)),
     aceptaPaquetes: Boolean(d.acepta_paquetes),
+    aceptaEquipaje: d.acepta_equipaje == null ? undefined : Boolean(d.acepta_equipaje),
     // Si el backend todavía no informa una política, no la presentamos como un rechazo.
     aceptaMascotas: d.acepta_mascotas == null ? undefined : Boolean(d.acepta_mascotas),
     condicionesMascotas: d.condiciones_mascotas ?? null,

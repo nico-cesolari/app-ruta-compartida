@@ -36,7 +36,7 @@ describe('Selector de asientos', () => {
     }
   });
 
-  it('mantiene una geometría idéntica para autos, Trafic y transporte', () => {
+  it('mantiene la geometría común y respeta la cabina del camión', () => {
     const auto = crearLayoutAsientosPorVehiculo(8, 'Toyota Corolla');
     const trafic = crearLayoutAsientosPorVehiculo(8, 'Renault Trafic');
     const transporte = crearLayoutAsientosPorVehiculo(8, 'Transporte escolar');
@@ -49,7 +49,10 @@ describe('Selector de asientos', () => {
     expect(detectarTipoVehiculo('Transporte escolar')).toBe('transporte');
     expect(coordenadas(trafic)).toEqual(coordenadas(auto));
     expect(coordenadas(transporte)).toEqual(coordenadas(auto));
-    expect(coordenadas(camion)).toEqual(coordenadas(crearLayoutAsientosPorVehiculo(2, 'Toyota Corolla')));
+    expect(camion.filter(asiento => asiento.rol !== 'conductor').map(asiento => asiento.id))
+      .toEqual(['front_middle', 'front_right']);
+    expect(camion.filter(asiento => asiento.rol !== 'conductor'))
+      .toHaveLength(2);
     expect(trafic.filter(asiento => asiento.rol !== 'conductor')).toHaveLength(8);
     expect(transporte.filter(asiento => asiento.rol !== 'conductor')).toHaveLength(8);
   });
@@ -67,7 +70,7 @@ describe('Selector de asientos', () => {
       const asientos = layout.filter(asiento => asiento.id.startsWith('rear') && asiento.y === y)
         .sort((a, b) => a.x - b.x);
       expect(asientos.map(asiento => asiento.x + asiento.width / 2)).toEqual([36, 64]);
-      expect(asientos[1].x - (asientos[0].x + asientos[0].width)).toBe(6);
+      expect(asientos[1].x - (asientos[0].x + asientos[0].width)).toBe(2);
     });
   });
 
@@ -81,8 +84,8 @@ describe('Selector de asientos', () => {
     expect(conductor?.y).toBe(acompañante?.y);
     expect(conductor?.y).toBeGreaterThan(0);
     expect(conductor?.y).toBeLessThan(60);
-    expect(conductor?.width).toBe(22);
-    expect(acompañante?.width).toBe(22);
+    expect(conductor?.width).toBe(26);
+    expect(acompañante?.width).toBe(26);
     expect((conductor?.y ?? 0) + (conductor?.height ?? 100)).toBeLessThan(60);
     expect((acompañante?.y ?? 0) + (acompañante?.height ?? 100)).toBeLessThan(60);
   });
@@ -107,7 +110,7 @@ describe('Selector de asientos', () => {
       expect(aspecto).toBeGreaterThan(0);
       traseros.forEach(asiento => {
         expect(asiento.width).toBeGreaterThan(0);
-        expect(asiento.width).toBe(22);
+        expect(asiento.width).toBe(26);
         expect(asiento.x).toBeGreaterThanOrEqual(0);
         expect(asiento.x + asiento.width).toBeLessThanOrEqual(100);
         expect(asiento.y).toBeGreaterThanOrEqual(limiteFilaDelantera);
@@ -191,7 +194,7 @@ describe('Selector de asientos', () => {
     ];
     const normalizado = normalizarLayoutVisualVehiculo(heredado);
     expect(normalizado.map(asiento => asiento.id)).toEqual(['driver-old', 'front-old', 'rear-old-left', 'rear-old-right']);
-    expect(normalizado.every(asiento => asiento.width === 22)).toBe(true);
+    expect(normalizado.every(asiento => asiento.width === 26)).toBe(true);
     expect(normalizado[0].x).not.toBe(heredado[0].x);
   });
 

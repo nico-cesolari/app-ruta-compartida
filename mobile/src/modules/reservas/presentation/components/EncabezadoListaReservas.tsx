@@ -2,6 +2,7 @@
 // Archivo: mobile/src/modules/reservas/presentation/components/EncabezadoListaReservas.tsx
 
 import React from 'react';
+import { View } from 'react-native';
 import { EstadoVacio } from '../../../../presentation/components/EstadoVacio';
 import { BusquedaReservas } from './BusquedaReservas';
 import { CabeceraReservas } from './CabeceraReservas';
@@ -20,6 +21,8 @@ interface Props {
   actividad: React.ComponentProps<typeof PanelActividadPasajero>;
   contenidoRecibidas: React.ComponentProps<typeof ContenidoSolicitudesRecibidas>;
   contenidoConductor?: React.ReactNode;
+  contenidoCronologia?: React.ReactNode;
+  selectorActividad?: React.ReactNode;
 }
 
 /** Compone las secciones superiores según el rol y la bandeja activa. */
@@ -33,16 +36,30 @@ export function EncabezadoListaReservas({
   actividad,
   contenidoRecibidas,
   contenidoConductor,
+  contenidoCronologia,
+  selectorActividad,
   detalleConductorAbierto = false,
 }: Props) {
   return (
     <>
-      <CabeceraReservas {...cabecera} />
+      <View
+        style={vista === 'mias' && puedeReservar
+          ? { marginHorizontal: -20 }
+          : undefined}
+      >
+        <CabeceraReservas {...cabecera} />
+      </View>
+
+      {!detalleConductorAbierto && vista === 'mias' && puedeReservar ? (
+        <View style={{ width: '100%', alignSelf: 'stretch' }}>
+          {selectorActividad}
+        </View>
+      ) : null}
 
       {!detalleConductorAbierto ? (
         <>
           <PanelFiltroSolicitudesRecibidas {...filtroSolicitudes} />
-          <BusquedaReservas {...busqueda} />
+          {contenidoCronologia ? null : <BusquedaReservas {...busqueda} />}
         </>
       ) : null}
 
@@ -56,7 +73,7 @@ export function EncabezadoListaReservas({
             ocultarSolicitudes
           />
         ) : vista === 'mias' && puedeReservar ? (
-          <PanelActividadPasajero {...actividad} />
+          contenidoCronologia ?? <PanelActividadPasajero {...actividad} />
         ) : puedeGestionar ? (
           <ContenidoSolicitudesRecibidas {...contenidoRecibidas} />
         ) : (

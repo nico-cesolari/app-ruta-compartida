@@ -17,6 +17,8 @@ interface Props {
   onEliminarParada: (indice: number) => void;
   aceptaPaquetes: boolean;
   onAceptaPaquetesChange: (acepta: boolean) => void;
+  aceptaEquipaje: boolean;
+  onAceptaEquipajeChange: (acepta: boolean) => void;
   aceptaMascotas: boolean;
   onAceptaMascotasChange: (acepta: boolean) => void;
   condicionesMascotas: string;
@@ -28,6 +30,8 @@ interface Props {
   errorBebes?: string;
   onCondicionesBebesChange: (valor: string) => void;
   deshabilitado?: boolean;
+  mostrarEditorRecorrido?: boolean;
+  mostrarParadas?: boolean;
 }
 
 /** Compone descripción, paradas y condiciones especiales del viaje. */
@@ -47,10 +51,29 @@ export function PasoCondicionesViajePublicacion(props: Props) {
           disabled={props.deshabilitado}
           accessibilityRole="switch"
           accessibilityLabel="Aceptar paquetes"
-          accessibilityHint="Indica si podés transportar paquetes durante este viaje."
+          accessibilityHint="Indica si podés hacer encargos durante este viaje."
           accessibilityState={{ checked: props.aceptaPaquetes, disabled: Boolean(props.deshabilitado) }}
           trackColor={{ false: colors.border, true: colors.primary }}
           thumbColor={props.aceptaPaquetes ? colors.onPrimary : colors.surface}
+        />
+      </View>
+
+      <View style={[styles.opcionPaquetes, props.aceptaEquipaje && styles.opcionPaquetesActiva]}>
+        <View style={styles.iconoPaquetes}>
+          <Icono nombre="briefcase" tamano={19} color={props.aceptaEquipaje ? colors.primaryDark : colors.textMuted} />
+        </View>
+        <View style={styles.textosPaquetes}>
+          <Text style={styles.titulo}>¿Aceptás equipaje?</Text>
+        </View>
+        <Switch
+          value={props.aceptaEquipaje}
+          onValueChange={props.onAceptaEquipajeChange}
+          disabled={props.deshabilitado}
+          accessibilityRole="switch"
+          accessibilityLabel="Aceptar equipaje"
+          accessibilityState={{ checked: props.aceptaEquipaje, disabled: Boolean(props.deshabilitado) }}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor={props.aceptaEquipaje ? colors.onPrimary : colors.surface}
         />
       </View>
 
@@ -82,7 +105,7 @@ export function PasoCondicionesViajePublicacion(props: Props) {
         deshabilitado={props.deshabilitado}
       />
 
-      <EditorRecorridoPublicacion
+      {props.mostrarEditorRecorrido === false ? null : <EditorRecorridoPublicacion
         onCampoEnfocado={props.onCampoEnfocado}
         descripcion={props.descripcion}
         onDescripcionChange={props.onDescripcionChange}
@@ -92,7 +115,8 @@ export function PasoCondicionesViajePublicacion(props: Props) {
         onAgregarParada={props.onAgregarParada}
         onEliminarParada={props.onEliminarParada}
         deshabilitado={props.deshabilitado}
-      />
+        mostrarParadas={props.mostrarParadas}
+      />}
     </View>
   );
 }

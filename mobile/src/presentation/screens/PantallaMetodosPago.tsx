@@ -14,13 +14,14 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors, fontSize, spacing } from '../../core/theme/theme';
+import { colors } from '../../core/theme/theme';
 import { formatearPrecio } from '../../core/utils/formato';
 import * as WebBrowser from 'expo-web-browser';
 import type { ComprobantePagoDto, CuentaMercadoPagoDto, EstadoOperacionQr, MovimientoPagoDto } from '../../modules/viajes';
 import type { NuevoMetodoPago, PaymentMethod, TipoPago } from '../../modules/pagos';
 import { analizarTarjeta, formatearNumeroTarjeta } from '../../modules/pagos';
 import { DialogoAplicacion } from '../components/DialogoAplicacion';
+import { styles } from '../styles/PantallaMetodosPago.styles';
 import { CampoSelector } from '../components/CampoSelector';
 import { CampoTexto } from '../components/CampoTexto';
 import { BotonAccion } from '../components/BotonAccion';
@@ -362,6 +363,7 @@ export function MetodosPagoScreen({ onVolver, finalidad = 'pago' }: Props) {
         >
           <Encabezado
             titulo={finalidad === 'cobro' ? 'Métodos de cobro' : 'Métodos de pago'}
+            subtitulo={finalidad === 'cobro' ? 'Administrá cómo recibís los cobros de tus viajes.' : 'Administrá los medios para pagar tus reservas.'}
             onVolver={onVolver}
           />
           {error ? <ErrorBanner mensaje={error} accionTitulo="Reintentar" onAccion={() => { void recargar(); }} onCerrar={limpiarError} /> : null}
@@ -561,6 +563,7 @@ export function MetodosPagoScreen({ onVolver, finalidad = 'pago' }: Props) {
                   onChangeText={v => setNumero(formatearNumeroTarjeta(v))}
                   error={errores.numero}
                   keyboardType="number-pad"
+                  maxLength={23}
                 />
               ) : null}
               {tipo !== 'efectivo' ? (
@@ -571,6 +574,7 @@ export function MetodosPagoScreen({ onVolver, finalidad = 'pago' }: Props) {
                   onChangeText={setTitular}
                   error={errores.titular}
                   autoCapitalize={tipo === 'tarjeta' ? 'characters' : 'none'}
+                  maxLength={tipo === 'tarjeta' ? 80 : tipo === 'transferencia' ? 100 : 200}
                 />
               ) : null}
               {tipo === 'transferencia' && finalidad === 'cobro' ? (
@@ -750,82 +754,3 @@ export function MetodosPagoScreen({ onVolver, finalidad = 'pago' }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  contenido: { paddingBottom: spacing.xl },
-  seccionEncabezado: { marginTop: spacing.sm, marginBottom: spacing.md, gap: 2 },
-  seccionTitulo: { color: colors.ink, fontSize: fontSize.md, lineHeight: 21, fontWeight: '800' },
-  seccionDetalle: { color: colors.textMuted, fontSize: fontSize.xs, lineHeight: 17 },
-  seccionAgregar: { color: colors.ink, fontSize: fontSize.sm, fontWeight: '800', marginTop: spacing.xs, marginBottom: spacing.sm },
-  metodo: { marginBottom: spacing.md, padding: spacing.md },
-  conexionCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
-  conexionCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  conexionDetalle: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  historialCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
-  historialCabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  historialVacio: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 20 },
-  historialError: { color: colors.danger, fontSize: fontSize.xs, lineHeight: 18 },
-  movimientoFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  movimientoPrimero: { borderTopWidth: 0, paddingTop: 0 },
-  movimientoDatos: { flex: 1, minWidth: 0, gap: 3 },
-  movimientoFecha: { color: colors.textMuted, fontSize: fontSize.xs },
-  comprobanteId: { color: colors.primaryDark, fontSize: 10, lineHeight: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  verComprobante: { minHeight: 30, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, paddingHorizontal: 8, borderRadius: 8, backgroundColor: colors.primarySoft },
-  verComprobanteTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '800' },
-  comprobanteOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 20, backgroundColor: 'rgba(15,27,61,0.48)' },
-  comprobantePanel: { width: '100%', maxWidth: 500, padding: 19, borderRadius: 22, backgroundColor: colors.sheetBackground, gap: 13 },
-  comprobanteCabecera: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  comprobanteMarca: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  comprobanteTitulos: { flex: 1, minWidth: 0, gap: 2 },
-  comprobanteSobrelinea: { color: colors.textMuted, fontSize: 9, letterSpacing: 1.4, fontWeight: '900' },
-  comprobanteTitulo: { color: colors.ink, fontSize: 18, lineHeight: 23, fontWeight: '900' },
-  comprobanteEstado: { color: colors.success, fontSize: 11, fontWeight: '800' },
-  comprobanteCerrar: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  comprobanteImporteBloque: { paddingVertical: 16, alignItems: 'center', borderRadius: 16, backgroundColor: colors.primarySoft },
-  comprobanteEtiqueta: { color: colors.primaryDark, fontSize: 10, fontWeight: '900', letterSpacing: 1.2 },
-  comprobanteImporte: { color: colors.ink, fontSize: 30, lineHeight: 38, fontWeight: '900', marginTop: 3 },
-  comprobanteDatos: { gap: 10 },
-  comprobanteDato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  comprobanteDatoEtiqueta: { color: colors.textMuted, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
-  comprobanteDatoValor: { flex: 1, color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'right' },
-  comprobanteIdBloque: { gap: 6, padding: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primarySoftBorder, borderRadius: 13, backgroundColor: colors.background },
-  comprobanteIdGrande: { color: colors.primaryDark, fontSize: 12, lineHeight: 18, fontWeight: '900', letterSpacing: 0.4, fontVariant: ['tabular-nums'] },
-  comprobanteIdAyuda: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
-  comprobanteVerificacion: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 11, borderRadius: 12 },
-  comprobanteVerificado: { backgroundColor: colors.successBg },
-  comprobanteManual: { backgroundColor: colors.primarySoft },
-  comprobanteVerificacionTexto: { flex: 1, gap: 3 },
-  comprobanteVerificacionTitulo: { color: colors.ink, fontSize: 11, fontWeight: '900' },
-  comprobanteVerificacionDetalle: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
-  comprobanteBotonCerrar: { minHeight: 44 },
-  movimientoImporte: { alignItems: 'flex-end', gap: 5 },
-  movimientoMonto: { color: colors.ink, fontSize: fontSize.sm, fontWeight: '800' },
-  metodoFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minWidth: 0 },
-  metodoDatos: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
-  icono: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primarySoftBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  metodoTitulo: { fontSize: fontSize.sm, lineHeight: 19, fontWeight: '800', color: colors.ink, flexShrink: 1 },
-  metodoDetalle: { fontSize: 12, lineHeight: 17, color: colors.textMuted, flexShrink: 1 },
-  separadorMetodo: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginTop: spacing.md, marginBottom: spacing.sm },
-  acciones: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  accionesSoloEliminar: { justifyContent: 'flex-end' },
-  accionTocable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: 10 },
-  accionPrincipal: { flex: 1, minWidth: 0 },
-  accionEliminar: { minWidth: 104, flexShrink: 0 },
-  accion: { color: colors.primary, fontWeight: '700', fontSize: 12 },
-  eliminar: { color: colors.danger, fontWeight: '700', fontSize: 12 },
-  formulario: { marginBottom: spacing.md },
-  formTitulo: { fontSize: fontSize.md, fontWeight: '700', color: colors.ink, marginBottom: spacing.md },
-  seguridad: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20, marginBottom: spacing.md },
-  cancelar: { alignSelf: 'center', marginTop: spacing.md },
-  cancelarTexto: { color: colors.textMuted, fontWeight: '600' },
-});

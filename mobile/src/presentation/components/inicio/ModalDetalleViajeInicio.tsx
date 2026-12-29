@@ -2,7 +2,7 @@
 import type { Ride } from '../../../modules/viajes';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { colors, spacing } from '../../../core/theme/theme';
-import { localidadVisible } from '../../../core/utils/localidad';
+import { direccionViajeVisible, localidadVisible } from '../../../core/utils/localidad';
 import { formatearDuracion, formatearPrecio } from '../../../core/utils/formato';
 import { BotonAccion } from '../BotonAccion';
 import { HojaInferior } from '../HojaInferior';
@@ -62,12 +62,11 @@ export function ModalDetalleViajeInicio({
     && !salidaVencida
     && !estadoFinalizado,
   );
-  const precioSinInformar = Boolean(esViajePropio && viajeDetalle && viajeDetalle.precio <= 0);
-  const precioDetalleVisible = precioSinInformar
-    ? 'A confirmar'
-    : viajeDetalle
-      ? formatearPrecio(viajeDetalle.precio, viajeDetalle.monedaCodigo, viajeDetalle.monedaDecimales)
-      : '';
+  const precioDetalleVisible = viajeDetalle
+    ? viajeDetalle.precio === 0
+      ? 'GRATIS'
+      : formatearPrecio(viajeDetalle.precio, viajeDetalle.monedaCodigo, viajeDetalle.monedaDecimales)
+    : '';
   const etiquetaAccion = esViajePropio
     ? 'Este es tu viaje'
     : salidaVencida
@@ -113,6 +112,9 @@ export function ModalDetalleViajeInicio({
                         <View style={styles.detalleRutaTextos}>
                           <Text style={styles.detalleEtiqueta}>ORIGEN</Text>
                           <Text style={styles.detalleLugar}>{localidadVisible(viajeDetalle?.origen)}</Text>
+                          {direccionViajeVisible(viajeDetalle?.origen) ? (
+                            <Text style={styles.detalleInfoAyuda}>{direccionViajeVisible(viajeDetalle?.origen)}</Text>
+                          ) : null}
                         </View>
                       </View>
                       <View style={styles.detalleRutaConector} />
@@ -123,6 +125,9 @@ export function ModalDetalleViajeInicio({
                         <View style={styles.detalleRutaTextos}>
                           <Text style={styles.detalleEtiqueta}>DESTINO</Text>
                           <Text style={styles.detalleLugar}>{localidadVisible(viajeDetalle?.destino)}</Text>
+                          {direccionViajeVisible(viajeDetalle?.destino) ? (
+                            <Text style={styles.detalleInfoAyuda}>{direccionViajeVisible(viajeDetalle?.destino)}</Text>
+                          ) : null}
                         </View>
                       </View>
                     </View>
@@ -210,7 +215,12 @@ export function ModalDetalleViajeInicio({
                       ) : null}
                     </View>
       
-                    {viajeDetalle && (viajeDetalle.aceptaMascotas !== undefined || viajeDetalle.aceptaBebes !== undefined) ? (
+                    {viajeDetalle && (
+                      viajeDetalle.aceptaPaquetes !== undefined
+                      || viajeDetalle.aceptaEquipaje !== undefined
+                      || viajeDetalle.aceptaMascotas !== undefined
+                      || viajeDetalle.aceptaBebes !== undefined
+                    ) ? (
                       <View style={styles.detallePoliticasTarjeta}>
                         <View style={styles.detallePoliticasCabecera}>
                           <View style={styles.detallePoliticasCabeceraIcono}>
@@ -221,6 +231,50 @@ export function ModalDetalleViajeInicio({
                             <Text style={styles.detallePoliticasSubtitulo}>Preferencias informadas por el conductor</Text>
                           </View>
                         </View>
+
+                        {viajeDetalle.aceptaPaquetes !== undefined ? (
+                          <View style={styles.detallePoliticaFila}>
+                            <View style={styles.detallePoliticaIcono}>
+                              <Icono nombre="package" tamano={16} color={viajeDetalle.aceptaPaquetes ? colors.success : colors.textMuted} />
+                            </View>
+                            <View style={styles.detallePoliticaContenido}>
+                              <View style={styles.detallePoliticaTituloFila}>
+                                <Text style={styles.detallePoliticaNombre}>Paquetes</Text>
+                                <View style={[
+                                  styles.detallePoliticaEstado,
+                                  viajeDetalle.aceptaPaquetes ? styles.detallePoliticaEstadoAceptado : styles.detallePoliticaEstadoNoAceptado,
+                                ]}>
+                                  <Text style={[
+                                    styles.detallePoliticaEstadoTexto,
+                                    viajeDetalle.aceptaPaquetes ? styles.detallePoliticaEstadoTextoAceptado : styles.detallePoliticaEstadoTextoNoAceptado,
+                                  ]}>{viajeDetalle.aceptaPaquetes ? 'Aceptados' : 'No aceptados'}</Text>
+                                </View>
+                              </View>
+                            </View>
+                          </View>
+                        ) : null}
+
+                        {viajeDetalle.aceptaEquipaje !== undefined ? (
+                          <View style={styles.detallePoliticaFila}>
+                            <View style={styles.detallePoliticaIcono}>
+                              <Icono nombre="briefcase" tamano={16} color={viajeDetalle.aceptaEquipaje ? colors.success : colors.textMuted} />
+                            </View>
+                            <View style={styles.detallePoliticaContenido}>
+                              <View style={styles.detallePoliticaTituloFila}>
+                                <Text style={styles.detallePoliticaNombre}>Equipaje</Text>
+                                <View style={[
+                                  styles.detallePoliticaEstado,
+                                  viajeDetalle.aceptaEquipaje ? styles.detallePoliticaEstadoAceptado : styles.detallePoliticaEstadoNoAceptado,
+                                ]}>
+                                  <Text style={[
+                                    styles.detallePoliticaEstadoTexto,
+                                    viajeDetalle.aceptaEquipaje ? styles.detallePoliticaEstadoTextoAceptado : styles.detallePoliticaEstadoTextoNoAceptado,
+                                  ]}>{viajeDetalle.aceptaEquipaje ? 'Aceptado' : 'No aceptado'}</Text>
+                                </View>
+                              </View>
+                            </View>
+                          </View>
+                        ) : null}
 
                         {viajeDetalle.aceptaMascotas !== undefined ? (
                           <View style={styles.detallePoliticaFila}>

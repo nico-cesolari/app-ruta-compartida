@@ -91,7 +91,13 @@ export function AyudaSoporteScreen({ onVolver }: Props) {
       <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
         <Encabezado
           titulo={vista === 'inicio' ? 'Ayuda y soporte' : vista === 'contacto' ? 'Contactar a soporte' : vista === 'reporte' ? 'Reportar un viaje' : 'Términos, privacidad y seguridad'}
-          subtitulo={vista === 'inicio' ? 'Estamos para ayudarte con tus viajes y tu cuenta' : undefined}
+          subtitulo={vista === 'inicio'
+            ? 'Estamos para ayudarte con tus viajes y tu cuenta.'
+            : vista === 'contacto'
+              ? 'Escribinos y contanos cómo podemos ayudarte.'
+              : vista === 'reporte'
+                ? 'Compartinos los detalles para revisar lo ocurrido.'
+                : 'Consultá las condiciones de uso, privacidad y seguridad.'}
           onVolver={vista === 'inicio' ? onVolver : () => setVista('inicio')}
         />
 
@@ -102,7 +108,7 @@ export function AyudaSoporteScreen({ onVolver }: Props) {
                 <Icono nombre="help-circle" tamano={24} color={colors.primaryDark} />
               </View>
               <Text style={styles.tituloTarjeta}>¿En qué te ayudamos?</Text>
-              <Text style={styles.textoSecundario}>Elegí una opción para encontrar una respuesta o preparar un reporte con los datos del viaje.</Text>
+              <Text style={[styles.textoSecundario, { marginHorizontal: 16 }]}>Elegí una opción para encontrar una respuesta o preparar un reporte con los datos del viaje.</Text>
               <FilaAccionAyuda icono="book-open" titulo="Centro de ayuda" descripcion="Preguntas frecuentes por tema" onPress={() => setPreguntaAbierta(preguntaAbierta ? null : 'lista')} />
               {preguntaAbierta === 'lista' ? (
                 <View style={styles.listaPreguntas}>

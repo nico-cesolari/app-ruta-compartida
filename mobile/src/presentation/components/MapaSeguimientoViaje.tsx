@@ -1,6 +1,7 @@
 // Archivo: mobile/src/presentation/components/MapaSeguimientoViaje.tsx
 import React, { type ComponentType, type ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import { SvgXml } from 'react-native-svg';
 import { AutoSedanCenitalSvg } from './AutoSedanCenitalSvg';
 import ReanimatedAnimated from 'react-native-reanimated';
@@ -69,6 +70,12 @@ export function MapaSeguimientoViaje({
   const destinoCorto = (viaje.destino || 'Destino').split(',')[0].trim();
   // Autos y utilitarios usan el SVG cenital; los colectivos mantienen su silueta específica.
   const usaSvgSedan = viaje.tipo_vehiculo !== 'colectivo';
+  const clavesGoogleMaps = Constants.expoConfig?.extra?.googleMaps as {
+    iosConfigurado?: boolean;
+    androidConfigurado?: boolean;
+  } | undefined;
+  const usarProveedorGoogle = Platform.OS === 'android'
+    || (Platform.OS === 'ios' && Boolean(clavesGoogleMaps?.iosConfigurado));
   return (
     <>
       <MapView
@@ -77,9 +84,9 @@ export function MapaSeguimientoViaje({
         initialRegion={region}
         maxZoomLevel={Platform.OS === 'android' ? ZOOM_MAXIMO_MAPA_ANDROID : undefined}
         cameraZoomRange={Platform.OS === 'ios' ? RANGO_CAMARA_MAPA_IOS : undefined}
-        provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+        provider={usarProveedorGoogle ? PROVIDER_GOOGLE : undefined}
         userInterfaceStyle={Platform.OS === 'ios' ? (oscuro ? 'dark' : 'light') : undefined}
-        customMapStyle={Platform.OS === 'android' && oscuro ? mapStyles.oscuro : undefined}
+        customMapStyle={usarProveedorGoogle ? (oscuro ? mapStyles.oscuro : mapStyles.claro) : undefined}
         rotateEnabled={true}
         pitchEnabled={false}
         showsCompass={true}

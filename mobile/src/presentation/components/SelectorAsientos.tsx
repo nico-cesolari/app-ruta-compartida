@@ -66,6 +66,9 @@ interface Props {
   mostrarLeyenda?: boolean;
   /** Ajusta el plano para que se vea completo en el primer paso de reserva. */
   compacto?: boolean;
+  /** Permite que la pantalla anfitriona controle el título y el resumen de capacidad. */
+  mostrarEncabezado?: boolean;
+  mostrarResumenGestion?: boolean;
 }
 
 
@@ -93,6 +96,8 @@ export function SelectorAsientos({
   mostrarPrecioPorAsiento = true,
   mostrarLeyenda = true,
   compacto = false,
+  mostrarEncabezado = true,
+  mostrarResumenGestion = true,
 }: Props) {
   const [asientoEnfocadoId, setAsientoEnfocadoId] = useState<string | null>(null);
   const { width: anchoVentana } = useWindowDimensions();
@@ -225,14 +230,16 @@ export function SelectorAsientos({
 
   return (
     <View style={[styles.contenedor, compacto && styles.contenedorCompacto]}>
-      <EncabezadoSelectorAsientos
-        modoConductor={modoConductor}
-        tipoVehiculo={tipoVehiculo}
-        plazasLibres={libres.length}
-        compacto={compacto}
-      />
+      {mostrarEncabezado ? (
+        <EncabezadoSelectorAsientos
+          modoConductor={modoConductor}
+          tipoVehiculo={tipoVehiculo}
+          plazasLibres={libres.length}
+          compacto={compacto}
+        />
+      ) : null}
 
-      {resumenEstadosGestion ? (
+      {mostrarResumenGestion && resumenEstadosGestion ? (
         <View style={styles.resumenEstadosGestion}>
           {[
             { etiqueta: 'Libres', cantidad: resumenEstadosGestion.libres },
@@ -301,7 +308,7 @@ export function SelectorAsientos({
           </Text>
         </View>
       ) : null}
-      {modoConductor && resumenEstadosGestion ? (
+      {mostrarResumenGestion && modoConductor && resumenEstadosGestion ? (
         <View style={styles.plazasOfrecidas} accessibilityRole="text">
           <Text style={styles.plazasOfrecidasTexto}>
             {plazasOfrecidas} {plazasOfrecidas === 1 ? 'plaza ofrecida' : 'plazas ofrecidas'} de {pasajeros.length}

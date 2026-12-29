@@ -99,3 +99,28 @@ def reordenar_paradas(con: sqlite3.Connection, viaje_id: str, orden: int) -> Non
            WHERE viaje_id = ? AND orden > ?""",
         (viaje_id, orden),
     )
+
+
+def listar_por_viajes(con: sqlite3.Connection, viaje_ids: list[str]) -> dict[str, list[str]]:
+    """Obtiene las paradas ordenadas de una página de viajes en una sola consulta."""
+    ids = tuple(dict.fromkeys(
+        str(viaje_id).strip()
+        for viaje_id in viaje_ids
+        if isinstance(viaje_id, str) and str(viaje_id).strip()
+    ))
+    if not ids:
+        return {}
+    if len(ids) > 200:
+        raise ValueError("Se pueden consultar hasta 200 viajes para recuperar sus paradas.")
+    marcadores = ", ".join("?" for _ in ids)
+    filas = con.execute(
+        f"""SELECT viaje_id, nombre
+            FROM paradas_viaje
+            WHERE viaje_id IN ({marcadores})
+            ORDER BY viaje_id, orden""",
+        ids,
+    ).fetchall()
+    resultado = {viaje_id: [] for viaje_id in ids}
+    for fila in filas:
+        resultado[str(fila["viaje_id"])].append(str(fila["nombre"]))
+    return resultado

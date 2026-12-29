@@ -18,6 +18,15 @@ interface Props {
   accionSecundariaDetalleAccesible?: string;
 }
 
+/** Tramo punteado del recorrido que une origen y destino. */
+function Tramo() {
+  return (
+    <View style={styles.tramo}>
+      {[0, 1, 2, 3].map(punto => <View key={punto} style={styles.punto} />)}
+    </View>
+  );
+}
+
 export function EstadoVacio({
   icono,
   titulo,
@@ -32,9 +41,13 @@ export function EstadoVacio({
   return (
     <View style={styles.caja}>
       <View style={styles.escenaRuta} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.origen} />
+        <Tramo />
         <View style={styles.circulo}>
           <Icono nombre={icono} tamano={27} color={colors.primary} />
         </View>
+        <Tramo />
+        <View style={styles.destino} />
       </View>
       <Text style={styles.titulo} accessibilityRole="header">{titulo}</Text>
       {detalle ? <Text style={styles.detalle}>{detalle}</Text> : null}
@@ -54,7 +67,11 @@ export function EstadoVacio({
 
 const styles = StyleSheet.create({
   caja: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, width: '100%', maxWidth: 440, alignSelf: 'center' },
-  escenaRuta: { alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  escenaRuta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginBottom: spacing.md },
+  origen: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.primary },
+  destino: { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: colors.primary },
+  tramo: { flexDirection: 'row', gap: 5 },
+  punto: { width: 4, height: 4, borderRadius: radius.pill, backgroundColor: colors.primary, opacity: 0.35 },
   circulo: {
     width: dimensions.emptyStateIcon,
     height: dimensions.emptyStateIcon,
@@ -62,7 +79,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
   titulo: { ...typography.heading, color: colors.ink, textAlign: 'center', maxWidth: 340, letterSpacing: -0.25 },
   accion: { width: '100%', maxWidth: 280, marginTop: spacing.md },

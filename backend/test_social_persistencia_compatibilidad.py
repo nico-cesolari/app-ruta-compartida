@@ -1,11 +1,9 @@
 # Archivo: backend/test_social_persistencia_compatibilidad.py
 """Verifica las fachadas históricas de persistencia de Social."""
 
-from modulos.social import (
-    repositorio_amistades as compatibilidad_amistades,
-    repositorio_bloqueos as compatibilidad_bloqueos,
-    repositorio_perfiles_publicos as compatibilidad_perfiles,
-)
+import modulos.social.persistencia.amistades as compatibilidad_amistades
+import modulos.social.persistencia.bloqueos as compatibilidad_bloqueos
+import modulos.social.persistencia.perfiles_publicos as compatibilidad_perfiles
 from modulos.social.persistencia import amistades, bloqueos, perfiles_publicos
 
 

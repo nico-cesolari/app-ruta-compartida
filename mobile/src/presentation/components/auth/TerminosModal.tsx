@@ -5,6 +5,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, spacing } from '../../../core/theme/theme';
 import { PrimaryButton } from '../PrimaryButton';
 import { ScreenContainer } from '../ScreenContainer';
+import { ManijaPanelInferior } from '../ManijaPanelInferior';
 
 const SECCIONES_TERMINOS = [
   { titulo: '1. Aceptación', texto: 'Al crear una cuenta o iniciar sesión en Ruta Compartida aceptás estos Términos y Condiciones.' },
@@ -50,6 +51,7 @@ export function TerminosModal({ visible, onCerrar, modo = 'terminos', onAceptar 
       onRequestClose={onCerrar}
     >
       <ScreenContainer>
+        <ManijaPanelInferior />
         <Text style={styles.titulo}>{tituloDocumento}</Text>
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           {secciones.map(s => (

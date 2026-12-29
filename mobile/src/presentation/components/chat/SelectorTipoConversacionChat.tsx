@@ -1,8 +1,9 @@
-// Archivo: mobile/src/presentation/components/chat/SelectorTipoConversacionChat.tsx
 import React from 'react';
 import { Animated, Pressable, View } from 'react-native';
+import { colors } from '../../../core/theme/theme';
 import type { TipoConversacionChat } from '../../../modules/mensajeria';
 import type { useAnimacionPestanasChat } from '../../hooks/useAnimacionPestanasChat';
+import { Icono } from '../Icono';
 import { styles } from '../../styles/PantallaMensajes.styles';
 
 type Animacion = Pick<
@@ -28,13 +29,16 @@ interface Props {
   amigosNoLeidos: number;
 }
 
-/** Selector segmentado con la píldora animada y sus indicadores de lectura. */
+/** Selector segmentado con iconos y contadores por tipo de conversación. */
 export function SelectorTipoConversacionChat({
   tipoSeleccionado,
   animacion,
   viajesNoLeidos,
   amigosNoLeidos,
 }: Props) {
+  const colorViajes = tipoSeleccionado === 'viaje' ? colors.primaryDark : colors.textMuted;
+  const colorAmigos = tipoSeleccionado === 'amigo' ? colors.primaryDark : colors.textMuted;
+
   return (
     <View
       style={styles.tabs}
@@ -73,6 +77,7 @@ export function SelectorTipoConversacionChat({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
+          <Icono nombre="route" tamano={16} color={colorViajes} />
           <View style={styles.tabTextoStack}>
             <Animated.Text style={[styles.tabTexto, { opacity: animacion.opacidadViajesNormal }]}>
               Viajes
@@ -114,6 +119,7 @@ export function SelectorTipoConversacionChat({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
+          <Icono nombre="users" tamano={16} color={colorAmigos} />
           <View style={styles.tabTextoStack}>
             <Animated.Text style={[styles.tabTexto, { opacity: animacion.opacidadAmigosNormal }]}>
               Amigos

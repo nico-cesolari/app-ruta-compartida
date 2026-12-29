@@ -252,7 +252,7 @@ def test_politica_valida_correos_reales_de_apple(email: str, esperado: bool) -> 
 
 
 def test_fachada_oauth_anterior_conserva_compatibilidad() -> None:
-    from modulos.identidad import politicas_oauth
+    import modulos.identidad.politicas.oauth as politicas_oauth
 
     assert politicas_oauth.usuario_google is politicas.usuario_google
     assert politicas_oauth.usuario_apple is politicas.usuario_apple

@@ -22,7 +22,7 @@ export function quitarDatosDePrueba(valor?: string | null): string {
 
 /** Separa ciudad y provincia sin inferir información que no venga del servidor. */
 export function separarLugar(valor?: string | null): LugarVisible {
-  const limpio = quitarDatosDePrueba(valor);
+  const limpio = quitarDatosDePrueba(valor).split('·')[0].trim();
   const partes = limpio.split(',').map(parte => parte.trim()).filter(Boolean);
   const ciudad = partes[0] || 'Localidad a confirmar';
   const provincia = partes[1] && !/^argentina$/i.test(partes[1]) ? partes[1] : '';
@@ -110,4 +110,15 @@ export function iconoEventoSeleccionado(
   if (/music|musica|música|recital/.test(icono) || /recital|concierto|música|musica/.test(nombre)) return 'music';
   if (/deporte|futbol|fútbol|pelota|sport|trophy/.test(icono) || /deporte|fútbol|futbol|partido|torneo|club/.test(nombre)) return 'activity';
   return 'calendar';
+}
+
+/** Indica cuánto falta para la salida de un viaje próximo. */
+export function textoSalePronto(minutos: number | null): string {
+  return minutos !== null && minutos > 0 ? `Sale en ${duracionLegible(minutos)}` : 'Sale pronto';
+}
+
+/** Resume la disponibilidad y destaca el último lugar. */
+export function etiquetaLugaresLibres(libres: number): string {
+  if (libres <= 0) return 'Sin lugares disponibles';
+  return libres === 1 ? '¡Último lugar!' : `${libres} lugares libres`;
 }

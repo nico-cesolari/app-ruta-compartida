@@ -16,18 +16,21 @@ interface Props {
   mostrarAviso: (titulo: string, mensaje: string, tipo?: 'advertencia' | 'error') => void;
 }
 
-/** Coordina la búsqueda y selección de eventos como extremos de una ruta. */
-export function useEventosPublicacion({
-  servicios,
-  onSeleccionar,
-  mostrarAviso,
-}: Props) {
+/** Coordina el selector tradicional y la búsqueda independiente del campo unificado. */
+export function useEventosPublicacion({ servicios, onSeleccionar, mostrarAviso }: Props) {
   const [extremoSelector, setExtremoSelector] = useState<ExtremoEventoPublicacion | null>(null);
   const [busqueda, setBusqueda] = useState('');
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+
+  const [extremoInline, setExtremoInline] = useState<ExtremoEventoPublicacion | null>(null);
+  const [busquedaInline, setBusquedaInline] = useState('');
+  const [eventosInline, setEventosInline] = useState<Evento[]>([]);
+  const [cargandoInline, setCargandoInline] = useState(false);
+  const [errorInline, setErrorInline] = useState<string | null>(null);
+  const [revisionInline, setRevisionInline] = useState(0);
 
   useEffect(() => {
     if (!extremoSelector) return;
@@ -46,10 +49,33 @@ export function useEventosPublicacion({
         if (vigente) setCargando(false);
       });
 
+    return () => { vigente = false; };
+  }, [extremoSelector, busqueda, revision, servicios]);
+
+  /** Debounce propio: un fallo o una respuesta lenta de eventos no afecta GeoRef. */
+  useEffect(() => {
+    if (!extremoInline || busquedaInline.trim().length < 2) return;
+    let vigente = true;
+    const temporizador = setTimeout(() => {
+      servicios.listarEventos(busquedaInline.trim())
+        .then(lista => {
+          if (vigente) setEventosInline(lista);
+        })
+        .catch(() => {
+          if (!vigente) return;
+          setEventosInline([]);
+          setErrorInline('No se pudieron cargar los eventos.');
+        })
+        .finally(() => {
+          if (vigente) setCargandoInline(false);
+        });
+    }, 350);
+
     return () => {
       vigente = false;
+      clearTimeout(temporizador);
     };
-  }, [extremoSelector, busqueda, revision, servicios]);
+  }, [extremoInline, busquedaInline, revisionInline, servicios.listarEventos]);
 
   const abrirSelector = useCallback((extremo: ExtremoEventoPublicacion) => {
     setError(null);
@@ -78,6 +104,27 @@ export function useEventosPublicacion({
     setExtremoSelector(null);
   }, [extremoSelector, onSeleccionar]);
 
+  const buscarInline = useCallback((extremo: ExtremoEventoPublicacion, valor: string) => {
+    setExtremoInline(extremo);
+    setBusquedaInline(valor);
+    setEventosInline([]);
+    setErrorInline(null);
+    setCargandoInline(valor.trim().length >= 2);
+  }, []);
+
+  const reintentarInline = useCallback(() => {
+    if (!extremoInline || busquedaInline.trim().length < 2) return;
+    setEventosInline([]);
+    setErrorInline(null);
+    setCargandoInline(true);
+    setRevisionInline(actual => actual + 1);
+  }, [extremoInline, busquedaInline]);
+
+  const seleccionarEventoInline = useCallback((extremo: ExtremoEventoPublicacion, evento: Evento) => {
+    buscarInline(extremo, '');
+    onSeleccionar(extremo, evento);
+  }, [buscarInline, onSeleccionar]);
+
   const incorporarEventoCreado = useCallback((evento: Evento) => {
     setEventos(actuales => [evento, ...actuales.filter(item => item.id !== evento.id)]);
     seleccionarEvento(evento);
@@ -95,6 +142,9 @@ export function useEventosPublicacion({
     eventos,
     cargando,
     error,
+    eventosInline,
+    cargandoInline,
+    errorInline,
     crearVisible: creacion.visible,
     nombre: creacion.nombre,
     ubicacion: creacion.ubicacion,
@@ -105,6 +155,9 @@ export function useEventosPublicacion({
     cambiarBusqueda,
     reintentar,
     seleccionarEvento,
+    buscarInline,
+    reintentarInline,
+    seleccionarEventoInline,
     abrirCrear: creacion.abrir,
     cerrarCrear: creacion.cerrar,
     setNombre: creacion.setNombre,

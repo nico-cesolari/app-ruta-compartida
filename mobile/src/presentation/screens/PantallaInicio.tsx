@@ -21,6 +21,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import type { BorradorAlertaRuta } from '../navigation/TiposNavegacion';
 import { colors, radius, spacing } from '../../core/theme/theme';
 import { localidadVisible } from '../../core/utils/localidad';
 import { combinarNombresEventosWhatsapp } from '../../core/utils/MensajeCompartirViajeWhatsapp';
@@ -37,6 +38,7 @@ import { HojaInferior } from '../components/HojaInferior';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
 import { useAuth } from '../context/AuthContext';
+import { useIdioma } from '../context/IdiomaContext';
 import { useLocalidadesRecientes } from '../hooks/useLocalidadesRecientes';
 import { useBusquedasRecientes } from '../hooks/useBusquedasRecientes';
 import { useCalificacionesPendientes } from '../hooks/useCalificacionesPendientes';
@@ -56,20 +58,22 @@ import { useEstadoReservaInicio } from '../hooks/useEstadoReservaInicio';
 import { useFlujoReservaInicio } from '../hooks/useFlujoReservaInicio';
 import { useRechazoRutaInicio } from '../hooks/useRechazoRutaInicio';
 import { useSeleccionLocalidadInicio } from '../hooks/useSeleccionLocalidadInicio';
-import { resolverFechaSalidaAlerta } from '../../modules/viajes/application/ResolverFechaSalidaAlerta';
+import { resolverFechaSalidaAlerta } from '../../modules/viajes';
 import { useIntercambiarRutaInicio } from '../hooks/useIntercambiarRutaInicio';
 import { limpiarFiltrosInicio } from '../utils/LimpiarFiltrosInicio';
 import { useRepetirBusquedaRecienteInicio } from '../hooks/useRepetirBusquedaRecienteInicio';
 import { useFormularioBusquedaInicio } from '../hooks/useFormularioBusquedaInicio';
 import { ContenidoPrincipalInicio } from '../components/inicio/ContenidoPrincipalInicio';
+import { RutasMasSolicitadasConductor } from '../components/inicio/RutasMasSolicitadasConductor';
 import { BloqueEntradaHome } from '../components/transiciones/BloqueEntradaHome';
 import { ModalesInicio } from '../components/inicio/ModalesInicio';
 import { AtajosSection, type DisponibilidadAtajos } from '../components/atajos/AtajosSection';
 import type { IdAtajo } from '../components/atajos/configuracionAtajos';
 
 import { EstadoListaViajesInicio } from '../components/inicio/EstadoListaViajesInicio';
+import { FooterResultadosInicio } from '../components/inicio/FooterResultadosInicio';
 import { styles } from '../styles/PantallaInicio.styles';
-import { obtenerElementosDePagina } from '../utils/Paginacion';
+import { usePaginacionResultadosInicio } from '../hooks/usePaginacionResultadosInicio';
 
 const COLORES_FLUJO_RUTA = {
   naranja: colors.primaryAction,
@@ -88,16 +92,18 @@ interface Props {
   onSeguirViaje: (viajeId: string) => void;
   onPublicarViaje: () => void;
   onVerMisReservas: () => void;
-  onAbrirSolicitudesViaje: () => void;
+  onAbrirSolicitudesViaje: (borrador?: BorradorAlertaRuta) => void;
   onVerMisViajes?: () => void;
   onAdministrarAsientosProximoViaje?: () => void;
   onCobrarQrViaje?: (viajeId: string) => void;
   onAbrirMisPaquetes?: () => void;
+  onAbrirMisDocumentos?: () => void;
   onAbrirVehiculos?: () => void;
   onAbrirMetodosCobro?: () => void;
   onAbrirMetodosPago?: () => void;
   onAbrirActividades?: () => void;
   onAbrirHabilitacionConductor?: () => void;
+  onAvisoRolConductorBloqueado?: () => void;
   roles: RolViajes[];
   rolesHabilitados: RolViajes[];
   modoActivo: 'pasajero' | 'conductor';
@@ -109,6 +115,7 @@ interface Props {
   solicitudVolverArriba?: number;
   inicioEntradaHome: number | null;
   onDatosInicialesListos: () => void;
+  onScrollNavegacion?: (desplazamiento: number) => void;
 }
 
 const ELEMENTOS_POR_PAGINA_RESULTADOS = 10;
@@ -129,11 +136,13 @@ export function HomeScreen({
   onAdministrarAsientosProximoViaje,
   onCobrarQrViaje,
   onAbrirMisPaquetes,
+  onAbrirMisDocumentos,
   onAbrirVehiculos,
   onAbrirMetodosCobro,
   onAbrirMetodosPago,
   onAbrirActividades,
   onAbrirHabilitacionConductor,
+  onAvisoRolConductorBloqueado,
   roles,
   rolesHabilitados,
   modoActivo,
@@ -145,8 +154,10 @@ export function HomeScreen({
   solicitudVolverArriba = 0,
   inicioEntradaHome,
   onDatosInicialesListos,
+  onScrollNavegacion,
 }: Props) {
   const { alertar, renderDialogo, renderToast } = useDialogosAplicacion();
+  const { t } = useIdioma();
   const [generandoAlerta, setGenerandoAlerta] = useState(false);
   const [alertaGenerada, setAlertaGenerada] = useState<{
     origen: string;
@@ -195,26 +206,6 @@ export function HomeScreen({
   });
 
   const datosInicialesNotificadosRef = useRef(false);
-
-  // Espera a que terminen las consultas esenciales antes de descubrir Home.
-  useEffect(() => {
-    if (
-      !activaPantalla ||
-      cargando ||
-      rolesCargando ||
-      datosInicialesNotificadosRef.current
-    ) {
-      return;
-    }
-
-    datosInicialesNotificadosRef.current = true;
-    onDatosInicialesListos();
-  }, [
-    activaPantalla,
-    cargando,
-    rolesCargando,
-    onDatosInicialesListos,
-  ]);
 
   const obtenerSolicitudesUsuario = servicios.obtenerSolicitudesUsuario;
   const {
@@ -406,11 +397,9 @@ export function HomeScreen({
     secuenciaOrigenActiva,
     setSecuenciaOrigenActiva,
     limpiarTemporizadoresOrigen,
-    activarDestinoAhora,
     saltarSecuenciaOrigen,
     iniciarFlujoOrigen,
   } = useSecuenciaOrigenInicio({
-    destinoSeleccionado,
     reducirMovimiento,
     progresoConfirmacionOrigen,
     progresoDestinoActivado,
@@ -554,6 +543,31 @@ export function HomeScreen({
     obtenerResumen: servicios.obtenerResumenConductor,
   });
 
+  // Home no se descubre hasta tener viajes, permisos, reservas del usuario y resumen del conductor.
+  useEffect(() => {
+    if (
+      !activaPantalla ||
+      cargando ||
+      rolesCargando ||
+      cargandoSolicitudesUsuario ||
+      (esConductor && cargandoResumenConductor) ||
+      datosInicialesNotificadosRef.current
+    ) {
+      return;
+    }
+
+    datosInicialesNotificadosRef.current = true;
+    onDatosInicialesListos();
+  }, [
+    activaPantalla,
+    cargando,
+    rolesCargando,
+    cargandoSolicitudesUsuario,
+    esConductor,
+    cargandoResumenConductor,
+    onDatosInicialesListos,
+  ]);
+
   const sacudir = useCallback((valor: Animated.Value) => {
     valor.setValue(0);
     Animated.sequence([
@@ -606,8 +620,6 @@ export function HomeScreen({
   });
 
   const {
-    vistaResultados,
-    setVistaResultados,
     criterioOrdenamientoInicio,
     direccionesOrdenamientoInicio,
     alternarOrdenamientoInicio,
@@ -642,7 +654,6 @@ export function HomeScreen({
     if (
       !activaPantalla
       || !busquedaAbierta
-      || vistaResultados !== 'lista'
       || !esPasajero
       || !resultadosCorrespondenALaBusqueda
       || cantidadPasajerosSolicitada <= 1
@@ -656,7 +667,6 @@ export function HomeScreen({
   }, [
     activaPantalla,
     busquedaAbierta,
-    vistaResultados,
     esPasajero,
     resultadosCorrespondenALaBusqueda,
     cantidadPasajerosSolicitada,
@@ -676,9 +686,7 @@ export function HomeScreen({
   const prepararAnimacionNuevaBusqueda = useCallback(() => {
     setCicloAnimacionBusqueda(actual => actual + 1);
     idsTarjetasAnimadasRef.current = new Set();
-    // La entrada de tarjetas se reserva para resultados nuevos, nunca para cambiar de vista.
-    animarTarjetasEnBusquedaRef.current = vistaResultados === 'lista' && reducirMovimiento === false;
-  }, [vistaResultados, reducirMovimiento]);
+  }, [reducirMovimiento]);
 
   const buscar = useCallback(async () => {
     setPaginaViajesActual(1);
@@ -686,39 +694,61 @@ export function HomeScreen({
     if (!resultadosCorrespondenALaBusqueda) prepararAnimacionNuevaBusqueda();
   }, [ejecutarBusqueda, prepararAnimacionNuevaBusqueda, resultadosCorrespondenALaBusqueda]);
 
-  const cambiarVistaResultados = useCallback((vista: 'lista' | 'mapa') => {
-    if (vista === 'mapa') animarTarjetasEnBusquedaRef.current = false;
-    setVistaResultados(vista);
-  }, [setVistaResultados]);
-
   const generarAlertaBusqueda = useCallback(async () => {
-    // El bloqueo por ref evita solicitudes duplicadas incluso antes del siguiente render.
+    // Evita crear dos alertas por toques repetidos.
     if (generandoAlertaRef.current) return;
-    // Cierra cualquier hoja abierta y deja accesible el formulario y la acción de alerta.
+
     setMasFiltros(false);
-    if (!origenSeleccionado || !destinoSeleccionado) {
-      alertar('Falta el recorrido', 'Seleccioná un origen y un destino para generar la alerta.');
+
+    // Una fecha puntual permite crear directamente.
+    // Si se eligió un rango, usamos el primer día como sugerencia,
+    // pero dejamos que la persona confirme la fecha en Alertas de viaje.
+    const fechaParaBorrador = fechaManual ? (fecha || desde) : '';
+
+    const salida = (
+      origenSeleccionado
+      && destinoSeleccionado
+      && !destinosIguales
+      && fechaManual
+      && fecha
+    )
+      ? resolverFechaSalidaAlerta(fecha, franjaHorario)
+      : null;
+
+    // Solo creamos directamente cuando están completos los datos
+    // obligatorios y la fecha puntual se puede resolver.
+    if (
+      !origenSeleccionado
+      || !destinoSeleccionado
+      || destinosIguales
+      || !fechaManual
+      || !fecha
+      || !salida
+    ) {
+      const horaBorrador = (
+        franjaHorario === 'manana' ? '09:00'
+        : franjaHorario === 'tarde' ? '15:00'
+        : franjaHorario === 'noche' ? '20:00'
+        : ''
+      );
+
+      onAbrirSolicitudesViaje({
+        origen: origenSeleccionado,
+        destino: destinoSeleccionado,
+        fecha: fechaParaBorrador,
+        hora: horaBorrador,
+        pasajeros: asientosMinimos || '1',
+        evento: eventoElegido ?? null,
+      });
+
       return;
     }
 
-    const fechaSalida = fechaManual ? (fecha || desde) : '';
-    if (!fechaSalida) {
-      // Abrimos el calendario directamente: no mostramos un diálogo encima
-      // del selector porque bloquearía la interacción con sus días.
-      listaInicioRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setSolicitudAbrirCalendario(actual => actual + 1);
-      return;
-    }
-
-    const salida = resolverFechaSalidaAlerta(fechaSalida, franjaHorario);
-    if (!salida) {
-      listaInicioRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setSolicitudAbrirCalendario(actual => actual + 1);
-      return;
-    }
-
+    // Los datos obligatorios están completos: creamos la alerta
+    // sin abrir una segunda pantalla.
     generandoAlertaRef.current = true;
     setGenerandoAlerta(true);
+
     try {
       const respuestaAlerta = await crearSolicitudViaje({
         origen: origenSeleccionado.etiqueta,
@@ -730,6 +760,7 @@ export function HomeScreen({
         destino_longitud: destinoSeleccionado.longitud ?? null,
         evento_id: eventoElegido?.id ?? null,
       });
+
       const salidaLegible = salida.toLocaleString('es-AR', {
         day: '2-digit',
         month: '2-digit',
@@ -737,6 +768,7 @@ export function HomeScreen({
         hour: '2-digit',
         minute: '2-digit',
       });
+
       setAlertaGenerada({
         origen: origenSeleccionado.etiqueta,
         destino: destinoSeleccionado.etiqueta,
@@ -744,10 +776,19 @@ export function HomeScreen({
         eventoNombre: eventoElegido?.nombre ?? null,
         conductoresNotificados: respuestaAlerta.conductores_notificados ?? 0,
       });
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => undefined);
     } catch (e) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
-      alertar('No se pudo crear la alerta', e instanceof Error ? e.message : 'Intentá nuevamente.');
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => undefined);
+
+      alertar(
+        'No se pudo crear la alerta',
+        e instanceof Error ? e.message : 'Intentá nuevamente.',
+      );
     } finally {
       generandoAlertaRef.current = false;
       setGenerandoAlerta(false);
@@ -756,15 +797,16 @@ export function HomeScreen({
     alertar,
     origenSeleccionado,
     destinoSeleccionado,
+    destinosIguales,
     fecha,
     fechaManual,
     desde,
     franjaHorario,
-    eventoElegido?.id,
-    eventoElegido?.nombre,
+    asientosMinimos,
+    eventoElegido,
     crearSolicitudViaje,
+    onAbrirSolicitudesViaje,
     setMasFiltros,
-    setSolicitudAbrirCalendario,
   ]);
 
   const disponibilidadAtajos = useMemo<DisponibilidadAtajos>(() => {
@@ -820,8 +862,12 @@ export function HomeScreen({
       case 'mis-paquetes':
         onAbrirMisPaquetes?.();
         break;
+      case 'habilitar-conductor':
       case 'conductor':
         onAbrirHabilitacionConductor?.();
+        break;
+      case 'mis-documentos':
+        onAbrirMisDocumentos?.();
         break;
       case 'mis-vehiculos':
         onAbrirVehiculos?.();
@@ -863,6 +909,7 @@ export function HomeScreen({
     onAdministrarAsientosProximoViaje,
     onCobrarQrViaje,
     onAbrirMisPaquetes,
+    onAbrirMisDocumentos,
     onAbrirVehiculos,
     onAbrirMetodosCobro,
     onAbrirMetodosPago,
@@ -933,65 +980,28 @@ export function HomeScreen({
     recargar,
   });
 
-  const cantidadPaginasViajes = Math.max(
-    1,
-    Math.ceil(viajesVirtualizados.length / ELEMENTOS_POR_PAGINA_RESULTADOS),
-  );
-  const paginaViajesSegura = Math.min(paginaViajesActual, cantidadPaginasViajes);
-  const viajesPaginaActual = useMemo(
-    () => obtenerElementosDePagina(
-      viajesVirtualizados,
-      paginaViajesSegura,
-      ELEMENTOS_POR_PAGINA_RESULTADOS,
-    ),
-    [paginaViajesSegura, viajesVirtualizados],
-  );
-  const primerViajeVisible = viajesVirtualizados.length === 0
-    ? 0
-    : (paginaViajesSegura - 1) * ELEMENTOS_POR_PAGINA_RESULTADOS + 1;
-  const ultimoViajeVisible = Math.min(
-    paginaViajesSegura * ELEMENTOS_POR_PAGINA_RESULTADOS,
-    viajesVirtualizados.length,
-  );
-  const paginasViajesVisibles = useMemo(() => {
-    const maximo = 5;
-    const mitad = Math.floor(maximo / 2);
-    let inicio = Math.max(1, paginaViajesSegura - mitad);
-    const fin = Math.min(cantidadPaginasViajes, inicio + maximo - 1);
-    inicio = Math.max(1, fin - maximo + 1);
-    return Array.from({ length: fin - inicio + 1 }, (_, indice) => inicio + indice);
-  }, [cantidadPaginasViajes, paginaViajesSegura]);
-
-  const navegarPaginaViajes = useCallback(async (pagina: number) => {
-    const destino = Math.max(1, pagina);
-    if (destino <= cantidadPaginasViajes) {
-      setPaginaViajesActual(destino);
-      desplazarAResultados();
-      return;
-    }
-    if (
-      destino !== cantidadPaginasViajes + 1
-      || !hayMas
-      || cargandoMas
-    ) return;
-
-    const seCargoSiguienteBloque = await cargarMas();
-    if (seCargoSiguienteBloque) {
-      setPaginaViajesActual(destino);
-      desplazarAResultados();
-    }
-  }, [
+  const {
     cantidadPaginasViajes,
+    paginaViajesSegura,
+    viajesPaginaActual,
+    primerViajeVisible,
+    ultimoViajeVisible,
+    paginasViajesVisibles,
+    navegarPaginaViajes,
+  } = usePaginacionResultadosInicio({
+    elementos: viajesVirtualizados,
+    paginaActual: paginaViajesActual,
+    setPaginaActual: setPaginaViajesActual,
+    elementosPorPagina: ELEMENTOS_POR_PAGINA_RESULTADOS,
     hayMas,
     cargandoMas,
     cargarMas,
     desplazarAResultados,
-  ]);
+  });
 
   const reservasAceptadasSet = useMemo(() => new Set(reservasAceptadas), [reservasAceptadas]);
   const solicitudesEnviadasSet = useMemo(() => new Set(solicitudesEnviadas), [solicitudesEnviadas]);
   const haySolicitudPendienteEnResultados = busquedaAbierta
-    && vistaResultados === 'lista'
     && resultadosCorrespondenALaBusqueda
     && viajesVirtualizados.some(viaje => solicitudesEnviadasSet.has(viaje.id));
   const renderViaje = useCallback(({ item: viaje, index }: { item: Ride, index: number }) => {
@@ -1171,7 +1181,7 @@ export function HomeScreen({
   });
 
   return (
-    <ScreenContainer>
+    <ScreenContainer sinPaddingInferior paddingTop={busquedaAbierta ? spacing.sm : undefined}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1182,9 +1192,8 @@ export function HomeScreen({
       >
       <FlatList
         ref={listaInicioRef}
-        style={styles.flex}
-        data={vistaResultados === 'lista'
-          && busquedaAbierta
+        style={styles.listaSangrada} 
+        data={ busquedaAbierta
           && resultadosCorrespondenALaBusqueda
           ? viajesPaginaActual
           : []}
@@ -1198,6 +1207,7 @@ export function HomeScreen({
         directionalLockEnabled
         removeClippedSubviews={false}
         scrollEventThrottle={16}
+        onScroll={evento => onScrollNavegacion?.(evento.nativeEvent.contentOffset.y)}
         keyExtractor={viaje => `${cicloAnimacionBusqueda}:${viaje.id}`}
         extraData={cicloAnimacionBusqueda}
         renderItem={renderViaje}
@@ -1236,28 +1246,38 @@ export function HomeScreen({
             <ContenidoPrincipalInicio
               esPasajero={esPasajero}
               atajos={
+                <>
+                  {modoActivo === 'conductor' ? (
+                    <BloqueEntradaHome inicioEntrada={inicioEntradaHome} orden={1}>
+                      <RutasMasSolicitadasConductor
+                        visible={activaPantalla && esConductor && !busquedaAbierta}
+                        onAbrirSolicitudes={onAbrirSolicitudesViaje}
+                      />
+                    </BloqueEntradaHome>
+                  ) : null}
                   <BloqueEntradaHome
                     inicioEntrada={inicioEntradaHome}
-                    orden={1}
+                    orden={modoActivo === 'conductor' ? 2 : 1}
                   >
-                  <AtajosSection
-                    key={modoActivo}
-                    modo={modoActivo}
-                    usuarioId={usuario?.googleId ?? 'local'}
-                    disponibilidad={disponibilidadAtajos}
-                    destacarAtajo={
-                      modoActivo === 'conductor' && resumenConductor?.proximoViaje?.enCurso
-                        ? 'seguimiento'
-                        : undefined
-                    }
-                    atajoEnCurso={
-                      modoActivo === 'pasajero' && viajeEnCursoId
-                        ? 'mi-viaje'
-                        : undefined
-                    }
-                    onAbrirAtajo={abrirAtajo}
-                  />
-                </BloqueEntradaHome>
+                    <AtajosSection
+                      key={modoActivo}
+                      modo={modoActivo}
+                      usuarioId={usuario?.googleId ?? 'local'}
+                      disponibilidad={disponibilidadAtajos}
+                      mostrarHabilitarConductor={
+                        !rolesCargando
+                        && !rolesError
+                        && !rolesHabilitados.includes('conductor')
+                      }
+                      atajoEnCurso={
+                        modoActivo === 'pasajero' && viajeEnCursoId
+                          ? 'mi-viaje'
+                          : undefined
+                      }
+                      onAbrirAtajo={abrirAtajo}
+                    />
+                  </BloqueEntradaHome>
+                </>
               }
               cabecera={{
                 rolesHabilitados,
@@ -1266,6 +1286,9 @@ export function HomeScreen({
                 onCambiarModo: rol => {
                   if (rol !== modoActivo) setBusquedaAbierta(false);
                   onCambiarModo(rol);
+                },
+                onRolBloqueado: rol => {
+                  if (rol === 'conductor') onAvisoRolConductorBloqueado?.();
                 },
                 primerNombre,
                 esPasajero,
@@ -1401,10 +1424,8 @@ export function HomeScreen({
                   },
                   onGenerarAlerta: () => { void generarAlertaBusqueda(); },
                   generandoAlerta,
-                  puedeGenerarAlerta: !soloConsultaViajes && Boolean(origenSeleccionado && destinoSeleccionado),
+                  puedeGenerarAlerta: !soloConsultaViajes,
                   cargando,
-                  vista: vistaResultados,
-                  onCambiarVista: cambiarVistaResultados,
                   criterioOrdenamiento: criterioOrdenamientoInicio,
                   direccionesOrdenamiento: direccionesOrdenamientoInicio,
                   onCambiarOrdenamiento: alternarOrdenamientoInicio,
@@ -1417,9 +1438,7 @@ export function HomeScreen({
                     desplazamientoResultadosRef.current =
                       desplazamientoContenedorResultadosRef.current + eventoLayout.nativeEvent.layout.y;
                   },
-                  onReintentarMapa: () => { void recargar(undefined, true); },
                   onAbrirDetalle: setViajeDetalle,
-                  onSolicitarReserva: soloConsultaViajes ? undefined : reservarViajeComoPasajero,
                 },
               }}
               conductor={{
@@ -1432,155 +1451,30 @@ export function HomeScreen({
                 resumen: resumenConductor,
                 onReintentarRoles: () => { void onReintentarRoles(); },
                 onReintentarResumen: reintentarResumen,
-                onVerSolicitudes: onAbrirSolicitudesViaje,
+                onVerSolicitudes: onVerMisReservas,
                 onVerMisViajes: onVerMisViajes ?? (() => undefined),
+                onPublicarViaje,
               }}
             />
             </BloqueEntradaHome>
           </View>
         }
         ListFooterComponent={
-          <View>
-            {busquedaAbierta && vistaResultados === 'lista' && resultadosCorrespondenALaBusqueda && cargandoMas ? (
-              <View style={{
-                paddingVertical: spacing.md,
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: spacing.sm,
-              }}>
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-                  Cargando más viajes…
-                </Text>
-              </View>
-            ) : null}
-            {busquedaAbierta && vistaResultados === 'lista' && resultadosCorrespondenALaBusqueda && errorCargaMas ? (
-              <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
-                <BotonAccion
-                  label="No pudimos cargar más viajes. Reintentar"
-                  onPress={() => { void cargarMas(); }}
-                  variante="secundario"
-                  anchoCompleto
-                />
-              </View>
-            ) : null}
-            {busquedaAbierta
-              && vistaResultados === 'lista'
-              && resultadosCorrespondenALaBusqueda
-              && (cantidadPaginasViajes > 1 || hayMas) ? (
-              <View style={{
-                marginHorizontal: spacing.md,
-                marginTop: spacing.sm,
-                marginBottom: spacing.md,
-                padding: spacing.sm,
-                borderRadius: radius.lg,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.surface,
-                gap: spacing.sm,
-              }}>
-                <Text style={{
-                  color: colors.textMuted,
-                  fontSize: 11,
-                  lineHeight: 16,
-                  fontWeight: '600',
-                  textAlign: 'center',
-                }}>
-                  Mostrando {primerViajeVisible}–{ultimoViajeVisible} de {viajesVirtualizados.length} viajes cargados
-                </Text>
-                <View style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: spacing.xs,
-                  flexWrap: 'wrap',
-                }}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Ir a la página anterior de viajes"
-                    accessibilityState={{ disabled: paginaViajesSegura === 1 }}
-                    disabled={paginaViajesSegura === 1 || cargandoMas}
-                    onPress={() => { void navegarPaginaViajes(paginaViajesSegura - 1); }}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: radius.md,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: paginaViajesSegura === 1 ? colors.background : colors.primarySoft,
-                      opacity: paginaViajesSegura === 1 || cargandoMas ? 0.45 : 1,
-                    }}
-                  >
-                    <Icono nombre="chevron-left" tamano={17} color={colors.primaryDark} />
-                  </Pressable>
-                  {paginasViajesVisibles.map(pagina => {
-                    const seleccionada = pagina === paginaViajesSegura;
-                    return (
-                      <Pressable
-                        key={pagina}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Ir a la página ${pagina} de viajes`}
-                        accessibilityState={{ selected: seleccionada }}
-                        disabled={cargandoMas}
-                        onPress={() => { void navegarPaginaViajes(pagina); }}
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: radius.md,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: seleccionada ? colors.primaryAction : colors.background,
-                          borderWidth: 1,
-                          borderColor: seleccionada ? colors.primaryAction : colors.border,
-                          opacity: cargandoMas ? 0.55 : 1,
-                        }}
-                      >
-                        <Text style={{
-                          color: seleccionada ? colors.onPrimary : colors.ink,
-                          fontSize: 12,
-                          fontWeight: '800',
-                          fontVariant: ['tabular-nums'],
-                        }}>
-                          {pagina}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Ir a la página siguiente de viajes"
-                    accessibilityState={{
-                      disabled: paginaViajesSegura === cantidadPaginasViajes && !hayMas,
-                    }}
-                    disabled={(paginaViajesSegura === cantidadPaginasViajes && !hayMas) || cargandoMas}
-                    onPress={() => { void navegarPaginaViajes(paginaViajesSegura + 1); }}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: radius.md,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: paginaViajesSegura === cantidadPaginasViajes && !hayMas
-                        ? colors.background
-                        : colors.primarySoft,
-                      opacity: paginaViajesSegura === cantidadPaginasViajes && !hayMas ? 0.45 : 1,
-                    }}
-                  >
-                    <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
-                  </Pressable>
-                </View>
-                <Text style={{
-                  color: colors.textMuted,
-                  fontSize: 10,
-                  lineHeight: 14,
-                  textAlign: 'center',
-                }}>
-                  {hayMas ? `Página ${paginaViajesSegura} · hay más viajes` : `Página ${paginaViajesSegura} de ${cantidadPaginasViajes}`}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          <FooterResultadosInicio
+            visible={busquedaAbierta && resultadosCorrespondenALaBusqueda}
+            cargandoMas={cargandoMas}
+            errorCargaMas={errorCargaMas}
+            onReintentar={cargarMas}
+            cantidadPaginas={cantidadPaginasViajes}
+            hayMas={hayMas}
+            primerViaje={primerViajeVisible}
+            ultimoViaje={ultimoViajeVisible}
+            viajesCargados={viajesVirtualizados.length}
+            paginaActual={paginaViajesSegura}
+            paginasVisibles={paginasViajesVisibles}
+            onCambiarPagina={pagina => { void navegarPaginaViajes(pagina); }}
+          />
+
         }
       />
 

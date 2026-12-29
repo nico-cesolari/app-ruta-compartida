@@ -1,4 +1,7 @@
 // Archivo: mobile/src/presentation/utils/CentroOperacionesViaje.utils.ts
+import type { SolicitudDto } from '../../modules/reservas';
+import type { PackageRequest } from '../../modules/paquetes';
+
 /** Reglas puras para resumir y clasificar la operación de un viaje del conductor. */
 
 export type EtapaOperativaViaje =
@@ -303,4 +306,55 @@ export function prepararDestinatariosAvisoMasivo(
   });
 
   return { destinatarios, sinConversacion };
+}
+
+/** Textos y normalización de presentación compartidos por el centro operativo. */
+export function etiquetaEtapa(etapa: EtapaOperativaViaje): string {
+  if (etapa === 'programado') return 'Programado';
+  if (etapa === 'listo_para_salir') return 'Listo para salir';
+  if (etapa === 'en_curso') return 'En curso';
+  if (etapa === 'finalizado') return 'Finalizado';
+  return 'Cancelado';
+}
+
+export function textoEstadoReserva(estado: string): string {
+  if (estado === 'aceptada') return 'Confirmada';
+  if (estado === 'rechazada') return 'Rechazada';
+  if (estado === 'cancelada') return 'Cancelada';
+  return 'Pendiente';
+}
+
+export function metodoPagoLegible(metodo?: string | null): string {
+  if (metodo === 'mercadopago') return 'Mercado Pago';
+  if (metodo === 'transferencia') return 'Transferencia';
+  if (metodo === 'efectivo') return 'Efectivo';
+  return 'A coordinar';
+}
+
+export function textoEstadoEnvio(paquete: PackageRequest): string {
+  if (paquete.estado === 'pendiente_pago') return 'Seña pendiente';
+  if (paquete.estado === 'pendiente') {
+    return paquete.estadoPagoSena === 'pendiente_verificacion'
+      ? 'Seña en verificación'
+      : paquete.estadoPagoSena === 'pagada'
+        ? 'Listo para aceptar'
+        : 'Esperando seña';
+  }
+  if (paquete.estado === 'aceptado') return 'En traslado';
+  if (paquete.estado === 'entregado') return 'Entregado';
+  return 'Cancelado';
+}
+
+export function nombresSolicitud(solicitud: SolicitudDto): string[] {
+  const nombres = (solicitud.pasajeros ?? [])
+    .map(pasajero => pasajero.nombre_completo?.trim()
+      || [pasajero.nombre, pasajero.apellido].filter(Boolean).join(' ').trim())
+    .filter(Boolean);
+  return nombres.length ? nombres : [solicitud.pasajero_nombre?.trim() || 'Pasajero'];
+}
+
+export function errorLegible(error: unknown, alternativa: string): string {
+  return error instanceof Error && error.message.trim()
+    ? error.message
+    : alternativa;
 }

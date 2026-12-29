@@ -35,7 +35,14 @@ def crear_router(usuario_actual, gestor=None):
         except ErrorSolicitudViaje as error:
             raise HTTPException(status_code=error.codigo, detail=str(error)) from error
 
+    def cancelar(alerta_id: str, usuario: dict = Depends(usuario_actual)):
+        try:
+            return servicio.cancelar(alerta_id, usuario)
+        except ErrorSolicitudViaje as error:
+            raise HTTPException(status_code=error.codigo, detail=str(error)) from error
+
     router.add_api_route("/solicitudes-viaje", crear, methods=["POST"], status_code=201)
     router.add_api_route("/solicitudes-viaje", listar, methods=["GET"])
     router.add_api_route("/solicitudes-viaje", retirar_todas, methods=["DELETE"])
+    router.add_api_route("/solicitudes-viaje/{alerta_id}", cancelar, methods=["DELETE"])
     return router

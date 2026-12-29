@@ -1,10 +1,10 @@
 // Archivo: mobile/src/presentation/screens/PantallaPublicarViaje.tsx
-/** Coordina el formulario y los pasos para publicar un viaje. */
+/** Coordina las pantallas completas para crear y publicar viajes. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -16,20 +16,26 @@ import { colors, radius, spacing } from '../../core/theme/design-system';
 import { crearDeepLinkViajesCompartidos, crearUrlWebViajesCompartidos } from '../../core/utils/enlacesViajesCompartidos';
 import { combinarNombresEventosWhatsapp } from '../../core/utils/MensajeCompartirViajeWhatsapp';
 import type { ViajeDto, VehiculoConductorDto } from '../../data/datasources/ViajesApi';
-import { PasoRutaPublicacion } from '../components/publicacion/PasoRutaPublicacion';
-import { IndicadorPasosPublicacion } from '../components/publicacion/IndicadorPasosPublicacion';
-import { PasoVehiculoPrecioPublicacion } from '../components/publicacion/PasoVehiculoPrecioPublicacion';
-import { PasoCondicionesViajePublicacion } from '../components/publicacion/PasoCondicionesViajePublicacion';
-import { PasoResumenPublicacion } from '../components/publicacion/PasoResumenPublicacion';
-import { GestionVehiculosConductor } from '../components/GestionVehiculosConductor';
-import { Icono } from '../components/Icono';
+import { decodificarPolyline, type RutaAlternativaPublicacionDto } from '../../modules/viajes';
+import type { LocalidadArgentina } from '../../modules/localidades';
+import { normalizarLocalidad } from '../../core/utils/localidad';
+import { CalendarPicker } from '../components/CalendarPicker';
 import { Encabezado } from '../components/Encabezado';
 import { ScreenContainer } from '../components/ScreenContainer';
-import { TarjetaViajePublicado } from '../components/publicacion/TarjetaViajePublicado';
-import { useServiciosPublicarViaje } from '../hooks/useServiciosPublicarViaje';
-import { useServiciosVehiculosConductor } from '../hooks/useServiciosVehiculosConductor';
-import { useConfiguracionMonedaPublicacion } from '../hooks/useConfiguracionMonedaPublicacion';
 import { BotonPrincipal } from '../components/BotonPrincipal';
+import { Icono } from '../components/Icono';
+import { SkeletonVehiculos } from '../components/SkeletonContenido';
+import { TarjetaViajePublicado } from '../components/publicacion/TarjetaViajePublicado';
+import { IndicadorPasosPublicacion } from '../components/publicacion/IndicadorPasosPublicacion';
+import { PasoRutaPublicacion } from '../components/publicacion/PasoRutaPublicacion';
+import { PasoVehiculoPrecioPublicacion } from '../components/publicacion/PasoVehiculoPrecioPublicacion';
+import { PasoCondicionesViajePublicacion } from '../components/publicacion/PasoCondicionesViajePublicacion';
+import { MapaAlternativasPublicacion } from '../components/publicacion/MapaAlternativasPublicacion';
+import { ParadasSugeridasPublicacion } from '../components/publicacion/ParadasSugeridasPublicacion';
+import { MisVehiculosScreen } from './PantallaMisVehiculos';
+import { ModalesPublicacion } from '../components/publicacion/ModalesPublicacion';
+import { useServiciosPublicarViaje } from '../hooks/useServiciosPublicarViaje';
+import { useConfiguracionMonedaPublicacion } from '../hooks/useConfiguracionMonedaPublicacion';
 import { useReferenciaPrecioPublicacion } from '../hooks/useReferenciaPrecioPublicacion';
 import { useEventosPublicacion } from '../hooks/useEventosPublicacion';
 import { usePublicarViaje } from '../hooks/usePublicarViaje';
@@ -37,30 +43,46 @@ import { useProgramacionPublicacion } from '../hooks/useProgramacionPublicacion'
 import { useConfiguracionVehiculoPublicacion } from '../hooks/useConfiguracionVehiculoPublicacion';
 import { useDetallesAdicionalesPublicacion } from '../hooks/useDetallesAdicionalesPublicacion';
 import { useCompartirViajePublicado } from '../hooks/useCompartirViajePublicado';
-import { useRutaPublicacion, type ExtremoRuta, type TipoExtremoRuta } from '../hooks/useRutaPublicacion';
+import { useRutaPublicacion, type ExtremoRuta } from '../hooks/useRutaPublicacion';
 import type { MetodoPagoViaje } from '../utils/ConstruirSolicitudPublicarViaje';
-import type { LocalidadArgentina } from '../../modules/localidades';
-import { AccionesPasoPublicacion } from '../components/publicacion/AccionesPasoPublicacion';
-import { ModalesPublicacion } from '../components/publicacion/ModalesPublicacion';
+import { sugerirParadasSobreRecorrido } from '../utils/SugerirParadasRecorridoPublicacion';
 import { resolverVehiculoSeleccionado, vehiculoDisponibleParaPublicar } from '../utils/ResolverVehiculoSeleccionado';
-import { styles } from '../styles/PantallaPublicarViaje.styles';
 import { validarRutaPublicacion } from '../utils/ValidarPublicacionViaje';
+import { styles } from '../styles/PantallaPublicarViaje.styles';
 
+type PantallaPublicacion = 'ruta' | 'alternativas' | 'paradas' | 'fechas' | 'vehiculo' | 'condiciones';
 
 interface Props {
   onVolver: () => void;
   onPublicado: () => void;
 }
 
+function fechaLocalActual(): string {
+  const fecha = new Date();
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return anio + '-' + mes + '-' + dia;
+}
+
+function etiquetaFecha(fecha: string): string {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+  if (!partes) return fecha;
+  const date = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]), 12);
+  return date.toLocaleDateString('es-AR', {
+    weekday: 'short', day: 'numeric', month: 'short',
+  }).replace('.', '');
+}
+
 export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
   const servicios = useServiciosPublicarViaje();
-  const serviciosFlota = useServiciosVehiculosConductor();
   const moneda = useConfiguracionMonedaPublicacion(servicios.obtenerConfiguracionMoneda);
   const programacion = useProgramacionPublicacion();
   const vehiculo = useConfiguracionVehiculoPublicacion();
   const {
     fechaDia,
-    setFechaDia,
+    fechasSeleccionadas,
+    setFechasSeleccionadas,
     horaSalida,
     horaSelectorVisible,
     setHoraSelectorVisible,
@@ -70,6 +92,8 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     confirmarHora,
   } = programacion;
   const ruta = useRutaPublicacion();
+  const [direccionOrigen, setDireccionOrigen] = useState('');
+  const [direccionDestino, setDireccionDestino] = useState('');
   const {
     origenTipo,
     destinoTipo,
@@ -79,17 +103,21 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     destinoEvento,
     intercambiarExtremos,
   } = ruta;
-  const { precioReferencia, consultandoPrecioReferencia } = useReferenciaPrecioPublicacion({
-    origenId: origenLocalidad?.id,
-    destinoId: destinoLocalidad?.id,
-    origen: origenLocalidad?.nombre ?? '',
-    destino: destinoLocalidad?.nombre ?? '',
-    habilitada: origenTipo === 'lugar' && destinoTipo === 'lugar'
-      && Boolean(origenLocalidad && destinoLocalidad && moneda.configuracion),
-    monedaCodigo: moneda.configuracion?.codigo ?? 'ARS',
-    incrementoPrecio: moneda.configuracion?.incrementoPrecio ?? 1,
-    buscarViajes: servicios.buscarViajes,
-  });
+  const nombreOrigen = origenTipo === 'evento'
+    ? origenEvento?.ubicacion || origenEvento?.nombre || ''
+    : origenLocalidad?.etiqueta || origenLocalidad?.nombre || '';
+  const nombreDestino = destinoTipo === 'evento'
+    ? destinoEvento?.ubicacion || destinoEvento?.nombre || ''
+    : destinoLocalidad?.etiqueta || destinoLocalidad?.nombre || '';
+  const nombreOrigenParaRuta = origenTipo === 'lugar' && origenLocalidad && direccionOrigen.trim()
+    ? `${direccionOrigen.trim()}, ${origenLocalidad.etiqueta || origenLocalidad.nombre}, Argentina`
+    : nombreOrigen;
+  const nombreDestinoParaRuta = destinoTipo === 'lugar' && destinoLocalidad && direccionDestino.trim()
+    ? `${direccionDestino.trim()}, ${destinoLocalidad.etiqueta || destinoLocalidad.nombre}, Argentina`
+    : nombreDestino;
+  const idOrigenPrecio = origenTipo === 'evento' ? origenEvento?.id : origenLocalidad?.id;
+  const idDestinoPrecio = destinoTipo === 'evento' ? destinoEvento?.id : destinoLocalidad?.id;
+
   const {
     tipoVehiculo,
     setTipoVehiculo,
@@ -99,23 +127,67 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     setAsientos,
     asientosNoDisponibles,
     setAsientosNoDisponibles,
+    asientosOcupadosConductor,
+    setAsientosOcupadosConductor,
     precio,
     setPrecio,
     metodosPagoSeleccionados,
     alternarMetodoPago: alternarMetodoPagoBorrador,
   } = vehiculo;
+
+  const { precioReferencia, consultandoPrecioReferencia } = useReferenciaPrecioPublicacion({
+    origenId: idOrigenPrecio,
+    destinoId: idDestinoPrecio,
+    origen: nombreOrigen,
+    destino: nombreDestino,
+    habilitada: Boolean(
+      nombreOrigen && nombreDestino && moneda.configuracion
+      && vehiculo.vehiculoId && Number(vehiculo.asientos) > 0,
+    ),
+    monedaCodigo: moneda.configuracion?.codigo ?? 'ARS',
+    capacidadPasajeros: vehiculo.vehiculoId ? Number(vehiculo.asientos) : null,
+    buscarViajes: servicios.buscarViajes,
+  });
+
   const [vehiculosConductor, setVehiculosConductor] = useState<VehiculoConductorDto[]>([]);
   const [cargandoVehiculos, setCargandoVehiculos] = useState(true);
   const [errorVehiculos, setErrorVehiculos] = useState<string | null>(null);
-  const [gestionFlotaAbierta, setGestionFlotaAbierta] = useState(false);
+  const [selectorVehiculosAbierto, setSelectorVehiculosAbierto] = useState(false);
   const [viajePublicado, setViajePublicado] = useState<ViajeDto | null>(null);
+  const [cantidadViajesPublicados, setCantidadViajesPublicados] = useState(1);
+  const [pantallaActual, setPantallaActual] = useState<PantallaPublicacion>('ruta');
+  const [rutasAlternativas, setRutasAlternativas] = useState<RutaAlternativaPublicacionDto[]>([]);
+  const [rutaSeleccionadaId, setRutaSeleccionadaId] = useState<string | null>(null);
+  const [rutaPolyline, setRutaPolyline] = useState<string | null>(null);
+  const [coordenadasRuta, setCoordenadasRuta] = useState<{
+    origenLatitud: number;
+    origenLongitud: number;
+    destinoLatitud: number;
+    destinoLongitud: number;
+  } | null>(null);
+  const [rutasCargando, setRutasCargando] = useState(false);
+  const [errorRutas, setErrorRutas] = useState<string | null>(null);
+  const [reservaAutomatica, setReservaAutomatica] = useState(false);
+  const [errorOrigen, setErrorOrigen] = useState('');
+  const [errorDestino, setErrorDestino] = useState('');
+  const [errorDireccionOrigen, setErrorDireccionOrigen] = useState('');
+  const [errorDireccionDestino, setErrorDireccionDestino] = useState('');
   const [aviso, setAviso] = useState<{ titulo: string; mensaje: string; tipo: 'advertencia' | 'error' }>({ titulo: '', mensaje: '', tipo: 'advertencia' });
   const [avisoVisible, setAvisoVisible] = useState(false);
-  const [pasoPublicacion, setPasoPublicacion] = useState<1 | 2 | 3 | 4>(1);
   const [tecladoVisible, setTecladoVisible] = useState(false);
   const montadoRef = useRef(false);
   const versionCargaVehiculosRef = useRef(0);
   const vehiculoSeleccionadoRef = useRef<string | null>(null);
+  const scrollPublicacionRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  const mostrarAviso = useCallback((
+    titulo: string,
+    mensaje: string,
+    tipo: 'advertencia' | 'error' = 'advertencia',
+  ) => {
+    setAviso({ titulo, mensaje, tipo });
+    setAvisoVisible(true);
+  }, []);
 
   const cargarVehiculosConductor = useCallback(async () => {
     const version = ++versionCargaVehiculosRef.current;
@@ -126,16 +198,16 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     try {
       const lista = await servicios.listarVehiculosConductor();
       if (!montadoRef.current || version !== versionCargaVehiculosRef.current) return;
-      const activos = lista.filter(vehiculo => vehiculo.estado === 'activo');
+      const activos = lista.filter(item => item.estado === 'activo');
       setVehiculosConductor(activos);
-      const seleccionado = resolverVehiculoSeleccionado(
-        activos,
-        vehiculoSeleccionadoRef.current,
-      );
+      const seleccionado = resolverVehiculoSeleccionado(activos, vehiculoSeleccionadoRef.current);
       const seleccionadoId = seleccionado?.id ?? null;
       vehiculoSeleccionadoRef.current = seleccionadoId;
       setVehiculoId(seleccionadoId);
-      if (seleccionado) setTipoVehiculo(seleccionado.tipo_vehiculo);
+      if (seleccionado) {
+        setTipoVehiculo(seleccionado.tipo_vehiculo);
+        setAsientos(String(seleccionado.asientos_pasajeros ?? 4));
+      }
     } catch (error) {
       if (!montadoRef.current || version !== versionCargaVehiculosRef.current) return;
       setErrorVehiculos(error instanceof Error ? error.message : 'No se pudieron cargar tus vehículos.');
@@ -147,7 +219,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
         setCargandoVehiculos(false);
       }
     }
-  }, [servicios, setVehiculoId, setTipoVehiculo]);
+  }, [servicios, setVehiculoId, setTipoVehiculo, setAsientos]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -158,7 +230,6 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     };
   }, [cargarVehiculosConductor]);
 
-
   useEffect(() => {
     const mostrar = Keyboard.addListener('keyboardDidShow', () => setTecladoVisible(true));
     const ocultar = Keyboard.addListener('keyboardDidHide', () => setTecladoVisible(false));
@@ -168,41 +239,28 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     };
   }, []);
 
-  const scrollPublicacionRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const campoEnfocadoRef = useRef<number | null>(null);
-  const desplazarCampoEnfocado = useCallback((target: number) => {
-    campoEnfocadoRef.current = target;
-    requestAnimationFrame(() => {
-      scrollPublicacionRef.current?.scrollToEnd({ animated: true });
-    });
-  }, []);
-
-  useEffect(() => {
-    const mostrar = Keyboard.addListener('keyboardDidShow', () => {
-      const target = campoEnfocadoRef.current;
-      if (target !== null) {
-        requestAnimationFrame(() => {
-          scrollPublicacionRef.current?.scrollToEnd({ animated: true });
-        });
-      }
-    });
-    const ocultar = Keyboard.addListener('keyboardDidHide', () => {
-      campoEnfocadoRef.current = null;
-    });
-    return () => {
-      mostrar.remove();
-      ocultar.remove();
-    };
-  }, []);
-
   useEffect(() => {
     scrollPublicacionRef.current?.scrollTo({ y: 0, animated: false });
-  }, [pasoPublicacion]);
+  }, [pantallaActual]);
 
-  const mostrarAviso = (titulo: string, mensaje: string, tipo: 'advertencia' | 'error' = 'advertencia') => {
-    setAviso({ titulo, mensaje, tipo });
-    setAvisoVisible(true);
-  };
+  const detalles = useDetallesAdicionalesPublicacion(mostrarAviso);
+  const {
+    descripcion,
+    setDescripcion,
+    paradasViaje,
+    aceptaPaquetes,
+    setAceptaPaquetes,
+    aceptaMascotas,
+    setAceptaMascotas,
+    condicionesMascotas,
+    setCondicionesMascotas,
+    aceptaEquipaje,
+    setAceptaEquipaje,
+    aceptaBebes,
+    setAceptaBebes,
+    condicionesBebes,
+    setCondicionesBebes,
+  } = detalles;
 
   const {
     posterRef,
@@ -210,6 +268,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     compartir: compartirAfiche,
     compartirEnlace,
   } = useCompartirViajePublicado((titulo, mensaje) => mostrarAviso(titulo, mensaje, 'error'));
+
   const dominioEnlaces = (
     Constants.expoConfig?.extra?.appLinks as { domain?: string } | undefined
   )?.domain?.trim() ?? '';
@@ -219,25 +278,26 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       ?? crearDeepLinkViajesCompartidos([viajePublicado.id]);
   }, [dominioEnlaces, viajePublicado?.id]);
 
-  const detalles = useDetallesAdicionalesPublicacion(mostrarAviso);
-  const {
-    descripcion,
-    setDescripcion,
-    paradasViaje,
-    nuevaParada,
-    setNuevaParada,
-    aceptaPaquetes,
-    setAceptaPaquetes,
-    aceptaMascotas,
-    setAceptaMascotas,
-    condicionesMascotas,
-    setCondicionesMascotas,
-    aceptaBebes,
-    setAceptaBebes,
-    condicionesBebes,
-    setCondicionesBebes,
-  } = detalles;
-  const agregarParadaInicial = detalles.agregarParada;
+  const selectorEventos = useEventosPublicacion({
+    servicios,
+    mostrarAviso,
+    onSeleccionar: (extremo, evento) => {
+      setErrorOrigen('');
+      setErrorDestino('');
+      if (extremo === 'origen') {
+        setDireccionOrigen('');
+        setErrorDireccionOrigen('');
+      } else {
+        setDireccionDestino('');
+        setErrorDireccionDestino('');
+      }
+      ruta.seleccionarEvento(extremo, evento);
+      setRutaPolyline(null);
+      setCoordenadasRuta(null);
+      setRutaSeleccionadaId(null);
+      setRutasAlternativas([]);
+    },
+  });
 
   const {
     guardando,
@@ -248,6 +308,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
   } = usePublicarViaje({
     datos: {
       fechaDia,
+      fechasSeleccionadas,
       horaSalida,
       origenTipo,
       destinoTipo,
@@ -255,96 +316,225 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
       destinoLocalidad,
       origenEvento,
       destinoEvento,
+      origenDireccion: direccionOrigen,
+      destinoDireccion: direccionDestino,
+      coordenadasRuta,
       tipoVehiculo,
       vehiculoId,
       asientos,
       asientosNoDisponibles,
+      asientosOcupadosConductor,
       precio,
       monedaCodigo: moneda.configuracion?.codigo,
       monedaDecimales: moneda.configuracion?.decimales ?? 2,
       descripcion,
       aceptaPaquetes,
+      aceptaEquipaje,
       aceptaMascotas,
       condicionesMascotas,
       aceptaBebes,
       condicionesBebes,
       metodosPagoSeleccionados,
       paradas: paradasViaje,
+      reservaAutomatica,
+      rutaPolyline,
     },
     publicarViaje: servicios.publicarViaje,
-    onPublicado: setViajePublicado,
-    onError: (titulo, mensaje) => mostrarAviso(titulo, mensaje, 'error'),
-    onPasoConError: setPasoPublicacion,
-  });
-
-  const avanzarPasoPublicacion = () => {
-    if (pasoPublicacion === 4) return;
-    if (pasoPublicacion === 2 && !moneda.configuracion) return;
-    if (!validarPaso(pasoPublicacion)) return;
-    Keyboard.dismiss();
-    setPasoPublicacion(actual => actual === 1 ? 2 : actual === 2 ? 3 : 4);
-  };
-
-  const selectorEventos = useEventosPublicacion({
-    servicios,
-    mostrarAviso,
-    onSeleccionar: (extremo, evento) => {
-      actualizarErrores(actuales => ({ ...actuales, origen: '', destino: '' }));
-      ruta.seleccionarEvento(extremo, evento);
+    publicarViajes: servicios.publicarViajes,
+    onPublicado: (viaje, cantidad = 1) => {
+      setCantidadViajesPublicados(cantidad);
+      setViajePublicado(viaje);
     },
+    onError: (titulo, mensaje) => mostrarAviso(titulo, mensaje, 'error'),
+    onPasoConError: paso => setPantallaActual(paso === 1 ? 'fechas' : paso === 2 ? 'vehiculo' : 'condiciones'),
   });
 
   const seleccionarVehiculoRegistrado = (id: string) => {
-    const seleccionado = vehiculosConductor.find(vehiculo => vehiculo.id === id);
+    const seleccionado = vehiculosConductor.find(item => item.id === id);
     if (!seleccionado || !vehiculoDisponibleParaPublicar(seleccionado)) return;
     vehiculoSeleccionadoRef.current = id;
+    actualizarErrores(actuales => ({ ...actuales, vehiculo: '' }));
     setVehiculoId(id);
     setTipoVehiculo(seleccionado.tipo_vehiculo);
+    setAsientos(String(seleccionado.asientos_pasajeros ?? 1));
+    setAsientosNoDisponibles([]);
+    setAsientosOcupadosConductor([]);
+    setSelectorVehiculosAbierto(false);
   };
 
-  /** Sincroniza la flota y nunca selecciona unidades con patente pendiente. */
   const actualizarVehiculoFlota = useCallback((vehiculoActualizado?: VehiculoConductorDto) => {
     if (!vehiculoActualizado) {
       void cargarVehiculosConductor();
       return;
     }
-    const yaEstabaActivo = vehiculosConductor.some(vehiculo => vehiculo.id === vehiculoActualizado.id);
-    const restantes = vehiculosConductor.filter(vehiculo => vehiculo.id !== vehiculoActualizado.id);
+    const restantes = vehiculosConductor.filter(item => item.id !== vehiculoActualizado.id);
     const siguientes = vehiculoActualizado.estado === 'activo'
       ? [...restantes, vehiculoActualizado]
       : restantes;
     setVehiculosConductor(siguientes);
-
-    const preferidoId = !yaEstabaActivo || vehiculoActualizado.es_principal
-      ? vehiculoActualizado.id
-      : vehiculoSeleccionadoRef.current;
-    const seleccionado = resolverVehiculoSeleccionado(siguientes, preferidoId);
+    const seleccionado = resolverVehiculoSeleccionado(siguientes, vehiculoSeleccionadoRef.current);
     const seleccionadoId = seleccionado?.id ?? null;
     vehiculoSeleccionadoRef.current = seleccionadoId;
     setVehiculoId(seleccionadoId);
-    if (seleccionado) setTipoVehiculo(seleccionado.tipo_vehiculo);
-
-    if (seleccionado && (!yaEstabaActivo || vehiculoActualizado.es_principal)) {
-      setGestionFlotaAbierta(false);
+    if (seleccionado) {
+      setTipoVehiculo(seleccionado.tipo_vehiculo);
+      setAsientos(String(seleccionado.asientos_pasajeros ?? 1));
     }
-  }, [cargarVehiculosConductor, setTipoVehiculo, setVehiculoId, vehiculosConductor]);
+  }, [cargarVehiculosConductor, setTipoVehiculo, setVehiculoId, setAsientos, vehiculosConductor]);
+
+  const seleccionarLocalidad = (extremo: ExtremoRuta, localidad: LocalidadArgentina, direccion: string) => {
+    ruta.seleccionarLocalidad(extremo, localidad);
+    setErrorOrigen('');
+    setErrorDestino('');
+    if (extremo === 'origen') {
+      setDireccionOrigen(direccion);
+      setErrorDireccionOrigen('');
+    } else {
+      setDireccionDestino(direccion);
+      setErrorDireccionDestino('');
+    }
+    setRutaPolyline(null);
+    setCoordenadasRuta(null);
+    setRutaSeleccionadaId(null);
+    setRutasAlternativas([]);
+  };
 
   const alternarMetodoPago = (metodo: MetodoPagoViaje) => {
     actualizarErrores(actuales => ({ ...actuales, pago: '' }));
     alternarMetodoPagoBorrador(metodo);
   };
 
-  const seleccionarTipo = (extremo: ExtremoRuta, tipo: TipoExtremoRuta) => {
-    actualizarErrores(actuales => ({ ...actuales, origen: '', destino: '' }));
-    ruta.seleccionarTipo(extremo, tipo, selectorEventos.abrirSelector);
+  const consultarAlternativas = async () => {
+    setRutasCargando(true);
+    setErrorRutas(null);
+    setRutasAlternativas([]);
+    setRutaSeleccionadaId(null);
+    setRutaPolyline(null);
+    setCoordenadasRuta(null);
+    try {
+      const respuesta = await servicios.obtenerRutasAlternativas({
+        origen: {
+          nombre: nombreOrigenParaRuta,
+          latitud: origenTipo === 'lugar' ? origenLocalidad?.latitud : undefined,
+          longitud: origenTipo === 'lugar' ? origenLocalidad?.longitud : undefined,
+        },
+        destino: {
+          nombre: nombreDestinoParaRuta,
+          latitud: destinoTipo === 'lugar' ? destinoLocalidad?.latitud : undefined,
+          longitud: destinoTipo === 'lugar' ? destinoLocalidad?.longitud : undefined,
+        },
+      });
+      if (!respuesta.length) throw new Error('Google Maps no devolvió recorridos para estos puntos.');
+      setRutasAlternativas(respuesta);
+      setRutaSeleccionadaId(null);
+      setRutaPolyline(null);
+    } catch (error) {
+      setErrorRutas(error instanceof Error ? error.message : 'No se pudieron calcular los recorridos.');
+    } finally {
+      setRutasCargando(false);
+    }
   };
 
-  const seleccionarLocalidad = (
-    extremo: ExtremoRuta,
-    localidad: LocalidadArgentina | null,
-  ) => {
-    ruta.seleccionarLocalidad(extremo, localidad);
-    actualizarErrores(actuales => ({ ...actuales, origen: '', destino: '' }));
+  const avanzarAAlternativas = async () => {
+    const errores: Record<string, string> = {};
+    if (origenTipo === 'lugar' ? !origenLocalidad : !origenEvento) {
+      errores.origen = origenTipo === 'lugar'
+        ? 'Elegí una localidad de origen.'
+        : 'Seleccioná el evento de salida.';
+    }
+    if (destinoTipo === 'lugar' ? !destinoLocalidad : !destinoEvento) {
+      errores.destino = destinoTipo === 'lugar'
+        ? 'Elegí una localidad de destino.'
+        : 'Seleccioná el evento de llegada.';
+    }
+    if (origenTipo === 'lugar' && origenLocalidad && !direccionOrigen.trim()) {
+      errores.origenDireccion = 'Elegí el punto exacto en el mapa.';
+    }
+    if (destinoTipo === 'lugar' && destinoLocalidad && !direccionDestino.trim()) {
+      errores.destinoDireccion = 'Elegí el punto exacto en el mapa.';
+    }
+    if (!Object.keys(errores).length
+      && normalizarLocalidad(nombreOrigen) === normalizarLocalidad(nombreDestino)
+      && normalizarLocalidad(direccionOrigen) === normalizarLocalidad(direccionDestino)) {
+      errores.origen = 'El origen y el destino deben ser distintos.';
+      errores.destino = 'El origen y el destino deben ser distintos.';
+    }
+    setErrorOrigen(errores.origen ?? '');
+    setErrorDestino(errores.destino ?? '');
+    setErrorDireccionOrigen(errores.origenDireccion ?? '');
+    setErrorDireccionDestino(errores.destinoDireccion ?? '');
+    if (Object.keys(errores).length) return;
+    Keyboard.dismiss();
+    setPantallaActual('alternativas');
+    await consultarAlternativas();
+  };
+
+  const seleccionarRuta = (id: string) => {
+    const seleccionada = rutasAlternativas.find(item => item.id === id);
+    if (!seleccionada) return;
+    setRutaSeleccionadaId(id);
+    setRutaPolyline(seleccionada.polyline);
+    try {
+      const puntos = decodificarPolyline(seleccionada.polyline);
+      const origenLatitud = origenTipo === 'lugar' ? origenLocalidad?.latitud : puntos[0]?.latitude;
+      const origenLongitud = origenTipo === 'lugar' ? origenLocalidad?.longitud : puntos[0]?.longitude;
+      const destinoLatitud = destinoTipo === 'lugar' ? destinoLocalidad?.latitud : puntos[puntos.length - 1]?.latitude;
+      const destinoLongitud = destinoTipo === 'lugar' ? destinoLocalidad?.longitud : puntos[puntos.length - 1]?.longitude;
+      setCoordenadasRuta(
+        origenLatitud !== undefined && origenLongitud !== undefined
+        && destinoLatitud !== undefined && destinoLongitud !== undefined
+          ? { origenLatitud, origenLongitud, destinoLatitud, destinoLongitud }
+          : null,
+      );
+    } catch {
+      setCoordenadasRuta(null);
+    }
+  };
+
+  const sugerenciasParadas = useMemo(
+    () => rutaPolyline
+      ? sugerirParadasSobreRecorrido(rutaPolyline, nombreOrigen || 'Origen', nombreDestino || 'Destino')
+      : [],
+    [rutaPolyline, nombreOrigen, nombreDestino],
+  );
+
+  const alternarParada = (nombre: string) => {
+    const clave = normalizarLocalidad(nombre);
+    const indiceExistente = paradasViaje.findIndex(item => normalizarLocalidad(item) === clave);
+    if (indiceExistente >= 0) {
+      detalles.eliminarParada(indiceExistente);
+      return;
+    }
+    detalles.agregarParadaNombre(nombre);
+  };
+
+  const intercambiarRuta = () => {
+    intercambiarExtremos();
+    setDireccionOrigen(direccionDestino);
+    setDireccionDestino(direccionOrigen);
+    setErrorDireccionOrigen('');
+    setErrorDireccionDestino('');
+    setRutaPolyline(null);
+    setCoordenadasRuta(null);
+    setRutaSeleccionadaId(null);
+    setRutasAlternativas([]);
+  };
+
+  const volverPantallaAnterior = () => {
+    Keyboard.dismiss();
+    switch (pantallaActual) {
+      case 'ruta': onVolver(); return;
+      case 'alternativas': setPantallaActual('ruta'); return;
+      case 'paradas': setPantallaActual('alternativas'); return;
+      case 'fechas': setPantallaActual('paradas'); return;
+      case 'vehiculo': setPantallaActual('fechas'); return;
+      case 'condiciones': setPantallaActual('vehiculo'); return;
+    }
+  };
+
+  const continuarDesdeFechas = () => {
+    if (!validarPaso(1)) return;
+    setPantallaActual('vehiculo');
   };
 
   const erroresTemporalesRuta = validarRutaPublicacion({
@@ -356,9 +546,11 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     destinoLocalidad,
     origenEvento,
     destinoEvento,
+    origenDireccion: direccionOrigen,
+    destinoDireccion: direccionDestino,
   });
-  const errorFechaVisible = erroresCampos.fecha || erroresTemporalesRuta.fecha;
-  const errorHoraVisible = erroresCampos.hora || erroresTemporalesRuta.hora;
+  const fechaErronea = erroresCampos.fecha || erroresTemporalesRuta.fecha;
+  const horaErronea = erroresCampos.hora || erroresTemporalesRuta.hora;
 
   const compartirViaje = () => compartirAfiche();
   const compartirEnlaceViaje = () => {
@@ -380,260 +572,342 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     onPublicado();
   };
 
+  const pasoIndicadorPublicacion: 1 | 2 | 3 = pantallaActual === 'vehiculo'
+    ? 2
+    : pantallaActual === 'condiciones'
+      ? 3
+      : 1;
+
+  const titulos: Record<PantallaPublicacion, { titulo: string; subtitulo: string }> = {
+    ruta: { titulo: 'Publicá tu viaje', subtitulo: 'Indicá el origen y el destino.' },
+    alternativas: { titulo: '¿Cuál es tu recorrido?', subtitulo: 'Elegí el recorrido que vas a hacer.' },
+    paradas: { titulo: 'Paradas (opcional)', subtitulo: 'Elegí las localidades por las que vas a pasar.' },
+    fechas: { titulo: '¿Cuándo viajás?', subtitulo: 'Elegí los días y la hora de salida.' },
+    vehiculo: { titulo: 'Vehículo y precio', subtitulo: 'Elegí el vehículo, los asientos y el precio.' },
+    condiciones: { titulo: 'Condiciones del viaje', subtitulo: 'Indicá qué podés transportar.' },
+  };
+
+  const botonDeshabilitado = pantallaActual === 'alternativas'
+    ? rutasCargando || !rutaSeleccionadaId
+    : pantallaActual === 'fechas'
+      ? fechasSeleccionadas.length === 0 || Boolean(fechaErronea || horaErronea)
+      : pantallaActual === 'vehiculo'
+        ? guardando || !moneda.configuracion || cargandoVehiculos
+          || !vehiculoId || !vehiculosConductor.some(item => item.id === vehiculoId)
+        : pantallaActual === 'condiciones'
+          ? guardando
+          : pantallaActual === 'ruta'
+            ? !nombreOrigen || !nombreDestino
+              || (origenTipo === 'lugar' && !direccionOrigen.trim())
+              || (destinoTipo === 'lugar' && !direccionDestino.trim())
+            : false;
+
+  const tituloBoton = pantallaActual === 'ruta'
+    ? 'Continuar'
+    : pantallaActual === 'alternativas'
+      ? 'Continuar'
+      : pantallaActual === 'paradas'
+        ? 'Elegir fechas'
+        : pantallaActual === 'fechas'
+          ? 'Continuar'
+          : pantallaActual === 'vehiculo'
+            ? 'Continuar'
+            : guardando ? 'Publicando…'
+              : 'Publicar ' + (fechasSeleccionadas.length > 1
+                ? fechasSeleccionadas.length + ' viajes'
+                : 'viaje');
+
+  const continuar = () => {
+    if (pantallaActual === 'ruta') {
+      void avanzarAAlternativas();
+      return;
+    }
+    if (pantallaActual === 'alternativas') {
+      if (rutaSeleccionadaId && rutaPolyline) setPantallaActual('paradas');
+      return;
+    }
+    if (pantallaActual === 'paradas') {
+      setPantallaActual('fechas');
+      return;
+    }
+    if (pantallaActual === 'fechas') {
+      continuarDesdeFechas();
+      return;
+    }
+    if (pantallaActual === 'vehiculo') {
+      if (validarPaso(2)) setPantallaActual('condiciones');
+      return;
+    }
+    if (pantallaActual === 'condiciones') {
+      if (validarPaso(3)) void publicar();
+    }
+  };
+
+  const seleccionarFechasCalendario = (seleccion: { fecha: string; fechas?: string[] }) => {
+    const fechas = seleccion.fechas ?? (seleccion.fecha ? [seleccion.fecha] : []);
+    if (fechas.length > 31) {
+      mostrarAviso('Demasiadas fechas', 'Podés publicar hasta 31 viajes en una misma operación.');
+      setFechasSeleccionadas(fechas.slice(0, 31));
+      return;
+    }
+    setFechasSeleccionadas(fechas);
+    actualizarErrores(actuales => ({ ...actuales, fecha: '' }));
+  };
+
   return (
     <ScreenContainer>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView
-        ref={scrollPublicacionRef}
-        contentContainerStyle={styles.contenido}
-        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-        nestedScrollEnabled
-        scrollEventThrottle={16}
-        keyboardShouldPersistTaps="always"
-        keyboardDismissMode="on-drag"
-      >
-        <Encabezado titulo="Publicar un viaje" subtitulo="Compartí los asientos disponibles de tu recorrido" onVolver={onVolver} />
-        <IndicadorPasosPublicacion paso={pasoPublicacion} />
-        {pasoPublicacion === 1 && (
-          <PasoRutaPublicacion
-            fecha={fechaDia}
-            errorFecha={errorFechaVisible}
-            hora={horaSalida}
-            errorHora={errorHoraVisible}
-            origenTipo={origenTipo}
-            destinoTipo={destinoTipo}
-            origenLocalidad={origenLocalidad}
-            destinoLocalidad={destinoLocalidad}
-            origenEvento={origenEvento}
-            destinoEvento={destinoEvento}
-            errorOrigen={erroresCampos.origen}
-            errorDestino={erroresCampos.destino}
-            onCambiarFecha={fecha => {
-              setFechaDia(fecha);
-              actualizarErrores(actuales => ({ ...actuales, fecha: '' }));
-            }}
-            onAbrirHora={abrirSelectorHora}
-            onCambiarTipo={seleccionarTipo}
-            onSeleccionarLocalidad={seleccionarLocalidad}
-            onAbrirEventos={selectorEventos.abrirSelector}
-            onIntercambiar={intercambiarExtremos}
+        <ScrollView
+          ref={scrollPublicacionRef}
+          contentContainerStyle={styles.contenido}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="always"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
+          <Encabezado
+            titulo={titulos[pantallaActual].titulo}
+            subtitulo={titulos[pantallaActual].subtitulo}
+            onVolver={volverPantallaAnterior}
           />
-        )}
+          <IndicadorPasosPublicacion paso={pasoIndicadorPublicacion} />
 
-        {pasoPublicacion === 2 && !moneda.configuracion && (
-          <View style={{ padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-            <Text style={{ color: colors.text, fontSize: 13, lineHeight: 19 }}>
-              {moneda.cargando
-                ? 'Estamos verificando la moneda habilitada para nuevas publicaciones…'
-                : moneda.error}
-            </Text>
-            {moneda.error ? (
-              <BotonPrincipal titulo="Reintentar" onPress={moneda.reintentar} secundario compacto style={{ marginTop: spacing.sm }} />
-            ) : null}
-          </View>
-        )}
+          {pantallaActual === 'ruta' ? (
+            <>
+            <PasoRutaPublicacion
+              origenLocalidad={origenLocalidad}
+              destinoLocalidad={destinoLocalidad}
+              origenDireccion={direccionOrigen}
+              destinoDireccion={direccionDestino}
+              origenEvento={origenEvento}
+              destinoEvento={destinoEvento}
+              errorOrigen={errorOrigen || erroresCampos.origen || erroresCampos.origenDireccion || errorDireccionOrigen}
+              errorDestino={errorDestino || erroresCampos.destino || erroresCampos.destinoDireccion || errorDireccionDestino}
+              onSeleccionarLocalidad={seleccionarLocalidad}
+              onAbrirEventos={extremo => {
+                selectorEventos.buscarInline(extremo, '');
+                selectorEventos.abrirSelector(extremo);
+              }}
+              onIntercambiar={intercambiarRuta}
+              buscarUbicaciones={servicios.buscarUbicacionesPublicacion}
+              obtenerDetalleUbicacion={servicios.obtenerDetalleUbicacionPublicacion}
+              obtenerUbicacionPorCoordenadas={servicios.obtenerUbicacionPorCoordenadasPublicacion}
+            />
+            </>
+          ) : null}
 
-        {pasoPublicacion === 2 && moneda.configuracion && cargandoVehiculos && (
-          <View style={styles.panelFlotaPublicacion}>
-            <View style={styles.panelFlotaCabecera}>
-              <ActivityIndicator color={colors.primary} />
-              <View style={styles.panelFlotaTextos}>
-                <Text style={styles.panelFlotaTitulo}>Cargando tus vehículos</Text>
-              </View>
-            </View>
-          </View>
-        )}
+          {pantallaActual === 'alternativas' ? (
+            <>
+              {rutasCargando ? (
+                <View style={styles.panelFlotaPublicacion}>
+                  <Text style={styles.estadoRutas}>Buscando recorridos en Google Maps…</Text>
+                  <SkeletonVehiculos cantidad={1} />
+                </View>
+              ) : errorRutas ? (
+                <View style={styles.errorRutas}>
+                  <Icono nombre="map" tamano={22} color={colors.textMuted} />
+                  <Text style={styles.estadoRutas}>{errorRutas}</Text>
+                  <BotonPrincipal
+                    titulo="Reintentar"
+                    onPress={() => { void consultarAlternativas(); }}
+                    variante="texto"
+                    compacto
+                  />
+                </View>
+              ) : (
+                <MapaAlternativasPublicacion
+                  rutas={rutasAlternativas}
+                  seleccionadaId={rutaSeleccionadaId}
+                  onSeleccionar={seleccionarRuta}
+                />
+              )}
+            </>
+          ) : null}
 
-        {pasoPublicacion === 2 && moneda.configuracion && !cargandoVehiculos && vehiculosConductor.length === 0 && !gestionFlotaAbierta && (
-          <View style={styles.panelFlotaPublicacion}>
-            <View style={styles.panelFlotaCabecera}>
-              <View style={styles.panelFlotaIcono}>
-                <Icono nombre="car-front" tamano={21} color={colors.primaryDark} />
-              </View>
-              <View style={styles.panelFlotaTextos}>
-                <Text style={styles.panelFlotaTitulo}>
-                  {errorVehiculos ? 'No pudimos cargar tus vehículos' : 'Asociá tu primer vehículo'}
-                </Text>
-                {errorVehiculos ? <Text style={styles.panelFlotaDetalle}>{errorVehiculos}</Text> : null}
-              </View>
-            </View>
-            {errorVehiculos ? (
-              <BotonPrincipal
-                titulo="Reintentar carga"
-                secundario
-                compacto
-                onPress={() => { void cargarVehiculosConductor(); }}
+          {pantallaActual === 'paradas' ? (
+            <ParadasSugeridasPublicacion
+              sugerencias={sugerenciasParadas}
+              seleccionadas={paradasViaje}
+              onAlternar={alternarParada}
+              onAgregar={detalles.agregarParadaNombre}
+              onEliminar={detalles.eliminarParada}
+            />
+          ) : null}
+
+          {pantallaActual === 'fechas' ? (
+            <View style={styles.seccionFechas}>
+              <CalendarPicker
+                fecha={fechaDia}
+                fechas={fechasSeleccionadas}
+                seleccionMultiple
+                permitirRango={false}
+                minDate={fechaLocalActual()}
+                placeholder="Elegí uno o varios días"
+                onChange={seleccionarFechasCalendario}
               />
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Asociar un vehículo para publicar este viaje"
-              accessibilityHint="Abre la administración de vehículos sin cerrar el formulario de publicación."
-              onPress={() => setGestionFlotaAbierta(true)}
-              style={styles.panelFlotaAccion}
-            >
-              <Icono nombre="plus" tamano={17} color={colors.onPrimary} />
-              <Text style={styles.panelFlotaAccionTexto}>Asociar vehículo ahora</Text>
-            </Pressable>
-          </View>
-        )}
+              {fechasSeleccionadas.length ? (
+                <View style={styles.fechasElegidas}>
+                  <View style={styles.fechasChips}>
+                    {fechasSeleccionadas.map(fecha => (
+                      <View key={fecha} style={styles.fechaChip}>
+                        <Text style={styles.fechaChipTexto}>{etiquetaFecha(fecha)}</Text>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={'Quitar fecha ' + etiquetaFecha(fecha)}
+                          onPress={() => setFechasSeleccionadas(fechasSeleccionadas.filter(item => item !== fecha))}
+                          hitSlop={6}
+                        >
+                          <Icono nombre="x" tamano={13} color={colors.primaryDark} />
+                        </Pressable>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+              <View style={styles.horaBloque}>
+                <View style={styles.programacionCabeceraHora}>
+                  <Icono nombre="clock" tamano={18} color={colors.primaryDark} />
+                  <Text style={styles.programacionTitulo}>Hora de salida</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={'Hora de salida: ' + horaSalida}
+                  onPress={abrirSelectorHora}
+                  style={styles.selectorHora}
+                >
+                  <Text style={styles.horaTexto}>{horaSalida} hs</Text>
+                  <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} />
+                </Pressable>
+              </View>
+              {fechaErronea ? <Text style={styles.errorCampo}>{fechaErronea}</Text> : null}
+              {horaErronea ? <Text style={styles.errorCampo}>{horaErronea}</Text> : null}
+            </View>
+          ) : null}
 
-        {pasoPublicacion === 2 && moneda.configuracion && !cargandoVehiculos && vehiculosConductor.length > 0 && !gestionFlotaAbierta && (
-          <>
-            <PasoVehiculoPrecioPublicacion
-              vehiculosRegistrados={vehiculosConductor}
-              vehiculoSeleccionadoId={vehiculoId}
-              onSeleccionarVehiculo={seleccionarVehiculoRegistrado}
-              tipoVehiculo={tipoVehiculo}
-              asientos={asientos}
-              errorAsientos={erroresCampos.asientos}
-              onAsientosChange={valor => {
-                setAsientos(valor);
-                actualizarErrores(actuales => ({ ...actuales, asientos: '' }));
+          {pantallaActual === 'vehiculo' ? (
+            <>
+              {!moneda.configuracion ? (
+                <View style={styles.panelFlotaPublicacion}>
+                  <Text style={styles.estadoRutas}>
+                    {moneda.cargando
+                      ? 'Estamos verificando la moneda habilitada para nuevas publicaciones…'
+                      : moneda.error}
+                  </Text>
+                  {moneda.error ? (
+                    <BotonPrincipal titulo="Reintentar" onPress={moneda.reintentar} secundario compacto />
+                  ) : null}
+                </View>
+              ) : null}
+
+              {cargandoVehiculos ? (
+                <View style={styles.panelFlotaPublicacion}>
+                  <SkeletonVehiculos cantidad={2} />
+                </View>
+              ) : moneda.configuracion ? (
+                <PasoVehiculoPrecioPublicacion
+                  vehiculoSeleccionado={vehiculosConductor.find(item => item.id === vehiculoId) ?? null}
+                  onAbrirSelectorVehiculos={() => {
+                    Keyboard.dismiss();
+                    setSelectorVehiculosAbierto(true);
+                  }}
+                  errorVehiculo={erroresCampos.vehiculo}
+                  errorVehiculos={errorVehiculos}
+                  onReintentarVehiculos={() => { void cargarVehiculosConductor(); }}
+                  asientosNoDisponibles={asientosNoDisponibles}
+                  onAsientosNoDisponiblesChange={setAsientosNoDisponibles}
+                  asientosOcupadosConductor={asientosOcupadosConductor}
+                  onAsientosOcupadosConductorChange={setAsientosOcupadosConductor}
+                  precio={precio}
+                  monedaCodigo={moneda.configuracion.codigo}
+                  monedaDecimales={Math.min(2, moneda.configuracion.decimales)}
+                  errorPrecio={erroresCampos.precio}
+                  errorAsientos={erroresCampos.asientos}
+                  onPrecioChange={valor => {
+                    setPrecio(valor);
+                    actualizarErrores(actuales => ({ ...actuales, precio: '' }));
+                  }}
+                  consultandoPrecioReferencia={consultandoPrecioReferencia}
+                  precioReferencia={precioReferencia}
+                  reservaAutomatica={reservaAutomatica}
+                  onReservaAutomaticaChange={setReservaAutomatica}
+                  metodosPagoSeleccionados={metodosPagoSeleccionados}
+                  errorPago={erroresCampos.pago}
+                  onAlternarMetodoPago={alternarMetodoPago}
+                  deshabilitado={guardando}
+                />
+              ) : null}
+            </>
+          ) : null}
+
+          {pantallaActual === 'condiciones' ? (
+            <PasoCondicionesViajePublicacion
+              descripcion={descripcion}
+              onDescripcionChange={setDescripcion}
+              paradas={paradasViaje}
+              nuevaParada={detalles.nuevaParada}
+              onNuevaParadaChange={detalles.setNuevaParada}
+              onAgregarParada={detalles.agregarParada}
+              onEliminarParada={detalles.eliminarParada}
+              aceptaPaquetes={aceptaPaquetes}
+              onAceptaPaquetesChange={setAceptaPaquetes}
+              aceptaEquipaje={aceptaEquipaje}
+              onAceptaEquipajeChange={setAceptaEquipaje}
+              aceptaMascotas={aceptaMascotas}
+              onAceptaMascotasChange={setAceptaMascotas}
+              condicionesMascotas={condicionesMascotas}
+              errorMascotas={erroresCampos.mascotas}
+              onCondicionesMascotasChange={valor => {
+                setCondicionesMascotas(valor);
+                actualizarErrores(actuales => ({ ...actuales, mascotas: '' }));
               }}
-              asientosNoDisponibles={asientosNoDisponibles}
-              onAsientosNoDisponiblesChange={setAsientosNoDisponibles}
-              precio={precio}
-              monedaCodigo={moneda.configuracion.codigo}
-              monedaNombre={moneda.configuracion.nombre}
-              monedaDecimales={moneda.configuracion.decimales}
-              incrementoPrecio={moneda.configuracion.incrementoPrecio}
-              errorPrecio={erroresCampos.precio}
-              onPrecioChange={valor => {
-                setPrecio(valor);
-                actualizarErrores(actuales => ({ ...actuales, precio: '' }));
+              aceptaBebes={aceptaBebes}
+              onAceptaBebesChange={setAceptaBebes}
+              condicionesBebes={condicionesBebes}
+              errorBebes={erroresCampos.bebes}
+              onCondicionesBebesChange={valor => {
+                setCondicionesBebes(valor);
+                actualizarErrores(actuales => ({ ...actuales, bebes: '' }));
               }}
-              consultandoPrecioReferencia={consultandoPrecioReferencia}
-              precioReferencia={precioReferencia}
-              metodosPagoSeleccionados={metodosPagoSeleccionados}
-              errorPago={erroresCampos.pago}
-              onAlternarMetodoPago={alternarMetodoPago}
-              onCampoEnfocado={desplazarCampoEnfocado}
               deshabilitado={guardando}
+              mostrarEditorRecorrido
+              mostrarParadas={false}
             />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Administrar vehículos"
-              accessibilityHint="Permite asociar otro vehículo o editar los que ya tenés sin salir de la publicación."
-              onPress={() => setGestionFlotaAbierta(true)}
-              style={styles.panelFlotaFila}
-            >
-              <View style={styles.panelFlotaIcono}>
-                <Icono nombre="car-front" tamano={18} color={colors.primaryDark} />
-              </View>
-              <View style={styles.panelFlotaTextos}>
-                <Text style={styles.panelFlotaTitulo}>¿Necesitás otro vehículo?</Text>
-                <Text style={styles.panelFlotaDetalle}>Administrá tu flota sin perder los datos de este viaje.</Text>
-              </View>
-              <Icono nombre="chevron-right" tamano={18} color={colors.primaryDark} />
-            </Pressable>
-          </>
-        )}
+          ) : null}
 
-        {pasoPublicacion === 2 && moneda.configuracion && gestionFlotaAbierta && (
-          <View style={styles.panelFlotaPublicacion}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Volver a los datos del viaje"
-              onPress={() => {
-                setGestionFlotaAbierta(false);
-                void cargarVehiculosConductor();
-              }}
-              style={styles.panelFlotaVolver}
-            >
-              <Icono nombre="chevron-left" tamano={17} color={colors.primaryDark} />
-              <Text style={styles.panelFlotaVolverTexto}>Volver a los datos del viaje</Text>
-            </Pressable>
-            <GestionVehiculosConductor
-              servicios={serviciosFlota}
-              puedeAsociar={true}
-              onFlotaCambiada={actualizarVehiculoFlota}
+        </ScrollView>
+
+        {!tecladoVisible ? (
+          <View style={styles.footerAcciones}>
+            <BotonPrincipal
+              titulo={tituloBoton}
+              onPress={continuar}
+              cargando={guardando || (rutasCargando && pantallaActual === 'alternativas')}
+              deshabilitado={botonDeshabilitado}
+              style={styles.botonContinuar}
             />
           </View>
-        )}
-
-        {pasoPublicacion === 3 && (
-          <PasoCondicionesViajePublicacion
-            onCampoEnfocado={desplazarCampoEnfocado}
-            descripcion={descripcion}
-            onDescripcionChange={setDescripcion}
-            paradas={paradasViaje}
-            nuevaParada={nuevaParada}
-            onNuevaParadaChange={setNuevaParada}
-            onAgregarParada={agregarParadaInicial}
-            onEliminarParada={detalles.eliminarParada}
-            aceptaPaquetes={aceptaPaquetes}
-            onAceptaPaquetesChange={setAceptaPaquetes}
-            aceptaMascotas={aceptaMascotas}
-            onAceptaMascotasChange={setAceptaMascotas}
-            condicionesMascotas={condicionesMascotas}
-            errorMascotas={erroresCampos.mascotas}
-            onCondicionesMascotasChange={valor => {
-              setCondicionesMascotas(valor);
-              actualizarErrores(actuales => ({ ...actuales, mascotas: '' }));
-            }}
-            aceptaBebes={aceptaBebes}
-            onAceptaBebesChange={setAceptaBebes}
-            condicionesBebes={condicionesBebes}
-            errorBebes={erroresCampos.bebes}
-            onCondicionesBebesChange={valor => {
-              setCondicionesBebes(valor);
-              actualizarErrores(actuales => ({ ...actuales, bebes: '' }));
-            }}
-            deshabilitado={guardando}
-          />
-        )}
-
-        {pasoPublicacion === 4 && moneda.configuracion && vehiculosConductor.find(v => v.id === vehiculoId) ? (
-          <View style={{ padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md }}>
-            <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '700' }}>VEHÍCULO SELECCIONADO</Text>
-            <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '800', marginTop: 4 }}>
-              {vehiculosConductor.find(v => v.id === vehiculoId)?.marca_modelo}
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>
-              {vehiculosConductor.find(v => v.id === vehiculoId)?.patente}
-            </Text>
-          </View>
-        ) : null}
-
-        {pasoPublicacion === 4 && moneda.configuracion && (
-          <PasoResumenPublicacion
-            fechaDia={fechaDia} horaSalida={horaSalida}
-            origenTipo={origenTipo} destinoTipo={destinoTipo}
-            origenLocalidad={origenLocalidad} destinoLocalidad={destinoLocalidad}
-            origenEvento={origenEvento} destinoEvento={destinoEvento}
-            tipoVehiculo={tipoVehiculo} asientos={asientos}
-            asientosNoDisponibles={asientosNoDisponibles}
-            precio={precio} monedaCodigo={moneda.configuracion.codigo}
-            monedaDecimales={moneda.configuracion.decimales}
-            metodosPago={metodosPagoSeleccionados} descripcion={descripcion}
-            paradas={paradasViaje} aceptaPaquetes={aceptaPaquetes}
-            aceptaMascotas={aceptaMascotas} condicionesMascotas={condicionesMascotas}
-            aceptaBebes={aceptaBebes} condicionesBebes={condicionesBebes}
-            onEditarRuta={() => setPasoPublicacion(1)}
-            onEditarVehiculo={() => setPasoPublicacion(2)}
-            onEditarCondiciones={() => setPasoPublicacion(3)}
-          />
-        )}
-      </ScrollView>
-        {!(pasoPublicacion === 3 && tecladoVisible) ? (
-        <View style={styles.footerAcciones}>
-          <AccionesPasoPublicacion
-            paso={pasoPublicacion}
-            guardando={guardando}
-            continuarDeshabilitado={(pasoPublicacion === 1 && Boolean(errorFechaVisible || errorHoraVisible)) || (pasoPublicacion === 2 && (!moneda.configuracion || cargandoVehiculos || gestionFlotaAbierta || !vehiculoId || !vehiculosConductor.some(v => v.id === vehiculoId)))}
-            onVolver={() => {
-              Keyboard.dismiss();
-              setPasoPublicacion(actual => actual === 4 ? 3 : actual === 3 ? 2 : 1);
-            }}
-            onContinuar={pasoPublicacion === 4 ? publicar : avanzarPasoPublicacion}
-          />
-        </View>
         ) : null}
       </KeyboardAvoidingView>
 
+      <Modal
+        visible={selectorVehiculosAbierto}
+        animationType="none"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setSelectorVehiculosAbierto(false)}
+      >
+        <MisVehiculosScreen
+          onVolver={() => setSelectorVehiculosAbierto(false)}
+          puedeAsociar
+          modoSeleccion
+          onSeleccionarVehiculo={vehiculoElegido => seleccionarVehiculoRegistrado(vehiculoElegido.id)}
+          onFlotaCambiada={actualizarVehiculoFlota}
+        />
+      </Modal>
+
       <TarjetaViajePublicado
         viaje={viajePublicado}
+        cantidadViajes={cantidadViajesPublicados}
         posterRef={posterRef}
         compartiendo={compartiendo}
         enlace={enlaceViajePublicado}
@@ -647,8 +921,8 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
         horaVisible={horaSelectorVisible}
         hora={horaTemporal}
         onCambiarHora={setHoraTemporal}
-        onConfirmarHora={() => {
-          confirmarHora();
+        onConfirmarHora={hora => {
+          confirmarHora(hora);
           actualizarErrores(actuales => ({ ...actuales, hora: '' }));
         }}
         onCerrarHora={() => setHoraSelectorVisible(false)}
@@ -659,4 +933,3 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     </ScreenContainer>
   );
 }
-

@@ -1,18 +1,16 @@
 # Archivo: backend/test_soporte_persistencia_compatibilidad.py
 """Verifica las fachadas históricas de persistencia de Soporte."""
 
-from modulos.soporte import (
-    repositorio_actividad as compatibilidad_actividad,
-    repositorio_actividad_panel as compatibilidad_actividad_panel,
-    repositorio_calificaciones as compatibilidad_calificaciones,
-    repositorio_catalogos_panel as compatibilidad_catalogos,
-    repositorio_moderacion as compatibilidad_moderacion,
-    repositorio_reservas_panel as compatibilidad_reservas,
-    repositorio_resumen as compatibilidad_resumen,
-    repositorio_tickets as compatibilidad_tickets,
-    repositorio_usuarios_panel as compatibilidad_usuarios,
-    repositorio_viajes_panel as compatibilidad_viajes,
-)
+from modulos.soporte import repositorio_tickets as compatibilidad_tickets
+import modulos.soporte.persistencia.actividad as compatibilidad_actividad
+import modulos.soporte.persistencia.actividad_panel as compatibilidad_actividad_panel
+import modulos.soporte.persistencia.calificaciones as compatibilidad_calificaciones
+import modulos.soporte.persistencia.catalogos_panel as compatibilidad_catalogos
+import modulos.soporte.persistencia.moderacion as compatibilidad_moderacion
+import modulos.soporte.persistencia.reservas_panel as compatibilidad_reservas
+import modulos.soporte.persistencia.resumen as compatibilidad_resumen
+import modulos.soporte.persistencia.usuarios_panel as compatibilidad_usuarios
+import modulos.soporte.persistencia.viajes_panel as compatibilidad_viajes
 from modulos.soporte.persistencia import (
     actividad,
     actividad_panel,

@@ -13,6 +13,7 @@
 // Tarjeta compacta de viaje compartido: ruta, salida, evento, conductor y acciones.
 
 import React, { useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Pressable, Text, View } from 'react-native';
 import type { Ride } from '../domain/Ride';
 import { formatearPrecio } from '../../../core/utils/formato';
@@ -31,6 +32,8 @@ import {
   horaLlegadaEstimada,
   debeMostrarProvinciaEnRuta,
   duracionLegible,
+  textoSalePronto,
+  etiquetaLugaresLibres,
   minutosParaSalida,
   resumenAsientos,
   normalizarAsientosDisponibles,
@@ -114,9 +117,7 @@ export const TripCard = React.memo(function TripCard({
   const salidaVencida = minutos !== null && minutos < 0;
   const asientosLibres = normalizarAsientosDisponibles(viaje.asientosLibres);
   const sinAsientos = asientosLibres === 0;
-  const etiquetaPlazasCompacta = asientosLibres === 0
-    ? 'Sin plazas libres'
-    : asientosLibres === 1 ? '1 plaza libre' : `${asientosLibres} plazas libres`;
+  const etiquetaLugaresCompacta = etiquetaLugaresLibres(asientosLibres);
   const asientosTotales = typeof viaje.asientosTotales === 'number'
     && Number.isFinite(viaje.asientosTotales)
     && viaje.asientosTotales > 0
@@ -140,10 +141,13 @@ export const TripCard = React.memo(function TripCard({
     || (salidaVencida && !['finalizado', 'completo'].includes(estadoViajeNormalizado));
   const estadoNoReservable = salidaVencida || ['cancelado', 'finalizado', 'completo'].includes(estadoViajeNormalizado);
   const esViajePropio = Boolean(usuarioId && viaje.conductorId && viaje.conductorId === usuarioId);
-  const precioSinInformar = esViajePropio && viaje.precio <= 0;
-  const precioVisible = precioSinInformar
-    ? 'A confirmar'
-    : formatearPrecio(viaje.precio, viaje.monedaCodigo, viaje.monedaDecimales);
+  const precioGratis = Number(viaje.precio) === 0;
+  const precioSinInformar = esViajePropio && !Number.isFinite(Number(viaje.precio));
+  const precioVisible = precioGratis
+    ? 'GRATIS'
+    : precioSinInformar
+      ? 'A confirmar'
+      : formatearPrecio(viaje.precio, viaje.monedaCodigo, viaje.monedaDecimales);
   const etiquetaPrecio = esViajePropio ? 'Precio de tu publicación' : 'Por pasajero';
   const puedeVerSolicitud = !esViajePropio && solicitudEnviada && Boolean(onVerSolicitudEnviada);
   const puedeReservar = !soloConsulta && Boolean(onSolicitarReserva) && !esViajePropio && !reservaAceptada && !solicitudEnviada && !estadoNoReservable && !sinAsientos;
@@ -172,14 +176,14 @@ export const TripCard = React.memo(function TripCard({
   const accesibilidad = [
     `Viaje por el recorrido ${rutaCompacta}`,
     fecha,
-    mostrarSalePronto ? (minutos !== null && minutos > 0 ? `Sale pronto, en ${duracionLegible(minutos)}` : 'Sale pronto') : '',
+    mostrarSalePronto ? textoSalePronto(minutos) : '',
     eventoNombre ? `Evento: ${eventoNombre}` : '',
     precioSinInformar
       ? 'Precio de tu publicación a confirmar'
-      : (precioVisible + (esViajePropio ? ' en tu publicación' : ' por asiento')),
+      : (precioVisible + (esViajePropio ? ' en tu publicación' : ' por lugar')),
     resumenAsientos(asientosLibres),
     salidaVencida ? 'La salida de este viaje ya pasó' : '',
-    soloConsulta ? 'Solo consulta: podés ver el detalle del viaje, sin solicitar asientos.' : '',
+    soloConsulta ? 'Solo consulta: podés ver el detalle del viaje, sin pedir lugares.' : '',
     esViajePropio ? 'Este es tu viaje. No podés reservarlo como pasajero.' : '',
     viaje.aceptaMascotas === true ? 'Acepta mascotas' : '',
     viaje.aceptaBebes === true ? 'Acepta bebés' : '',
@@ -214,29 +218,33 @@ export const TripCard = React.memo(function TripCard({
               `Conductor ${viaje.conductor}`,
               viaje.conductorVerificado ? 'Conductor verificado' : '',
               calificacion ? `Calificación ${calificacion}` : '',
+              mostrarSalePronto ? textoSalePronto(minutos) : '',
             ].filter(Boolean).join('. ')}
             accessibilityHint={expandida
               ? 'Contrae los detalles del viaje.'
               : 'Expande los detalles del viaje sin salir de la lista.'}
             accessibilityState={{ expanded: expandida }}
-            onPress={() => setExpandida(actual => !actual)}
+            onPress={() => {
+              void Haptics.selectionAsync()?.catch(() => undefined);
+              setExpandida(actual => !actual);
+            }}
             style={({ pressed }) => [styles.resumenCompacto, pressed && styles.resumenCompactoPresionado]}
           >
             <View style={styles.compactaCabecera}>
               <View style={styles.compactaRutaGrupo}>
                 <Text style={styles.compactaHora} numberOfLines={1}>{horaSalidaCompacta}</Text>
                 <View style={styles.compactaSeparadorVertical} />
-                <Text style={styles.compactaRuta} numberOfLines={1} ellipsizeMode="tail">
+                <Text style={styles.compactaRuta} numberOfLines={expandida ? 2 : 1} ellipsizeMode="tail">
                   {rutaCompacta}
                 </Text>
               </View>
               <View style={styles.compactaPrecio}>
-                <Text style={styles.compactaPrecioEtiqueta}>{esViajePropio ? 'Tu publicación' : 'Por plaza'}</Text>
+                <Text style={styles.compactaPrecioEtiqueta}>{esViajePropio ? 'Tu publicación' : 'Por lugar'}</Text>
                 <View style={styles.compactaPrecioFila}>
                   <Text style={styles.compactaPrecioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
                     {precioVisible}
                   </Text>
-                  <Icono nombre="chevron-right" tamano={17} color={colors.primaryDark} />
+                  <Icono nombre={expandida ? 'chevron-up' : 'chevron-down'} tamano={17} color={colors.primaryDark} />
                 </View>
               </View>
             </View>
@@ -248,8 +256,19 @@ export const TripCard = React.memo(function TripCard({
               </View>
               <View style={styles.compactaDato}>
                 <Icono nombre="users" tamano={14} color={colors.textMuted} />
-                <Text style={styles.compactaDatoTexto} numberOfLines={1}>{etiquetaPlazasCompacta}</Text>
+                <Text
+                  style={[styles.compactaDatoTexto, asientosLibres === 1 && !estadoNoReservable && styles.compactaUltimoLugar]}
+                  numberOfLines={1}
+                >
+                  {etiquetaLugaresCompacta}
+                </Text>
               </View>
+              {calificacion ? (
+                <View style={styles.compactaDato}>
+                  <Icono nombre="star" tamano={13} color={colors.warning} />
+                  <Text style={styles.compactaDatoTexto} numberOfLines={1}>{calificacion}</Text>
+                </View>
+              ) : null}
               {textoEstadoNoDisponible ? (
                 <View style={[
                   styles.compactaEstado,
@@ -278,7 +297,7 @@ export const TripCard = React.memo(function TripCard({
               ) : mostrarSalePronto ? (
                 <View style={styles.compactaEstado}>
                   <Icono nombre="zap" tamano={13} color={TRIP_CARD_COLORS.prontoTexto} />
-                  <Text style={[styles.compactaEstadoTexto, { color: TRIP_CARD_COLORS.prontoTexto }]}>Sale pronto</Text>
+                  <Text style={[styles.compactaEstadoTexto, { color: TRIP_CARD_COLORS.prontoTexto }]}>{textoSalePronto(minutos)}</Text>
                 </View>
               ) : null}
             </View>
@@ -286,6 +305,9 @@ export const TripCard = React.memo(function TripCard({
             {expandida && llegadaEstimada ? (
               <Text style={styles.compactaLlegada} numberOfLines={1}>
                 Llegada aprox.: {llegadaEstimada}
+                {typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0
+                  ? ` · ${duracionLegible(viaje.duracionMinutos)} de viaje`
+                  : ''}
               </Text>
             ) : null}
           </Pressable>
@@ -312,6 +334,21 @@ export const TripCard = React.memo(function TripCard({
               <Text style={styles.estadoViajeDetallePropio}>Gestioná las solicitudes desde Mis viajes</Text>
             </View>
           ) : null}
+            {!compacta ? (
+            <View style={styles.cabeceraSalida}>
+              <Text style={styles.horaSalida}>{horaSalidaCompacta}</Text>
+              <View
+                style={styles.precioResumen}
+                accessibilityLabel={precioSinInformar
+                  ? 'Precio de tu publicación: a confirmar'
+                  : `${etiquetaPrecio}: ${precioVisible}`}
+              >
+                <Text style={styles.precioEtiqueta}>{etiquetaPrecio}</Text>
+                <Text style={styles.precioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{precioVisible}</Text>
+              </View>
+            </View>
+            ) : null}
+          {!compacta ? (
           <View style={styles.filaRuta}>
             <View style={styles.rutaTexto}>
               <View pointerEvents="none" style={styles.lineaRutaVertical} />
@@ -343,13 +380,17 @@ export const TripCard = React.memo(function TripCard({
               </View>
             ) : null}
           </View>
+          ) : null}
 
+          {!compacta || eventoNombre ? (
           <View style={styles.filaMetadata}>
+            {!compacta ? (
             <View style={styles.chipMetadata} accessible accessibilityLabel={fecha}>
-              <View accessible={false}><Icono nombre="clock" tamano={14} color={TRIP_CARD_COLORS.grisTexto} /></View>
-              <Text style={styles.chipMetadataTexto} numberOfLines={1} ellipsizeMode="tail">{fecha}</Text>
+              <View accessible={false}><Icono nombre="calendar" tamano={14} color={TRIP_CARD_COLORS.grisTexto} /></View>
+              <Text style={styles.chipMetadataTexto} numberOfLines={1} ellipsizeMode="tail">{fechaSalidaCompacta}</Text>
             </View>
-            {typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0 ? (
+            ) : null}
+            {!compacta && typeof viaje.duracionMinutos === 'number' && viaje.duracionMinutos > 0 ? (
               <View style={styles.chipDuracion} accessible accessibilityLabel={`Duración estimada del viaje: aproximadamente ${duracionLegible(viaje.duracionMinutos)}`}>
                 <Icono nombre="map-pin" tamano={14} color={TRIP_CARD_COLORS.marron} />
                 <Text style={styles.chipDuracionTexto} numberOfLines={1}>Aprox. {duracionLegible(viaje.duracionMinutos)}</Text>
@@ -362,6 +403,15 @@ export const TripCard = React.memo(function TripCard({
               </View>
             ) : null}
           </View>
+          ) : null}
+          {viaje.paradas && viaje.paradas.length > 0 ? (
+            <View style={styles.paradasViaje} accessibilityLabel={"Paradas intermedias: " + viaje.paradas.join(", ")}>
+              <Icono nombre="map-pin" tamano={13} color={colors.textMuted} />
+              <Text style={styles.paradasViajeTexto} numberOfLines={2}>
+                {"Pasa por " + viaje.paradas.join(" · ")}
+              </Text>
+            </View>
+          ) : null}
           {(viaje.aceptaMascotas === true || viaje.aceptaBebes === true) ? (
             <View
               style={styles.politicasViaje}
@@ -394,7 +444,8 @@ export const TripCard = React.memo(function TripCard({
               </Text>
             ) : null}
 
-          {/* Jerarquía de decisión: primero disponibilidad real, luego precio por plaza. */}
+          {/* Jerarquía de decisión: primero disponibilidad real, luego precio por lugar. */}
+          {!compacta ? (
           <View style={styles.resumenViaje}>
             <View style={styles.disponibilidad}>
               <Icono nombre="users" tamano={17} color={TRIP_CARD_COLORS.grisTexto} />
@@ -413,16 +464,8 @@ export const TripCard = React.memo(function TripCard({
                 ) : null}
               </View>
             </View>
-            <View
-              style={styles.precioResumen}
-              accessibilityLabel={precioSinInformar
-                ? 'Precio de tu publicación: a confirmar'
-                : `${etiquetaPrecio}: ${precioVisible}`}
-            >
-              <Text style={styles.precioEtiqueta}>{etiquetaPrecio}</Text>
-              <Text style={styles.precioValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{precioVisible}</Text>
-            </View>
           </View>
+          ) : null}
 
           <View style={styles.separador} />
 
@@ -526,7 +569,9 @@ export const TripCard = React.memo(function TripCard({
                       ? 'Viaje no disponible'
                       : sinAsientos
                         ? 'No hay lugares disponibles'
-                        : 'Elegir asientos para reservar por ' + formatearPrecio(viaje.precio, viaje.monedaCodigo, viaje.monedaDecimales) + ' por persona'
+                        : precioGratis
+                          ? 'Elegir asientos para reservar gratis'
+                          : 'Elegir asientos para reservar por ' + formatearPrecio(viaje.precio, viaje.monedaCodigo, viaje.monedaDecimales) + ' por persona'
             }
             accessibilityHint={soloConsulta ? 'Abre el detalle completo del viaje. La selección de asientos está deshabilitada en este modo.' : esViajePropio ? 'Este viaje fue publicado desde tu cuenta. Gestioná las solicitudes desde Mis viajes.' : seguimientoDisponible ? 'Abre el seguimiento del viaje.' : puedeVerSolicitud ? 'Abre Mis reservas para consultar esta solicitud.' : salidaVencida ? 'Este viaje ya salió y no admite nuevas reservas.' : estadoNoReservable ? 'Este viaje ya no admite reservas.' : sinAsientos ? 'No quedan lugares para reservar.' : 'Abre la selección de asientos y revisá el precio antes de confirmar.'}
             variante={accionPrincipalInteractiva ? 'principal' : 'secundario'}
@@ -547,22 +592,22 @@ export const TripCard = React.memo(function TripCard({
             labelStyle={styles.botonReservaTexto}
           />
 
+          <View style={compacta ? styles.accionesSecundarias : undefined}>
           {!soloConsulta && viaje.aceptaPaquetes && onSolicitarPaquete && !salidaVencida && !['cancelado', 'finalizado'].includes(estadoViajeNormalizado) ? (
             <BotonAccion
-              label="Enviar un paquete"
+              label={compacta ? 'Paquete' : 'Enviar un paquete'}
               accessibilityLabel={`Enviar un paquete en el viaje de ${origen.ciudad} a ${destino.ciudad}`}
               variante="secundario"
               compacto
               onPress={() => onSolicitarPaquete(viaje)}
               leadingIcon={<Icono nombre="package" tamano={17} color={colors.primaryDark} />}
-              trailingIcon={<Icono nombre="chevron-right" tamano={19} color={colors.primaryDark} />}
-              style={styles.botonPaquete}
+              style={[styles.botonPaquete, compacta && styles.accionEnFila]}
             />
           ) : null}
           {onCompartir && viaje.asientosLibres > 0 && !salidaVencida
             && !['cancelado', 'finalizado'].includes(estadoViajeNormalizado) ? (
             <BotonAccion
-              label="Compartir por WhatsApp"
+              label={compacta ? 'Compartir' : 'Compartir por WhatsApp'}
               accessibilityLabel={`Compartir viaje de ${origen.ciudad} a ${destino.ciudad} por WhatsApp`}
               variante="secundario"
               compacto
@@ -570,9 +615,10 @@ export const TripCard = React.memo(function TripCard({
               disabled={compartiendo}
               onPress={() => onCompartir(viaje)}
               leadingIcon={<Icono nombre="share-2" tamano={17} color={colors.primaryDark} />}
-              style={styles.botonCompartir}
+              style={[styles.botonCompartir, compacta && styles.accionEnFila]}
             />
           ) : null}
+          </View>
         </View>
         ) : null}
           </>

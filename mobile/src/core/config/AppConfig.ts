@@ -20,6 +20,9 @@ type GoogleOAuthConfig = { webClientId?: string; iosClientId?: string };
 
 const googleOAuth = Constants.expoConfig?.extra?.googleOAuth as GoogleOAuthConfig | undefined;
 
+type AuthConfig = { appleSignInEnabled?: boolean };
+const authConfig = Constants.expoConfig?.extra?.auth as AuthConfig | undefined;
+
 /** Única fuente de configuración de backend, OAuth y red para la app móvil. */
 export const AppConfig = {
   apiBaseUrl: resolverUrlBase({
@@ -37,5 +40,8 @@ export const AppConfig = {
   google: {
     webClientId: googleOAuth?.webClientId?.trim() ?? '',
     iosClientId: googleOAuth?.iosClientId?.trim() ?? '',
+  },
+  auth: {
+    appleSignInEnabled: authConfig?.appleSignInEnabled !== false,
   },
 } as const;

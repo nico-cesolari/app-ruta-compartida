@@ -27,72 +27,73 @@ def _conexion(monkeypatch, con):
             nombre TEXT, telefono TEXT, ciudad TEXT, nombre_confirmado INTEGER
         );
         CREATE TEMP TABLE roles_usuario (usuario_id TEXT, rol TEXT);
-        CREATE TABLE viajes (
+        CREATE TEMP TABLE viajes (
             id TEXT, conductor_id TEXT, origen TEXT, destino TEXT,
             fecha_salida TEXT, estado TEXT
         );
-        CREATE TABLE solicitudes_reserva (
+        CREATE TEMP TABLE solicitudes_reserva (
             id TEXT, viaje_id TEXT, pasajero_id TEXT,
             cantidad_asientos INTEGER, asientos_ids TEXT, estado TEXT,
             creado TEXT, actualizado TEXT, metodo_pago TEXT
         );
-        CREATE TABLE tickets_soporte (
+        CREATE TEMP TABLE tickets_soporte (
             id TEXT, usuario_id TEXT, email TEXT
         );
-        CREATE TABLE eventos (
+        CREATE TEMP TABLE eventos (
             id TEXT, nombre TEXT, ubicacion TEXT, fecha_inicio TEXT,
             descripcion TEXT, imagen_url TEXT, icono TEXT, creado TEXT,
             es_demo INTEGER, creador_id TEXT
         );
-        CREATE TABLE metodos_pago (
+        CREATE TEMP TABLE metodos_pago (
             id TEXT, usuario_id TEXT, tipo TEXT, finalidad TEXT,
             titular TEXT, marca TEXT, ultimos4 TEXT, principal INTEGER, creado TEXT
         );
-        CREATE TABLE paquetes (
+        CREATE TEMP TABLE paquetes (
             id TEXT, usuario_id TEXT, viaje_id TEXT, viaje_resumen TEXT,
             descripcion TEXT, tamano TEXT, peso_kg REAL, estado TEXT,
             sena_seguridad REAL, estado_pago_sena TEXT, metodo_pago_sena TEXT,
             creado TEXT, pago_sena_id TEXT
         );
-        CREATE TABLE licencias_conducir (
+        CREATE TEMP TABLE licencias_conducir (
             usuario_id TEXT, nombre_completo TEXT, estado TEXT, vencimiento TEXT,
             motivo TEXT, validada_en TEXT, imagen TEXT,
             revision_manual_por TEXT, revision_manual_en TEXT,
             revision_manual_motivo TEXT
         );
-        CREATE TABLE pagos_sena_excedentes (
+        CREATE TEMP TABLE pagos_sena_excedentes (
             id TEXT, pago_id TEXT, paquete_id TEXT, importe_centavos INTEGER,
             moneda_codigo TEXT, estado_conciliacion TEXT, registrado_en TEXT
         );
-        CREATE TABLE pagos_sena_reintegros (
+        CREATE TEMP TABLE pagos_sena_reintegros (
             id TEXT, pago_id TEXT, paquete_id TEXT, importe_centavos INTEGER,
             moneda_codigo TEXT, motivo TEXT, estado TEXT, registrado_en TEXT,
             resuelto_en TEXT, referencia_reintegro TEXT, solicitado_por TEXT,
-            solicitado_en TEXT, estado_proveedor TEXT, ultimo_error TEXT,
+            solicitado_en TEXT, estado_proveedor TEXT, lease_token TEXT,
+            lease_hasta INTEGER NOT NULL DEFAULT 0, ultimo_error TEXT,
             detalle_estado TEXT
         );
-        CREATE TABLE reportes_mensajes (
+        CREATE TEMP TABLE reportes_mensajes (
             id TEXT, autor_id TEXT, chat_tipo TEXT, mensaje_id TEXT, creado TEXT
         );
-        CREATE TABLE mensajes (id TEXT, autor_id TEXT, contenido TEXT);
-        CREATE TABLE mensajes_amigos (id TEXT, autor_id TEXT, contenido TEXT);
-        CREATE TABLE revisiones_reportes (
+        CREATE TEMP TABLE mensajes (id TEXT, autor_id TEXT, contenido TEXT);
+        CREATE TEMP TABLE mensajes_amigos (id TEXT, autor_id TEXT, contenido TEXT);
+        CREATE TEMP TABLE revisiones_reportes (
             reporte_id TEXT, estado TEXT
         );
-        CREATE TABLE usuarios_bloqueados (
+        CREATE TEMP TABLE usuarios_bloqueados (
             bloqueador_id TEXT, bloqueado_id TEXT, creado TEXT
         );
-        CREATE TABLE calificaciones (
+        CREATE TEMP TABLE calificaciones (
             destinatario_id TEXT, rol_destinatario TEXT, puntaje INTEGER, creado TEXT
         );
-        CREATE TABLE actividades_usuario (
+        CREATE TEMP TABLE actividades_usuario (
             id TEXT, creado TEXT, usuario_id TEXT, tipo TEXT, detalle TEXT, referencia_id TEXT
         );
-        CREATE TABLE actividad_sistema (
+        CREATE TEMP TABLE actividad_sistema (
             id TEXT, creado TEXT, usuario_id TEXT, metodo TEXT, ruta TEXT,
             accion TEXT, estado_http INTEGER, actor_tipo TEXT, actor_identificador TEXT
         );
-        CREATE TABLE notificaciones (
+        CREATE TEMP TABLE notificaciones (
             id TEXT, usuario_id TEXT, tipo TEXT, titulo TEXT, cuerpo TEXT,
             referencia_tipo TEXT, referencia_id TEXT, leida INTEGER, creado TEXT
         );

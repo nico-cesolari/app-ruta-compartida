@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../../../core/theme/theme';
 import { Icono } from '../Icono';
+import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 import type { FormularioDatosPasajeroProps } from './TiposPasoPasajerosReserva';
 
 const estiloEtiqueta = {
@@ -77,7 +78,7 @@ export function FormularioDatosPasajeroReserva({
             <Icono nombre="search" tamano={16} color={colors.textMuted} />
             <TextInput
               value={busquedaGuardados}
-              onChangeText={setBusquedaGuardados}
+              onChangeText={valor => setBusquedaGuardados(limitarCaracteresUnicode(valor, 100))}
               placeholder="Nombre o apellido"
               placeholderTextColor={colors.textMuted}
               autoCapitalize="words"

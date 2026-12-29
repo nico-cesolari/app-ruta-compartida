@@ -24,7 +24,7 @@ export {
   fechaLegible,
   tipoTicketDesdeMotivo,
 } from './application/CatalogoAyuda';
-export { filaDesdeSolicitud, filaDesdeViaje } from './data/MapearViajeReportable';
+export { filaDesdeSolicitud, filaDesdeViaje } from './application/MapearViajeReportable';
 export { TicketSoporteRepositoryHttp } from './data/TicketSoporteRepositoryHttp';
 
 export { useReporteAyudaSoporte } from './presentation/useReporteAyudaSoporte';

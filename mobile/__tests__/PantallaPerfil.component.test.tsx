@@ -18,6 +18,11 @@ jest.mock('../src/presentation/components/ScreenContainer', () => {
       ReactMock.createElement(NativeView, null, children),
   };
 });
+jest.mock('../src/presentation/components/auth/Entrada', () => ({
+  useEntradaSplash: () => ({
+    reiniciarAnimacionesEntrada: jest.fn(),
+  }),
+}));
 jest.mock('../src/presentation/components/Avatar', () => ({ Avatar: () => null }));
 jest.mock('../src/presentation/components/Icono', () => ({ Icono: () => null }));
 jest.mock('../src/presentation/components/DialogoAplicacion', () => ({ DialogoAplicacion: () => null }));
@@ -26,6 +31,7 @@ const mockUseAuth = jest.mocked(useAuth);
 const mockUseIdioma = jest.mocked(useIdioma);
 const onEditar = jest.fn();
 const onNotificaciones = jest.fn();
+const onRoles = jest.fn();
 
 function prepararPerfil() {
   mockUseAuth.mockReturnValue({
@@ -51,6 +57,7 @@ function prepararPerfil() {
       onConfiguracion={jest.fn()}
       onNotificaciones={onNotificaciones}
       onAyuda={jest.fn()}
+      onRoles={onRoles}
     />,
   );
 }
@@ -65,7 +72,8 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Nombre')).toBeTruthy();
     expect(screen.getByText('Teléfono')).toBeTruthy();
-    expect(screen.getByText('Descripción')).toBeTruthy();
+    expect(screen.getByText('Sobre mí')).toBeTruthy();
+    expect(screen.queryByText('Ciudad')).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Editar Teléfono. Estado: pendiente' }));
     expect(onEditar).toHaveBeenCalledTimes(1);
 
@@ -87,6 +95,16 @@ describe('ProfileScreen', () => {
     expect(screen.queryByText('Amigos e invitaciones')).toBeNull();
     expect(screen.queryByText('Invitaciones')).toBeNull();
     expect(screen.queryByText('Invitar amigos')).toBeNull();
+  });
+
+  it('permite abrir Roles y permisos y deja Mochilero como próximamente', () => {
+    prepararPerfil();
+
+    fireEvent.press(screen.getByRole('button', { name: /Roles y permisos/ }));
+
+    expect(onRoles).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('PRÓXIMAMENTE')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Modo mochilero/ })).toBeNull();
   });
 
   it('muestra solo el acceso Notificaciones, sin la etiqueta larga anterior', () => {

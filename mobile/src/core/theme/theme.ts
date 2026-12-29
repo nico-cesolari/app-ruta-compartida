@@ -118,8 +118,31 @@ export const illustrationColors = {
 
 /** Estilos de mapa oscuro compartidos por las pantallas que usan react-native-maps. */
 export const mapStyles: {
+  claro: { elementType?: string; featureType?: string; stylers: { color: string }[] }[];
   oscuro: { elementType?: string; featureType?: string; stylers: { color: string }[] }[];
 } = {
+  claro: [
+    { elementType: 'geometry', stylers: [{ color: '#F6F4F0' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#263247' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#FFFEFC' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#14213D' }] },
+    { featureType: 'administrative.neighborhood', elementType: 'labels.text.fill', stylers: [{ color: '#A64B00' }] },
+    { featureType: 'administrative.land_parcel', elementType: 'geometry.stroke', stylers: [{ color: '#E6E0D8' }] },
+    { featureType: 'administrative.land_parcel', elementType: 'labels.text.fill', stylers: [{ color: '#5F6675' }] },
+    { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#F1EDE7' }] },
+    { featureType: 'landscape.man_made.building', elementType: 'geometry.fill', stylers: [{ color: '#E9DFD2' }] },
+    { featureType: 'landscape.man_made.building', elementType: 'geometry.stroke', stylers: [{ color: '#D6C7B7' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#F0F1EA' }] },
+    { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#EFE9E0' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#DDEBE2' }] },
+    { featureType: 'poi.business', elementType: 'labels.text.fill', stylers: [{ color: '#5F6675' }] },
+    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#FFFEFC' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#5F6675' }] },
+    { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#F1D9C3' }] },
+    { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#E8B784' }] },
+    { featureType: 'road.local', elementType: 'geometry', stylers: [{ color: '#FFFEFC' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#DCE4EF' }] },
+  ],
   oscuro: [
     { elementType: 'geometry', stylers: [{ color: colors.mapDarkGeometry }] },
     { elementType: 'labels.text.fill', stylers: [{ color: colors.mapDarkLabel }] },

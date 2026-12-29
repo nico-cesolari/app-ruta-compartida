@@ -22,7 +22,7 @@ from modulos.viajes.asientos import (
 from modulos.viajes.estados_viaje import EstadoViaje
 from modulos.viajes.modelos import ViajeBody
 from modulos.viajes.persistencia import publicacion as repositorio
-from modulos.identidad.persistencia.vehiculos import obtener_vehiculo_activo_para_publicacion
+from modulos.identidad.api import obtener_vehiculo_activo_para_publicacion
 
 
 class ErrorPublicacion(ValueError):
@@ -46,6 +46,52 @@ class GestorPublicacionViaje:
         self._bloquear = bloquear or bloquear_recurso
 
     # CU-005: Coordina la validación y publicación de un viaje ofrecido por el conductor.
+    def ejecutar_lote(
+        self, body: ViajeBody, fechas_salida: list[str], usuario: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Publica varias salidas individuales en una única transacción."""
+        fechas = list(dict.fromkeys(str(fecha).strip() for fecha in fechas_salida))
+        if not 1 <= len(fechas) <= 31 or any(not fecha for fecha in fechas):
+            raise ErrorPublicacion("Seleccioná entre 1 y 31 fechas de salida válidas.")
+        sufijo_horario = body.fecha_salida[10:]
+        if not sufijo_horario.startswith("T"):
+            raise ErrorPublicacion("La publicación por varias fechas requiere una hora de salida válida.")
+        cuerpos = [
+            body.model_copy(update={"fecha_salida": fecha + sufijo_horario})
+            for fecha in fechas
+        ]
+        instantes = [_validar_publicacion(item) for item in cuerpos]
+        if len(set(instantes)) != len(instantes):
+            raise ErrorPublicacion("No repitas una fecha y hora de salida.")
+        viajes: list[dict[str, Any]] = []
+        with self._abrir_conexion() as con:
+            for item, fecha in zip(cuerpos, instantes):
+                viaje_id = uuid.uuid4().hex
+                self._bloquear(con, f"cuenta:{usuario['google_id']}")
+                self._autorizar_rol(con, usuario["google_id"], "conductor")
+                vehiculo = obtener_vehiculo_activo_para_publicacion(con, usuario["google_id"], item.vehiculo_id)
+                item = item.model_copy(update={"tipo_vehiculo": vehiculo["tipo_vehiculo"]})
+                modelo = vehiculo["marca_modelo"]
+                _validar_capacidad_vehiculo(item, modelo, vehiculo.get("asientos_pasajeros"))
+                origen, destino = _resolver_extremos(con, item)
+                datos = _datos_viaje(item, usuario["google_id"], viaje_id, fecha, origen, destino)
+                datos.update({
+                    "vehiculo_id": vehiculo.get("id"),
+                    "vehiculo_marca_modelo_snapshot": vehiculo.get("marca_modelo"),
+                    "vehiculo_anio_snapshot": vehiculo.get("anio"),
+                    "vehiculo_patente_snapshot": vehiculo.get("patente"),
+                    "vehiculo_color_snapshot": vehiculo.get("color"),
+                    "vehiculo_foto_snapshot": vehiculo.get("foto_vehiculo"),
+                    "vehiculo_version_snapshot": vehiculo.get("version"),
+                })
+                self._repositorio.insertar_viaje(con, datos)
+                layout, bloqueados, ocupados_conductor, disponibles, estado = _preparar_asientos(item, modelo)
+                _guardar_asientos(con, viaje_id, layout, bloqueados, disponibles, estado, self._repositorio, ocupados_conductor)
+                self._repositorio.insertar_paradas(con, _datos_paradas(item.paradas, viaje_id, usuario["google_id"]))
+                registrar_actividad(con, usuario["google_id"], "viaje_publicado", "Publicaste un viaje", f"{origen[0]} → {destino[0]}", viaje_id)
+                viajes.append(obtener_viaje(con, viaje_id))
+        return viajes
+
     def ejecutar(self, body: ViajeBody, usuario: dict[str, Any]) -> dict[str, Any]:
         fecha = _validar_publicacion(body)
         viaje_id = uuid.uuid4().hex
@@ -61,7 +107,7 @@ class GestorPublicacionViaje:
             # nunca de un valor libre enviado por el cliente.
             body = body.model_copy(update={"tipo_vehiculo": vehiculo["tipo_vehiculo"]})
             modelo = vehiculo["marca_modelo"]
-            _validar_capacidad_vehiculo(body, modelo)
+            _validar_capacidad_vehiculo(body, modelo, vehiculo.get('asientos_pasajeros'))
             origen, destino = _resolver_extremos(con, body)
             datos = _datos_viaje(body, usuario["google_id"], viaje_id, fecha, origen, destino)
             if vehiculo:
@@ -75,8 +121,11 @@ class GestorPublicacionViaje:
                     "vehiculo_version_snapshot": vehiculo.get("version"),
                 })
             self._repositorio.insertar_viaje(con, datos)
-            layout, bloqueados, disponibles, estado = _preparar_asientos(body, modelo)
-            _guardar_asientos(con, viaje_id, layout, bloqueados, disponibles, estado, self._repositorio)
+            layout, bloqueados, ocupados_conductor, disponibles, estado = _preparar_asientos(body, modelo)
+            _guardar_asientos(
+                con, viaje_id, layout, bloqueados, disponibles, estado,
+                self._repositorio, ocupados_conductor,
+            )
             self._repositorio.insertar_paradas(con, _datos_paradas(body.paradas, viaje_id, usuario["google_id"]))
             registrar_actividad(con, usuario["google_id"], "viaje_publicado",
                                 "Publicaste un viaje", f"{origen[0]} → {destino[0]}", viaje_id)
@@ -118,9 +167,22 @@ def _validar_condiciones(body: ViajeBody) -> None:
         )
 
 
-def _validar_capacidad_vehiculo(body: ViajeBody, modelo: str | None) -> None:
-    """Evita publicar más plazas que las que admite la cabina del vehículo registrado."""
+def _validar_capacidad_vehiculo(
+    body: ViajeBody,
+    modelo: str | None,
+    capacidad_registrada: int | None = None,
+) -> None:
+    """Evita publicar más plazas que las registradas para el vehículo."""
     tipo = clasificar_tipo_vehiculo(modelo_para_layout(body.tipo_vehiculo, modelo))
+
+    if capacidad_registrada is not None:
+        capacidad = int(capacidad_registrada)
+        if body.asientos_totales > capacidad:
+            raise ErrorPublicacion(
+                f"Este vehículo tiene {capacidad} asientos para pasajeros registrados. "
+                "Reducí la cantidad de asientos del viaje."
+            )
+
     if tipo == "camion" and body.asientos_totales > 2:
         raise ErrorPublicacion(
             "La cabina de un camión admite hasta dos plazas para pasajeros, además del conductor."
@@ -156,6 +218,8 @@ def _datos_viaje(body, conductor_id: str, viaje_id: str, fecha: str, origen, des
     datos.update(_datos_capacidad(body))
     datos.update(_datos_condiciones(body))
     datos.update(_datos_coordenadas(body))
+    datos["reserva_automatica"] = int(body.reserva_automatica)
+    datos["polyline_ruta"] = body.polyline_ruta
     return datos
 
 
@@ -194,6 +258,7 @@ def _datos_capacidad(body: ViajeBody) -> dict[str, Any]:
 def _datos_condiciones(body: ViajeBody) -> dict[str, Any]:
     return {
         "acepta_paquetes": int(body.acepta_paquetes),
+        "acepta_equipaje": int(body.acepta_equipaje),
         "acepta_mascotas": int(body.acepta_mascotas),
         "condiciones_mascotas": body.condiciones_mascotas.strip() if body.acepta_mascotas else "",
         "acepta_bebes": int(body.acepta_bebes),
@@ -212,9 +277,14 @@ def _preparar_asientos(body: ViajeBody, modelo: str | None):
     modelo_layout = modelo_para_layout(body.tipo_vehiculo, modelo)
     layout = _resolver_layout(body, modelo_layout)
     bloqueados = _validar_asientos_iniciales(layout, body.asientos_no_disponibles)
-    disponibles = body.asientos_totales - len(bloqueados)
+    ocupados_conductor = _validar_asientos_iniciales(
+        layout, body.asientos_ocupados_conductor, etiqueta="ocupado",
+    )
+    if set(bloqueados).intersection(ocupados_conductor):
+        raise ErrorPublicacion("Un asiento no puede estar deshabilitado y ocupado a la vez.")
+    disponibles = body.asientos_totales - len(bloqueados) - len(ocupados_conductor)
     estado = EstadoViaje.desde("publicado").ajustar_disponibilidad(disponibles)
-    return layout, bloqueados, disponibles, estado.valor
+    return layout, bloqueados, ocupados_conductor, disponibles, estado.valor
 
 
 def _resolver_layout(body: ViajeBody, modelo: str | None) -> list[dict]:
@@ -227,23 +297,26 @@ def _resolver_layout(body: ViajeBody, modelo: str | None) -> list[dict]:
     return generar_layout_asientos(body.asientos_totales, modelo)
 
 
-def _validar_asientos_iniciales(layout: list[dict], no_disponibles: list[str]) -> list[str]:
+def _validar_asientos_iniciales(
+    layout: list[dict], identificadores: list[str], etiqueta: str = "no disponibles",
+) -> list[str]:
     ids_pasajeros = {asiento["id"] for asiento in layout if asiento.get("rol") == "pasajero"}
-    if len(set(no_disponibles)) != len(no_disponibles):
-        raise ErrorPublicacion("Hay asientos no disponibles repetidos.")
-    if any(asiento_id not in ids_pasajeros for asiento_id in no_disponibles):
-        raise ErrorPublicacion("Uno de los asientos no disponibles no pertenece al plano de este vehículo.")
-    return no_disponibles
+    if len(set(identificadores)) != len(identificadores):
+        raise ErrorPublicacion(f"Hay asientos {etiqueta} repetidos.")
+    if any(asiento_id not in ids_pasajeros for asiento_id in identificadores):
+        raise ErrorPublicacion(f"Uno de los asientos {etiqueta} no pertenece al plano de este vehículo.")
+    return identificadores
 
 
 def _guardar_asientos(
     con, viaje_id: str, layout, bloqueados, disponibles: int, estado: str,
-    repositorio_publicacion=None,
+    repositorio_publicacion=None, ocupados_conductor: list[str] | None = None,
 ) -> None:
     destino = repositorio if repositorio_publicacion is None else repositorio_publicacion
     destino.guardar_asientos_iniciales(
         con, viaje_id, json.dumps(layout, ensure_ascii=False),
         json.dumps(bloqueados, ensure_ascii=False), disponibles, estado,
+        json.dumps(ocupados_conductor or [], ensure_ascii=False),
     )
 
 

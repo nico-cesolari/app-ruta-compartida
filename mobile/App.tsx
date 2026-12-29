@@ -7,6 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import './src/core/location/ChatLocationTask';
+// Apaga servicios GPS de viaje heredados; el seguimiento actual funciona solo en primer plano.
+import './src/core/location/SeguimientoViajeTask';
 
 import { AuthProvider } from './src/presentation/context/AuthContext';
 import { TemaProvider, useTema } from './src/presentation/context/TemaContext';

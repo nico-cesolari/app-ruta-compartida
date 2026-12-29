@@ -20,6 +20,7 @@ def es_enlace_mercado_pago_seguro(referencia: object) -> bool:
 
     try:
         url = urlparse(referencia.strip())
+        # RN-067: El enlace de Mercado Pago solo puede usar HTTPS y dominios oficiales.
         return (
             url.scheme == "https"
             and url.netloc.lower() in _DOMINIOS_MERCADO_PAGO
