@@ -114,7 +114,7 @@ describe('TabBar — navegación Liquid Glass', () => {
     const icono = getByTestId('icono-pestana-mis-viajes');
     expect(icono.props.width).toBe(32);
     expect(icono.props.height).toBe(32);
-    expect(icono.props.strokeWidth).toBe(2);
+    expect(icono.props.strokeWidth).toBe(3.2);
     expect(icono.props.stroke).toBe('#A65A24');
     expect(icono.props.fill).toBe('none');
     expect(getByTestId('icono-pestana-mis-viajes-superficie-2').props.fill).toBe('#A65A24');

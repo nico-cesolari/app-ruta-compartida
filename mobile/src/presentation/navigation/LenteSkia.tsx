@@ -69,16 +69,19 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
           {CAR_FRONT_ICON_GEOMETRY.surfaces.map((d, index) => (
             <Group key={`surface-${index}`}>
               {activo ? <Path path={d} color={color} style="fill" /> : null}
-              <Path path={d} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
+              <Path path={d} color={color} style="stroke" strokeWidth={3.2} strokeCap="round" strokeJoin="round" />
             </Group>
           ))}
           {CAR_FRONT_ICON_GEOMETRY.details.map((detail, index) => (
             <Path key={`detail-${index}`} path={detail.d}
               color={activo ? '#F7EBE1' : color} style="stroke"
-              strokeWidth={2 * (detail.strokeWidthFactor ?? 1)} strokeCap="round" strokeJoin="round" />
+              strokeWidth={3.2 * (detail.strokeWidthFactor ?? 1)} strokeCap="round" strokeJoin="round" />
           ))}
           {CAR_FRONT_ICON_GEOMETRY.wheels.map((d, index) => (
-            <Path key={`wheel-${index}`} path={d} color={color} style="fill" />
+            <Group key={`wheel-${index}`}>
+              <Path path={d} color={color} style="fill" />
+              <Path path={d} color={color} style="stroke" strokeWidth={3.2} strokeCap="round" strokeJoin="round" />
+            </Group>
           ))}
         </Group>
       ) : (

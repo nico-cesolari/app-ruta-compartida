@@ -109,7 +109,7 @@ const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: 
       <CarFrontIcon
         testID={testID}
         size={32}
-        strokeWidth={2}
+        strokeWidth={3.2}
         color={color}
         fillColor={activo ? color : 'none'}
         detailColor={activo ? '#F7EBE1' : color}
