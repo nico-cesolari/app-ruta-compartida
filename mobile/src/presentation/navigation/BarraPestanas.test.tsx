@@ -106,7 +106,7 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(queryByText('Mis reservas')).toBeNull();
   });
 
-  it('usa Lucide CarFront de 32px y trazo 2 en Mis viajes', () => {
+  it('usa CarFrontIcon reutilizable de 32px y trazo 2 en Mis viajes', () => {
     const { getByTestId } = renderTabBar({
       activa: 'mis-viajes', esConductor: true, onCambiar: jest.fn(),
     });
@@ -116,6 +116,9 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(icono.props.height).toBe(32);
     expect(icono.props.strokeWidth).toBe(2);
     expect(icono.props.stroke).toBe('#A65A24');
+    expect(icono.props.fill).toBe('none');
+    expect(getByTestId('icono-pestana-mis-viajes-superficie-2').props.fill).toBe('#A65A24');
+    expect(getByTestId('icono-pestana-mis-viajes-detalle-0').props.stroke).toBe('#F7EBE1');
   });
 
   it('rellena el icono de Perfil hasta su borde inferior durante la selección', () => {

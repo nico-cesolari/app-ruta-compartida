@@ -3,6 +3,7 @@ import React from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
 import { Canvas, Circle, Fill, Group, Paint, Path, RuntimeShader, Skia, Text, matchFont } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { CAR_FRONT_ICON_GEOMETRY } from '../components/CarFrontIcon';
 
 const BANDA = 15;   // px desde el filo donde curva
 const FUERZA = 7;   // cuánto curva
@@ -31,8 +32,8 @@ half4 main(float2 p) {
 
 export interface ItemLente {
   id: string; etiqueta: string; cuenta: number;
-  forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string;
-  soloTrazo?: boolean; tamano?: number;
+  forma?: string; detalle?: string; huecoLleno?: boolean; relleno?: string;
+  componente?: 'carFront';
 }
 
 interface Props {
@@ -59,17 +60,37 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
 
   return (
     <Group origin={{ x, y }} transform={escala}>
-      <Group transform={item.soloTrazo
-        ? [{ translateX: x - (item.tamano ?? 24) / 2 }, { translateY: y - (item.tamano ?? 24) / 2 }, { scale: (item.tamano ?? 24) / 24 }]
-        : [{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}
-      >
-        {!item.soloTrazo && activo ? <Path path={item.relleno ?? item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
-        <Path path={item.forma} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
-        {!item.soloTrazo && item.detalle ? (
-          <Path path={item.detalle} color={activo ? '#F7EBE1' : color}
-            style={activo && item.huecoLleno ? 'fill' : 'stroke'} strokeWidth={2} strokeCap="round" />
-        ) : null}
-      </Group>
+      {item.componente === 'carFront' ? (
+        <Group transform={[
+          { translateX: x - (32 / 1.14) / 2 },
+          { translateY: y - (32 / 1.14) * CAR_FRONT_ICON_GEOMETRY.height / CAR_FRONT_ICON_GEOMETRY.width / 2 },
+          { scale: (32 / 1.14) / CAR_FRONT_ICON_GEOMETRY.width },
+        ]}>
+          {CAR_FRONT_ICON_GEOMETRY.surfaces.map((d, index) => (
+            <Group key={`surface-${index}`}>
+              {activo ? <Path path={d} color={color} style="fill" /> : null}
+              <Path path={d} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
+            </Group>
+          ))}
+          {CAR_FRONT_ICON_GEOMETRY.details.map((detail, index) => (
+            <Path key={`detail-${index}`} path={detail.d}
+              color={activo ? '#F7EBE1' : color} style="stroke"
+              strokeWidth={2 * (detail.strokeWidthFactor ?? 1)} strokeCap="round" strokeJoin="round" />
+          ))}
+          {CAR_FRONT_ICON_GEOMETRY.wheels.map((d, index) => (
+            <Path key={`wheel-${index}`} path={d} color={color} style="fill" />
+          ))}
+        </Group>
+      ) : (
+        <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>
+          {activo ? <Path path={item.relleno ?? item.forma!.replace('v2M', 'v2ZM')} color={color} /> : null}
+          <Path path={item.forma!} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
+          {item.detalle ? (
+            <Path path={item.detalle} color={activo ? '#F7EBE1' : color}
+              style={activo && item.huecoLleno ? 'fill' : 'stroke'} strokeWidth={2} strokeCap="round" />
+          ) : null}
+        </Group>
+      )}
       <Text x={x - letra.measureText(item.etiqueta).width / 2} y={y + 17}
         text={item.etiqueta} font={letra} color={color} />
       {item.cuenta > 0 ? (
