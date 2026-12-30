@@ -7,13 +7,13 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BlurView } from 'expo-blur';
 import {
-  Image, PanResponder, Platform, Pressable, StyleSheet, Text, View,
+  PanResponder, Platform, Pressable, StyleSheet, Text, View,
   useWindowDimensions, type LayoutRectangle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Mask, Path, Rect } from 'react-native-svg';
 import Animated, {
-  interpolate, interpolateColor, useAnimatedProps, useAnimatedStyle, useSharedValue,
+  useAnimatedProps, useAnimatedStyle, useSharedValue,
   withSpring, withTiming, Easing, type SharedValue,
 } from 'react-native-reanimated';
 import { useRefraccion } from '../hooks/useRefraccion';
@@ -82,17 +82,13 @@ const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: 
   globo: { forma: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' },
   persona: { forma: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
   navegacion: { forma: 'M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8Z', detalle: 'M11.1 12.9 20.5 3.5' },
-  auto: { forma: 'M5 16.5 6.2 9.8c.2-.9 1-1.5 1.9-1.5h7.8c.9 0 1.7.6 1.9 1.5l1.2 6.7a1.5 1.5 0 0 1-1.5 1.8H6.5a1.5 1.5 0 0 1-1.5-1.8Z', detalle: 'M5.8 13.5h12.4 M8 18.3v1 M16 18.3v1' },
+  auto: {
+    forma: 'M3 8 5 10 6.5 6.3A2 2 0 0 1 8.4 5h7.25a2 2 0 0 1 1.85 1.3L19 10l2-2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+    detalle: 'M3 10h18 M7 14h.01 M17 14h.01 M5 18v2 M19 18v2',
+  },
 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedImage = Animated.createAnimatedComponent(Image);
-const GROSOR_AUTO = [
-  { x: -0.65, y: 0 },
-  { x: 0.65, y: 0 },
-  { x: 0, y: -0.65 },
-  { x: 0, y: 0.65 },
-] as const;
 
 const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: {
   tipo: TipoIcono; activo: boolean; testID: string;
@@ -104,42 +100,6 @@ const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: 
 
   useEffect(() => { relleno.value = withTiming(activo ? 1 : 0, { duration: 120 }); }, [activo, relleno]);
   const propsRelleno = useAnimatedProps(() => ({ fillOpacity: relleno.value }));
-  const estiloAutoTinte = useAnimatedStyle(() => ({
-    tintColor: interpolateColor(
-      relleno.value,
-      [0, 1],
-      [COLOR_INACTIVO, COLOR_ACTIVO],
-    ),
-  }));
-  const estiloAutoEscala = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(relleno.value, [0, 1], [1, 1.12]) }],
-  }));
-
-  if (tipo === 'auto') {
-    return (
-      <Animated.View style={[styles.iconoAutoContenedor, estiloAutoEscala]}>
-        {GROSOR_AUTO.map((desplazamiento, indice) => (
-          <AnimatedImage
-            key={indice}
-            source={require('../../assets/auto-icono.png')}
-            resizeMode="contain"
-            style={[
-              styles.iconoAutoCapa,
-              estiloAutoTinte,
-              { transform: [{ translateX: desplazamiento.x }, { translateY: desplazamiento.y }] },
-            ]}
-          />
-        ))}
-        <AnimatedImage
-          testID={testID}
-          source={require('../../assets/auto-icono.png')}
-          resizeMode="contain"
-          style={[styles.iconoAutoCapa, estiloAutoTinte]}
-        />
-      </Animated.View>
-    );
-  }
-
   return (
     <View>
       <Svg testID={testID} width={TAMANO_ICONO} height={TAMANO_ICONO} viewBox="0 0 24 24" fill="none">
@@ -212,7 +172,7 @@ export function TabBar({
 
   // Lista estable: la burbuja solo se redibuja si cambia algo de verdad.
   const itemsLente = useMemo(() => pestanas.map(p => ({
-    id: p.id, etiqueta: p.etiqueta, ...ICONOS[p.icono], imagenAuto: p.icono === 'auto',
+    id: p.id, etiqueta: p.etiqueta, ...ICONOS[p.icono],
     cuenta: p.id === 'mensajes' ? chatsNoLeidos
       : p.id === 'reservas' || p.id === 'mis-viajes' ? reservasPendientes : 0,
   })), [pestanas, chatsNoLeidos, reservasPendientes]);
@@ -520,17 +480,6 @@ const styles = StyleSheet.create({
   pestana: { flex: 1, minWidth: 0, height: ALTO_PILDORA, alignItems: 'center', justifyContent: 'center' },
   lupa: { width: `${AUMENTO * 100}%`, alignItems: 'center' },
   burbuja: { width: 46, height: 30, alignItems: 'center', justifyContent: 'center' },
-  iconoAutoContenedor: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconoAutoCapa: {
-    position: 'absolute',
-    width: 32,
-    height: 32,
-  },
   contador: {
     position: 'absolute', top: -3, right: 2, minWidth: 19, height: 19, paddingHorizontal: 2,
     borderRadius: 10, backgroundColor: COLOR_ACTIVO, borderWidth: 2, borderColor: '#1F2437',
