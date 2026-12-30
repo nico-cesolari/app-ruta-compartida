@@ -36,7 +36,7 @@ interface Props {
   compacta?: boolean;
 }
 
-type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona' | 'auto';
+type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona' | 'mapa';
 
 const COLOR_ACTIVO = '#A65A24';
 const COLOR_INACTIVO = '#6B6B76';
@@ -65,7 +65,7 @@ export function calcularGeometriaPildora(anchoBarra: number, indice: number) {
 }
 
 /** forma: se rellena. detalle: queda calado cuando el ícono está relleno. */
-const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: boolean }> = {
+const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string }> = {
   home: {
     forma: 'M12 2.5c-.7 0-1.4.25-1.9.7L3.65 8.95a3 3 0 0 0-1.05 2.3v7.2A3.55 3.55 0 0 0 6.15 22h11.7a3.55 3.55 0 0 0 3.55-3.55v-7.2a3 3 0 0 0-1.05-2.3L13.9 3.2c-.5-.45-1.2-.7-1.9-.7Z',
     detalle: 'M8.5 15.5h7',
@@ -80,11 +80,15 @@ const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: 
     detalle: 'M13 5v2M13 11v2M13 17v2',
   },
   globo: { forma: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' },
-  persona: { forma: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
+  persona: {
+    forma: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    // El relleno baja hasta el borde exterior; el contorno conserva la silueta original.
+    relleno: 'M19 22v-3a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v3Z M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  },
   navegacion: { forma: 'M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8Z', detalle: 'M11.1 12.9 20.5 3.5' },
-  auto: {
-    forma: 'M3 8 5 10 6.5 6.3A2 2 0 0 1 8.4 5h7.25a2 2 0 0 1 1.85 1.3L19 10l2-2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
-    detalle: 'M3 10h18 M7 14h.01 M17 14h.01 M5 18v2 M19 18v2',
+  mapa: {
+    forma: 'M3 6.75 9 3.5l6 3.25 6-3.25v14.5L15 21l-6-3.25L3 21Z',
+    detalle: 'M9 3.5v14.25 M15 6.75V21',
   },
 };
 
@@ -93,7 +97,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: {
   tipo: TipoIcono; activo: boolean; testID: string;
 }) {
-  const { forma, detalle, huecoLleno } = ICONOS[tipo];
+  const { forma, detalle, huecoLleno, relleno: formaRelleno } = ICONOS[tipo];
   const mascara = `rc-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const color = activo ? COLOR_ACTIVO : COLOR_INACTIVO;
   const relleno = useSharedValue(activo ? 1 : 0);
@@ -113,10 +117,14 @@ const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: 
           </Mask>
         </Defs>
         <AnimatedPath testID={`${testID}-silueta`}
-          // Relleno, el perfil se cierra abajo para cubrir todo el ícono.
-          d={activo && tipo === 'persona' ? forma.replace('v2M', 'v2ZM') : forma} fill={COLOR_ACTIVO} stroke={color}
+          d={activo && formaRelleno ? formaRelleno : activo && tipo === 'persona' ? forma.replace('v2M', 'v2ZM') : forma}
+          fill={COLOR_ACTIVO} stroke={activo && formaRelleno ? 'none' : color}
           strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
           mask={activo && detalle ? `url(#${mascara})` : undefined} animatedProps={propsRelleno} />
+        {activo && formaRelleno ? (
+          <Path testID={`${testID}-contorno`} d={forma} fill="none" stroke={color}
+            strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        ) : null}
         {!activo && detalle ? (
           <Path testID={`${testID}-detalle`} d={detalle} stroke={color} strokeWidth={2}
             strokeLinecap="round" strokeLinejoin="round" />
@@ -155,7 +163,7 @@ export function TabBar({
   const pestanas = useMemo<{ id: TabId; etiqueta: string; icono: TipoIcono }[]>(() => [
     { id: 'home', etiqueta: t('nav.trips'), icono: 'home' },
     esConductor
-      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'auto' }
+      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'mapa' }
       : { id: 'reservas', etiqueta: t('nav.reservations'), icono: 'ticket' },
     { id: 'mensajes', etiqueta: t('nav.messages'), icono: 'globo' },
     { id: 'perfil', etiqueta: t('nav.profile'), icono: 'persona' },

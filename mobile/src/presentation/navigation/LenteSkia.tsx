@@ -31,7 +31,7 @@ half4 main(float2 p) {
 
 export interface ItemLente {
   id: string; etiqueta: string; cuenta: number;
-  forma: string; detalle?: string; huecoLleno?: boolean;
+  forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string;
 }
 
 interface Props {
@@ -59,7 +59,7 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
   return (
     <Group origin={{ x, y }} transform={escala}>
       <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>
-        {activo ? <Path path={item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
+        {activo ? <Path path={item.relleno ?? item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
         <Path path={item.forma} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
         {item.detalle ? (
           <Path path={item.detalle} color={activo ? '#F7EBE1' : color}

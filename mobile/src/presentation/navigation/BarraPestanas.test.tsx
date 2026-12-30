@@ -106,6 +106,29 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(queryByText('Mis reservas')).toBeNull();
   });
 
+  it('usa un mapa plegado y no un auto para la pestaña Mis viajes', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'mis-viajes', esConductor: true, onCambiar: jest.fn(),
+    });
+
+    const silueta = getByTestId('icono-pestana-mis-viajes-silueta');
+    expect(silueta.props.d).toBe('M3 6.75 9 3.5l6 3.25 6-3.25v14.5L15 21l-6-3.25L3 21Z');
+  });
+
+  it('rellena el icono de Perfil hasta su borde inferior durante la selección', () => {
+    const { getByTestId } = renderTabBar({
+      activa: 'perfil', esConductor: true, onCambiar: jest.fn(),
+    });
+
+    const relleno = getByTestId('icono-pestana-perfil-silueta');
+    const contorno = getByTestId('icono-pestana-perfil-contorno');
+
+    expect(relleno.props.d).toBe(
+      'M19 22v-3a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v3Z M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    );
+    expect(contorno.props.d).toBe('M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
+  });
+
   it('mantiene cápsula de 68px y capas hermanas en orden A, B, C', () => {
     const { getByTestId } = renderTabBar({
       activa: 'home', esConductor: false, onCambiar: jest.fn(),
