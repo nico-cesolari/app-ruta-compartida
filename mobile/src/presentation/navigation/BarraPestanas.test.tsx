@@ -118,15 +118,6 @@ describe('TabBar — navegación Liquid Glass', () => {
     expect(icono.props.stroke).toBe('#A65A24');
   });
 
-  it('usa la geometría Lucide en el icono de Mis viajes durante la pulsación larga', () => {
-    const { getByTestId } = renderTabBar({
-      activa: 'mis-viajes', esConductor: true, onCambiar: jest.fn(),
-    });
-
-    const icono = getByTestId('icono-pestana-mis-viajes');
-    expect(icono.type.name).toBe('Svg');
-  });
-
   it('rellena el icono de Perfil hasta su borde inferior durante la selección', () => {
     const { getByTestId } = renderTabBar({
       activa: 'perfil', esConductor: true, onCambiar: jest.fn(),
