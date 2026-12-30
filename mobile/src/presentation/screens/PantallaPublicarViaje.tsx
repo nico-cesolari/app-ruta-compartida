@@ -923,6 +923,9 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
           actualizarErrores(actuales => ({ ...actuales, hora: '' }));
         }}
         onCerrarHora={() => setHoraSelectorVisible(false)}
+        buscarUbicaciones={servicios.buscarUbicacionesPublicacion}
+        obtenerDetalleUbicacion={servicios.obtenerDetalleUbicacionPublicacion}
+        obtenerUbicacionPorCoordenadas={servicios.obtenerUbicacionPorCoordenadasPublicacion}
         avisoVisible={avisoVisible}
         aviso={aviso}
         onCerrarAviso={() => setAvisoVisible(false)}

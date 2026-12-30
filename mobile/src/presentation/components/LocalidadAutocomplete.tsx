@@ -13,6 +13,9 @@ import { limitarCaracteresUnicode } from '../utils/TextoUnicode';
 import type { Evento } from '../../modules/eventos';
 export type { LocalidadArgentina } from '../../domain/entities/LocalidadArgentina';
 
+const LOCALIDADES_EXCLUIDAS_VACIAS: string[] = [];
+const SUGERENCIAS_INICIALES_VACIAS: LocalidadArgentinaModelo[] = [];
+
 
 interface ResultadoGeoRef {
   id?: string;
@@ -67,8 +70,8 @@ function normalizarBusqueda(valor: string): string {
 
 export function SelectorLocalidad({
   placeholder, icono = 'map-pin', mostrarIcono = true, iconoDerecha = false,
-  contenidoDespuesDelCampo, onSeleccionar, target = 'origen', localidadesExcluir = [],
-  value: valorExterno, reservarEspacioDerecho = false, sugerenciasIniciales = [],
+  contenidoDespuesDelCampo, onSeleccionar, target = 'origen', localidadesExcluir = LOCALIDADES_EXCLUIDAS_VACIAS,
+  value: valorExterno, reservarEspacioDerecho = false, sugerenciasIniciales = SUGERENCIAS_INICIALES_VACIAS,
   enfocarAlAbrir = false, onSiguiente, resetKey = 0, ubicacionReferencia,
   rechazada = false, mensajeError, valorAlternativo, eventosInline = [],
   eventosCargandoInline = false, errorEventosInline = null, onBuscarEventosInline,
@@ -86,6 +89,9 @@ export function SelectorLocalidad({
   const valorAlternativoAnteriorRef = useRef<string | null>(valorAlternativo ?? null);
   const [localidadResaltada, setLocalidadResaltada] = useState<LocalidadArgentinaModelo | null>(null);
   const temporizadorResaltado = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ubicacionReferenciaRef = useRef(ubicacionReferencia);
+  ubicacionReferenciaRef.current = ubicacionReferencia;
+  const [consultaResuelta, setConsultaResuelta] = useState('');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(false);
   const [intentoBusqueda, setIntentoBusqueda] = useState(0);
@@ -98,6 +104,7 @@ export function SelectorLocalidad({
     setConsulta('');
     setSeleccionada(null);
     setResultados([]);
+    setConsultaResuelta('');
     setLocalidadResaltada(null);
     setCargando(false);
     setError(false);
@@ -138,6 +145,7 @@ export function SelectorLocalidad({
       setSeleccionada(valorExterno);
       setConsulta(valorExterno.nombre);
       setResultados([]);
+      setConsultaResuelta('');
       setCargando(false);
       setError(false);
     } else {
@@ -146,6 +154,7 @@ export function SelectorLocalidad({
       setSeleccionada(null);
       if (busquedaUnificada && anterior && consultaRef.current === anterior) setConsulta('');
       setResultados([]);
+      setConsultaResuelta('');
       setCargando(false);
       setError(false);
     }
@@ -160,6 +169,7 @@ export function SelectorLocalidad({
       setConsulta(valorAlternativo);
       setSeleccionada(null);
       setResultados([]);
+      setConsultaResuelta('');
       setCargando(false);
       setError(false);
     } else if (busquedaUnificada && anterior && consultaRef.current === anterior) {
@@ -215,9 +225,12 @@ export function SelectorLocalidad({
           esBusquedaVillaMaria && normalizarBusqueda(localidad.nombre) === 'villa maria'
             ? (normalizarBusqueda(localidad.provincia) === 'cordoba' ? 0 : 1)
             : 0;
-        const distancia = (localidad: LocalidadArgentinaModelo) => ubicacionReferencia
-          ? distanciaKm(ubicacionReferencia.latitud, ubicacionReferencia.longitud, localidad.latitud, localidad.longitud)
-          : 0;
+        const distancia = (localidad: LocalidadArgentinaModelo) => {
+          const referencia = ubicacionReferenciaRef.current;
+          return referencia
+            ? distanciaKm(referencia.latitud, referencia.longitud, localidad.latitud, localidad.longitud)
+            : 0;
+        };
         const ordenadas = unicas
           .map((localidad, indice) => ({ localidad, indice }))
           .sort((a, b) =>
@@ -227,10 +240,14 @@ export function SelectorLocalidad({
             || a.indice - b.indice,
           )
           .map(item => item.localidad);
-        if (vigente) setResultados(ordenadas);
+        if (vigente) {
+          setResultados(ordenadas);
+          setConsultaResuelta(consulta.trim());
+        }
       } catch {
         if (vigente) {
           setResultados([]);
+          setConsultaResuelta(consulta.trim());
           setError(true);
         }
       } finally {
@@ -242,7 +259,7 @@ export function SelectorLocalidad({
       clearTimeout(temporizador);
       controlador.abort();
     };
-  }, [consulta, seleccionada, valorAlternativo, ubicacionReferencia, localidadesExcluir, intentoBusqueda]);
+  }, [consulta, seleccionada, valorAlternativo, localidadesExcluir, intentoBusqueda]);
 
   const cambiarConsulta = (texto: string) => {
     const consultaLimitada = limitarCaracteresUnicode(texto, 100);
@@ -250,7 +267,8 @@ export function SelectorLocalidad({
     // otra localidad. Si la persona vuelve o cierra el selector, no pierde su ruta.
     setSeleccionada(null);
     setResultados([]);
-    setCargando(busquedaUnificada && consultaLimitada.trim().length >= 2);
+    setConsultaResuelta('');
+    setCargando(consultaLimitada.trim().length >= 2);
     setError(false);
     setConsulta(consultaLimitada);
     if (busquedaUnificada) onSeleccionar(null, target);
@@ -406,8 +424,10 @@ export function SelectorLocalidad({
                     onPress={() => elegir(localidad)}
                   />
                 ))
-              ) : (
+              ) : consultaResuelta === consulta.trim() ? (
                 <Text style={styles.estadoGrupo}>{t('publication.noLocalitiesFound')}</Text>
+              ) : (
+                <Text style={styles.estadoGrupo}>{t('locality.searching')}</Text>
               )}
 
               <View style={styles.separadorGrupo} />
@@ -484,7 +504,7 @@ export function SelectorLocalidad({
           </View>
         );
       })()}
-      {!busquedaUnificada && !seleccionada && consulta.trim().length >= 2 && !cargando && !resultados.length ? (
+      {!busquedaUnificada && !seleccionada && consulta.trim().length >= 2 && !cargando && consultaResuelta === consulta.trim() && !resultados.length ? (
         <View style={styles.estadoBusqueda} accessibilityLiveRegion="polite">
           <Text style={styles.ayuda}>
             {error

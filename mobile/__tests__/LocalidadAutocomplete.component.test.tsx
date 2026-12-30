@@ -217,4 +217,44 @@ describe('SelectorLocalidad', () => {
     expect(screen.getByPlaceholderText('Elegí destino').props.value).toBe('');
   });
 
+
+  it('mantiene estable el estado sin resultados cuando solo se actualiza la ubicación de referencia', async () => {
+    jest.useFakeTimers();
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ localidades: [] }),
+    } as Response);
+
+    const { rerender } = render(
+      <SelectorLocalidad
+        placeholder="Elegí origen"
+        onSeleccionar={jest.fn()}
+        ubicacionReferencia={{ latitud: -31.4, longitud: -64.2 }}
+      />,
+    );
+
+    const campo = screen.getByPlaceholderText('Elegí origen');
+    fireEvent(campo, 'focus');
+    fireEvent.changeText(campo, 'Calle sin coincidencias');
+    await act(async () => {
+      jest.advanceTimersByTime(351);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText('No encontramos «Calle sin coincidencias».')).toBeTruthy();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <SelectorLocalidad
+        placeholder="Elegí origen"
+        onSeleccionar={jest.fn()}
+        ubicacionReferencia={{ latitud: -31.41, longitud: -64.21 }}
+      />,
+    );
+
+    expect(screen.getByText('No encontramos «Calle sin coincidencias».')).toBeTruthy();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
 });

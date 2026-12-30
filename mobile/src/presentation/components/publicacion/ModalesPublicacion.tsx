@@ -15,6 +15,9 @@ interface Props {
   onCambiarHora: (hora: string) => void;
   onConfirmarHora: (hora: string) => void;
   onCerrarHora: () => void;
+  buscarUbicaciones: (consulta: string) => Promise<import('../../../modules/viajes').SugerenciaUbicacionPublicacionDto[]>;
+  obtenerDetalleUbicacion: (placeId: string) => Promise<import('../../../modules/viajes').UbicacionPublicacionDto>;
+  obtenerUbicacionPorCoordenadas: (latitud: number, longitud: number) => Promise<import('../../../modules/viajes').UbicacionPublicacionDto>;
   avisoVisible: boolean;
   aviso: { titulo: string; mensaje: string; tipo: 'advertencia' | 'error' };
   onCerrarAviso: () => void;
@@ -28,6 +31,9 @@ export function ModalesPublicacion({
   onCambiarHora,
   onConfirmarHora,
   onCerrarHora,
+  buscarUbicaciones,
+  obtenerDetalleUbicacion,
+  obtenerUbicacionPorCoordenadas,
   avisoVisible,
   aviso,
   onCerrarAviso,
@@ -35,7 +41,7 @@ export function ModalesPublicacion({
   return (
     <>
       <SelectorEventoPublicacion
-        visible={eventos.extremoSelector !== null}
+        visible={eventos.extremoSelector !== null && !eventos.crearVisible}
         busqueda={eventos.busqueda}
         eventos={eventos.eventos}
         cargando={eventos.cargando}
@@ -51,10 +57,15 @@ export function ModalesPublicacion({
         visible={eventos.crearVisible}
         nombre={eventos.nombre}
         ubicacion={eventos.ubicacion}
+        direccion={eventos.direccion}
+        localidad={eventos.localidad}
         fecha={eventos.fecha}
         guardando={eventos.creando}
         onNombreChange={eventos.setNombre}
-        onUbicacionChange={eventos.setUbicacion}
+        buscarUbicaciones={buscarUbicaciones}
+        obtenerDetalleUbicacion={obtenerDetalleUbicacion}
+        obtenerUbicacionPorCoordenadas={obtenerUbicacionPorCoordenadas}
+        onSeleccionarUbicacion={eventos.seleccionarUbicacion}
         onFechaChange={eventos.setFecha}
         onCrear={eventos.crear}
         onCerrar={eventos.cerrarCrear}
