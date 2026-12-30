@@ -32,6 +32,7 @@ half4 main(float2 p) {
 export interface ItemLente {
   id: string; etiqueta: string; cuenta: number;
   forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string;
+  soloTrazo?: boolean; tamano?: number;
 }
 
 interface Props {
@@ -58,10 +59,13 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
 
   return (
     <Group origin={{ x, y }} transform={escala}>
-      <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>
-        {activo ? <Path path={item.relleno ?? item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
+      <Group transform={item.soloTrazo
+        ? [{ translateX: x - (item.tamano ?? 24) / 2 }, { translateY: y - (item.tamano ?? 24) / 2 }, { scale: (item.tamano ?? 24) / 24 }]
+        : [{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}
+      >
+        {!item.soloTrazo && activo ? <Path path={item.relleno ?? item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
         <Path path={item.forma} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
-        {item.detalle ? (
+        {!item.soloTrazo && item.detalle ? (
           <Path path={item.detalle} color={activo ? '#F7EBE1' : color}
             style={activo && item.huecoLleno ? 'fill' : 'stroke'} strokeWidth={2} strokeCap="round" />
         ) : null}

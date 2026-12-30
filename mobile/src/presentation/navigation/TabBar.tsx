@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Mask, Path, Rect } from 'react-native-svg';
+import { CarFront } from 'lucide-react-native';
 import Animated, {
   useAnimatedProps, useAnimatedStyle, useSharedValue,
   withSpring, withTiming, Easing, type SharedValue,
@@ -36,7 +37,7 @@ interface Props {
   compacta?: boolean;
 }
 
-type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona' | 'mapa';
+type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona' | 'carFront';
 
 const COLOR_ACTIVO = '#A65A24';
 const COLOR_INACTIVO = '#6B6B76';
@@ -65,7 +66,7 @@ export function calcularGeometriaPildora(anchoBarra: number, indice: number) {
 }
 
 /** forma: se rellena. detalle: queda calado cuando el ícono está relleno. */
-const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string }> = {
+const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: boolean; relleno?: string; soloTrazo?: boolean; tamano?: number }> = {
   home: {
     forma: 'M12 2.5c-.7 0-1.4.25-1.9.7L3.65 8.95a3 3 0 0 0-1.05 2.3v7.2A3.55 3.55 0 0 0 6.15 22h11.7a3.55 3.55 0 0 0 3.55-3.55v-7.2a3 3 0 0 0-1.05-2.3L13.9 3.2c-.5-.45-1.2-.7-1.9-.7Z',
     detalle: 'M8.5 15.5h7',
@@ -86,9 +87,11 @@ const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: 
     relleno: 'M19 22v-3a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v3Z M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   },
   navegacion: { forma: 'M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8Z', detalle: 'M11.1 12.9 20.5 3.5' },
-  mapa: {
-    forma: 'M3 6.75 9 3.5l6 3.25 6-3.25v14.5L15 21l-6-3.25L3 21Z',
-    detalle: 'M9 3.5v14.25 M15 6.75V21',
+  carFront: {
+    // Geometría exacta de Lucide CarFront; la capa Skia usa este mismo trazado.
+    forma: 'm21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8 M7 14h.01 M17 14h.01 M5 18v2 M19 18v2 M5 10h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z',
+    soloTrazo: true,
+    tamano: 32,
   },
 };
 
@@ -97,13 +100,20 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: {
   tipo: TipoIcono; activo: boolean; testID: string;
 }) {
-  const { forma, detalle, huecoLleno, relleno: formaRelleno } = ICONOS[tipo];
+  const { forma, detalle, huecoLleno, relleno: formaRelleno, soloTrazo } = ICONOS[tipo];
   const mascara = `rc-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const color = activo ? COLOR_ACTIVO : COLOR_INACTIVO;
   const relleno = useSharedValue(activo ? 1 : 0);
 
   useEffect(() => { relleno.value = withTiming(activo ? 1 : 0, { duration: 120 }); }, [activo, relleno]);
   const propsRelleno = useAnimatedProps(() => ({ fillOpacity: relleno.value }));
+  if (soloTrazo) {
+    return (
+      <View>
+        <CarFront testID={testID} size={32} strokeWidth={2} color={color} />
+      </View>
+    );
+  }
   return (
     <View>
       <Svg testID={testID} width={TAMANO_ICONO} height={TAMANO_ICONO} viewBox="0 0 24 24" fill="none">
@@ -163,7 +173,7 @@ export function TabBar({
   const pestanas = useMemo<{ id: TabId; etiqueta: string; icono: TipoIcono }[]>(() => [
     { id: 'home', etiqueta: t('nav.trips'), icono: 'home' },
     esConductor
-      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'mapa' }
+      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'carFront' }
       : { id: 'reservas', etiqueta: t('nav.reservations'), icono: 'ticket' },
     { id: 'mensajes', etiqueta: t('nav.messages'), icono: 'globo' },
     { id: 'perfil', etiqueta: t('nav.profile'), icono: 'persona' },
