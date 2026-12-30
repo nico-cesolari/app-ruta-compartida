@@ -27,6 +27,7 @@ interface Props {
   seleccionable?: boolean;
   onAlternarSeleccion?: () => void;
   onCompartir?: () => void;
+  solicitudAbrirPasajeros?: number;
 }
 
 /** Fila compacta que despliega métricas y centro operativo al tocarla. */
@@ -43,6 +44,7 @@ export function TarjetaViajeConductor({
   seleccionable = true,
   onAlternarSeleccion,
   onCompartir,
+  solicitudAbrirPasajeros = 0,
 }: Props) {
   const resumenCapacidad = calcularResumenCapacidadAsientos(viaje);
   const ruta = `${localidadVisible(viaje.origen)} → ${localidadVisible(viaje.destino)}`;
@@ -60,6 +62,12 @@ export function TarjetaViajeConductor({
   return (
     <View style={[styles.tarjeta, styles.tarjetaCompacta]}>
       <View style={styles.cabeceraCompactaContenedor}>
+        <View pointerEvents="none" style={styles.indicadorRutaCompacta}>
+          <View style={styles.puntoOrigenCompacto} />
+          <View style={styles.conectorRutaCompacto} />
+          <View style={styles.puntoDestinoCompacto} />
+        </View>
+
         <Pressable
           testID={`viaje-conductor-expandir-${viaje.id}`}
           accessibilityRole="button"
@@ -85,11 +93,17 @@ export function TarjetaViajeConductor({
             pressed && styles.cabeceraCompactaPresionada,
           ]}
         >
-          <View style={styles.iconoRutaCompacta}>
-            <Icono nombre="map-pin" tamano={16} color={colors.primary} />
-          </View>
           <View style={styles.textosRutaCompacta}>
-            <Text style={styles.rutaCompacta} numberOfLines={1} ellipsizeMode="tail">{ruta}</Text>
+            <View style={styles.filaTituloRutaCompacta}>
+              <Text style={styles.rutaCompacta} numberOfLines={1} ellipsizeMode="tail">{ruta}</Text>
+              {!modoSeleccionCompartir ? (
+                <View style={[styles.estadoCompacto, estado]}>
+                  <Text style={[styles.estadoTextoCompacto, textoEstado]} numberOfLines={1}>
+                    {estadoTexto(viaje.estado)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             {!modoSeleccionCompartir ? (
               <View style={styles.metaRutaCompacta}>
                 <Text style={styles.fechaCompacta} numberOfLines={1}>
@@ -108,34 +122,40 @@ export function TarjetaViajeConductor({
               </View>
             ) : null}
           </View>
-          {!modoSeleccionCompartir ? (
-            <View style={[styles.estadoCompacto, estado]}>
-              <Text style={[styles.estadoTextoCompacto, textoEstado]} numberOfLines={1}>
-                {estadoTexto(viaje.estado)}
-              </Text>
-            </View>
+        </Pressable>
+
+        <View style={styles.accionesTarjetaCompacta}>
+          {!modoSeleccionCompartir && onCompartir && viaje.asientos_disponibles > 0 && (viaje.estado === 'publicado' || viaje.estado === 'completo') ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Compartir viaje: ${ruta}`}
+              accessibilityHint="Genera un afiche o comparte los detalles del viaje por WhatsApp."
+              onPress={onCompartir}
+              style={({ pressed }) => [styles.botonCompartirViaje, pressed && styles.cabeceraCompactaPresionada]}
+            >
+              <Icono nombre="share-2" tamano={18} color={colors.textMuted} />
+            </Pressable>
           ) : null}
-          <View style={styles.indicadorExpandir}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={modoSeleccionCompartir
+              ? seleccionada ? 'Quitar selección de viaje' : 'Seleccionar viaje'
+              : expandida ? 'Contraer viaje' : 'Expandir viaje'}
+            onPress={modoSeleccionCompartir
+              ? seleccionable ? (onAlternarSeleccion ?? onAlternarExpandida) : undefined
+              : onAlternarExpandida}
+            disabled={modoSeleccionCompartir && !seleccionable}
+            style={({ pressed }) => [styles.indicadorExpandir, pressed && styles.cabeceraCompactaPresionada]}
+          >
             <Icono
               nombre={modoSeleccionCompartir
                 ? !seleccionable ? 'slash' : seleccionada ? 'check-circle' : 'circle'
-                : expandida ? 'chevron-up' : 'chevron-down'}
-              tamano={17}
-              color={modoSeleccionCompartir && seleccionada ? colors.success : colors.primaryDark}
+                : expandida ? 'chevron-down' : 'chevron-right'}
+              tamano={18}
+              color={modoSeleccionCompartir && seleccionada ? colors.success : colors.textMuted}
             />
-          </View>
-        </Pressable>
-        {!modoSeleccionCompartir && onCompartir && viaje.asientos_disponibles > 0 && (viaje.estado === 'publicado' || viaje.estado === 'completo') ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Compartir viaje: ${ruta}`}
-            accessibilityHint="Genera un afiche o comparte los detalles del viaje por WhatsApp."
-            onPress={onCompartir}
-            style={({ pressed }) => [styles.botonCompartirViaje, pressed && styles.cabeceraCompactaPresionada]}
-          >
-            <Icono nombre="share-2" tamano={17} color={colors.primaryDark} />
           </Pressable>
-        ) : null}
+        </View>
       </View>
 
       {expandida ? (
@@ -195,6 +215,7 @@ export function TarjetaViajeConductor({
             onAdministrarAsientos={onAdministrarAsientos}
             onCancelarViaje={onCancelarViaje}
             activaPantalla={activaPantalla}
+            solicitudAbrirPasajeros={solicitudAbrirPasajeros}
           />
         </>
       ) : null}

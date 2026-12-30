@@ -57,6 +57,7 @@ interface Props {
   onAdministrarAsientos: (viaje: ViajeDto) => void;
   onCancelarViaje: (viaje: ViajeDto) => void;
   activaPantalla?: boolean;
+  solicitudAbrirPasajeros?: number;
 }
 
 const pestañas: {
@@ -78,12 +79,14 @@ export function CentroOperacionesViaje({
   onAdministrarAsientos,
   onCancelarViaje,
   activaPantalla = true,
+  solicitudAbrirPasajeros = 0,
 }: Props) {
   const servicios = useServiciosCentroOperaciones();
   // Este panel solo se monta cuando el conductor expande la fila del viaje.
   // Abrirlo directamente evita un segundo toque para llegar a reservas y pasajeros.
   const [expandido, setExpandido] = useState(true);
   const [pestaña, setPestaña] = useState<PestañaOperacion>('resumen');
+  const solicitudPasajerosProcesadaRef = useRef(0);
   const [solicitudes, setSolicitudes] = useState<SolicitudDto[]>([]);
   const [paradas, setParadas] = useState<ParadaViajeDto[]>([]);
   const [seguimiento, setSeguimiento] = useState<SeguimientoViajeDto | null>(null);
@@ -383,6 +386,12 @@ export function CentroOperacionesViaje({
       if (lectura === lecturaEnviosRef.current) setCargandoEnvios(false);
     }
   }, [cargandoEnvios, cursorEnvios, enviosCargados, servicios, viaje.id]);
+
+  useEffect(() => {
+    if (!solicitudAbrirPasajeros || solicitudAbrirPasajeros === solicitudPasajerosProcesadaRef.current) return;
+    solicitudPasajerosProcesadaRef.current = solicitudAbrirPasajeros;
+    setPestaña('pasajeros');
+  }, [solicitudAbrirPasajeros]);
 
   useEffect(() => {
     if (!expandido || !activaPantalla) return undefined;

@@ -8,6 +8,7 @@ import ViewShot from 'react-native-view-shot';
 import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { colors, spacing } from '../../core/theme/theme';
 import { localidadVisible } from '../../core/utils/localidad';
+import { formatearPrecio } from '../../core/utils/formato';
 import { Encabezado } from '../components/Encabezado';
 import { EstadoVacio } from '../components/EstadoVacio';
 import { ErrorBanner } from '../components/errors/BannerError';
@@ -23,7 +24,7 @@ import { HojaInferior } from '../components/HojaInferior';
 import { useServiciosMisViajes } from '../hooks/useServiciosMisViajes';
 import { useGestionMisViajes } from '../hooks/useGestionMisViajes';
 import { useDialogosAplicacion } from '../hooks/useDialogosAplicacion';
-import { coincideBusquedaRuta, etiquetaGrupoFechaViaje, fechaViajeLegible } from '../utils/MisViajes.utils';
+import { calcularResumenCapacidadAsientos, coincideBusquedaRuta, etiquetaGrupoFechaViaje, fechaViajeLegible } from '../utils/MisViajes.utils';
 import { styles } from '../styles/MisViajes.styles';
 import { limitarCaracteresUnicode } from '../utils/TextoUnicode';
 import { AficheViajesCompartidos } from '../components/AficheViajesCompartidos';
@@ -42,15 +43,6 @@ interface Props {
   solicitudRestablecerFiltros?: number;
 }
 
-/** Margen para viajes que ya salieron pero pueden seguir en curso. */
-const MARGEN_EN_CURSO_MS = 12 * 60 * 60 * 1000;
-
-function esVigente(viaje: { estado: string; fecha_salida: string; fecha_salida_local?: string | null }) {
-  if (viaje.estado !== 'publicado' && viaje.estado !== 'completo') return false;
-  const salida = new Date(viaje.fecha_salida || viaje.fecha_salida_local || '').getTime();
-  return !Number.isFinite(salida) || salida >= Date.now() - MARGEN_EN_CURSO_MS;
-}
-
 export function MisViajesScreen({
   onAbrirSeguimiento,
   activaPantalla = true,
@@ -61,10 +53,10 @@ export function MisViajesScreen({
   const { width: anchoVentana } = useWindowDimensions();
   const anchoAfiche = Math.min(360, Math.max(280, anchoVentana - spacing.md * 2));
   const { notificar, renderToast } = useDialogosAplicacion();
-  const [filtroViajes, setFiltroViajes] = useState<'todos' | 'activos' | 'cerrados'>('todos');
   const [busqueda, setBusqueda] = useState('');
   const [busquedaEnfocada, setBusquedaEnfocada] = useState(false);
   const [viajeExpandidoId, setViajeExpandidoId] = useState<string | null>(null);
+  const [solicitudAbrirPasajerosProximo, setSolicitudAbrirPasajerosProximo] = useState(0);
   const [idsAficheCompartir, setIdsAficheCompartir] = useState<string[]>([]);
   const [modalCompartirVisible, setModalCompartirVisible] = useState(false);
   const [altoAficheCaptura, setAltoAficheCaptura] = useState(0);
@@ -149,13 +141,6 @@ export function MisViajesScreen({
     const guardado = await guardarGestionAsientos();
     if (guardado) notificar('Los cambios de asientos se guardaron.');
   };
-  const viajesFiltradosPorEstado = useMemo(
-    () => viajesOrdenados.filter(viaje =>
-      filtroViajes === 'todos'
-      || (filtroViajes === 'activos' ? esVigente(viaje) : !esVigente(viaje)),
-    ),
-    [filtroViajes, viajesOrdenados],
-  );
   const solicitudFiltrosProcesadaRef = useRef(0);
 
   useEffect(() => {
@@ -169,20 +154,19 @@ export function MisViajesScreen({
 
     solicitudFiltrosProcesadaRef.current = solicitudRestablecerFiltros;
 
-    setFiltroViajes('todos');
     setBusqueda('');
     setBusquedaEnfocada(false);
     setViajeExpandidoId(null);
   }, [activaPantalla, solicitudRestablecerFiltros]);
   const viajesFiltrados = useMemo(
-    () => viajesFiltradosPorEstado.filter(viaje =>
+    () => viajesOrdenados.filter(viaje =>
       coincideBusquedaRuta(
         localidadVisible(viaje.origen),
         localidadVisible(viaje.destino),
         busqueda,
       ),
     ),
-    [busqueda, viajesFiltradosPorEstado],
+    [busqueda, viajesOrdenados],
   );
   const tieneBusqueda = Boolean(busqueda.trim());
   const proximoViaje = useMemo(() => {
@@ -193,6 +177,15 @@ export function MisViajesScreen({
       return activo && Number.isFinite(salida) && salida >= ahora;
     }) ?? null;
   }, [viajesOrdenados]);
+  const resumenCapacidadProximo = useMemo(
+    () => proximoViaje ? calcularResumenCapacidadAsientos(proximoViaje) : null,
+    [proximoViaje],
+  );
+  const cantidadPasajerosProximo = resumenCapacidadProximo
+    ? resumenCapacidadProximo.confirmadas
+      + resumenCapacidadProximo.pendientes
+      + resumenCapacidadProximo.acompanantes
+    : 0;
 
   useEffect(() => {
     if (
@@ -206,7 +199,6 @@ export function MisViajesScreen({
       Alert.alert('No hay un viaje próximo', 'Publicá un viaje o esperá a tener una salida futura para administrar sus asientos.');
       return;
     }
-    setFiltroViajes('todos');
     setBusqueda('');
     setViajeExpandidoId(proximoViaje.id);
     abrirGestionAsientos(proximoViaje);
@@ -261,14 +253,6 @@ export function MisViajesScreen({
     setAltoAficheCaptura(0);
   };
 
-  const cantidadActivos = viajes.filter(esVigente).length;
-  const cantidadCerrados = viajes.length - cantidadActivos;
-  const filtros = [
-    { id: 'todos' as const, titulo: 'Todos', cantidad: viajes.length, icono: 'layers' as const },
-    { id: 'activos' as const, titulo: 'Activos', cantidad: cantidadActivos, icono: 'clock' as const },
-    { id: 'cerrados' as const, titulo: 'Cerrados', cantidad: cantidadCerrados, icono: 'archive' as const },
-  ];
-
   return (
     <ScreenContainer>
       <FlatList
@@ -295,7 +279,11 @@ export function MisViajesScreen({
                 onCancelarViaje={confirmarCancelacion}
                 activaPantalla={activaPantalla}
                 expandida={viajeExpandidoId === viaje.id}
-                onAlternarExpandida={() => setViajeExpandidoId(actual => actual === viaje.id ? null : viaje.id)}
+                onAlternarExpandida={() => {
+                  setSolicitudAbrirPasajerosProximo(0);
+                  setViajeExpandidoId(actual => actual === viaje.id ? null : viaje.id);
+                }}
+                solicitudAbrirPasajeros={viaje.id === proximoViaje?.id ? solicitudAbrirPasajerosProximo : 0}
                 onCompartir={() => abrirAficheCompartir(viaje.id)}
               />
             </View>
@@ -321,76 +309,69 @@ export function MisViajesScreen({
 
         </View>
         {proximoViaje ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Abrir seguimiento de tu próxima salida: ${localidadVisible(proximoViaje.origen)} a ${localidadVisible(proximoViaje.destino)}. ${fechaViajeLegible(proximoViaje.fecha_salida)}`}
-            accessibilityHint="Abre el detalle y seguimiento del recorrido."
-            onPress={() => onAbrirSeguimiento(proximoViaje.id)}
-            style={({ pressed }) => [styles.proximaSalida, pressed && styles.proximaSalidaPresionada]}
-          >
-            <View style={styles.proximaSalidaIcono}>
-              <Icono nombre="calendar" tamano={18} color={colors.primaryDark} />
+          <View style={styles.proximaSalida}>
+            <View style={styles.proximaSalidaInfo}>
+              <View style={styles.proximaSalidaIcono}>
+                <Icono nombre="calendar" tamano={27} color={colors.primaryDark} />
+              </View>
+              <View style={styles.proximaSalidaTextos}>
+                <Text style={styles.proximaSalidaEtiqueta}>PRÓXIMA SALIDA</Text>
+                <Text style={styles.proximaSalidaRuta} numberOfLines={2}>
+                  {localidadVisible(proximoViaje.origen)} → {localidadVisible(proximoViaje.destino)}
+                </Text>
+                <Text style={styles.proximaSalidaFecha}>
+                  {fechaViajeLegible(proximoViaje.fecha_salida)}
+                </Text>
+                <Text style={styles.proximaSalidaResumen}>
+                  {resumenCapacidadProximo!.disponibles} {resumenCapacidadProximo.disponibles === 1 ? 'plaza libre' : 'plazas libres'}
+                  {' · '}
+                  {formatearPrecio(proximoViaje.precio_por_asiento, proximoViaje.moneda_codigo ?? 'ARS', proximoViaje.moneda_decimales ?? 2)} / lugar
+                </Text>
+              </View>
             </View>
-            <View style={styles.proximaSalidaTextos}>
-              <Text style={styles.proximaSalidaEtiqueta}>PRÓXIMA SALIDA</Text>
-              <Text style={styles.proximaSalidaRuta} numberOfLines={2}>
-                {localidadVisible(proximoViaje.origen)} → {localidadVisible(proximoViaje.destino)}
-              </Text>
-              <Text style={styles.proximaSalidaFecha}>{fechaViajeLegible(proximoViaje.fecha_salida)}</Text>
+            <View style={styles.proximaSalidaAcciones}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Iniciar viaje"
+                accessibilityHint="Abre el seguimiento para iniciar la salida."
+                onPress={() => onAbrirSeguimiento(proximoViaje.id)}
+                style={({ pressed }) => [styles.proximaSalidaBotonInicio, pressed && styles.proximaSalidaBotonPresionado]}
+              >
+                <Text style={styles.proximaSalidaBotonInicioTexto}>Iniciar viaje</Text>
+                <Icono nombre="arrow-right" tamano={17} color={colors.onPrimary} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Ver pasajeros: ${cantidadPasajerosProximo}`}
+                accessibilityHint="Abre directamente los pasajeros y reservas de esta salida."
+                onPress={() => {
+                  setBusqueda('');
+                  setViajeExpandidoId(proximoViaje.id);
+                  setSolicitudAbrirPasajerosProximo(actual => actual + 1);
+                }}
+                style={({ pressed }) => [styles.proximaSalidaBotonPasajeros, pressed && styles.proximaSalidaBotonPresionado]}
+              >
+                <Text style={styles.proximaSalidaBotonPasajerosTexto}>
+                  Ver pasajeros ({cantidadPasajerosProximo})
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Compartir próxima salida"
+                onPress={() => abrirAficheCompartir(proximoViaje.id)}
+                disabled={proximoViaje.asientos_disponibles <= 0}
+                style={({ pressed }) => [
+                  styles.proximaSalidaCompartir,
+                  proximoViaje.asientos_disponibles <= 0 && styles.proximaSalidaCompartirDeshabilitado,
+                  pressed && styles.proximaSalidaBotonPresionado,
+                ]}
+              >
+                <Icono nombre="share-2" tamano={20} color={colors.primaryDark} />
+              </Pressable>
             </View>
-            <View style={styles.proximaSalidaAccion}>
-              <Icono nombre="navigation" tamano={17} color={colors.primaryDark} />
-              <Icono nombre="chevron-right" tamano={16} color={colors.primaryDark} />
-            </View>
-          </Pressable>
+          </View>
         ) : null}
         {viajes.length > 0 ? (
-          <>
-          <Text accessibilityRole="header" style={styles.etiquetaSeccion}>Tus publicaciones</Text>
-          <ScrollView
-            horizontal
-            style={styles.filtrosViajesScroll}
-            contentContainerStyle={styles.filtrosViajes}
-            showsHorizontalScrollIndicator={false}
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Filtrar mis viajes"
-          >
-            {filtros.map(filtro => {
-              const seleccionado = filtroViajes === filtro.id;
-              return (
-                <Pressable
-                  key={filtro.id}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${filtro.titulo}, ${filtro.cantidad} viajes`}
-                  accessibilityState={{ selected: seleccionado }}
-                  onPress={() => {
-                    setFiltroViajes(filtro.id);
-                    setViajeExpandidoId(null);
-                  }}
-                  style={({ pressed }) => [
-                    styles.filtroViajes,
-                    seleccionado && styles.filtroViajesActivo,
-                    pressed && styles.filtroViajesPresionado,
-                  ]}
-                >
-                  <Icono
-                    nombre={filtro.icono}
-                    tamano={14}
-                    color={seleccionado ? colors.primaryDark : colors.textMuted}
-                  />
-                  <Text style={[styles.filtroViajesTexto, seleccionado && styles.filtroViajesTextoActivo]}>
-                    {filtro.titulo}
-                  </Text>
-                  <View style={[styles.filtroViajesContador, seleccionado && styles.filtroViajesContadorActivo]}>
-                    <Text style={[styles.filtroViajesContadorTexto, seleccionado && styles.filtroViajesContadorTextoActivo]}>
-                      {filtro.cantidad}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-          <Text accessibilityRole="header" style={styles.etiquetaSeccion}>Buscar por recorrido</Text>
           <View style={[styles.busqueda, busquedaEnfocada && styles.busquedaEnfocada]}>
             <Icono nombre="search" tamano={18} color={colors.textMuted} />
             <TextInput
@@ -426,31 +407,25 @@ export function MisViajesScreen({
               </Pressable>
             ) : null}
           </View>
-          </>
         ) : null}
-        {viajes.length > 0 && (tieneBusqueda || filtroViajes !== 'todos') ? (
+        {viajes.length > 0 && tieneBusqueda ? (
           <View
             accessibilityLiveRegion="polite"
             accessibilityRole="text"
-            accessibilityLabel={`Mostrando ${viajesFiltrados.length} de ${viajes.length} viajes cargados. ${hayMas ? 'Hay más viajes por cargar.' : 'Historial completo cargado.'} Filtro: ${filtros.find(filtro => filtro.id === filtroViajes)?.titulo ?? 'Todos'}.${tieneBusqueda ? ` Búsqueda: ${busqueda.trim()}.` : ''}`}
+            accessibilityLabel={`Mostrando ${viajesFiltrados.length} de ${viajes.length} viajes cargados. ${hayMas ? 'Hay más viajes por cargar.' : 'Historial completo cargado.'} Búsqueda: ${busqueda.trim()}.`}
             style={styles.resumenResultados}
           >
             <Text style={styles.resultadosBusqueda}>
-              {tieneBusqueda
-                ? `${viajesFiltrados.length} ${viajesFiltrados.length === 1 ? 'coincidencia' : 'coincidencias'} en los viajes cargados`
-                : `${viajesFiltrados.length} de ${viajes.length} viajes cargados`}
+              {viajesFiltrados.length} {viajesFiltrados.length === 1 ? 'coincidencia' : 'coincidencias'} en los viajes cargados
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Restablecer búsqueda y filtros"
+              accessibilityLabel="Limpiar búsqueda"
               hitSlop={8}
-              onPress={() => {
-                setBusqueda('');
-                setFiltroViajes('todos');
-              }}
+              onPress={() => setBusqueda('')}
               style={styles.limpiarBusquedaResultados}
             >
-              <Text style={styles.limpiarBusquedaTexto}>Restablecer</Text>
+              <Text style={styles.limpiarBusquedaTexto}>Limpiar</Text>
               <Icono nombre="x" tamano={13} color={colors.primaryDark} />
             </Pressable>
           </View>
@@ -470,29 +445,13 @@ export function MisViajesScreen({
           />
         ) : null}
 
-        {!cargando && viajes.length > 0 && viajesFiltrados.length === 0 ? (
+        {!cargando && viajes.length > 0 && tieneBusqueda && viajesFiltrados.length === 0 ? (
           <EstadoVacio
-            icono={tieneBusqueda ? 'search' : 'archive'}
-            titulo={tieneBusqueda
-              ? 'No encontramos viajes'
-              : filtroViajes === 'activos' ? 'No tenés viajes activos' : 'Todavía no hay viajes cerrados'}
-            detalle={tieneBusqueda
-              ? `No hay recorridos que coincidan con "${busqueda.trim()}" entre los viajes cargados. ${hayMas ? 'Cargá más para ampliar la búsqueda al historial.' : 'Probá con otra localidad.'}`
-              : filtroViajes === 'activos'
-                ? hayMas ? 'No hay viajes activos entre los registros cargados. Cargá más para revisar el historial.' : 'Cuando publiques un recorrido, lo vas a encontrar en esta sección.'
-                : hayMas ? 'No hay viajes cerrados entre los registros cargados. Cargá más para revisar el historial.' : 'Los viajes finalizados o cancelados van a aparecer acá.'}
-            accionTitulo={tieneBusqueda ? 'Limpiar búsqueda' : 'Mostrar todos'}
-            onAccion={() => {
-              if (tieneBusqueda) setBusqueda('');
-              else setFiltroViajes('todos');
-            }}
-            accionSecundariaTitulo={tieneBusqueda && filtroViajes !== 'todos' ? 'Restablecer filtros' : undefined}
-            onAccionSecundaria={tieneBusqueda && filtroViajes !== 'todos'
-              ? () => {
-                setBusqueda('');
-                setFiltroViajes('todos');
-              }
-              : undefined}
+            icono="search"
+            titulo="No encontramos viajes"
+            detalle={`No hay recorridos que coincidan con "${busqueda.trim()}" entre los viajes cargados. ${hayMas ? 'Cargá más para ampliar la búsqueda al historial.' : 'Probá con otra localidad.'}`}
+            accionTitulo="Limpiar búsqueda"
+            onAccion={() => setBusqueda('')}
           />
         ) : null}
         </>}

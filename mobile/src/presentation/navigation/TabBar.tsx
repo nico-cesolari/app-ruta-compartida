@@ -7,7 +7,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BlurView } from 'expo-blur';
 import {
-  PanResponder, Platform, Pressable, StyleSheet, Text, View,
+  Image, PanResponder, Platform, Pressable, StyleSheet, Text, View,
   useWindowDimensions, type LayoutRectangle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,7 +36,7 @@ interface Props {
   compacta?: boolean;
 }
 
-type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona';
+type TipoIcono = 'home' | 'pin' | 'ticket' | 'navegacion' | 'globo' | 'persona' | 'auto';
 
 const COLOR_ACTIVO = '#A65A24';
 const COLOR_INACTIVO = '#6B6B76';
@@ -82,6 +82,7 @@ const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: 
   globo: { forma: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' },
   persona: { forma: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
   navegacion: { forma: 'M20.5 3.5 13.7 20.4l-2.6-7.5-7.6-2.6 17-6.8Z', detalle: 'M11.1 12.9 20.5 3.5' },
+  auto: { forma: 'M5 16.5 6.2 9.8c.2-.9 1-1.5 1.9-1.5h7.8c.9 0 1.7.6 1.9 1.5l1.2 6.7a1.5 1.5 0 0 1-1.5 1.8H6.5a1.5 1.5 0 0 1-1.5-1.8Z', detalle: 'M5.8 13.5h12.4 M8 18.3v1 M16 18.3v1' },
 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -96,6 +97,19 @@ const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: 
 
   useEffect(() => { relleno.value = withTiming(activo ? 1 : 0, { duration: 120 }); }, [activo, relleno]);
   const propsRelleno = useAnimatedProps(() => ({ fillOpacity: relleno.value }));
+
+  if (tipo === 'auto') {
+    return (
+      <View>
+        <Image
+          testID={testID}
+          source={require('../../assets/auto-icono.png')}
+          resizeMode="contain"
+          style={[styles.iconoAuto, !activo && styles.iconoAutoInactivo]}
+        />
+      </View>
+    );
+  }
 
   return (
     <View>
@@ -152,7 +166,7 @@ export function TabBar({
   const pestanas = useMemo<{ id: TabId; etiqueta: string; icono: TipoIcono }[]>(() => [
     { id: 'home', etiqueta: t('nav.trips'), icono: 'home' },
     esConductor
-      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'navegacion' }
+      ? { id: 'mis-viajes', etiqueta: t('nav.myTrips'), icono: 'auto' }
       : { id: 'reservas', etiqueta: t('nav.reservations'), icono: 'ticket' },
     { id: 'mensajes', etiqueta: t('nav.messages'), icono: 'globo' },
     { id: 'perfil', etiqueta: t('nav.profile'), icono: 'persona' },
@@ -169,7 +183,7 @@ export function TabBar({
 
   // Lista estable: la burbuja solo se redibuja si cambia algo de verdad.
   const itemsLente = useMemo(() => pestanas.map(p => ({
-    id: p.id, etiqueta: p.etiqueta, ...ICONOS[p.icono],
+    id: p.id, etiqueta: p.etiqueta, ...ICONOS[p.icono], imagenAuto: p.icono === 'auto',
     cuenta: p.id === 'mensajes' ? chatsNoLeidos
       : p.id === 'reservas' || p.id === 'mis-viajes' ? reservasPendientes : 0,
   })), [pestanas, chatsNoLeidos, reservasPendientes]);
@@ -477,6 +491,8 @@ const styles = StyleSheet.create({
   pestana: { flex: 1, minWidth: 0, height: ALTO_PILDORA, alignItems: 'center', justifyContent: 'center' },
   lupa: { width: `${AUMENTO * 100}%`, alignItems: 'center' },
   burbuja: { width: 46, height: 30, alignItems: 'center', justifyContent: 'center' },
+  iconoAuto: { width: TAMANO_ICONO + 2, height: TAMANO_ICONO + 2 },
+  iconoAutoInactivo: { opacity: 0.68 },
   contador: {
     position: 'absolute', top: -3, right: 2, minWidth: 19, height: 19, paddingHorizontal: 2,
     borderRadius: 10, backgroundColor: COLOR_ACTIVO, borderWidth: 2, borderColor: '#1F2437',

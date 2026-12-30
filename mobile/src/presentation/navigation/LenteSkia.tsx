@@ -1,7 +1,7 @@
 /** Burbuja líquida en iOS y Android: redibuja la barra en Skia y la curva con un shader. */
 import React from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
-import { Canvas, Circle, Fill, Group, Paint, Path, RuntimeShader, Skia, Text, matchFont } from '@shopify/react-native-skia';
+import { Canvas, Circle, Fill, Group, Image as SkiaImage, Paint, Path, RuntimeShader, Skia, Text, matchFont, useImage } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 const BANDA = 15;   // px desde el filo donde curva
@@ -31,7 +31,7 @@ half4 main(float2 p) {
 
 export interface ItemLente {
   id: string; etiqueta: string; cuenta: number;
-  forma: string; detalle?: string; huecoLleno?: boolean;
+  forma: string; detalle?: string; huecoLleno?: boolean; imagenAuto?: boolean;
 }
 
 interface Props {
@@ -46,7 +46,7 @@ const normal = matchFont({ fontFamily: familia, fontSize: 11, fontWeight: '500' 
 const negrita = matchFont({ fontFamily: familia, fontSize: 11, fontWeight: '700' });
 const chica = matchFont({ fontFamily: familia, fontSize: 9, fontWeight: '700' });
 
-function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: boolean } & Props) {
+function Item({ item, x, activo, autoIcono, ...p }: { item: ItemLente; x: number; activo: boolean; autoIcono: ReturnType<typeof useImage> } & Props) {
   const y = p.altoBarra / 2;
   const escala = useDerivedValue(() => {
     const cerca = Math.max(0, 1 - Math.abs(p.centro.value - x) / p.anchoColumna);
@@ -58,14 +58,20 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
 
   return (
     <Group origin={{ x, y }} transform={escala}>
-      <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>
-        {activo ? <Path path={item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
-        <Path path={item.forma} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
-        {item.detalle ? (
-          <Path path={item.detalle} color={activo ? '#F7EBE1' : color}
-            style={activo && item.huecoLleno ? 'fill' : 'stroke'} strokeWidth={2} strokeCap="round" />
-        ) : null}
-      </Group>
+      {item.imagenAuto && autoIcono ? (
+        <Group opacity={activo ? 1 : 0.68}>
+          <SkiaImage image={autoIcono} x={x - 11.5} y={y - 18.5} width={23} height={23} fit="contain" />
+        </Group>
+      ) : (
+        <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>
+          {activo ? <Path path={item.forma.replace('v2M', 'v2ZM')} color={color} /> : null}
+          <Path path={item.forma} color={color} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" />
+          {item.detalle ? (
+            <Path path={item.detalle} color={activo ? '#F7EBE1' : color}
+              style={activo && item.huecoLleno ? 'fill' : 'stroke'} strokeWidth={2} strokeCap="round" />
+          ) : null}
+        </Group>
+      )}
       <Text x={x - letra.measureText(item.etiqueta).width / 2} y={y + 17}
         text={item.etiqueta} font={letra} color={color} />
       {item.cuenta > 0 ? (
@@ -81,6 +87,7 @@ function Item({ item, x, activo, ...p }: { item: ItemLente; x: number; activo: b
 }
 
 export const LenteSkia = React.memo(function LenteSkia(p: Props) {
+  const autoIcono = useImage(require('../../assets/auto-icono.png'));
   const ancho = p.anchoBarra + MARGEN * 2;
   const alto = p.altoBarra + MARGEN * 2;
   const visible = useDerivedValue(() => (p.inflar.value > 0.02 ? 1 : 0));
@@ -104,7 +111,7 @@ export const LenteSkia = React.memo(function LenteSkia(p: Props) {
               <Fill color="transparent" />
               <Group transform={[{ scale: PD }, { translateX: MARGEN }, { translateY: MARGEN }]}>
                 {p.items.map((item, i) => (
-                  <Item key={item.id} {...p} item={item} activo={p.marcada === i}
+                  <Item key={item.id} {...p} item={item} activo={p.marcada === i} autoIcono={autoIcono}
                     x={p.relleno + p.anchoColumna * (i + 0.5)} />
                 ))}
               </Group>
