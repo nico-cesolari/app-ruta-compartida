@@ -56,103 +56,110 @@ export function FormularioCrearEventoPublicacion({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onCerrar}>
-      <SafeAreaProvider>
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScreenContainer edges={['top', 'left', 'right', 'bottom']} sinPaddingInferior={false}>
-            <View style={styles.pantalla}>
-              <Encabezado
-                titulo="Crear evento"
-                subtitulo="Completá los datos y marcá dónde se realiza."
-                onVolver={onCerrar}
-              />
-
-              <ScrollView
-                style={styles.scroll}
-                contentContainerStyle={styles.contenido}
-                keyboardShouldPersistTaps="handled"
-                automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-                showsVerticalScrollIndicator={false}
-              >
-                <View style={styles.campo}>
-                  <Text style={styles.etiqueta}>Nombre del evento</Text>
-                  <TextInput
-                    value={nombre}
-                    onChangeText={onNombreChange}
-                    placeholder="Ej.: Festival de música"
-                    placeholderTextColor={colors.textMuted}
-                    style={styles.input}
-                    accessibilityLabel="Nombre del evento"
-                    maxLength={120}
-                    autoCapitalize="sentences"
-                    returnKeyType="next"
-                  />
-                </View>
-
-                <View style={styles.campo}>
-                  <Text style={styles.etiqueta}>Ubicación del evento</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={localidad ? `Cambiar ubicación: ${ubicacion}` : 'Elegir ubicación del evento'}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      setSelectorUbicacionVisible(true);
-                    }}
-                    style={({ pressed }) => [styles.selectorUbicacion, pressed && styles.presionado]}
-                  >
-                    <View style={styles.iconoUbicacion}>
-                      <Icono nombre="map-pin" tamano={19} color={colors.primaryDark} />
-                    </View>
-                    <View style={styles.textosUbicacion}>
-                      <Text style={[styles.valorUbicacion, !localidad && styles.placeholder]} numberOfLines={2}>
-                        {localidad ? ubicacion : 'Buscar calle, localidad o dirección'}
-                      </Text>
-                      <Text style={styles.ayudaUbicacion}>
-                        {localidad ? 'Podés volver a ajustar el punto en el mapa.' : 'Vas a poder mover el mapa y ajustar el punto exacto.'}
-                      </Text>
-                    </View>
-                    <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} />
-                  </Pressable>
-                </View>
-
-                <View style={styles.campo}>
-                  <Text style={styles.etiqueta}>Fecha del evento (opcional)</Text>
-                  <CalendarPicker
-                    fecha={fecha}
-                    permitirRango={false}
-                    placeholder="Elegir día del evento"
-                    onChange={seleccion => onFechaChange(seleccion.fecha)}
-                  />
-                </View>
-              </ScrollView>
-
-              <View style={styles.footer}>
-                {!localidad ? <Text style={styles.avisoUbicacion}>Elegí una dirección en el mapa para poder crear el evento.</Text> : null}
-                <BotonPrincipal
-                  titulo={guardando ? 'Creando evento…' : 'Crear y seleccionar'}
-                  onPress={onCrear}
-                  deshabilitado={!puedeCrear}
-                  cargando={guardando}
-                  style={styles.botonCrear}
+    <>
+      <Modal
+        visible={visible && !selectorUbicacionVisible}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={onCerrar}
+      >
+        <SafeAreaProvider>
+          <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+            <ScreenContainer edges={['top', 'left', 'right', 'bottom']} sinPaddingInferior={false}>
+              <View style={styles.pantalla}>
+                <Encabezado
+                  titulo="Crear evento"
+                  subtitulo="Completá los datos y marcá dónde se realiza."
+                  onVolver={onCerrar}
                 />
-              </View>
-            </View>
-          </ScreenContainer>
 
-          <SelectorUbicacionPublicacion
-            visible={selectorUbicacionVisible}
-            titulo="Elegí la ubicación del evento"
-            localidadInicial={localidad}
-            direccionInicial={direccion}
-            buscarUbicaciones={buscarUbicaciones}
-            obtenerDetalle={obtenerDetalleUbicacion}
-            obtenerPorCoordenadas={obtenerUbicacionPorCoordenadas}
-            onCerrar={() => setSelectorUbicacionVisible(false)}
-            onConfirmar={confirmarUbicacion}
-          />
-        </KeyboardAvoidingView>
-      </SafeAreaProvider>
-    </Modal>
+                <ScrollView
+                  style={styles.scroll}
+                  contentContainerStyle={styles.contenido}
+                  keyboardShouldPersistTaps="handled"
+                  automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <View style={styles.campo}>
+                    <Text style={styles.etiqueta}>Nombre del evento</Text>
+                    <TextInput
+                      value={nombre}
+                      onChangeText={onNombreChange}
+                      placeholder="Ej.: Festival de música"
+                      placeholderTextColor={colors.textMuted}
+                      style={styles.input}
+                      accessibilityLabel="Nombre del evento"
+                      maxLength={120}
+                      autoCapitalize="sentences"
+                      returnKeyType="next"
+                    />
+                  </View>
+
+                  <View style={styles.campo}>
+                    <Text style={styles.etiqueta}>Ubicación del evento</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={localidad ? `Cambiar ubicación: ${ubicacion}` : 'Elegir ubicación del evento'}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setSelectorUbicacionVisible(true);
+                      }}
+                      style={({ pressed }) => [styles.selectorUbicacion, pressed && styles.presionado]}
+                    >
+                      <View style={styles.iconoUbicacion}>
+                        <Icono nombre="map-pin" tamano={19} color={colors.primaryDark} />
+                      </View>
+                      <View style={styles.textosUbicacion}>
+                        <Text style={[styles.valorUbicacion, !localidad && styles.placeholder]} numberOfLines={2}>
+                          {localidad ? ubicacion : 'Buscar calle, localidad o dirección'}
+                        </Text>
+                        <Text style={styles.ayudaUbicacion}>
+                          {localidad ? 'Podés volver a ajustar el punto en el mapa.' : 'Vas a poder mover el mapa y ajustar el punto exacto.'}
+                        </Text>
+                      </View>
+                      <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} />
+                    </Pressable>
+                  </View>
+
+                  <View style={styles.campo}>
+                    <Text style={styles.etiqueta}>Fecha del evento (opcional)</Text>
+                    <CalendarPicker
+                      fecha={fecha}
+                      permitirRango={false}
+                      placeholder="Elegir día del evento"
+                      onChange={seleccion => onFechaChange(seleccion.fecha)}
+                    />
+                  </View>
+                </ScrollView>
+
+                <View style={styles.footer}>
+                  {!localidad ? <Text style={styles.avisoUbicacion}>Elegí una dirección en el mapa para poder crear el evento.</Text> : null}
+                  <BotonPrincipal
+                    titulo={guardando ? 'Creando evento…' : 'Crear y seleccionar'}
+                    onPress={onCrear}
+                    deshabilitado={!puedeCrear}
+                    cargando={guardando}
+                    style={styles.botonCrear}
+                  />
+                </View>
+              </View>
+            </ScreenContainer>
+          </KeyboardAvoidingView>
+        </SafeAreaProvider>
+      </Modal>
+
+      <SelectorUbicacionPublicacion
+        visible={visible && selectorUbicacionVisible}
+        titulo="Elegí la ubicación del evento"
+        localidadInicial={localidad}
+        direccionInicial={direccion}
+        buscarUbicaciones={buscarUbicaciones}
+        obtenerDetalle={obtenerDetalleUbicacion}
+        obtenerPorCoordenadas={obtenerUbicacionPorCoordenadas}
+        onCerrar={() => setSelectorUbicacionVisible(false)}
+        onConfirmar={confirmarUbicacion}
+      />
+    </>
   );
 }
 
