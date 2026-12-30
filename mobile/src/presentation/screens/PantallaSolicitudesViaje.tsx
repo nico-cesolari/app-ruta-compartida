@@ -1155,7 +1155,7 @@ const tituloResumenAlerta = 'BUSCO VIAJE';
           ) : null}
 
           {!esConductor && formularioAbierto ? (
-            <View style={{ gap: spacing.xs, marginTop: -spacing.sm }}>
+            <View style={{ gap: spacing.xs, marginTop: -spacing.md }}>
               <View
                 style={[
                   estilosInicio.filaMasFiltros,
