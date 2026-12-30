@@ -323,7 +323,7 @@ export function MisViajesScreen({
                   {fechaViajeLegible(proximoViaje.fecha_salida)}
                 </Text>
                 <Text style={styles.proximaSalidaResumen}>
-                  {resumenCapacidadProximo!.disponibles} {resumenCapacidadProximo.disponibles === 1 ? 'plaza libre' : 'plazas libres'}
+                  {resumenCapacidadProximo!.disponibles} {resumenCapacidadProximo!.disponibles === 1 ? 'plaza libre' : 'plazas libres'}
                   {' · '}
                   {formatearPrecio(proximoViaje.precio_por_asiento, proximoViaje.moneda_codigo ?? 'ARS', proximoViaje.moneda_decimales ?? 2)} / lugar
                 </Text>
