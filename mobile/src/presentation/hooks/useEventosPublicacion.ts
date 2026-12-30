@@ -148,6 +148,8 @@ export function useEventosPublicacion({ servicios, onSeleccionar, mostrarAviso }
     crearVisible: creacion.visible,
     nombre: creacion.nombre,
     ubicacion: creacion.ubicacion,
+    direccion: creacion.direccion,
+    localidad: creacion.localidad,
     fecha: creacion.fecha,
     creando: creacion.creando,
     abrirSelector,
@@ -161,8 +163,8 @@ export function useEventosPublicacion({ servicios, onSeleccionar, mostrarAviso }
     abrirCrear: creacion.abrir,
     cerrarCrear: creacion.cerrar,
     setNombre: creacion.setNombre,
-    setUbicacion: creacion.setUbicacion,
     setFecha: creacion.setFecha,
+    seleccionarUbicacion: creacion.seleccionarUbicacion,
     crear: creacion.crear,
   };
 }
