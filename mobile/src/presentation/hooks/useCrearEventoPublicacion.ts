@@ -67,7 +67,7 @@ export function useCrearEventoPublicacion({
       creandoRef.current = false;
       setCreando(false);
     }
-  }, [crearEvento, fecha, nombre, onCreado, mostrarAviso, ubicacion]);
+  }, [crearEvento, fecha, localidad, nombre, onCreado, mostrarAviso, ubicacion]);
 
   return {
     visible,
