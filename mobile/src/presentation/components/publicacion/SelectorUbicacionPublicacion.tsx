@@ -365,7 +365,6 @@ export function SelectorUbicacionPublicacion({
             />
           </View>
         </View>
-      </KeyboardAvoidingView>
           </ScreenContainer>
         </KeyboardAvoidingView>
       </SafeAreaProvider>

@@ -584,7 +584,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
               ? !nombreDestino || (destinoTipo === 'lugar' && !direccionDestino.trim())
               : false;
 
-  const tituloBoton = pantallaActual === 'origen' || pantallaActual === 'destino' || pantallaActual === 'alternativas'
+  const tituloBoton = pantallaActual === 'origen' || pantallaActual === 'destino'
     ? 'Continuar'
     : pantallaActual === 'alternativas'
       ? 'Continuar'
