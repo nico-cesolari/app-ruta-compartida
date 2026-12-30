@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import Constants from 'expo-constants';
 import MapView, { PROVIDER_GOOGLE, type Region } from 'react-native-maps';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors, mapStyles, radius, spacing } from '../../../core/theme/theme';
 import { limitarCaracteresUnicode } from '../../utils/TextoUnicode';
 import type {
@@ -24,7 +25,8 @@ import type {
 import type { LocalidadArgentina } from '../../../modules/localidades';
 import { Icono } from '../Icono';
 import { BotonPrincipal } from '../BotonPrincipal';
-import { BotonVolver } from '../BotonVolver';
+import { Encabezado } from '../Encabezado';
+import { ScreenContainer } from '../ScreenContainer';
 
 interface Props {
   visible: boolean;
@@ -232,18 +234,18 @@ export function SelectorUbicacionPublicacion({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onCerrar}>
-      <KeyboardAvoidingView
-        style={styles.raiz}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <View style={styles.contenido}>
-          <View style={styles.cabecera}>
-            <BotonVolver onPress={onCerrar} accessibilityLabel="Volver" />
-            <View style={styles.titulos}>
-              <Text style={styles.titulo}>{titulo}</Text>
-              <Text style={styles.subtitulo}>Buscá una dirección y ajustá el punto en el mapa.</Text>
-            </View>
-          </View>
+      <SafeAreaProvider>
+        <KeyboardAvoidingView
+          style={styles.raiz}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScreenContainer edges={['top', 'left', 'right', 'bottom']} sinPaddingInferior={false}>
+            <View style={styles.contenido}>
+              <Encabezado
+                titulo={titulo}
+                subtitulo="Buscá una dirección y ajustá el punto en el mapa."
+                onVolver={onCerrar}
+              />
 
           <View style={styles.busqueda}>
             <Icono nombre="search" tamano={18} color={colors.primary} />
@@ -364,36 +366,35 @@ export function SelectorUbicacionPublicacion({
           </View>
         </View>
       </KeyboardAvoidingView>
+          </ScreenContainer>
+        </KeyboardAvoidingView>
+      </SafeAreaProvider>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colors.background },
-  contenido: { flex: 1, padding: spacing.md, gap: spacing.sm, paddingTop: spacing.lg },
-  cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  titulos: { flex: 1, minWidth: 0, gap: 2 },
-  titulo: { color: colors.ink, fontSize: 19, lineHeight: 24, fontWeight: '800' },
-  subtitulo: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  contenido: { flex: 1, minHeight: 0, gap: spacing.sm },
   busqueda: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   input: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 0, color: colors.text, fontSize: 14, includeFontPadding: false, textAlignVertical: 'center' },
   limpiar: { width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  listaSugerencias: { maxHeight: 144, flexGrow: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  listaSugerencias: { maxHeight: 144, flexGrow: 0, flexShrink: 1, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   sugerencia: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   sugerenciaPresionada: { backgroundColor: colors.primarySoft },
   sugerenciaTextos: { flex: 1, minWidth: 0, gap: 2 },
   sugerenciaTitulo: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   sugerenciaDetalle: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
-  mapaPendiente: { flex: 1, minHeight: 240, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  mapaPendiente: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   mapaPendienteTitulo: { color: colors.ink, fontSize: 14, fontWeight: '800' },
   mapaPendienteTexto: { color: colors.textMuted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  mapaContenedor: { flex: 1, minHeight: 240, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface },
+  mapaContenedor: { flex: 1, minHeight: 0, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface },
   pinCentro: { position: 'absolute', top: '50%', left: '50%', marginLeft: -19, marginTop: -40, alignItems: 'center' },
   pinSombra: { width: 9, height: 4, borderRadius: 5, backgroundColor: 'rgba(20,33,61,0.20)', marginTop: -1 },
   mapaCargando: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlayLight },
   pillCargando: { position: 'absolute', bottom: spacing.md, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.primaryDark },
   pillCargandoTexto: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
-  pie: { gap: spacing.xs },
+  pie: { flexShrink: 0, gap: spacing.xs },
   direccionFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   direccionTextos: { flex: 1, minWidth: 0, gap: 2 },
   direccionTitulo: { color: colors.ink, fontSize: 12, fontWeight: '800' },

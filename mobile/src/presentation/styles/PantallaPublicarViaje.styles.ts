@@ -5,15 +5,15 @@ import { colors, radius, spacing } from '../../core/theme/design-system';
 export const styles = StyleSheet.create({
   contenido: {
     flexGrow: 1,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: spacing.sm,
     rowGap: spacing.xs,
   },
   footerAcciones: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 0,
     paddingTop: spacing.md,
-    paddingBottom: spacing.md,
+    paddingBottom: 0,
     borderTopWidth: 0,
     borderTopColor: 'transparent',
     backgroundColor: 'transparent',

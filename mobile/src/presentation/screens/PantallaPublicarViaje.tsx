@@ -26,7 +26,6 @@ import { BotonPrincipal } from '../components/BotonPrincipal';
 import { Icono } from '../components/Icono';
 import { SkeletonVehiculos } from '../components/SkeletonContenido';
 import { TarjetaViajePublicado } from '../components/publicacion/TarjetaViajePublicado';
-import { IndicadorPasosPublicacion } from '../components/publicacion/IndicadorPasosPublicacion';
 import { PasoRutaPublicacion } from '../components/publicacion/PasoRutaPublicacion';
 import { PasoVehiculoPrecioPublicacion } from '../components/publicacion/PasoVehiculoPrecioPublicacion';
 import { PasoCondicionesViajePublicacion } from '../components/publicacion/PasoCondicionesViajePublicacion';
@@ -50,7 +49,7 @@ import { resolverVehiculoSeleccionado, vehiculoDisponibleParaPublicar } from '..
 import { validarRutaPublicacion } from '../utils/ValidarPublicacionViaje';
 import { styles } from '../styles/PantallaPublicarViaje.styles';
 
-type PantallaPublicacion = 'ruta' | 'alternativas' | 'paradas' | 'fechas' | 'vehiculo' | 'condiciones';
+type PantallaPublicacion = 'origen' | 'destino' | 'alternativas' | 'paradas' | 'fechas' | 'vehiculo' | 'condiciones';
 
 interface Props {
   onVolver: () => void;
@@ -101,7 +100,6 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     destinoLocalidad,
     origenEvento,
     destinoEvento,
-    intercambiarExtremos,
   } = ruta;
   const nombreOrigen = origenTipo === 'evento'
     ? origenEvento?.ubicacion || origenEvento?.nombre || ''
@@ -155,7 +153,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
   const [selectorVehiculosAbierto, setSelectorVehiculosAbierto] = useState(false);
   const [viajePublicado, setViajePublicado] = useState<ViajeDto | null>(null);
   const [cantidadViajesPublicados, setCantidadViajesPublicados] = useState(1);
-  const [pantallaActual, setPantallaActual] = useState<PantallaPublicacion>('ruta');
+  const [pantallaActual, setPantallaActual] = useState<PantallaPublicacion>('origen');
   const [rutasAlternativas, setRutasAlternativas] = useState<RutaAlternativaPublicacionDto[]>([]);
   const [rutaSeleccionadaId, setRutaSeleccionadaId] = useState<string | null>(null);
   const [rutaPolyline, setRutaPolyline] = useState<string | null>(null);
@@ -508,23 +506,12 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     detalles.agregarParadaNombre(nombre);
   };
 
-  const intercambiarRuta = () => {
-    intercambiarExtremos();
-    setDireccionOrigen(direccionDestino);
-    setDireccionDestino(direccionOrigen);
-    setErrorDireccionOrigen('');
-    setErrorDireccionDestino('');
-    setRutaPolyline(null);
-    setCoordenadasRuta(null);
-    setRutaSeleccionadaId(null);
-    setRutasAlternativas([]);
-  };
-
   const volverPantallaAnterior = () => {
     Keyboard.dismiss();
     switch (pantallaActual) {
-      case 'ruta': onVolver(); return;
-      case 'alternativas': setPantallaActual('ruta'); return;
+      case 'origen': onVolver(); return;
+      case 'destino': setPantallaActual('origen'); return;
+      case 'alternativas': setPantallaActual('destino'); return;
       case 'paradas': setPantallaActual('alternativas'); return;
       case 'fechas': setPantallaActual('paradas'); return;
       case 'vehiculo': setPantallaActual('fechas'); return;
@@ -572,14 +559,9 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
     onPublicado();
   };
 
-  const pasoIndicadorPublicacion: 1 | 2 | 3 = pantallaActual === 'vehiculo'
-    ? 2
-    : pantallaActual === 'condiciones'
-      ? 3
-      : 1;
-
-  const titulos: Record<PantallaPublicacion, { titulo: string; subtitulo: string }> = {
-    ruta: { titulo: 'Publicá tu viaje', subtitulo: 'Indicá el origen y el destino.' },
+  const titulos: Record<PantallaPublicacion, { titulo: string; subtitulo?: string }> = {
+    origen: { titulo: 'Ingresá tu punto de partida' },
+    destino: { titulo: 'Ingresá tu destino' },
     alternativas: { titulo: '¿Cuál es tu recorrido?', subtitulo: 'Elegí el recorrido que vas a hacer.' },
     paradas: { titulo: 'Paradas (opcional)', subtitulo: 'Elegí las localidades por las que vas a pasar.' },
     fechas: { titulo: '¿Cuándo viajás?', subtitulo: 'Elegí los días y la hora de salida.' },
@@ -596,13 +578,13 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
           || !vehiculoId || !vehiculosConductor.some(item => item.id === vehiculoId)
         : pantallaActual === 'condiciones'
           ? guardando
-          : pantallaActual === 'ruta'
-            ? !nombreOrigen || !nombreDestino
-              || (origenTipo === 'lugar' && !direccionOrigen.trim())
-              || (destinoTipo === 'lugar' && !direccionDestino.trim())
-            : false;
+          : pantallaActual === 'origen'
+            ? !nombreOrigen || (origenTipo === 'lugar' && !direccionOrigen.trim())
+            : pantallaActual === 'destino'
+              ? !nombreDestino || (destinoTipo === 'lugar' && !direccionDestino.trim())
+              : false;
 
-  const tituloBoton = pantallaActual === 'ruta'
+  const tituloBoton = pantallaActual === 'origen' || pantallaActual === 'destino' || pantallaActual === 'alternativas'
     ? 'Continuar'
     : pantallaActual === 'alternativas'
       ? 'Continuar'
@@ -618,7 +600,12 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
                 : 'viaje');
 
   const continuar = () => {
-    if (pantallaActual === 'ruta') {
+    if (pantallaActual === 'origen') {
+      Keyboard.dismiss();
+      setPantallaActual('destino');
+      return;
+    }
+    if (pantallaActual === 'destino') {
       void avanzarAAlternativas();
       return;
     }
@@ -655,7 +642,7 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer edges={['top', 'left', 'right', 'bottom']} sinPaddingInferior={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           ref={scrollPublicacionRef}
@@ -671,30 +658,40 @@ export function PublicarViajeScreen({ onVolver, onPublicado }: Props) {
             subtitulo={titulos[pantallaActual].subtitulo}
             onVolver={volverPantallaAnterior}
           />
-          <IndicadorPasosPublicacion paso={pasoIndicadorPublicacion} />
-
-          {pantallaActual === 'ruta' ? (
-            <>
+          {pantallaActual === 'origen' ? (
             <PasoRutaPublicacion
-              origenLocalidad={origenLocalidad}
-              destinoLocalidad={destinoLocalidad}
-              origenDireccion={direccionOrigen}
-              destinoDireccion={direccionDestino}
-              origenEvento={origenEvento}
-              destinoEvento={destinoEvento}
-              errorOrigen={errorOrigen || erroresCampos.origen || erroresCampos.origenDireccion || errorDireccionOrigen}
-              errorDestino={errorDestino || erroresCampos.destino || erroresCampos.destinoDireccion || errorDireccionDestino}
+              extremo="origen"
+              localidad={origenLocalidad}
+              direccion={direccionOrigen}
+              evento={origenEvento}
+              error={errorOrigen || erroresCampos.origen || erroresCampos.origenDireccion || errorDireccionOrigen}
               onSeleccionarLocalidad={seleccionarLocalidad}
-              onAbrirEventos={extremo => {
-                selectorEventos.buscarInline(extremo, '');
-                selectorEventos.abrirSelector(extremo);
+              onAbrirEventos={() => {
+                selectorEventos.buscarInline('origen', '');
+                selectorEventos.abrirSelector('origen');
               }}
-              onIntercambiar={intercambiarRuta}
               buscarUbicaciones={servicios.buscarUbicacionesPublicacion}
               obtenerDetalleUbicacion={servicios.obtenerDetalleUbicacionPublicacion}
               obtenerUbicacionPorCoordenadas={servicios.obtenerUbicacionPorCoordenadasPublicacion}
             />
-            </>
+          ) : null}
+
+          {pantallaActual === 'destino' ? (
+            <PasoRutaPublicacion
+              extremo="destino"
+              localidad={destinoLocalidad}
+              direccion={direccionDestino}
+              evento={destinoEvento}
+              error={errorDestino || erroresCampos.destino || erroresCampos.destinoDireccion || errorDireccionDestino}
+              onSeleccionarLocalidad={seleccionarLocalidad}
+              onAbrirEventos={() => {
+                selectorEventos.buscarInline('destino', '');
+                selectorEventos.abrirSelector('destino');
+              }}
+              buscarUbicaciones={servicios.buscarUbicacionesPublicacion}
+              obtenerDetalleUbicacion={servicios.obtenerDetalleUbicacionPublicacion}
+              obtenerUbicacionPorCoordenadas={servicios.obtenerUbicacionPorCoordenadasPublicacion}
+            />
           ) : null}
 
           {pantallaActual === 'alternativas' ? (

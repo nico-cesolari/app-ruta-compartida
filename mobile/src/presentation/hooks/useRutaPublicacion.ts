@@ -59,16 +59,6 @@ export function useRutaPublicacion() {
     setDestinoLocalidad(null);
   };
 
-  /** Invierte ambos extremos conservando tipo y dato; nunca mezcla eventos con localidades. */
-  const intercambiarExtremos = () => {
-    setOrigenTipo(destinoTipo);
-    setDestinoTipo(origenTipo);
-    setOrigenLocalidad(destinoLocalidad);
-    setDestinoLocalidad(origenLocalidad);
-    setOrigenEvento(destinoEvento);
-    setDestinoEvento(origenEvento);
-  };
-
   return {
     origenTipo,
     destinoTipo,
@@ -79,6 +69,5 @@ export function useRutaPublicacion() {
     seleccionarTipo,
     seleccionarLocalidad,
     seleccionarEvento,
-    intercambiarExtremos,
   };
 }

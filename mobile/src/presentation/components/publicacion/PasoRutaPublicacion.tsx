@@ -13,108 +13,79 @@ import { SelectorUbicacionPublicacion } from './SelectorUbicacionPublicacion';
 import type { ExtremoRuta } from '../../hooks/useRutaPublicacion';
 
 interface Props {
-  origenLocalidad: LocalidadArgentina | null;
-  destinoLocalidad: LocalidadArgentina | null;
-  origenDireccion: string;
-  destinoDireccion: string;
-  origenEvento: Evento | null;
-  destinoEvento: Evento | null;
-  errorOrigen?: string;
-  errorDestino?: string;
+  extremo: ExtremoRuta;
+  localidad: LocalidadArgentina | null;
+  direccion: string;
+  evento: Evento | null;
+  error?: string;
   onSeleccionarLocalidad: (extremo: ExtremoRuta, localidad: LocalidadArgentina, direccion: string) => void;
-  onAbrirEventos: (extremo: ExtremoRuta) => void;
-  onIntercambiar: () => void;
+  onAbrirEventos: () => void;
   buscarUbicaciones: (consulta: string) => Promise<SugerenciaUbicacionPublicacionDto[]>;
   obtenerDetalleUbicacion: (placeId: string) => Promise<UbicacionPublicacionDto>;
   obtenerUbicacionPorCoordenadas: (latitud: number, longitud: number) => Promise<UbicacionPublicacionDto>;
 }
 
+/** Permite elegir un único extremo del recorrido por pantalla. */
 export function PasoRutaPublicacion(props: Props) {
-  const [extremoEditando, setExtremoEditando] = useState<ExtremoRuta | null>(null);
-  const seleccionada = extremoEditando === 'origen' ? props.origenLocalidad : props.destinoLocalidad;
-  const direccion = extremoEditando === 'origen' ? props.origenDireccion : props.destinoDireccion;
+  const [selectorAbierto, setSelectorAbierto] = useState(false);
+  const { extremo, localidad, direccion, evento } = props;
+  const titulo = extremo === 'origen' ? 'Punto de partida' : 'Destino';
+  const seleccionado = Boolean(localidad || evento);
 
-  const confirmarUbicacion = (localidad: LocalidadArgentina, direccionElegida: string) => {
-    if (!extremoEditando) return;
-    props.onSeleccionarLocalidad(extremoEditando, localidad, direccionElegida);
-    setExtremoEditando(null);
+  const confirmarUbicacion = (nuevaLocalidad: LocalidadArgentina, nuevaDireccion: string) => {
+    props.onSeleccionarLocalidad(extremo, nuevaLocalidad, nuevaDireccion);
+    setSelectorAbierto(false);
   };
 
-  const renderPunto = (extremo: ExtremoRuta) => {
-    const lugar = extremo === 'origen' ? props.origenLocalidad : props.destinoLocalidad;
-    const direccionPunto = extremo === 'origen' ? props.origenDireccion : props.destinoDireccion;
-    const eventoPunto = extremo === 'origen' ? props.origenEvento : props.destinoEvento;
-    const error = extremo === 'origen' ? props.errorOrigen : props.errorDestino;
-    const seleccionado = Boolean(lugar || eventoPunto);
-    const titulo = extremo === 'origen' ? 'Punto de partida' : 'Destino';
-    return (
+  return (
+    <View style={styles.contenedor}>
       <View style={styles.bloque}>
         <Text style={styles.etiqueta}>{titulo}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={seleccionado
-            ? `Cambiar ${titulo.toLocaleLowerCase('es-AR')}: ${eventoPunto?.nombre || direccionPunto || lugar?.etiqueta}`
+            ? `Cambiar ${titulo.toLocaleLowerCase('es-AR')}: ${evento?.nombre || direccion || localidad?.etiqueta}`
             : `Elegir ${titulo.toLocaleLowerCase('es-AR')}`}
-          onPress={() => setExtremoEditando(extremo)}
-          style={({ pressed }) => [styles.selector, pressed && styles.selectorPresionado, error && styles.selectorError]}
+          onPress={() => setSelectorAbierto(true)}
+          style={({ pressed }) => [styles.selector, pressed && styles.selectorPresionado, props.error && styles.selectorError]}
         >
           <View style={styles.icono}>
             <Icono nombre="map-pin" tamano={18} color={colors.primaryDark} />
           </View>
           <View style={styles.textos}>
-            <Text style={[styles.valor, !seleccionado && styles.placeholder]} numberOfLines={1}>
-              {eventoPunto?.nombre || (lugar ? direccionPunto || lugar.etiqueta : 'Buscar calle, barrio o localidad')}
+            <Text style={[styles.valor, !seleccionado && styles.placeholder]} numberOfLines={2}>
+              {evento?.nombre || (localidad ? direccion || localidad.etiqueta : 'Buscar calle, barrio o localidad')}
             </Text>
-            {lugar && direccionPunto ? (
-              <Text style={styles.detalle} numberOfLines={1}>{lugar.etiqueta}</Text>
-            ) : eventoPunto ? (
-              <Text style={styles.detalle} numberOfLines={1}>{eventoPunto.ubicacion}</Text>
+            {localidad && direccion ? (
+              <Text style={styles.detalle} numberOfLines={1}>{localidad.etiqueta}</Text>
+            ) : evento ? (
+              <Text style={styles.detalle} numberOfLines={1}>{evento.ubicacion}</Text>
             ) : (
               <Text style={styles.detalle}>Elegí un punto en el mapa</Text>
             )}
           </View>
           <Icono nombre="chevron-right" tamano={19} color={colors.textMuted} />
         </Pressable>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {props.error ? <Text style={styles.error}>{props.error}</Text> : null}
         <Pressable
           accessibilityRole="button"
-          onPress={() => props.onAbrirEventos(extremo)}
+          onPress={props.onAbrirEventos}
           style={styles.eventoAccion}
         >
           <Icono nombre="calendar" tamano={14} color={colors.primaryDark} />
           <Text style={styles.eventoTexto}>Elegir un evento</Text>
         </Pressable>
       </View>
-    );
-  };
-
-  return (
-    <View style={styles.contenedor}>
-      {renderPunto('origen')}
-      <View style={styles.intercambiarFila}>
-        <View style={styles.linea} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Intercambiar origen y destino"
-          onPress={props.onIntercambiar}
-          style={({ pressed }) => [styles.intercambiar, pressed && styles.selectorPresionado]}
-        >
-          <Icono nombre="repeat" tamano={17} color={colors.primaryDark} />
-          <Text style={styles.intercambiarTexto}>Intercambiar</Text>
-        </Pressable>
-        <View style={styles.linea} />
-      </View>
-      {renderPunto('destino')}
 
       <SelectorUbicacionPublicacion
-        visible={extremoEditando !== null}
-        titulo={extremoEditando === 'origen' ? 'Elegí el punto de partida' : 'Elegí el destino'}
-        localidadInicial={seleccionada}
+        visible={selectorAbierto}
+        titulo={extremo === 'origen' ? 'Elegí el punto de partida' : 'Elegí el destino'}
+        localidadInicial={localidad}
         direccionInicial={direccion}
         buscarUbicaciones={props.buscarUbicaciones}
         obtenerDetalle={props.obtenerDetalleUbicacion}
         obtenerPorCoordenadas={props.obtenerUbicacionPorCoordenadas}
-        onCerrar={() => setExtremoEditando(null)}
+        onCerrar={() => setSelectorAbierto(false)}
         onConfirmar={confirmarUbicacion}
       />
     </View>
@@ -130,14 +101,10 @@ const styles = StyleSheet.create({
   selectorError: { borderColor: colors.danger },
   icono: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   textos: { flex: 1, minWidth: 0, gap: 3 },
-  valor: { color: colors.ink, fontSize: 14, fontWeight: '700' },
+  valor: { color: colors.ink, fontSize: 14, lineHeight: 19, fontWeight: '700' },
   placeholder: { color: colors.textMuted, fontWeight: '500' },
   detalle: { color: colors.textMuted, fontSize: 12, lineHeight: 16 },
   error: { color: colors.danger, fontSize: 12, lineHeight: 17 },
-  eventoAccion: { minHeight: 30, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs, paddingHorizontal: spacing.xs },
+  eventoAccion: { minHeight: 44, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs, paddingHorizontal: spacing.xs },
   eventoTexto: { color: colors.primaryDark, fontSize: 12, fontWeight: '700' },
-  intercambiarFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  linea: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  intercambiar: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
-  intercambiarTexto: { color: colors.primaryDark, fontSize: 11, fontWeight: '700' },
 });
