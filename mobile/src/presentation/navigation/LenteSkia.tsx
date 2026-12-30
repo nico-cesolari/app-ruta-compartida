@@ -1,13 +1,33 @@
 /** Burbuja líquida en iOS y Android: redibuja la barra en Skia y la curva con un shader. */
 import React from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
-import { Canvas, Circle, Fill, Group, Image as SkiaImage, Paint, Path, RuntimeShader, Skia, Text, matchFont, useImage } from '@shopify/react-native-skia';
+import { Canvas, Circle, ColorMatrix, Fill, Group, Image as SkiaImage, Paint, Path, RuntimeShader, Skia, Text, matchFont, useImage } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 const BANDA = 15;   // px desde el filo donde curva
 const FUERZA = 7;   // cuánto curva
 const MARGEN = 12;  // lo que la burbuja puede sobresalir
 const PD = PixelRatio.get();
+
+function matrizTintado(color: string): number[] {
+  const hex = color.replace('#', '');
+  const r = Number.parseInt(hex.slice(0, 2), 16);
+  const g = Number.parseInt(hex.slice(2, 4), 16);
+  const b = Number.parseInt(hex.slice(4, 6), 16);
+  return [
+    0, 0, 0, r, 0,
+    0, 0, 0, g, 0,
+    0, 0, 0, b, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+const GROSOR_AUTO = [
+  { x: -0.65, y: 0 },
+  { x: 0.65, y: 0 },
+  { x: 0, y: -0.65 },
+  { x: 0, y: 0.65 },
+] as const;
 
 const fuente = Skia.RuntimeEffect.Make(`
 uniform shader image;
@@ -59,8 +79,23 @@ function Item({ item, x, activo, autoIcono, ...p }: { item: ItemLente; x: number
   return (
     <Group origin={{ x, y }} transform={escala}>
       {item.imagenAuto && autoIcono ? (
-        <Group opacity={activo ? 1 : 0.68}>
-          <SkiaImage image={autoIcono} x={x - 11.5} y={y - 18.5} width={23} height={23} fit="contain" />
+        <Group>
+          {GROSOR_AUTO.map((desplazamiento, indice) => (
+            <SkiaImage
+              key={indice}
+              image={autoIcono}
+              x={x - 14 + desplazamiento.x}
+              y={y - 21.5 + desplazamiento.y}
+              width={28}
+              height={28}
+              fit="contain"
+            >
+              <ColorMatrix matrix={matrizTintado(activo ? p.colorActivo : p.colorInactivo)} />
+            </SkiaImage>
+          ))}
+          <SkiaImage image={autoIcono} x={x - 14} y={y - 21.5} width={28} height={28} fit="contain">
+            <ColorMatrix matrix={matrizTintado(activo ? p.colorActivo : p.colorInactivo)} />
+          </SkiaImage>
         </Group>
       ) : (
         <Group transform={[{ translateX: x - 11.5 }, { translateY: y - 18.5 }, { scale: 23 / 24 }]}>

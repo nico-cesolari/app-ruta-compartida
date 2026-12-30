@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Mask, Path, Rect } from 'react-native-svg';
 import Animated, {
-  useAnimatedProps, useAnimatedStyle, useSharedValue,
+  interpolate, interpolateColor, useAnimatedProps, useAnimatedStyle, useSharedValue,
   withSpring, withTiming, Easing, type SharedValue,
 } from 'react-native-reanimated';
 import { useRefraccion } from '../hooks/useRefraccion';
@@ -86,6 +86,13 @@ const ICONOS: Record<TipoIcono, { forma: string; detalle?: string; huecoLleno?: 
 };
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedImage = Animated.createAnimatedComponent(Image);
+const GROSOR_AUTO = [
+  { x: -0.65, y: 0 },
+  { x: 0.65, y: 0 },
+  { x: 0, y: -0.65 },
+  { x: 0, y: 0.65 },
+] as const;
 
 const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: {
   tipo: TipoIcono; activo: boolean; testID: string;
@@ -97,17 +104,39 @@ const IconoPestana = React.memo(function IconoPestana({ tipo, activo, testID }: 
 
   useEffect(() => { relleno.value = withTiming(activo ? 1 : 0, { duration: 120 }); }, [activo, relleno]);
   const propsRelleno = useAnimatedProps(() => ({ fillOpacity: relleno.value }));
+  const estiloAutoTinte = useAnimatedStyle(() => ({
+    tintColor: interpolateColor(
+      relleno.value,
+      [0, 1],
+      [COLOR_INACTIVO, COLOR_ACTIVO],
+    ),
+  }));
+  const estiloAutoEscala = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(relleno.value, [0, 1], [1, 1.12]) }],
+  }));
 
   if (tipo === 'auto') {
     return (
-      <View>
-        <Image
+      <Animated.View style={[styles.iconoAutoContenedor, estiloAutoEscala]}>
+        {GROSOR_AUTO.map((desplazamiento, indice) => (
+          <AnimatedImage
+            key={indice}
+            source={require('../../assets/auto-icono.png')}
+            resizeMode="contain"
+            style={[
+              styles.iconoAutoCapa,
+              estiloAutoTinte,
+              { transform: [{ translateX: desplazamiento.x }, { translateY: desplazamiento.y }] },
+            ]}
+          />
+        ))}
+        <AnimatedImage
           testID={testID}
           source={require('../../assets/auto-icono.png')}
           resizeMode="contain"
-          style={[styles.iconoAuto, !activo && styles.iconoAutoInactivo]}
+          style={[styles.iconoAutoCapa, estiloAutoTinte]}
         />
-      </View>
+      </Animated.View>
     );
   }
 
@@ -491,8 +520,17 @@ const styles = StyleSheet.create({
   pestana: { flex: 1, minWidth: 0, height: ALTO_PILDORA, alignItems: 'center', justifyContent: 'center' },
   lupa: { width: `${AUMENTO * 100}%`, alignItems: 'center' },
   burbuja: { width: 46, height: 30, alignItems: 'center', justifyContent: 'center' },
-  iconoAuto: { width: TAMANO_ICONO + 2, height: TAMANO_ICONO + 2 },
-  iconoAutoInactivo: { opacity: 0.68 },
+  iconoAutoContenedor: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconoAutoCapa: {
+    position: 'absolute',
+    width: 32,
+    height: 32,
+  },
   contador: {
     position: 'absolute', top: -3, right: 2, minWidth: 19, height: 19, paddingHorizontal: 2,
     borderRadius: 10, backgroundColor: COLOR_ACTIVO, borderWidth: 2, borderColor: '#1F2437',
